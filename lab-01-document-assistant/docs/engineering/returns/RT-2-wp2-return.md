@@ -20,16 +20,16 @@ Conflicts between the plan text and decisions already recorded are deviations: n
 | Deviations DEV-10 to DEV-12, README, this return, session log | w00 | `docs/engineering/` |
 
 ## Observed (OBSERVED, run on the Mesh computer, 2026-12-15 CT, from the repo root)
-- Unit tests: `python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests` = 87 tests, OK (52 for the chunker, 35 for the scanner); full output in `evidence/wp2-unittest-output.txt`. The chunker suite was written by w02 from the contract before the chunker existed; two of its tests were wrong against the contract (a one-line block directly followed by a non-blank line is one paragraph) and were fixed in the test, not the chunker.
+- Unit tests: `python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests` = 95 tests, OK (59 for the chunker, 36 for the scanner); full output in `evidence/wp2-unittest-output.txt`. The chunker suite was written by w02 from the contract before the chunker existed; two of its tests were wrong against the contract (a one-line block directly followed by a non-blank line is one paragraph) and were fixed in the test, not the chunker.
 - Chunking the committed excerpt `tests/corpus/pg43-chapters-1-5.txt` gives 151 chunks (9,414 words) in 5 sections (28, 50, 17, 18, 38 chunks), exit 0, nothing skipped or dropped. Every one of the 16 gold passages and 4 near-miss passages in `tests/test-set.json` equals exactly one chunk's text, with the same chapter, paragraph number and line range (a test asserts this). Running twice gives byte-identical output, equal to the committed `chunker/output/pg43-chapters-1-5.chunks.jsonl` (sha256 `a9cfd3edda52573457890a60d50c6603aab7bf1421ad453ca22b1ce92538f9a6`).
 - Provenance scan (PO-4 oracle) of the committed output: `SUMMARY: 151 chunks, 0 provenance problems` (`evidence/wp2-scan-output.txt`). The scanner does not import the chunker.
 - Chunking the whole book `pg43-cleaned-full.txt`: 339 chunks in 10 sections, 13 front-matter paragraphs (title block and contents list) skipped and logged, scan: 0 problems.
-- Can-fail checks (integrator, throwaway copy in /tmp, nothing committed): letting a heading end with a period made 3 tests fail; not restarting the ordinal per section made 17 tests fail.
+- Can-fail checks (integrator, throwaway copy of the committed tree in /tmp; commands and output in \`evidence/wp2-can-fail-record.txt\`): letting a heading end with a period made 4 tests fail; not restarting the ordinal per section made 17 fail; not removing a leading BOM made 2 fail; the unmutated copy passes all 95. The whole-book run and its scan are in \`evidence/wp2-fullbook-output.txt\`.
 - The five chunks printed with `--show 5` (`evidence/wp2-five-chunks.txt`) are the even sample at indices i*151//5: `pg43-chapters-1-5:01:001` (224 words), `02:003` (49), `02:033` (6), `03:013` (16), `05:008` (14). Size statistics are in `evidence/wp2-chunk-stats.txt`.
 - Harness from WP-1 still passes: 102 PASS, 0 FAIL. The plan files still match their manifest hashes.
 
 ## Counts
-151 chunks from the excerpt; 339 from the whole book. 0 chunks missing source, section or line range in either run. 87 unit tests.
+151 chunks from the excerpt; 339 from the whole book. 0 chunks missing source, section or line range in either run. 95 unit tests.
 
 ## Class B decisions (one line each, with default)
 - Internal script structure: one module, plain functions, JSON lines; default taken.
@@ -58,3 +58,6 @@ Nothing here is independently verified. The checks are self-checks of structure 
 
 ## dsh session log
 See `dsh-session-log.md` (section "WP-2"): every worker session with model and effort from the request header, steps, runtime, tokens, INFERRED USD. The review sessions of the final head are in the PR body and the final report.
+
+## Review pass 1 and the round-2 fixes (OBSERVED)
+Review pass 1 (session da978bdc, deepseek-flash / high, isolated /tmp copy of head 52a1a8d) returned CLEAN with 3 MINOR and 4 NIT, all fixed in round 2: empty sections made the scanner reject valid chunker output (contract clarification 8: the scanner no longer requires section numbers to start at 1 or be gapless), a leading BOM silently lost the first heading (clarification 9: removed), a heading with trailing whitespace after its period was accepted (clarification 10), two tests that could pass on an empty result and the no-op-overwrite test (guards and a sentinel added), the README exit-code list (failed --out write added), and the unrecorded can-fail counts (now an evidence file). Tests went from 87 to 95. Later review passes are listed in the PR body and the final report.

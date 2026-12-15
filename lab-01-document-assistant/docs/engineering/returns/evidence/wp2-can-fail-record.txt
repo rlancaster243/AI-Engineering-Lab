@@ -1,0 +1,15 @@
+# WP-2 can-fail (mutation) record. Integrator, 2026-12-15 10:15 CST, throwaway copy of the committed tree at 32584d6 in /tmp/mut5 (nothing here changes committed code). Each mutation is a sed on chunker/chunker.py; the full unit suite is run after it.
+## baseline (no mutation)
+Ran 95 tests in 0.620s  OK 
+## M1: line 78 'line.rstrip().endswith(".")' -> 'False' (a heading may end with a period)
+    if False:
+Ran 95 tests in 0.614s  FAILED (failures=4) 
+## M2: line 220 'ordinal = 0' -> 'pass' (ordinal not restarted per section)
+            pass
+Ran 95 tests in 0.632s  FAILED (failures=17) 
+## M3: line 45 BOM test changed so a leading BOM is no longer removed
+    if normalized.startswith("\ufefe"):
+Ran 95 tests in 0.631s  FAILED (failures=2) 
+## after restoring the file
+chunker.py identical to the committed file
+Ran 95 tests in 0.642s  OK 

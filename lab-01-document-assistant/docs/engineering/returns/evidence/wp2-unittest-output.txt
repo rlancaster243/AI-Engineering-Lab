@@ -34,6 +34,13 @@ test_sections_1_to_5_match_excerpt_chunks (test_chunker.FullBookTests.test_secti
 test_accepts_the_example_headings (test_chunker.IsHeadingTests.test_accepts_the_example_headings) ... ok
 test_rejects_lowercase_leading_space_trailing_period_and_digits (test_chunker.IsHeadingTests.test_rejects_lowercase_leading_space_trailing_period_and_digits) ... ok
 test_rejects_too_few_letters_and_disallowed_punctuation (test_chunker.IsHeadingTests.test_rejects_too_few_letters_and_disallowed_punctuation) ... ok
+test_chunk_text_keeps_bom_inside_paragraph_text (test_chunker.Round2ClarificationTests.test_chunk_text_keeps_bom_inside_paragraph_text) ... ok
+test_chunk_text_recognises_first_heading_after_leading_bom (test_chunker.Round2ClarificationTests.test_chunk_text_recognises_first_heading_after_leading_bom) ... ok
+test_heading_with_trailing_spaces_is_recognised_and_title_is_stripped (test_chunker.Round2ClarificationTests.test_heading_with_trailing_spaces_is_recognised_and_title_is_stripped) ... ok
+test_is_heading_rejects_trailing_space_after_trailing_period (test_chunker.Round2ClarificationTests.test_is_heading_rejects_trailing_space_after_trailing_period) ... ok
+test_split_lines_keeps_bom_in_the_middle_of_a_line (test_chunker.Round2ClarificationTests.test_split_lines_keeps_bom_in_the_middle_of_a_line) ... ok
+test_split_lines_removes_one_leading_bom (test_chunker.Round2ClarificationTests.test_split_lines_removes_one_leading_bom) ... ok
+test_two_consecutive_headings_make_first_section_empty (test_chunker.Round2ClarificationTests.test_two_consecutive_headings_make_first_section_empty) ... ok
 test_crlf_lone_cr_and_trailing_newline_are_normalized (test_chunker.SplitLinesTests.test_crlf_lone_cr_and_trailing_newline_are_normalized) ... ok
 test_no_trailing_newline_keeps_all_lines (test_chunker.SplitLinesTests.test_no_trailing_newline_keeps_all_lines) ... ok
 test_only_one_trailing_empty_element_is_dropped (test_chunker.SplitLinesTests.test_only_one_trailing_empty_element_is_dropped) ... ok
@@ -51,11 +58,12 @@ test_rejects_whitespace_only_source_source_id_title_and_text (test_chunker.Valid
 test_rejects_wrong_types (test_chunker.ValidateChunkTests.test_rejects_wrong_types) ... ok
 test_rejects_wrong_word_count (test_chunker.ValidateChunkTests.test_rejects_wrong_word_count) ... ok
 test_duplicate_id_and_repeated_ordinal_reported_on_second_record (test_provenance_scan.CrossRecordDefectTests.test_duplicate_id_and_repeated_ordinal_reported_on_second_record) ... ok
+test_first_section_number_may_be_greater_than_one (test_provenance_scan.CrossRecordDefectTests.test_first_section_number_may_be_greater_than_one) ... ok
 test_ordinal_gap (test_provenance_scan.CrossRecordDefectTests.test_ordinal_gap) ... ok
 test_ordinal_must_start_at_one (test_provenance_scan.CrossRecordDefectTests.test_ordinal_must_start_at_one) ... ok
-test_section_number_gap (test_provenance_scan.CrossRecordDefectTests.test_section_number_gap) ... ok
+test_section_number_gap_is_allowed (test_provenance_scan.CrossRecordDefectTests.test_section_number_gap_is_allowed) ... ok
+test_section_numbers_going_back_from_three_to_two (test_provenance_scan.CrossRecordDefectTests.test_section_numbers_going_back_from_three_to_two) ... ok
 test_section_numbers_going_backwards (test_provenance_scan.CrossRecordDefectTests.test_section_numbers_going_backwards) ... ok
-test_section_numbers_must_start_at_one (test_provenance_scan.CrossRecordDefectTests.test_section_numbers_must_start_at_one) ... ok
 test_blank_lines_are_problems_at_their_line_numbers (test_provenance_scan.LineDefectTests.test_blank_lines_are_problems_at_their_line_numbers) ... ok
 test_blank_lines_only_input_reports_zero_records_too (test_provenance_scan.LineDefectTests.test_blank_lines_only_input_reports_zero_records_too) ... ok
 test_empty_input_reports_problem_at_line_zero (test_provenance_scan.LineDefectTests.test_empty_input_reports_problem_at_line_zero) ... ok
@@ -87,6 +95,6 @@ test_sequences_are_tracked_per_source_id (test_provenance_scan.ScanLinesValidTes
 test_valid_two_section_file_has_zero_problems (test_provenance_scan.ScanLinesValidTests.test_valid_two_section_file_has_zero_problems) ... ok
 
 ----------------------------------------------------------------------
-Ran 87 tests in 0.610s
+Ran 95 tests in 0.622s
 
 OK

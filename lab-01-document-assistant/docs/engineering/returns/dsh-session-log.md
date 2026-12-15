@@ -92,7 +92,7 @@ Rework review verdicts
 The reviews of the final head are listed in the PR body and the final report, not here (this file is committed before they run); review-8 and review-9 above are reviews of earlier heads.
 
 ## WP-2 (the chunker), branch deepseek/lab01-wp2
-Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. Worker sessions ran in their own worktrees; their tool arguments name /workspace only as their own worktree. Reviews run from isolated /tmp directories and are listed in the PR body and the final report, not here, because this file is committed before the last review.
+Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. Worker sessions ran in their own worktrees; their tool arguments name /workspace only as their own worktree. Review pass 1 is the row tmp:lab01-wp2-review-1 (isolated /tmp copy). Later review passes are listed in the PR body and the final report, not here, because this file is committed before they run. Review pass 1 verdict: CLEAN, 3 MINOR and 4 NIT, all fixed in fix round 2.
 
 | session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -101,7 +101,11 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | ai-eng-lab-wp2-w03 (scanner) | 99b7b8ed | deepseek-flash / high | 10 | 106 | 11,587 | 289,408 | 31,935 | $0.0435 | 14 | 0 | 0 |
 | ai-eng-lab-wp2-w02 (fix round 1) | fa57d7d2 | deepseek-flash / high | 9 | 65 | 29,638 | 312,704 | 18,069 | $0.0325 | 16 | 2 | 0 |
 | ai-eng-lab-wp2-w03 (fix round 1) | 78b0f2ba | deepseek-flash / high | 4 | 9 | 14,914 | 53,504 | 2,149 | $0.0074 | 11 | 2 | 0 |
-| WP-2 DELTA so far (5 sessions) | | | 49 | | 130,242 | 1,543,040 | 153,856 | $0.2330 | | | |
+| tmp:lab01-wp2-review-1 | da978bdc | deepseek-flash / high | 31 | 368 | 125,363 | 3,704,704 | 92,536 | $0.1709 | 75 | 0 | 0 |
+| ai-eng-lab-wp2-w01 (fix round 2) | 65ee176e | deepseek-flash / high | 5 | 21 | 10,327 | 69,504 | 5,690 | $0.0103 | 9 | 9 | 0 |
+| ai-eng-lab-wp2-w02 (fix round 2) | 6a3b0112 | deepseek-flash / high | 6 | 47 | 28,183 | 168,448 | 13,916 | $0.0262 | 16 | 16 | 0 |
+| ai-eng-lab-wp2-w03 (fix round 2) | db0cf2f5 | deepseek-flash / high | 6 | 17 | 15,992 | 105,856 | 4,576 | $0.0109 | 15 | 3 | 0 |
+| WP-2 DELTA so far (9 sessions, through review pass 1 and fix round 2) | | | 97 | | 310,107 | 5,591,552 | 270,574 | $0.4513 | | | |
 
-Cumulative with the tables above: 38 sessions, INFERRED USD $2.8534. USD is UNKNOWN (no billing record was read).
+Cumulative with the tables above: 42 sessions, INFERRED USD $3.0717. USD is UNKNOWN (no billing record was read).
 
