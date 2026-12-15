@@ -221,6 +221,14 @@ def check_absence(ch, q, qid, full_text):
 
 
 def check_raw(ch, raw_bytes_data, raw_text, corpus_meta, excerpt_meta, corpus, full_text):
+    if not isinstance(corpus_meta, dict):
+        ch.check(False, "raw checks skipped: corpus metadata is not a JSON object",
+                 f"got {type(corpus_meta).__name__}")
+        return
+    if not isinstance(excerpt_meta, dict):
+        ch.check(False, "raw checks skipped: corpus.excerpt metadata is not a JSON object",
+                 f"got {type(excerpt_meta).__name__}")
+        return
     raw_sha = hashlib.sha256(raw_bytes_data).hexdigest()
     exp_raw_sha = corpus_meta.get("raw_sha256")
     ch.check(raw_sha == exp_raw_sha, "raw file sha256 equals corpus.raw_sha256",
@@ -292,6 +300,18 @@ def run_checks(ch, test_set, excerpt_bytes, excerpt_text, full_bytes, full_text,
     exp_words = excerpt_meta.get("words")
     ch.check(is_int(exp_words) and words == exp_words,
              "corpus word count equals corpus.excerpt.words", f"got {words}, expected {exp_words}")
+    exp_raw_bytes = corpus_meta.get("raw_bytes")
+    ch.check(is_int(exp_raw_bytes) and exp_raw_bytes > 0,
+             "corpus.raw_bytes is a positive integer",
+             f"got {type(exp_raw_bytes).__name__}: {exp_raw_bytes!r}")
+    exp_cleaned_lines = corpus_meta.get("cleaned_text_lines")
+    ch.check(is_int(exp_cleaned_lines),
+             "corpus.cleaned_text_lines is an integer",
+             f"got {type(exp_cleaned_lines).__name__}: {exp_cleaned_lines!r}")
+    exp_cleaned_words = corpus_meta.get("cleaned_text_words")
+    ch.check(is_int(exp_cleaned_words),
+             "corpus.cleaned_text_words is an integer",
+             f"got {type(exp_cleaned_words).__name__}: {exp_cleaned_words!r}")
 
     full_ok = isinstance(full_bytes, (bytes, bytearray)) and isinstance(full_text, str)
     ch.check(full_ok, "full cleaned book file exists and is readable UTF-8",
@@ -337,6 +357,25 @@ def run_checks(ch, test_set, excerpt_bytes, excerpt_text, full_bytes, full_text,
                      f"{excerpt_meta.get('cleaned_text_line_start')}-"
                      f"{excerpt_meta.get('cleaned_text_line_end')} plus final newline"):
             ch.check(False, name, "full cleaned book unavailable")
+
+    actual_full_lines = len(full_text.split("\n")) if full_ok else None
+    actual_full_words = len(full_text.split()) if full_ok else None
+    exp_full_lines = full_meta.get("lines")
+    ch.check(is_int(exp_cleaned_lines) and is_int(exp_full_lines)
+             and exp_cleaned_lines == exp_full_lines
+             and actual_full_lines is not None
+             and exp_cleaned_lines == actual_full_lines,
+             "corpus.cleaned_text_lines equals corpus.full_text.lines and full book line count",
+             f"got {exp_cleaned_lines!r}, corpus.full_text.lines={exp_full_lines!r}, "
+             f"full book lines={actual_full_lines!r}")
+    exp_full_words = full_meta.get("words")
+    ch.check(is_int(exp_cleaned_words) and is_int(exp_full_words)
+             and exp_cleaned_words == exp_full_words
+             and actual_full_words is not None
+             and exp_cleaned_words == actual_full_words,
+             "corpus.cleaned_text_words equals corpus.full_text.words and full book word count",
+             f"got {exp_cleaned_words!r}, corpus.full_text.words={exp_full_words!r}, "
+             f"full book words={actual_full_words!r}")
 
     raw_questions = test_set.get("questions")
     if isinstance(raw_questions, list):
@@ -441,20 +480,25 @@ def main(argv):
         full_error = f"{type(exc).__name__}: {exc}"
     run_checks(ch, test_set, corpus_bytes, corpus, full_bytes, full_text, full_error=full_error)
     if raw_arg:
-        try:
-            raw_bytes_data = Path(raw_arg).read_bytes()
-            raw_text = raw_bytes_data.decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            ch.check(False, f"raw file {raw_arg!r} is readable UTF-8",
-                     f"{type(exc).__name__}: {exc}")
+        if not isinstance(test_set, dict):
+            ch.check(False, "raw checks skipped: test-set.json root is not a JSON object",
+                     f"got {type(test_set).__name__}")
+        elif not isinstance(test_set.get("corpus"), dict):
+            ch.check(False, "raw checks skipped: corpus metadata is not a JSON object",
+                     f"got {type(test_set.get('corpus')).__name__}")
         else:
-            corpus_meta = test_set.get("corpus")
-            if not isinstance(corpus_meta, dict):
-                corpus_meta = {}
-            excerpt_meta = corpus_meta.get("excerpt")
-            if not isinstance(excerpt_meta, dict):
-                excerpt_meta = {}
-            check_raw(ch, raw_bytes_data, raw_text, corpus_meta, excerpt_meta, corpus, full_text)
+            try:
+                raw_bytes_data = Path(raw_arg).read_bytes()
+                raw_text = raw_bytes_data.decode("utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                ch.check(False, f"raw file {raw_arg!r} is readable UTF-8",
+                         f"{type(exc).__name__}: {exc}")
+            else:
+                corpus_meta = test_set["corpus"]
+                excerpt_meta = corpus_meta.get("excerpt")
+                if not isinstance(excerpt_meta, dict):
+                    excerpt_meta = {}
+                check_raw(ch, raw_bytes_data, raw_text, corpus_meta, excerpt_meta, corpus, full_text)
     ch.summary()
     return 1 if ch.fails else 0
 
