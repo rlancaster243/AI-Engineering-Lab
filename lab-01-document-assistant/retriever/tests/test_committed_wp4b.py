@@ -43,6 +43,11 @@ PR4_RESULTS_PATH = (
 )
 HELDOUT_SET_PATH = _LAB_DIR / "tests" / "test-set-heldout.json"
 PREREG_PATH = _LAB_DIR / "docs" / "engineering" / "wp4b-preregistration.md"
+RULE_BULLET_PREFIXES = (
+    "- Window size:",
+    "- How the ranks merge:",
+    "- Final ranking:",
+)
 
 
 def _sha256_bytes(data):
@@ -100,6 +105,31 @@ def _walk_strings(obj):
             yield from _walk_strings(value)
     elif isinstance(obj, str):
         yield obj
+
+
+def _rule_text_variants(prereg_path=PREREG_PATH):
+    """Return the three WM-1 bullets of the prereg as (raw, marker-stripped)."""
+    lines = Path(prereg_path).read_text(encoding="utf-8").splitlines()
+    bullets = []
+    for prefix in RULE_BULLET_PREFIXES:
+        matches = [
+            line
+            for line in lines
+            if line.startswith(prefix) or line.lstrip().startswith(prefix)
+        ]
+        if len(matches) != 1:
+            raise AssertionError(
+                f"expected exactly one WM-1 bullet starting {prefix!r} in "
+                f"{prereg_path}, found {matches!r}"
+            )
+        bullets.append(matches[0].rstrip("\r"))
+    raw = "\n".join(bullets)
+    stripped_lines = []
+    for line in bullets:
+        marker = line.find("- ")
+        stripped_lines.append(line[marker + 2 :] if marker != -1 else line)
+    stripped = "\n".join(stripped_lines)
+    return raw, stripped
 
 
 def _find_rule_text(meta):
@@ -301,51 +331,47 @@ class CommittedHeldoutTests(unittest.TestCase):
 
 
 class CommittedRuleTextTests(unittest.TestCase):
-    def test_committed_rule_text_equals_prereg_paragraph(self):
-        _require_artifacts(self, ["results"])
+    def test_committed_rule_text_equals_three_prereg_bullets(self):
+        _require_artifacts(self, ["results", "report"])
         results = _read_json(
             self, ARTIFACTS["results"][1], "committed WP-4b results file"
         )
         meta = results.get("meta")
         self.assertIsInstance(meta, dict)
-        rule_text = _find_rule_text(meta)
-        self.assertIsNotNone(
+        rule_text = meta.get("rule_text")
+        self.assertIsInstance(
             rule_text,
-            msg="committed results meta has no rule text copied from the "
+            str,
+            msg="committed results meta has no rule_text copied from the "
             "pre-registration",
         )
-        prereg = PREREG_PATH.read_text(encoding="utf-8")
-        # Compare with bullet markers removed so a paragraph copied as one
-        # paragraph or as the whole WM-1 bullet block both match the prereg
-        # text exactly (no paraphrasing).
-        prereg_clean = re.sub(r"(?m)^\s*-\s*", "", prereg)
-        normalized_prereg = " ".join(prereg_clean.split())
-        rule_clean = re.sub(r"(?m)^\s*-\s*", "", rule_text)
-        normalized_rule = " ".join(rule_clean.split())
+        raw_bullets, stripped_bullets = _rule_text_variants(PREREG_PATH)
         self.assertIn(
-            normalized_rule,
-            normalized_prereg,
-            msg="the committed rule text is not copied verbatim from a "
-            "paragraph of docs/engineering/wp4b-preregistration.md",
+            rule_text,
+            (raw_bullets, stripped_bullets),
+            msg="the committed rule text must equal the three WM-1 bullets "
+            "(Window size, How the ranks merge, Final ranking) read verbatim "
+            "from docs/engineering/wp4b-preregistration.md and joined with a "
+            "newline",
         )
-        low = normalized_rule.lower()
+        self.assertEqual(
+            len(rule_text.splitlines()),
+            3,
+            msg="the committed rule text must be the three WM-1 bullets",
+        )
+        prereg_sha = _sha256_bytes(PREREG_PATH.read_bytes())
         self.assertIn(
-            "window",
-            low,
-            msg="the committed rule text does not describe the WM-1 window",
+            prereg_sha,
+            list(_walk_strings(meta)),
+            msg="committed results meta must record the sha256 of the "
+            "pre-registration file",
         )
-        self.assertTrue(
-            any(
-                token in low
-                for token in (
-                    "ordinal",
-                    "math.fsum",
-                    "merged",
-                    "9 significant digits",
-                    "uniform weights",
-                )
-            ),
-            msg="the committed rule text does not contain the WM-1 rule",
+        report = ARTIFACTS["report"][1].read_text(encoding="utf-8")
+        self.assertIn(
+            rule_text,
+            report,
+            msg="the committed report must contain the rule text copied from "
+            "the pre-registration",
         )
 
 
