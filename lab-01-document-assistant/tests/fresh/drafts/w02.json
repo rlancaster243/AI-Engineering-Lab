@@ -1,0 +1,42 @@
+[
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 2,
+    "question": "As he put Dr. Jekyll's will back in his safe, what did Mr. Utterson say he had come to think of the document?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson says that he had thought the will was “madness” but now begins “to fear it is disgrace.”",
+    "uniqueness_check": "Searched paras.py search madness; disgrace; and the exact phrases I thought it was madness and begin to fear it is disgrace. “madness” appears only in CH2 P2; “disgrace” appears in CH2 P2 and CH2 P50, but CH2 P50 uses it in a private reflection on concealed sin, not as Utterson's verdict on the will. CH2 P1 describes the will and Utterson's studying it, but gives no spoken judgment on it. Only CH2 P2 contains his remark, so only it answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 3,
+    "question": "After examining Dr. Jekyll's will one evening, where did Mr. Utterson set out to consult an old friend about Mr. Hyde?",
+    "kind": "setting",
+    "reference_answer_note": "He set out for Cavendish Square, where his friend Dr. Lanyon had his house; he thought, “If anyone knows, it will be Lanyon.”",
+    "uniqueness_check": "Searched paras.py search Cavendish; set forth; and the exact phrase direction of Cavendish Square. “Cavendish” and “set forth” occur only in CH2 P3. CH2 P4 describes Utterson's reception at Dr. Lanyon's dining-room but does not say where he set out or name Cavendish Square. Thus CH2 P3 alone answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 10,
+    "question": "When Dr. Lanyon flushed with anger while speaking of Dr. Jekyll's scientific ideas, how did Mr. Utterson interpret the disagreement between the two men?",
+    "kind": "character",
+    "reference_answer_note": "Utterson took it as a relief and concluded that they had “only differed on some point of science,” adding, “It is nothing worse than that!”",
+    "uniqueness_check": "Searched paras.py search point science; differed; nothing worse; and the exact phrase only differed on some point of science. “point science” and the exact phrase occur only in CH2 P10; “differed” also occurs in CH4 P18, which is about witnesses describing Hyde and is unrelated. CH2 P9 gives Dr. Lanyon's own complaint (Jekyll “began to go wrong, wrong in mind”), not Utterson's interpretation of it. Only CH2 P10 gives Utterson's conclusion."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 13,
+    "question": "During the sleepless night after hearing Mr. Enfield's story of Hyde, what did Mr. Utterson believe that seeing Mr. Hyde's face would explain?",
+    "kind": "character",
+    "reference_answer_note": "He believed that once he set eyes on Hyde “the mystery would lighten and perhaps roll altogether away,” and that he might see a reason for Dr. Jekyll's “strange preference or bondage” and for the “startling clauses of the will.”",
+    "uniqueness_check": "Searched paras.py search behold features; set eyes; mystery lighten; startling clauses; and the exact phrases the mystery would lighten and behold the features of the real Mr. Hyde. “behold features,” “mystery lighten” and “startling clauses” occur only in CH2 P13; “set eyes” also occurs in CH5 P5, where Jekyll swears he will never set eyes on Hyde again, which is unrelated. CH2 P14 and CH2 P15 describe Utterson's later watch for Hyde but not what seeing his face would explain; CH2 P25 comes after he has seen Hyde and says only “It may be useful.” Only CH2 P13 states his belief about what the sight would reveal."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 25,
+    "question": "What happened after Mr. Utterson asked Mr. Hyde to let him see his face?",
+    "kind": "event",
+    "reference_answer_note": "Hyde hesitated, then turned round “with an air of defiance,” and the two stared at each other; Utterson said, “Now I shall know you again,” adding, “It may be useful.”",
+    "uniqueness_check": "Searched paras.py search fronted about; air defiance; may be useful; and the exact phrases fronted about with an air of defiance and It may be useful. Each occurs only in CH2 P25. CH2 P24 contains only Utterson's request to see Hyde's face, CH2 P26 contains only Hyde's offer of his address afterward, and CH2 P37 is Utterson's later reflection on Hyde's appearance. Only CH2 P25 narrates Hyde's reaction and Utterson's remark."
+  }
+]

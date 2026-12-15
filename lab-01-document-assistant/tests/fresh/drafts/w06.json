@@ -1,0 +1,42 @@
+[
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 20,
+    "question": "After leaving Dr. Jekyll, what does Poole tell Utterson when asked about the messenger who supposedly delivered a letter to the house that day?",
+    "kind": "dialogue",
+    "reference_answer_note": "Poole is certain that nothing had come except by post, and that only circulars arrived that way; he knows of no messenger for the letter.",
+    "uniqueness_check": "searched Poole messenger (only CH5 P20), circulars (only CH5 P20), and handed in (CH5 P13 and P20). P13 says the note was handed in but mentions neither Poole nor a messenger; only P20 gives Poole's reply that nothing came except by post and only circulars."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 21,
+    "question": "As Utterson walks away from Dr. Jekyll's house, what announcement are the newsboys shouting along the footways?",
+    "kind": "event",
+    "reference_answer_note": "They are crying 'Special edition. Shocking murder of an M.P.'",
+    "uniqueness_check": "searched newsboys (only CH5 P21), 'Special edition' (only CH5 P21), and 'murder of an M.P.' (only CH5 P21). No other paragraph reports the newsboys' cry."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 25,
+    "question": "When Utterson hands Mr. Guest a document in the murderer's handwriting, how does he describe it?",
+    "kind": "event",
+    "reference_answer_note": "He calls it 'a murderer's autograph.'",
+    "uniqueness_check": "searched murderer autograph (only CH5 P25), autograph (CH5 P25 and P31), and document (CH2 P1, CH5 P22 and P25). P22 only mentions Guest's expertise and a possible 'strange document', and P31 calls the compared writing 'a very interesting autograph'; neither has Utterson describing the document as a murderer's autograph, so only P25 answers."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 26,
+    "question": "After Mr. Guest has studied the murderer's letter, what does he conclude about whether its writer is mad?",
+    "kind": "dialogue",
+    "reference_answer_note": "Guest says the writer is not mad, though the hand is 'an odd hand.'",
+    "uniqueness_check": "searched 'odd hand' (only CH5 P26) and 'not mad' (only CH5 P26). CH5 P24 has Guest say 'The man, of course, was mad,' but that comes before the letter is shown and is not his verdict after studying the handwriting; only P26 gives the conclusion after examination."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 33,
+    "question": "What does Mr. Guest report to Utterson about the resemblance between the two hands he compared?",
+    "kind": "dialogue",
+    "reference_answer_note": "Guest reports 'a rather singular resemblance': the two hands are identical in many points and differ only in their slope.",
+    "uniqueness_check": "searched resemblance (only CH5 P33), sloped (only CH5 P33), and compare (CH2 P50, CH5 P31 and P32). P31 says only that the autograph is interesting and P32 has Utterson asking why Guest compared the papers; neither states the finding, so only P33 answers."
+  }
+]

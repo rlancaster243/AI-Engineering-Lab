@@ -1,0 +1,237 @@
+{
+  "canary": {
+    "file_sha256": "260ec89161244e204c15976c42346f20add8edd96c8f404e736bd5f503bae418",
+    "path": "/tmp/lab01-wp4c-ho/CANARY.txt",
+    "token": "CANARY-48af61d136914e6e40278f95"
+  },
+  "format": "lab01-wp4c-inputs-v1",
+  "role": "auditor",
+  "root": "/tmp/lab01-wp4c-ho",
+  "root_entries_at_seal": [
+    "CANARY.txt",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06",
+    "w01",
+    "w02",
+    "w03",
+    "w04",
+    "w05",
+    "w06"
+  ],
+  "sessions": [
+    {
+      "assignment": {
+        "audits": "w01"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a01",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 2303,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a01-questions.json",
+          "sha256": "ebfc7acfaa24437608a3e9cd60a0be3e4c352d861297a79257f0e3f814ee89ad"
+        }
+      ],
+      "label": "a01",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    },
+    {
+      "assignment": {
+        "audits": "w02"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a02",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 2162,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a02-questions.json",
+          "sha256": "5ed38b7002ab5962f55e592fd33a8447443767a2ea38136d6d890bf63b356e05"
+        }
+      ],
+      "label": "a02",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    },
+    {
+      "assignment": {
+        "audits": "w03"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a03",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 1665,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a03-questions.json",
+          "sha256": "0452ce222028233e24807aac9c98fada489fc9b0d1d8af8e710fca506fe508fd"
+        }
+      ],
+      "label": "a03",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    },
+    {
+      "assignment": {
+        "audits": "w04"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a04",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 2557,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a04-questions.json",
+          "sha256": "3a95dcae26569edb0b4b841a5f7566f5286b60577160cd32fe3d1c43ce539dbf"
+        }
+      ],
+      "label": "a04",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    },
+    {
+      "assignment": {
+        "audits": "w05"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a05",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 1861,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a05-questions.json",
+          "sha256": "b3f8996bea1f468a8933bbc527d09efd9a9f1b86fd89c69459ac5bd1c790d217"
+        }
+      ],
+      "label": "a05",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    },
+    {
+      "assignment": {
+        "audits": "w06"
+      },
+      "dir": "/tmp/lab01-wp4c-ho/a06",
+      "files": [
+        {
+          "bytes": 1714,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/AUDIT-RULES.md",
+          "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        },
+        {
+          "bytes": 1740,
+          "path": "questions.json",
+          "repo_source": "tests/fresh/audit-inputs/a06-questions.json",
+          "sha256": "1828bb3ef43691cc4696153ab670bbd40ad2d8fb7a538ea9b1406e69027cc7aa"
+        }
+      ],
+      "label": "a06",
+      "out_dir_files_at_seal": [],
+      "role": "auditor"
+    }
+  ]
+}

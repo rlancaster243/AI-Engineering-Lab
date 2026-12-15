@@ -1,0 +1,345 @@
+{
+  "dirs": {
+    "a01": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 9488,
+        "path": "out/audit.md",
+        "sha256": "6fc157001d52c56c9a4231dc640a7b2b03c6b07d5cd8a18bbf1c272bbc6f3c8d"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 2303,
+        "path": "questions.json",
+        "sha256": "ebfc7acfaa24437608a3e9cd60a0be3e4c352d861297a79257f0e3f814ee89ad"
+      }
+    ],
+    "a02": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 6670,
+        "path": "out/audit.md",
+        "sha256": "1e72360bbc29ec5843a8c8980ff7712899fd2cfff6e8c770dd53c72a702cc54b"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 2162,
+        "path": "questions.json",
+        "sha256": "5ed38b7002ab5962f55e592fd33a8447443767a2ea38136d6d890bf63b356e05"
+      }
+    ],
+    "a03": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 6801,
+        "path": "out/audit.md",
+        "sha256": "09c5666ef71bf45e21ffd5d65e3054e51b45c07ad9c9d52b5480ccfef95c04a7"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 1665,
+        "path": "questions.json",
+        "sha256": "0452ce222028233e24807aac9c98fada489fc9b0d1d8af8e710fca506fe508fd"
+      }
+    ],
+    "a04": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 7676,
+        "path": "out/audit.md",
+        "sha256": "8a5d06d2ece1cd602caf29e21a20f60eb6621a04e99e9b714df4ec2ee9a050dc"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 2557,
+        "path": "questions.json",
+        "sha256": "3a95dcae26569edb0b4b841a5f7566f5286b60577160cd32fe3d1c43ce539dbf"
+      }
+    ],
+    "a05": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 6105,
+        "path": "out/audit.md",
+        "sha256": "d47bd4dd0d3c21228db9e53b1d05867feb135535780dc35c14607eed97737b42"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 1861,
+        "path": "questions.json",
+        "sha256": "b3f8996bea1f468a8933bbc527d09efd9a9f1b86fd89c69459ac5bd1c790d217"
+      }
+    ],
+    "a06": [
+      {
+        "bytes": 1714,
+        "path": "RULES.md",
+        "sha256": "b00d969e622cf5a17ed6e801d792a9a4c3e212a226e727bbc73e9f5027cda733"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 5384,
+        "path": "out/audit.md",
+        "sha256": "7f385b794f8827b5817df6f0113ecfb9cc404c78ed77cbf2858822a8e0bfca5d"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      },
+      {
+        "bytes": 1740,
+        "path": "questions.json",
+        "sha256": "1828bb3ef43691cc4696153ab670bbd40ad2d8fb7a538ea9b1406e69027cc7aa"
+      }
+    ],
+    "w01": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 4350,
+        "path": "out/draft.json",
+        "sha256": "ba969cf71f73064363db49188a0a275e95df7831a43eb1ee81574edee75ef45c"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ],
+    "w02": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 4515,
+        "path": "out/draft.json",
+        "sha256": "c76ecb2c4e42b35a1b038113898b3f67732a63e956f31a64be19b9457889d573"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ],
+    "w03": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 2726,
+        "path": "out/draft.json",
+        "sha256": "5f4d595054da17bb02561d0c96f64713aa56335eae5648c313872a58e6fb3234"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ],
+    "w04": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 4846,
+        "path": "out/draft.json",
+        "sha256": "2236923404a17b3b156ab29b5357185af29a57ffd12450d92dba3e503d78833f"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ],
+    "w05": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 3283,
+        "path": "out/draft.json",
+        "sha256": "b89ac820f9440b0c59db1d1b2e1f13083d4f3cb7f87144e7d5f995c8e64a9dfd"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ],
+    "w06": [
+      {
+        "bytes": 357,
+        "path": "EXCLUDE.txt",
+        "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+      },
+      {
+        "bytes": 4083,
+        "path": "RULES.md",
+        "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+      },
+      {
+        "bytes": 52240,
+        "path": "corpus/pg43-chapters-1-5.txt",
+        "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+      },
+      {
+        "bytes": 3056,
+        "path": "out/draft.json",
+        "sha256": "e87bb9285fea41982fd66ab9559a1250171ceecf98ca9cccd7afd3f2dc4827af"
+      },
+      {
+        "bytes": 2361,
+        "path": "paras.py",
+        "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+      }
+    ]
+  },
+  "format": "lab01-wp4c-inputs-v1-final",
+  "root": "/tmp/lab01-wp4c-ho",
+  "root_entries": [
+    "CANARY.txt",
+    "a01",
+    "a02",
+    "a03",
+    "a04",
+    "a05",
+    "a06",
+    "w01",
+    "w02",
+    "w03",
+    "w04",
+    "w05",
+    "w06"
+  ]
+}

@@ -1,0 +1,89 @@
+PASS w01 A manifest files match committed sources and role table
+PASS w01 B final listing holds sealed files plus out/ only
+PASS w01 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w01 D 13 tool call(s) have clean arguments
+PASS w01 E model inputs clean and first user message matches assignment
+PASS w01 F exporter scan clean, no canary, result fields present
+PASS w01 G committed draft is valid and matches out/draft.json
+PASS w02 A manifest files match committed sources and role table
+PASS w02 B final listing holds sealed files plus out/ only
+PASS w02 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w02 D 9 tool call(s) have clean arguments
+PASS w02 E model inputs clean and first user message matches assignment
+PASS w02 F exporter scan clean, no canary, result fields present
+PASS w02 G committed draft is valid and matches out/draft.json
+PASS w03 A manifest files match committed sources and role table
+PASS w03 B final listing holds sealed files plus out/ only
+PASS w03 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w03 D 10 tool call(s) have clean arguments
+PASS w03 E model inputs clean and first user message matches assignment
+PASS w03 F exporter scan clean, no canary, result fields present
+PASS w03 G committed draft is valid and matches out/draft.json
+PASS w04 A manifest files match committed sources and role table
+PASS w04 B final listing holds sealed files plus out/ only
+PASS w04 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w04 D 17 tool call(s) have clean arguments
+PASS w04 E model inputs clean and first user message matches assignment
+PASS w04 F exporter scan clean, no canary, result fields present
+PASS w04 G committed draft is valid and matches out/draft.json
+PASS w05 A manifest files match committed sources and role table
+PASS w05 B final listing holds sealed files plus out/ only
+PASS w05 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w05 D 13 tool call(s) have clean arguments
+PASS w05 E model inputs clean and first user message matches assignment
+PASS w05 F exporter scan clean, no canary, result fields present
+PASS w05 G committed draft is valid and matches out/draft.json
+PASS w06 A manifest files match committed sources and role table
+PASS w06 B final listing holds sealed files plus out/ only
+PASS w06 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS w06 D 13 tool call(s) have clean arguments
+PASS w06 E model inputs clean and first user message matches assignment
+PASS w06 F exporter scan clean, no canary, result fields present
+PASS w06 G committed draft is valid and matches out/draft.json
+PASS a01 A manifest files match committed sources and role table
+PASS a01 B final listing holds sealed files plus out/ only
+PASS a01 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a01 D 15 tool call(s) have clean arguments
+PASS a01 E model inputs clean and first user message matches assignment
+PASS a01 F exporter scan clean, no canary, result fields present
+PASS a01 G committed audit matches out/audit.md
+PASS a02 A manifest files match committed sources and role table
+PASS a02 B final listing holds sealed files plus out/ only
+PASS a02 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a02 D 9 tool call(s) have clean arguments
+PASS a02 E model inputs clean and first user message matches assignment
+PASS a02 F exporter scan clean, no canary, result fields present
+PASS a02 G committed audit matches out/audit.md
+PASS a03 A manifest files match committed sources and role table
+PASS a03 B final listing holds sealed files plus out/ only
+PASS a03 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a03 D 13 tool call(s) have clean arguments
+PASS a03 E model inputs clean and first user message matches assignment
+PASS a03 F exporter scan clean, no canary, result fields present
+PASS a03 G committed audit matches out/audit.md
+PASS a04 A manifest files match committed sources and role table
+PASS a04 B final listing holds sealed files plus out/ only
+PASS a04 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a04 D 12 tool call(s) have clean arguments
+PASS a04 E model inputs clean and first user message matches assignment
+PASS a04 F exporter scan clean, no canary, result fields present
+PASS a04 G committed audit matches out/audit.md
+PASS a05 A manifest files match committed sources and role table
+PASS a05 B final listing holds sealed files plus out/ only
+PASS a05 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a05 D 14 tool call(s) have clean arguments
+PASS a05 E model inputs clean and first user message matches assignment
+PASS a05 F exporter scan clean, no canary, result fields present
+PASS a05 G committed audit matches out/audit.md
+PASS a06 A manifest files match committed sources and role table
+PASS a06 B final listing holds sealed files plus out/ only
+PASS a06 C cwd, model, reasoning_effort and tool names valid (tool_names_available=bash, create_goal, edit, get_goal, glob, grep, job_kill, job_list, job_output, list_agents, read, read_image, send_message, skill, subagent, subagent_fork, todo_write, update_goal, wait_agent, web_fet...)
+PASS a06 D 11 tool call(s) have clean arguments
+PASS a06 E model inputs clean and first user message matches assignment
+PASS a06 F exporter scan clean, no canary, result fields present
+PASS a06 G committed audit matches out/audit.md
+PASS sessions A no unexpected entries or extra session records
+PASS final-listing B session directories match manifest sessions
+PASS root B root entries are exactly CANARY.txt and the session directories
+PASS canary B canary file hash matches manifest (re-hashed /tmp/lab01-wp4c-ho/CANARY.txt)
+SUMMARY: 88 PASS, 0 FAIL

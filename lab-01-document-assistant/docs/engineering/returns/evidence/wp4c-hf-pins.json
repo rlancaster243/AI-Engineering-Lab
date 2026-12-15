@@ -1,0 +1,178 @@
+{
+ "models": {
+  "bgem3": {
+   "files": {
+    "config.json": {
+     "git_blob": "e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad",
+     "lfs_sha256": null,
+     "size": 687
+    },
+    "modules.json": {
+     "git_blob": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
+     "lfs_sha256": null,
+     "size": 349
+    },
+    "onnx/Constant_7_attr__value": {
+     "git_blob": "3cdc05e5f550d8bd136f28efcea0ad5e6b4169c8",
+     "lfs_sha256": null,
+     "size": 65552
+    },
+    "onnx/config.json": {
+     "git_blob": "aadef53b97586be7cafa2c06837a0bd53f1f1ded",
+     "lfs_sha256": null,
+     "size": 698
+    },
+    "onnx/model.onnx": {
+     "git_blob": "8e9ce19bdaa98360f1c9c87124833df0418feeeb",
+     "lfs_sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b",
+     "size": 724923
+    },
+    "onnx/model.onnx_data": {
+     "git_blob": "cd06d39e2ebd4c7bfa2a48f610c918712dc1243d",
+     "lfs_sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4",
+     "size": 2266820608
+    },
+    "onnx/sentencepiece.bpe.model": {
+     "git_blob": "7a3f40a75f870bc1f21700cd414dc2acc431583c",
+     "lfs_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+     "size": 5069051
+    },
+    "onnx/special_tokens_map.json": {
+     "git_blob": "b1879d702821e753ffe4245048eee415d54a9385",
+     "lfs_sha256": null,
+     "size": 964
+    },
+    "onnx/tokenizer.json": {
+     "git_blob": "708f9f846c1c443713fbd5d6fea8e6dfdff86590",
+     "lfs_sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
+     "size": 17082821
+    },
+    "onnx/tokenizer_config.json": {
+     "git_blob": "328a00a9a560aadcf2a3064f917517359eb3cc26",
+     "lfs_sha256": null,
+     "size": 1173
+    },
+    "sentence_bert_config.json": {
+     "git_blob": "0140ba1eac83a3c9b857d64baba91969d988624b",
+     "lfs_sha256": null,
+     "size": 54
+    },
+    "tokenizer.json": {
+     "git_blob": "c8fd8778874b9aa8bdafaa3bbd760f236d237dd6",
+     "lfs_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+     "size": 17098108
+    }
+   },
+   "gated": false,
+   "lastModified": "2024-07-03T14:50:10.000Z",
+   "license": "mit",
+   "model_id": "BAAI/bge-m3",
+   "sha": "5617a9f61b028005a4858fdac845db406aefb181"
+  },
+  "jinabase": {
+   "files": {
+    "config.json": {
+     "git_blob": "67db533366e32d0f46d77de0e3a570002a47cb5e",
+     "lfs_sha256": null,
+     "size": 1176
+    },
+    "model.onnx": {
+     "git_blob": "50cca95ff09022332afc251929a06919c129a9ec",
+     "lfs_sha256": "a6bccce798906f269ee6990d35b8a516390a9593cde824de2e6b9d087b07fa4d",
+     "size": 547390322
+    },
+    "modules.json": {
+     "git_blob": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
+     "lfs_sha256": null,
+     "size": 349
+    },
+    "sentence_bert_config.json": {
+     "git_blob": "1698ffd71428cea597b9881b038bb159c8a146e5",
+     "lfs_sha256": null,
+     "size": 99
+    },
+    "tokenizer.json": {
+     "git_blob": "65f2b2bc19a33ac8019179fbd08807ae45de7768",
+     "lfs_sha256": null,
+     "size": 711577
+    }
+   },
+   "gated": false,
+   "lastModified": "2025-01-06T16:24:38.000Z",
+   "license": "apache-2.0",
+   "model_id": "jinaai/jina-embeddings-v2-base-en",
+   "sha": "322d4d7e2f35e84137961a65af894fda0385eb7a"
+  },
+  "nomic": {
+   "files": {
+    "config.json": {
+     "git_blob": "785a8d58b3e2c47f9709d7ac87759a6ac96a106f",
+     "lfs_sha256": null,
+     "size": 2538
+    },
+    "modules.json": {
+     "git_blob": "45a8beea3dc567c0172999f5eca5c9e181a4ae15",
+     "lfs_sha256": null,
+     "size": 255
+    },
+    "onnx/model.onnx": {
+     "git_blob": "916b2917782049a5e223d6cf561c142e1e4b03fc",
+     "lfs_sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965",
+     "size": 547310275
+    },
+    "onnx/model_bnb4.onnx": {
+     "git_blob": "d5315ae2693d2c2de6638a6aeb91226a7037febe",
+     "lfs_sha256": "eb81cef4642ae7a81cd135c08d9622d85cff3fa25d5adabb3561fba908a48b75",
+     "size": 158035801
+    },
+    "onnx/model_fp16.onnx": {
+     "git_blob": "ca77047fdbd581e8bb493f27bc99f11ed16d2bdf",
+     "lfs_sha256": "cf5b5a86edb00f895561803cfc04729090a958340b8ca2ad76c143f565f6bb04",
+     "size": 273859028
+    },
+    "onnx/model_int8.onnx": {
+     "git_blob": "b104aefcb3c67789e8aff60d49b947164a86ae0b",
+     "lfs_sha256": "b4342336debaea79de872370664b0aaeb67dea4605513d00ee236ea871a81f27",
+     "size": 137296292
+    },
+    "onnx/model_q4.onnx": {
+     "git_blob": "87a9b63ab9e2a9f4ddf884aa2426e50d9fdd06ae",
+     "lfs_sha256": "314976b7b9fba83283f9c8a29ee680a159fa485f52104e3fa39d3d5858337003",
+     "size": 165113221
+    },
+    "onnx/model_q4f16.onnx": {
+     "git_blob": "d8dc8bad8e987470c5cb1c80312f9c290e38dccd",
+     "lfs_sha256": "3dbab6709d866709a8f9df237fe9a008bd9ccfc30e32e4b8f7f5e085cdb68bf1",
+     "size": 111076526
+    },
+    "onnx/model_quantized.onnx": {
+     "git_blob": "b104aefcb3c67789e8aff60d49b947164a86ae0b",
+     "lfs_sha256": "b4342336debaea79de872370664b0aaeb67dea4605513d00ee236ea871a81f27",
+     "size": 137296292
+    },
+    "onnx/model_uint8.onnx": {
+     "git_blob": "7d702a6d34f10c5b32e743dab7455f5bcf8b0c4f",
+     "lfs_sha256": "f7ee635388c995ea16eeeb50bc82269533b740be291ab13dc86df8977b5c31df",
+     "size": 137296322
+    },
+    "sentence_bert_config.json": {
+     "git_blob": "306f5e30b3047fbad6af657cae7db9b911d72216",
+     "lfs_sha256": null,
+     "size": 58
+    },
+    "tokenizer.json": {
+     "git_blob": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+     "lfs_sha256": null,
+     "sha256_computed_by_download": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+     "size": 711396
+    }
+   },
+   "gated": false,
+   "lastModified": "2026-04-07T14:17:02.000Z",
+   "license": "apache-2.0",
+   "model_id": "nomic-ai/nomic-embed-text-v1.5",
+   "sha": "e9b6763023c676ca8431644204f50c2b100d9aab"
+  }
+ },
+ "note": "HF revision metadata fetched 2026-12-15 about 4:45 PM CT with the public API (no token): GET /api/models/ID, /api/models/ID/tree/REV[/onnx], and raw config files at the pinned revision. lfs_sha256 is the sha256 HF records for the file; files without LFS have only a git blob id, so the nomic tokenizer.json sha256 was computed by downloading that one 711 KB file (the only download). No weights were downloaded. Only nomic and bgem3 are candidates; jinabase was looked at and not used."
+}

@@ -18,6 +18,14 @@ jobs:
         run: python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant
       - name: Verify the WP-4b held-out test set (and the original set again) against the committed corpus and chunks
         run: python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant --heldout lab-01-document-assistant/tests/test-set-heldout.json
+      - name: Verify the WP-4c fresh set (schema, golds, no overlap with the seen and held-out golds, sha256 recorded in the doc)
+        run: python3 -B lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant --heldout lab-01-document-assistant/tests/test-set-heldout.json --fresh lab-01-document-assistant/tests/test-set-fresh.json
+      - name: Audit the isolation of the fresh-set writers and auditors from the committed manifests and session records
+        run: python3 -B lab-01-document-assistant/tests/fresh/isolation_audit.py
+      - name: Run the verifier and isolation-audit tests (synthetic fixtures, no model)
+        run: |
+          python3 -B -m unittest discover -s lab-01-document-assistant/tests/harness/tests -v
+          python3 -B -m unittest discover -s lab-01-document-assistant/tests/fresh/tests -v
       - name: Run the WP-2 chunker and provenance-scanner tests
         run: python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests -v
       - name: Regenerate the chunks and compare with the committed output

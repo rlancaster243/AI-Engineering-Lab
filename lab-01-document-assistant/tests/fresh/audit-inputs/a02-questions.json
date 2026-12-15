@@ -1,0 +1,42 @@
+[
+  {
+    "id": "w02-1",
+    "chapter": 2,
+    "paragraph_in_chapter": 2,
+    "question": "As he put Dr. Jekyll's will back in his safe, what did Mr. Utterson say he had come to think of the document?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson says that he had thought the will was “madness” but now begins “to fear it is disgrace.”"
+  },
+  {
+    "id": "w02-2",
+    "chapter": 2,
+    "paragraph_in_chapter": 3,
+    "question": "After examining Dr. Jekyll's will one evening, where did Mr. Utterson set out to consult an old friend about Mr. Hyde?",
+    "kind": "setting",
+    "reference_answer_note": "He set out for Cavendish Square, where his friend Dr. Lanyon had his house; he thought, “If anyone knows, it will be Lanyon.”"
+  },
+  {
+    "id": "w02-3",
+    "chapter": 2,
+    "paragraph_in_chapter": 10,
+    "question": "When Dr. Lanyon flushed with anger while speaking of Dr. Jekyll's scientific ideas, how did Mr. Utterson interpret the disagreement between the two men?",
+    "kind": "character",
+    "reference_answer_note": "Utterson took it as a relief and concluded that they had “only differed on some point of science,” adding, “It is nothing worse than that!”"
+  },
+  {
+    "id": "w02-4",
+    "chapter": 2,
+    "paragraph_in_chapter": 13,
+    "question": "During the sleepless night after hearing Mr. Enfield's story of Hyde, what did Mr. Utterson believe that seeing Mr. Hyde's face would explain?",
+    "kind": "character",
+    "reference_answer_note": "He believed that once he set eyes on Hyde “the mystery would lighten and perhaps roll altogether away,” and that he might see a reason for Dr. Jekyll's “strange preference or bondage” and for the “startling clauses of the will.”"
+  },
+  {
+    "id": "w02-5",
+    "chapter": 2,
+    "paragraph_in_chapter": 25,
+    "question": "What happened after Mr. Utterson asked Mr. Hyde to let him see his face?",
+    "kind": "event",
+    "reference_answer_note": "Hyde hesitated, then turned round “with an air of defiance,” and the two stared at each other; Utterson said, “Now I shall know you again,” adding, “It may be useful.”"
+  }
+]

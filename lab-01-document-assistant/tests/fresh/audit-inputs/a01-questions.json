@@ -1,0 +1,50 @@
+[
+  {
+    "id": "w01-1",
+    "chapter": 1,
+    "paragraph_in_chapter": 5,
+    "question": "As Mr. Utterson and Mr. Enfield walk along the by-street past the court entrance, what does Enfield do with his walking stick when the two come level with it?",
+    "kind": "event",
+    "reference_answer_note": "Enfield lifts up his cane and points, drawing his companion's attention to the sinister building: 'the former lifted up his cane and pointed.'"
+  },
+  {
+    "id": "w01-2",
+    "chapter": 1,
+    "paragraph_in_chapter": 11,
+    "question": "After hearing Enfield's account of the child and the cheque, what does Mr. Utterson suddenly ask about the person who drew the cheque?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks whether the drawer of the cheque lives at the place with the door: 'And you don't know if the drawer of the cheque lives there?'"
+  },
+  {
+    "id": "w01-3",
+    "chapter": 1,
+    "paragraph_in_chapter": 12,
+    "question": "What does Mr. Enfield reveal about where the man who drew the cheque lives?",
+    "kind": "dialogue",
+    "reference_answer_note": "Enfield says he happens to have noticed the man's address, and that 'he lives in some square or other,' so the drawer does not live at the court with the door."
+  },
+  {
+    "id": "w01-4",
+    "chapter": 1,
+    "paragraph_in_chapter": 20,
+    "question": "What name does Mr. Enfield give for the man who trampled the child in his story?",
+    "kind": "character",
+    "reference_answer_note": "Enfield answers that the man was named Hyde: 'It was a man of the name of Hyde.'"
+  },
+  {
+    "id": "w01-5",
+    "chapter": 1,
+    "paragraph_in_chapter": 23,
+    "question": "After walking on in silence, what does Mr. Utterson ask Mr. Enfield to confirm about the way the man entered the building?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks whether Enfield is sure the man used a key: 'You are sure he used a key?'"
+  },
+  {
+    "id": "w01-6",
+    "chapter": 1,
+    "paragraph_in_chapter": 27,
+    "question": "When Mr. Utterson sighs deeply and says nothing, what bargain does Mr. Enfield propose?",
+    "kind": "dialogue",
+    "reference_answer_note": "Enfield proposes that they never refer to the matter again: 'Let us make a bargain never to refer to this again.'"
+  }
+]

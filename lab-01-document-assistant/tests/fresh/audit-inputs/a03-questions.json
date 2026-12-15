@@ -1,0 +1,34 @@
+[
+  {
+    "id": "w03-1",
+    "chapter": 2,
+    "paragraph_in_chapter": 27,
+    "question": "When Mr. Hyde gives Mr. Utterson his address in Soho, what does Utterson privately suspect about him?",
+    "kind": "character",
+    "reference_answer_note": "Utterson wonders, “can he, too, have been thinking of the will?” but keeps the thought to himself and only grunts in acknowledgment of the address."
+  },
+  {
+    "id": "w03-2",
+    "chapter": 2,
+    "paragraph_in_chapter": 34,
+    "question": "When Mr. Utterson tells Mr. Hyde that Dr. Jekyll is a common friend, how does Mr. Hyde respond?",
+    "kind": "dialogue",
+    "reference_answer_note": "Hyde cries out with a flush of anger, “He never told you,” and adds, “I did not think you would have lied.”"
+  },
+  {
+    "id": "w03-3",
+    "chapter": 2,
+    "paragraph_in_chapter": 38,
+    "question": "What is the appearance of the square and of the house where Mr. Utterson stops to visit Dr. Jekyll?",
+    "kind": "setting",
+    "reference_answer_note": "The square has ancient, handsome houses mostly decayed and let out to various tenants; the house second from the corner is still occupied entire, wears an air of wealth and comfort, and is dark except for the fanlight, where a well-dressed, elderly servant opens the door."
+  },
+  {
+    "id": "w03-4",
+    "chapter": 2,
+    "paragraph_in_chapter": 50,
+    "question": "After Poole tells him that Dr. Jekyll has gone out, what does Mr. Utterson resolve to do for his friend as he walks home?",
+    "kind": "event",
+    "reference_answer_note": "He resolves to “put my shoulder to the wheel” to help Jekyll, provided Jekyll will let him."
+  }
+]

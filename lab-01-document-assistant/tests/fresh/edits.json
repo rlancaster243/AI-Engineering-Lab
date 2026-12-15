@@ -1,0 +1,11 @@
+{
+  "comment": "Integrator edits after the audits, applied by build_fresh.py. Each names the audit finding. No other draft text was changed. No retrieval result of any kind was available to the integrator for the fresh set.",
+  "edits": [
+    {
+      "draft": "w02:5",
+      "question": "When Mr. Utterson asks Mr. Hyde to let him see his face, how does Hyde react, and what does Utterson say once the two have stared at each other?",
+      "finding": "audit a02, w02-5 DEFECT: 'What happened after ...' is too broad, P26 and P27 also answer what happened after the request; reword to target P25's immediate reaction",
+      "audit_file": "tests/fresh/audit/w02-audit.md"
+    }
+  ]
+}

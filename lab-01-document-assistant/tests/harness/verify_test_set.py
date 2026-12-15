@@ -2,10 +2,13 @@
 """Read-only checks for the WP-1 test set, excerpt, and full cleaned book.
 
 Usage:
-  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] [--heldout PATH]
+  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] [--heldout PATH] [--fresh PATH]
 
 --heldout PATH (anywhere in the argument list) also checks the WP-4b held-out set at PATH
-(see tests/harness/README.md); without it the output is unchanged.
+(see tests/harness/README.md); without it the output is unchanged. --fresh PATH (also
+anywhere in the argument list) additionally checks the WP-4c fresh set at PATH against the
+held-out rules adapted for WP-4c, and checks the fresh file's sha256 against the line in
+docs/engineering/lab01-wp4c-fresh-set.md; without it the output is unchanged.
 
 Default REPO_LAB_DIR is the lab-01-document-assistant folder two levels above this
 script. A relative REPO_LAB_DIR is resolved against the current directory, falling
@@ -674,6 +677,306 @@ def run_heldout_checks(ch, heldout, test_set, corpus, lab):
                  f"got {sorted(chapter_kinds[chapter])}")
 
 
+FRESH_REQUIRED_TOP = ("test_set_id", "work_packet", "status", "corpus",
+                      "passage_granularity", "counts", "questions")
+FRESH_SEAL_RE = re.compile(
+    r"SHA256 \(tests/test-set-fresh\.json\): ([0-9a-f]{64})")
+SELF_REFERENCE_RE = re.compile(
+    r"\b(?:this|the|above|following|provided|given)\s+(?:passage|paragraph|excerpt)\b"
+    r"|\b(?:this|above|following|provided|given)\s+text\b"
+    r"|\bparagraph\s+(?:number\s+)?\d+\b"
+    r"|\bparagraph\s+number\b"
+    r"|\blines?\s+\d+(?:\s*[-\u2013\u2014]\s*\d+)?\b",
+    re.I,
+)
+
+
+def load_heldout_for_fresh(lab):
+    path = lab / "tests" / "test-set-heldout.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"{type(exc).__name__}: {exc}"
+    if not isinstance(data, dict):
+        return None, f"root is {type(data).__name__}, not a JSON object"
+    if not isinstance(data.get("questions"), list):
+        return None, (f"questions is {type(data.get('questions')).__name__}, "
+                      "not a JSON array")
+    return data, None
+
+
+def run_fresh_checks(ch, fresh, test_set, corpus, lab, fresh_bytes):
+    if not isinstance(fresh, dict):
+        ch.check(False, "root is a JSON object", f"got {type(fresh).__name__}")
+        return
+
+    missing_top = [key for key in FRESH_REQUIRED_TOP if key not in fresh]
+    ch.check(not missing_top, "top-level keys present", f"missing: {missing_top}")
+    ch.check(fresh.get("test_set_id") == "lab01-fresh-1",
+             'test_set_id is "lab01-fresh-1"',
+             f"got {fresh.get('test_set_id')!r}")
+    ch.check(fresh.get("work_packet") == "WP-4c",
+             'work_packet is "WP-4c"', f"got {fresh.get('work_packet')!r}")
+    original_corpus = test_set.get("corpus") if isinstance(test_set, dict) else None
+    ch.check(fresh.get("corpus") == original_corpus,
+             "corpus equals original test-set.json corpus",
+             "fresh corpus differs from test-set.json corpus")
+
+    raw_questions = fresh.get("questions")
+    if isinstance(raw_questions, list):
+        questions = [q for q in raw_questions if isinstance(q, dict)]
+        ch.check(len(questions) == len(raw_questions), "every question is a JSON object",
+                 f"{len(raw_questions) - len(questions)} non-object entries")
+    else:
+        ch.check(False, "questions is a JSON array",
+                 f"got {type(raw_questions).__name__}")
+        questions = []
+
+    raw_counts = fresh.get("counts")
+    ch.check(isinstance(raw_counts, dict), "counts is a JSON object",
+             f"got {type(raw_counts).__name__}")
+    counts = raw_counts if isinstance(raw_counts, dict) else {}
+    answ = [q for q in questions if q.get("answerable") is True]
+    unansw = [q for q in questions if q.get("answerable") is False]
+    total_count = counts.get("total")
+    ch.check(is_int(total_count) and total_count == len(questions),
+             "counts: total equals the number of questions",
+             f"questions {len(questions)}, file {total_count!r}")
+    answ_count = counts.get("answerable")
+    ch.check(is_int(answ_count) and answ_count == len(answ),
+             "counts: answerable equals the answerable question count",
+             f"questions {len(answ)}, file {answ_count!r}")
+    unansw_count = counts.get("unanswerable")
+    ch.check(is_int(unansw_count) and unansw_count == 0 and len(unansw) == 0,
+             "counts: unanswerable is 0 in questions and file",
+             f"questions {len(unansw)}, file {unansw_count!r}")
+    ch.check(25 <= len(questions) <= 36,
+             "total questions between 25 and 36 inclusive",
+             f"got {len(questions)}")
+
+    ids = [q.get("id") for q in questions]
+    bad_ids = [q.get("id") for q in questions
+               if not isinstance(q.get("id"), str)
+               or re.fullmatch(r"F\d{2}", q.get("id")) is None]
+    ch.check(not bad_ids, "every question id is an Fdd string", f"invalid: {bad_ids}")
+    unique_ids = {x for x in ids if isinstance(x, str)}
+    ch.check(len(unique_ids) == len(ids), "question ids are unique",
+             f"{len(ids)} ids, {len(unique_ids)} unique string ids")
+    expected_ids = [f"F{i:02d}" for i in range(1, len(questions) + 1)]
+    ch.check(ids == expected_ids,
+             f"question ids are F01..F{len(questions):02d} in order", f"got {ids}")
+
+    not_true = [q.get("id") for q in questions if q.get("answerable") is not True]
+    ch.check(not not_true, "every question answerable is true", f"not true: {not_true}")
+
+    qtexts = [q.get("question") for q in questions]
+    bad_qtexts = [q.get("id") for q in questions
+                  if not isinstance(q.get("question"), str)
+                  or not q.get("question").strip()]
+    ch.check(not bad_qtexts, "every question has a non-empty string question",
+             f"invalid: {bad_qtexts}")
+    bad_notes = [q.get("id") for q in questions
+                 if not isinstance(q.get("reference_answer_note"), str)
+                 or not q.get("reference_answer_note").strip()]
+    ch.check(not bad_notes,
+             "every question has a non-empty string reference_answer_note",
+             f"invalid: {bad_notes}")
+    norm_qtexts = [normalize_question(text) for text in qtexts if isinstance(text, str)]
+    ch.check(len(set(norm_qtexts)) == len(norm_qtexts),
+             "fresh question texts are unique (lowercased, whitespace-collapsed)",
+             f"{len(norm_qtexts)} questions, "
+             f"{len(set(norm_qtexts))} unique normalized texts")
+    self_refs = []
+    for q in questions:
+        text = q.get("question")
+        if isinstance(text, str):
+            hits = sorted({m.group(0) for m in SELF_REFERENCE_RE.finditer(text)})
+            if hits:
+                self_refs.append((q.get("id"), hits))
+    ch.check(not self_refs, "questions contain no self-reference wording",
+             f"self-references: {self_refs[:5]}")
+    original_qtexts = set()
+    if isinstance(test_set, dict) and isinstance(test_set.get("questions"), list):
+        for oq in test_set["questions"]:
+            if isinstance(oq, dict) and isinstance(oq.get("question"), str):
+                original_qtexts.add(normalize_question(oq["question"]))
+    overlaps_original = sorted({text for text in norm_qtexts
+                                if text in original_qtexts})
+    ch.check(not overlaps_original,
+             "no fresh question text equals an original test-set question text "
+             "(lowercased, whitespace-collapsed)",
+             f"overlap: {overlaps_original[:5]}")
+    heldout_data, heldout_error = load_heldout_for_fresh(lab)
+    ch.check(heldout_error is None,
+             "tests/test-set-heldout.json is readable UTF-8 JSON for freshness checks",
+             heldout_error or "")
+    heldout_qtexts = set()
+    if heldout_data is not None:
+        for hq in heldout_data["questions"]:
+            if isinstance(hq, dict) and isinstance(hq.get("question"), str):
+                heldout_qtexts.add(normalize_question(hq["question"]))
+    overlaps_heldout = sorted({text for text in norm_qtexts
+                               if text in heldout_qtexts})
+    ch.check(heldout_data is not None and not overlaps_heldout,
+             "no fresh question text equals a held-out test-set question text "
+             "(lowercased, whitespace-collapsed)",
+             (f"held-out questions unavailable: {heldout_error}"
+              if heldout_data is None else f"overlap: {overlaps_heldout[:5]}"))
+
+    bad_kinds = [(q.get("id"), q.get("kind")) for q in questions
+                 if q.get("kind") not in VALID_HELDOUT_KINDS]
+    ch.check(not bad_kinds,
+             "every question kind is character, event, setting, or dialogue",
+             f"invalid: {bad_kinds}")
+
+    chunks, chunks_error = load_chunks(lab)
+    if chunks_error:
+        ch.check(False, "fresh chunk file is readable UTF-8 JSONL",
+                 f"{chunks_error}")
+    lines = corpus.splitlines()
+    for q in questions:
+        qid = q.get("id")
+        gold = q.get("gold_passage")
+        if isinstance(gold, dict):
+            missing_fields = [f for f in HELDOUT_GOLD_FIELDS if f not in gold]
+            bad_types = []
+            if "book" in gold and not (isinstance(gold.get("book"), str) and gold.get("book")):
+                bad_types.append("book")
+            if "gutenberg_id" in gold and not is_int(gold.get("gutenberg_id")):
+                bad_types.append("gutenberg_id")
+            if "chapter" in gold and not is_int(gold.get("chapter")):
+                bad_types.append("chapter")
+            if "chapter_title" in gold and not isinstance(gold.get("chapter_title"), str):
+                bad_types.append("chapter_title")
+            if "paragraph_in_chapter" in gold and not is_int(gold.get("paragraph_in_chapter")):
+                bad_types.append("paragraph_in_chapter")
+            if "file" in gold and not (isinstance(gold.get("file"), str) and gold.get("file")):
+                bad_types.append("file")
+            if "line_start" in gold and not is_int(gold.get("line_start")):
+                bad_types.append("line_start")
+            if "line_end" in gold and not is_int(gold.get("line_end")):
+                bad_types.append("line_end")
+            if "text" in gold and not isinstance(gold.get("text"), str):
+                bad_types.append("text")
+            ch.check(not missing_fields and not bad_types,
+                     f"{qid} gold_passage has all schema fields",
+                     f"missing: {missing_fields}; bad types: {bad_types}")
+        check_passage(ch, corpus, lines, len(lines), qid, "gold", gold)
+        gold_text = gold.get("text") if isinstance(gold, dict) else None
+        word_count = len(gold_text.split()) if isinstance(gold_text, str) else None
+        ch.check(word_count is not None and word_count >= 20,
+                 f"{qid} gold has at least 20 words", f"got {word_count} words")
+
+        chapter = gold.get("chapter") if isinstance(gold, dict) else None
+        paragraph = gold.get("paragraph_in_chapter") if isinstance(gold, dict) else None
+        if is_int(chapter) and is_int(paragraph):
+            expected_chunk_id = f"pg43-chapters-1-5:{chapter:02d}:{paragraph:03d}"
+        else:
+            expected_chunk_id = None
+        actual_chunk_id = q.get("gold_chunk_id")
+        ch.check(expected_chunk_id is not None and actual_chunk_id == expected_chunk_id,
+                 f"{qid} gold_chunk_id matches chapter/paragraph",
+                 f"got {actual_chunk_id!r}, expected {expected_chunk_id!r}")
+
+        gold_sha = (hashlib.sha256(gold_text.encode("utf-8")).hexdigest()
+                    if isinstance(gold_text, str) else None)
+        record_list = chunks.get(actual_chunk_id) if isinstance(actual_chunk_id, str) else None
+        if not record_list:
+            chunk_ok = False
+            chunk_detail = f"chunk id {actual_chunk_id!r} not found"
+        elif len(record_list) != 1:
+            chunk_ok = False
+            chunk_detail = f"{len(record_list)} chunks with id {actual_chunk_id!r}"
+        else:
+            got_sha = record_list[0].get("text_sha256")
+            chunk_ok = isinstance(got_sha, str) and gold_sha is not None and got_sha == gold_sha
+            chunk_detail = f"chunk text_sha256 {got_sha!r}, expected {gold_sha!r}"
+        ch.check(chunk_ok, f"{qid} gold_chunk_id chunk text_sha256 matches gold text",
+                 chunk_detail if not chunk_ok else "")
+
+    fresh_keys = []
+    for q in questions:
+        key = heldout_paragraph_key(q.get("gold_passage"))
+        if key is not None:
+            fresh_keys.append(key)
+    seen_keys = {}
+    for key in fresh_keys:
+        seen_keys[key] = seen_keys.get(key, 0) + 1
+    duplicate_keys = [key for key, count in seen_keys.items() if count > 1]
+    ch.check(not duplicate_keys, "gold paragraphs are pairwise distinct within fresh file",
+             f"duplicates: {duplicate_keys[:5]}")
+
+    original_keys = set()
+    if isinstance(test_set, dict) and isinstance(test_set.get("questions"), list):
+        for oq in test_set["questions"]:
+            if isinstance(oq, dict) and isinstance(oq.get("gold_passage"), dict):
+                key = heldout_paragraph_key(oq["gold_passage"])
+                if key is not None:
+                    original_keys.add(key)
+    overlapping_original = sorted({key for key in fresh_keys if key in original_keys},
+                                 key=repr)
+    ch.check(not overlapping_original,
+             "no fresh gold paragraph overlaps an original test-set gold paragraph",
+             f"overlaps: {overlapping_original[:5]}")
+    heldout_keys = set()
+    if heldout_data is not None:
+        for hq in heldout_data["questions"]:
+            if isinstance(hq, dict) and isinstance(hq.get("gold_passage"), dict):
+                key = heldout_paragraph_key(hq["gold_passage"])
+                if key is not None:
+                    heldout_keys.add(key)
+    overlapping_heldout = sorted({key for key in fresh_keys if key in heldout_keys},
+                                 key=repr)
+    ch.check(heldout_data is not None and not overlapping_heldout,
+             "no fresh gold paragraph overlaps a held-out gold paragraph",
+             (f"tests/test-set-heldout.json unavailable: {heldout_error}"
+              if heldout_data is None else f"overlaps: {overlapping_heldout[:5]}"))
+
+    chapter_counts = {c: 0 for c in range(1, 6)}
+    invalid_chapters = []
+    for q in questions:
+        gold = q.get("gold_passage")
+        chapter = gold.get("chapter") if isinstance(gold, dict) else None
+        if is_int(chapter) and chapter in chapter_counts:
+            chapter_counts[chapter] += 1
+        else:
+            invalid_chapters.append((q.get("id"), chapter))
+    counts_text = ", ".join(f"chapter {c}: {chapter_counts[c]}" for c in range(1, 6))
+    ch.check(not invalid_chapters,
+             f"chapters present are among 1 to 5; per-chapter question counts: {counts_text}",
+             f"invalid chapters: {invalid_chapters[:5]}")
+
+    all_kinds = set()
+    for q in questions:
+        kind = q.get("kind")
+        all_kinds.add(kind if isinstance(kind, str) else repr(kind))
+    ch.check(len(all_kinds) >= 2, "whole fresh file has at least 2 different kinds",
+             f"got {sorted(all_kinds)}")
+
+    seal_name = ("seal: sha256 of fresh file equals SHA256 line in "
+                 "docs/engineering/lab01-wp4c-fresh-set.md")
+    actual_sha = hashlib.sha256(fresh_bytes).hexdigest()
+    seal_path = lab / "docs" / "engineering" / "lab01-wp4c-fresh-set.md"
+    try:
+        seal_text = seal_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        ch.check(False, seal_name, f"cannot read seal doc: {type(exc).__name__}: {exc}")
+    else:
+        matches = []
+        for line in seal_text.splitlines():
+            m = FRESH_SEAL_RE.fullmatch(line)
+            if m:
+                matches.append(m.group(1))
+        if not matches:
+            ch.check(False, seal_name,
+                     "no line exactly 'SHA256 (tests/test-set-fresh.json): <64 lowercase hex>'")
+        elif len(matches) > 1:
+            ch.check(False, seal_name, f"expected one SHA256 line, found {len(matches)}")
+        else:
+            ch.check(matches[0] == actual_sha, seal_name,
+                     f"recorded {matches[0]}, actual {actual_sha}")
+
+
 def resolve_input_path(arg_text, script):
     arg = Path(arg_text)
     if arg.is_absolute() or arg.exists():
@@ -686,6 +989,8 @@ def main(argv):
     ch = Checks()
     raw_args = list(argv[1:])
     heldout_arg = None
+    fresh_arg = None
+    fresh_arg_error = False
     positional = []
     arg_error = None
     i = 0
@@ -703,17 +1008,37 @@ def main(argv):
                 arg_error = "expected PATH after --heldout"
                 break
             i += 1
+        elif token == "--fresh":
+            if i + 1 >= len(raw_args):
+                arg_error = "expected PATH after --fresh"
+                fresh_arg_error = True
+                break
+            fresh_arg = raw_args[i + 1]
+            i += 2
+        elif token.startswith("--fresh="):
+            fresh_arg = token[len("--fresh="):]
+            if fresh_arg == "":
+                arg_error = "expected PATH after --fresh"
+                fresh_arg_error = True
+                break
+            i += 1
         else:
             positional.append(token)
             i += 1
     if arg_error:
-        print("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] "
-              "[--heldout PATH]", file=sys.stderr)
+        usage = ("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] "
+                 "[--heldout PATH]")
+        if fresh_arg_error:
+            usage += " [--fresh PATH]"
+        print(usage, file=sys.stderr)
         ch.check(False, "command-line arguments", arg_error)
         ch.summary()
         return 1
     if len(positional) > 2:
-        print("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]", file=sys.stderr)
+        usage = ("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]")
+        if fresh_arg is not None:
+            usage += " [--heldout PATH] [--fresh PATH]"
+        print(usage, file=sys.stderr)
         ch.check(False, "command-line arguments", "expected at most REPO_LAB_DIR and RAW_PG43_PATH")
         ch.summary()
         return 1
@@ -725,6 +1050,8 @@ def main(argv):
     raw_arg = positional[1] if len(positional) == 2 else None
     heldout_path = (resolve_input_path(heldout_arg, script)
                     if heldout_arg is not None else None)
+    fresh_path = (resolve_input_path(fresh_arg, script)
+                  if fresh_arg is not None else None)
     try:
         test_set_text = (lab / "tests" / "test-set.json").read_text(encoding="utf-8")
         test_set = json.loads(test_set_text)
@@ -776,6 +1103,17 @@ def main(argv):
                      f"{type(exc).__name__}: {exc}")
         else:
             run_heldout_checks(ch, heldout, test_set, corpus, lab)
+    if fresh_path is not None:
+        ch.prefix = "fresh "
+        try:
+            fresh_bytes = fresh_path.read_bytes()
+            fresh_text = fresh_bytes.decode("utf-8")
+            fresh = json.loads(fresh_text)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            ch.check(False, f"fresh file {fresh_arg!r} is readable UTF-8 JSON",
+                     f"{type(exc).__name__}: {exc}")
+        else:
+            run_fresh_checks(ch, fresh, test_set, corpus, lab, fresh_bytes)
     ch.summary()
     return 1 if ch.fails else 0
 
