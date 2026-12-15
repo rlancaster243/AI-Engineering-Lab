@@ -221,19 +221,50 @@ class CommittedStoreTests(unittest.TestCase):
                 )
                 total = 0.0
                 for value in vector:
-                    self.assertIsInstance(value, (int, float))
-                    self.assertNotIsInstance(value, bool)
+                    self.assertIs(
+                        type(value),
+                        float,
+                        msg="vector components must be of type float, got "
+                            f"{type(value).__name__}",
+                    )
                     self.assertTrue(
-                        math.isfinite(float(value)),
+                        math.isfinite(value),
                         msg="vector components must be finite floats",
                     )
-                    total += float(value) * float(value)
+                    total += value * value
                 norm = math.sqrt(total)
                 self.assertLessEqual(
                     abs(norm - 1.0),
                     1e-4,
                     msg=f"vector L2 norm {norm} must be within 1e-4 of 1",
                 )
+
+    def test_every_stored_vector_component_is_a_formatted_float(self):
+        self.assertTrue(self.records, msg="records must not be empty")
+        checked = 0
+        for record in self.records:
+            with self.subTest(record_id=record.get("id")):
+                vector = record["vector"]
+                self.assertIsInstance(vector, list)
+                self.assertTrue(vector, msg="each stored vector must be non-empty")
+                for index, value in enumerate(vector):
+                    self.assertIs(
+                        type(value),
+                        float,
+                        msg=f"vector component {index} of {record.get('id')} must "
+                            f"be of type float, got {type(value).__name__}",
+                    )
+                    self.assertEqual(
+                        value,
+                        float(f"{value:.9g}"),
+                        msg=f"vector component {index} of {record.get('id')} "
+                            f"({value!r}) must equal float(f'{{value:.9g}}') "
+                            f"(9 significant digits)",
+                    )
+                    checked += 1
+        self.assertGreater(
+            checked, 0, msg="at least one stored vector component must be checked"
+        )
 
     def test_manifest_embedder_pins_equal_model_manifest(self):
         model_manifest = json.loads(

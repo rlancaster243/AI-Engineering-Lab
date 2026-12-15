@@ -16,12 +16,16 @@ if str(_EMBEDDER_DIR) not in sys.path:
 import embedder  # noqa: E402  (import after sys.path setup)
 import fetch_model  # noqa: E402
 
+import ast  # noqa: E402
+import contextlib  # noqa: E402
 import hashlib  # noqa: E402
+import io  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 import unittest  # noqa: E402
+from unittest import mock  # noqa: E402
 
 
 EMBEDDER_DIR = _EMBEDDER_DIR
@@ -574,6 +578,35 @@ class ImportIsolationTests(unittest.TestCase):
         )
 
 
+class SourceNoTruncationTests(unittest.TestCase):
+    """Clarification 17(a): the source must disable truncation and padding."""
+
+    def test_embedder_source_explicitly_calls_no_truncation_and_no_padding(self):
+        source_path = EMBEDDER_DIR / "embedder.py"
+        self.assertTrue(
+            source_path.is_file(), msg=f"embedder.py must exist at {source_path}"
+        )
+        source = source_path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(source_path))
+        called_methods = set()
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("no_truncation", "no_padding")
+            ):
+                called_methods.add(node.func.attr)
+        for method in ("no_truncation", "no_padding"):
+            with self.subTest(method=method):
+                self.assertIn(
+                    method,
+                    called_methods,
+                    msg=f"embedder.py must explicitly call tokenizer.{method}() "
+                        f"when loading the tokenizer; found attribute calls "
+                        f"{sorted(called_methods)!r}",
+                )
+
+
 class FetchModelHashHelpersTests(unittest.TestCase):
     def test_sha256_file_matches_hashlib(self):
         data = b"lab01 wp3 fetch_model hash helper test\n\x00\xff"
@@ -611,6 +644,222 @@ class FetchModelHashHelpersTests(unittest.TestCase):
                 fetch_model.verify_file(str(path), digest, len(data) + 1),
                 False,
                 msg="verify_file must reject a wrong byte size",
+            )
+
+
+class _FakeUrlResponse:
+    def __init__(self, payload):
+        self._payload = payload
+        self._offset = 0
+        self.closed = False
+
+    def read(self, size=-1):
+        if self._offset >= len(self._payload):
+            return b""
+        if size is None or size < 0:
+            chunk = self._payload[self._offset :]
+            self._offset = len(self._payload)
+            return chunk
+        chunk = self._payload[self._offset : self._offset + size]
+        self._offset += len(chunk)
+        return chunk
+
+    def close(self):
+        self.closed = True
+
+
+def _fake_fetch_manifest(files_payloads):
+    return {
+        "model_id": "test/fake-model",
+        "revision": "a" * 40,
+        "files": {
+            name: {
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "bytes": len(payload),
+            }
+            for name, payload in files_payloads.items()
+        },
+    }
+
+
+class FetchModelMainTests(unittest.TestCase):
+    """Clarification 17(d): fetch_model.main with urlopen patched, no network."""
+
+    def test_main_downloads_and_verifies_all_manifest_files(self):
+        files = {
+            "model.onnx": b"fake model bytes for the download test",
+            "tokenizer.json": b"fake tokenizer bytes for the download test",
+        }
+        manifest = _fake_fetch_manifest(files)
+        requested_urls = []
+
+        def fake_urlopen(url, *args, **kwargs):
+            requested_urls.append(url)
+            name = url.rsplit("/", 1)[-1]
+            self.assertIn(
+                name,
+                files,
+                msg=f"fetch_model.main requested an unexpected URL {url!r}",
+            )
+            return _FakeUrlResponse(files[name])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "model-dest"
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(
+                fetch_model, "load_manifest", return_value=manifest
+            ), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(
+                    stderr
+                ):
+                    code = fetch_model.main([str(dest)])
+
+            self.assertEqual(
+                code,
+                0,
+                msg=f"a verified download must return 0; "
+                    f"stdout={stdout.getvalue()!r} stderr={stderr.getvalue()!r}",
+            )
+            expected_urls = [
+                f"https://huggingface.co/{manifest['model_id']}/resolve/"
+                f"{manifest['revision']}/{name}"
+                for name in files
+            ]
+            self.assertEqual(
+                requested_urls,
+                expected_urls,
+                msg="fetch_model.main must download each manifest file from its "
+                    "pinned huggingface URL",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in dest.iterdir()),
+                sorted(files),
+                msg="the destination must contain exactly the verified files "
+                    "and no temporary files",
+            )
+            for name, payload in files.items():
+                with self.subTest(name=name):
+                    self.assertEqual(
+                        (dest / name).read_bytes(),
+                        payload,
+                        msg="the downloaded file must contain the response bytes",
+                    )
+
+    def test_main_does_not_download_an_already_valid_file_again(self):
+        files = {
+            "model.onnx": b"already present valid model bytes",
+            "tokenizer.json": b"missing tokenizer bytes",
+        }
+        manifest = _fake_fetch_manifest(files)
+        requested_urls = []
+
+        def fake_urlopen(url, *args, **kwargs):
+            requested_urls.append(url)
+            name = url.rsplit("/", 1)[-1]
+            return _FakeUrlResponse(files[name])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "dest"
+            dest.mkdir()
+            (dest / "model.onnx").write_bytes(files["model.onnx"])
+            self.assertNotEqual(
+                hashlib.sha256(files["model.onnx"]).hexdigest(),
+                hashlib.sha256(files["tokenizer.json"]).hexdigest(),
+                msg="the fixture files must have distinct hashes",
+            )
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(
+                fetch_model, "load_manifest", return_value=manifest
+            ), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(
+                    stderr
+                ):
+                    code = fetch_model.main([str(dest)])
+
+            self.assertEqual(
+                code,
+                0,
+                msg=f"a valid existing file must be skipped and the run succeed; "
+                    f"stdout={stdout.getvalue()!r} stderr={stderr.getvalue()!r}",
+            )
+            missing_url = (
+                f"https://huggingface.co/{manifest['model_id']}/resolve/"
+                f"{manifest['revision']}/tokenizer.json"
+            )
+            self.assertEqual(
+                requested_urls,
+                [missing_url],
+                msg="an already valid file must not be downloaded again; only the "
+                    "missing file may be requested",
+            )
+            self.assertEqual((dest / "model.onnx").read_bytes(), files["model.onnx"])
+            self.assertEqual(
+                (dest / "tokenizer.json").read_bytes(), files["tokenizer.json"]
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in dest.iterdir()),
+                ["model.onnx", "tokenizer.json"],
+                msg="no temporary file may be left behind",
+            )
+
+    def test_main_deletes_a_download_with_wrong_sha256_and_returns_1(self):
+        expected = b"good123"
+        corrupted = b"bad1234"
+        self.assertEqual(
+            len(corrupted),
+            len(expected),
+            msg="the corrupted payload must have the expected byte size so the "
+                "failure is the sha256 check",
+        )
+        self.assertNotEqual(
+            hashlib.sha256(corrupted).hexdigest(),
+            hashlib.sha256(expected).hexdigest(),
+            msg="the corrupted payload must have a different sha256",
+        )
+        manifest = _fake_fetch_manifest({"model.onnx": expected})
+        requested_urls = []
+
+        def fake_urlopen(url, *args, **kwargs):
+            requested_urls.append(url)
+            return _FakeUrlResponse(corrupted)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "dest"
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(
+                fetch_model, "load_manifest", return_value=manifest
+            ), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(
+                    stderr
+                ):
+                    code = fetch_model.main([str(dest)])
+
+            self.assertEqual(
+                code,
+                1,
+                msg=f"a download failing sha256 verification must return 1; "
+                    f"stdout={stdout.getvalue()!r} stderr={stderr.getvalue()!r}",
+            )
+            self.assertEqual(
+                len(requested_urls),
+                1,
+                msg="fetch_model.main must have attempted the download through the "
+                    "patched urlopen",
+            )
+            self.assertFalse(
+                (dest / "model.onnx").exists(),
+                msg="a downloaded file that fails sha256 verification must be "
+                    "deleted, not kept",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in dest.iterdir()),
+                [],
+                msg="no downloaded or temporary file may remain after a failed "
+                    "verification",
             )
 
 
