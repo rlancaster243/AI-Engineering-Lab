@@ -1,0 +1,11 @@
+# Live-model run: venv python with onnxruntime 1.32.0, LAB01_MODEL_DIR set, 2026-12-15 10:58 CST
+test_largest_chunk_is_accepted_and_not_truncated (test_live_model.LiveModelTests.test_largest_chunk_is_accepted_and_not_truncated) ... ok
+test_over_limit_text_raises_token_limit_error_and_is_not_truncated (test_live_model.LiveModelTests.test_over_limit_text_raises_token_limit_error_and_is_not_truncated) ... ok
+test_recount_tokens_of_all_151_committed_chunks_matches_stored_tokens (test_live_model.LiveModelTests.test_recount_tokens_of_all_151_committed_chunks_matches_stored_tokens) ... ok
+test_reembed_five_chunks_including_01_008_matches_stored_vectors (test_live_model.LiveModelTests.test_reembed_five_chunks_including_01_008_matches_stored_vectors) ... ok
+test_two_calls_give_identical_vectors (test_live_model.LiveModelTests.test_two_calls_give_identical_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.044s
+
+OK

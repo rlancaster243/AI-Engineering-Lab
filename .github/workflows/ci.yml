@@ -26,3 +26,11 @@ jobs:
         run: python3 -B lab-01-document-assistant/chunker/provenance_scan.py lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl
       - name: Print five chunks
         run: python3 -B lab-01-document-assistant/chunker/chunker.py --show 5 lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt
+      - name: Run the WP-3 embedder, store, ingest and committed-store tests
+        run: |
+          python3 -B -m unittest discover -s lab-01-document-assistant/embedder/tests -v
+          python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -v
+      - name: Scan the committed store against freshly regenerated chunks
+        run: |
+          python3 -B lab-01-document-assistant/chunker/chunker.py --out "$RUNNER_TEMP/chunks2.jsonl" lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt
+          python3 -B lab-01-document-assistant/store/store_scan.py lab-01-document-assistant/store/output/pg43-chapters-1-5.store --expect-chunks "$RUNNER_TEMP/chunks2.jsonl"

@@ -1,0 +1,3 @@
+# Store scan (PO-4 oracle for the store) with --expect-chunks against freshly regenerated chunks, 2026-12-15 10:58 CST
+SUMMARY: 151 records, 0 provenance problems
+exit=0
