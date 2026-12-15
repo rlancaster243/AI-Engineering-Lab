@@ -80,6 +80,21 @@ class LiveModelTests(unittest.TestCase):
         cls.by_id = {record["id"]: record for record in cls.records}
         cls.embedder = embedder.LocalOnnxEmbedder(model_dir)
 
+    def test_tokenizer_has_truncation_and_padding_disabled(self):
+        tokenizer = getattr(self.embedder, "_tokenizer", None)
+        self.assertIsNotNone(
+            tokenizer,
+            msg="LocalOnnxEmbedder must hold its loaded tokenizer as _tokenizer",
+        )
+        self.assertIsNone(
+            tokenizer.truncation,
+            msg="the loaded tokenizer must have truncation disabled (no_truncation())",
+        )
+        self.assertIsNone(
+            tokenizer.padding,
+            msg="the loaded tokenizer must have padding disabled (no_padding())",
+        )
+
     def test_recount_tokens_of_all_151_committed_chunks_matches_stored_tokens(self):
         self.assertEqual(
             len(self.records),

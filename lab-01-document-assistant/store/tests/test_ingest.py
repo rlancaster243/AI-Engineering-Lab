@@ -22,6 +22,7 @@ import store  # noqa: E402
 import dataclasses  # noqa: E402
 import hashlib  # noqa: E402
 import math  # noqa: E402
+import os  # noqa: E402
 import re  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
@@ -190,6 +191,97 @@ def _run_cli(args, cwd=None):
     command = [sys.executable, "-B", str(INGEST_PATH)] + [str(arg) for arg in args]
     return subprocess.run(
         command,
+        cwd=str(cwd) if cwd is not None else None,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+_FAKE_CLI_EMBEDDER_SCRIPT = r"""
+import runpy
+import sys
+import types
+
+mod = types.ModuleType("embedder")
+
+
+class ModelUnavailableError(Exception):
+    pass
+
+
+class TokenLimitError(Exception):
+    def __init__(self, offenders=(), limit=0):
+        self.offenders = list(offenders)
+        self.limit = limit
+        super().__init__(
+            f"token limit exceeded (limit={self.limit}): {self.offenders}"
+        )
+
+
+def check_token_limits(chunks, embedder):
+    counts = []
+    offenders = []
+    limit = embedder.max_tokens
+    for chunk in chunks:
+        count = embedder.count_tokens(chunk["text"])
+        counts.append(count)
+        if limit <= 0 or count > limit:
+            offenders.append((chunk["id"], count))
+    if offenders:
+        raise TokenLimitError(offenders, limit)
+    return counts
+
+
+class LocalOnnxEmbedder:
+    def __init__(self, model_dir, manifest_path=None, verify_hashes=True):
+        self.model_id = "test/fake-cli-embedder"
+        self.revision = "0" * 40
+        self.dim = 4
+        self.max_tokens = 100
+
+    def info(self):
+        return {
+            "model_id": self.model_id,
+            "revision": self.revision,
+            "dim": self.dim,
+            "max_tokens": self.max_tokens,
+            "pooling": "mean",
+            "normalized": True,
+            "weights_sha256": "a" * 64,
+            "tokenizer_sha256": "b" * 64,
+        }
+
+    def count_tokens(self, text):
+        return len(text.split())
+
+    def embed(self, text):
+        count = self.count_tokens(text)
+        if self.max_tokens <= 0 or count > self.max_tokens:
+            raise TokenLimitError([("<text>", count)], self.max_tokens)
+        return [0.5, 0.5, 0.5, 0.5]
+
+
+mod.ModelUnavailableError = ModelUnavailableError
+mod.TokenLimitError = TokenLimitError
+mod.check_token_limits = check_token_limits
+mod.LocalOnnxEmbedder = LocalOnnxEmbedder
+"""
+
+
+def _run_cli_with_fake_embedder(args, cwd=None):
+    """Run the real ingest.py CLI in a subprocess with a stdlib-only fake embedder."""
+    script = _FAKE_CLI_EMBEDDER_SCRIPT + (
+        "\nINGEST_PATH = " + repr(str(INGEST_PATH)) + "\n"
+        "STORE_DIR = " + repr(str(STORE_DIR)) + "\n"
+        "CLI_ARGS = " + repr([str(arg) for arg in args]) + "\n"
+        "sys.path.insert(0, STORE_DIR)\n"
+        "sys.modules['embedder'] = mod\n"
+        "sys.argv = [INGEST_PATH] + CLI_ARGS\n"
+        "runpy.run_path(INGEST_PATH, run_name='__main__')\n"
+    )
+    return subprocess.run(
+        [sys.executable, "-B", "-c", script],
         cwd=str(cwd) if cwd is not None else None,
         capture_output=True,
         text=True,
@@ -586,6 +678,132 @@ class IngestFailureTests(unittest.TestCase):
             self.assertEqual(manifest["record_count"], len(records))
             self.assertEqual(_leftover_temps(tmp_path, out_existing.name), [])
 
+    def test_store_write_failure_missing_parent_gives_code_5_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = tmp_path / "sample.txt"
+            sample.write_text(SAMPLE_TEXT, encoding="utf-8")
+            expected_chunks, _skipped, _dropped = _expected_chunks(sample)
+            self.assertTrue(expected_chunks, msg="sample chunks must not be empty")
+            missing_parent = tmp_path / "missing-parent"
+            out_dir = missing_parent / "store"
+            self.assertFalse(missing_parent.exists())
+
+            fake = FakeEmbedder(max_tokens=100)
+            logs = []
+            result = ingest.ingest(
+                [str(sample)], str(out_dir), fake, log=logs.append
+            )
+
+            self.assertEqual(
+                result.code,
+                5,
+                msg=f"a store write failure must give code 5; logs={logs!r}",
+            )
+            self.assertEqual(result.stored, 0)
+            self.assertEqual(result.chunks, len(expected_chunks))
+            self.assertEqual(result.failed_inputs, [])
+            self.assertEqual(
+                fake.embed_calls,
+                [chunk["text"] for chunk in expected_chunks],
+                msg="the write failure happens after embedding the chunks",
+            )
+            self.assertFalse(
+                missing_parent.exists(),
+                msg="a code 5 failure must not create the missing parent directory",
+            )
+            self.assertFalse(
+                out_dir.exists(), msg="a code 5 failure must not create a store"
+            )
+            self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+            prefix = "ERROR: store not written: "
+            error_lines = [line for line in logs if line.startswith(prefix)]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"one 'ERROR: store not written: <reason>' line expected, "
+                    f"got {logs!r}",
+            )
+            self.assertTrue(
+                error_lines[0][len(prefix) :].strip(),
+                msg="the store-not-written log line must include a reason",
+            )
+            self.assertTrue(logs, msg="ingest must log the failure and summary")
+            self.assertRegex(
+                logs[-1],
+                _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                msg=f"last log line must be SUMMARY with stored=0; got {logs[-1]!r}",
+            )
+
+    def test_store_write_failure_unwritable_parent_keeps_existing_store_code_5(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("chmod-based unwritable directory test needs a non-root user")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = tmp_path / "sample.txt"
+            sample.write_text(SAMPLE_TEXT, encoding="utf-8")
+            expected_chunks, _skipped, _dropped = _expected_chunks(sample)
+            self.assertTrue(expected_chunks, msg="sample chunks must not be empty")
+            arena = tmp_path / "arena"
+            arena.mkdir()
+            out_dir = arena / "existing-store"
+            setup = ingest.ingest(
+                [str(sample)],
+                str(out_dir),
+                FakeEmbedder(max_tokens=100),
+                log=lambda message: None,
+            )
+            self.assertEqual(setup.code, 0, msg="existing store fixture must succeed")
+            records_before = (out_dir / "records.jsonl").read_bytes()
+            manifest_before = (out_dir / "manifest.json").read_bytes()
+            self.assertTrue(records_before)
+            self.assertTrue(manifest_before)
+
+            os.chmod(arena, 0o555)
+            try:
+                fake = FakeEmbedder(max_tokens=100)
+                logs = []
+                result = ingest.ingest(
+                    [str(sample)], str(out_dir), fake, log=logs.append
+                )
+            finally:
+                os.chmod(arena, 0o755)
+
+            self.assertEqual(
+                result.code,
+                5,
+                msg=f"an unwritable store parent must give code 5; logs={logs!r}",
+            )
+            self.assertEqual(result.stored, 0)
+            self.assertEqual(result.chunks, len(expected_chunks))
+            self.assertEqual(result.failed_inputs, [])
+            self.assertEqual(
+                (out_dir / "records.jsonl").read_bytes(),
+                records_before,
+                msg="code 5 must keep an existing store's records.jsonl untouched",
+            )
+            self.assertEqual(
+                (out_dir / "manifest.json").read_bytes(),
+                manifest_before,
+                msg="code 5 must keep an existing store's manifest.json untouched",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in arena.iterdir()),
+                ["existing-store"],
+                msg="no temporary or backup directory may be left next to the "
+                    "existing store",
+            )
+            prefix = "ERROR: store not written: "
+            error_lines = [line for line in logs if line.startswith(prefix)]
+            self.assertEqual(len(error_lines), 1, msg=f"logs={logs!r}")
+            self.assertTrue(error_lines[0][len(prefix) :].strip())
+            self.assertRegex(
+                logs[-1],
+                _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                msg=f"last log line must be SUMMARY with stored=0; got {logs[-1]!r}",
+            )
+
     def test_unreadable_file_gives_code_1_stores_others_and_records_failed_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -881,6 +1099,144 @@ class CliTests(unittest.TestCase):
             self.assertFalse(out_dir.exists())
             self.assertTrue(proc.stderr.strip())
             self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+    def test_store_write_failure_missing_parent_exits_5_via_cli_subprocess(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = self._sample(tmp_path)
+            expected_chunks, _skipped, _dropped = _expected_chunks(sample)
+            self.assertTrue(expected_chunks, msg="sample chunks must not be empty")
+            missing_parent = tmp_path / "missing-parent"
+            out_dir = missing_parent / "store"
+
+            proc = _run_cli_with_fake_embedder(
+                [
+                    "--model-dir",
+                    str(tmp_path / "ignored-model-dir"),
+                    "--out",
+                    str(out_dir),
+                    str(sample),
+                ],
+                cwd=tmp_path,
+            )
+            self.assertEqual(
+                proc.returncode,
+                5,
+                msg=f"the CLI must exit 5 when write_store fails; "
+                    f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+            )
+            self.assertFalse(
+                missing_parent.exists(),
+                msg="a CLI exit 5 must not create the missing parent directory",
+            )
+            self.assertFalse(
+                out_dir.exists(), msg="a CLI exit 5 must not create a store"
+            )
+            prefix = "ERROR: store not written: "
+            error_lines = [
+                line for line in proc.stderr.splitlines() if line.startswith(prefix)
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"expected one store-not-written line in stderr; "
+                    f"stderr={proc.stderr!r}",
+            )
+            self.assertTrue(error_lines[0][len(prefix) :].strip())
+            summary_lines = [
+                line for line in proc.stderr.splitlines() if line.startswith("SUMMARY: ")
+            ]
+            self.assertEqual(
+                len(summary_lines),
+                1,
+                msg=f"expected one SUMMARY line in stderr; stderr={proc.stderr!r}",
+            )
+            self.assertRegex(
+                summary_lines[0],
+                _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                msg=f"the CLI SUMMARY must report stored=0; got {summary_lines[0]!r}",
+            )
+
+    def test_store_write_failure_unwritable_parent_exits_5_and_keeps_existing_store(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("chmod-based unwritable directory test needs a non-root user")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = self._sample(tmp_path)
+            expected_chunks, _skipped, _dropped = _expected_chunks(sample)
+            self.assertTrue(expected_chunks, msg="sample chunks must not be empty")
+            arena = tmp_path / "arena"
+            arena.mkdir()
+            out_dir = arena / "existing-store"
+            setup = ingest.ingest(
+                [str(sample)],
+                str(out_dir),
+                FakeEmbedder(max_tokens=100),
+                log=lambda message: None,
+            )
+            self.assertEqual(setup.code, 0, msg="existing store fixture must succeed")
+            records_before = (out_dir / "records.jsonl").read_bytes()
+            manifest_before = (out_dir / "manifest.json").read_bytes()
+            self.assertTrue(records_before)
+            self.assertTrue(manifest_before)
+
+            os.chmod(arena, 0o555)
+            try:
+                proc = _run_cli_with_fake_embedder(
+                    [
+                        "--model-dir",
+                        str(tmp_path / "ignored-model-dir"),
+                        "--out",
+                        str(out_dir),
+                        str(sample),
+                    ],
+                    cwd=tmp_path,
+                )
+            finally:
+                os.chmod(arena, 0o755)
+
+            self.assertEqual(
+                proc.returncode,
+                5,
+                msg=f"the CLI must exit 5 when write_store fails; "
+                    f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+            )
+            self.assertEqual(
+                (out_dir / "records.jsonl").read_bytes(),
+                records_before,
+                msg="CLI exit 5 must keep an existing store's records.jsonl untouched",
+            )
+            self.assertEqual(
+                (out_dir / "manifest.json").read_bytes(),
+                manifest_before,
+                msg="CLI exit 5 must keep an existing store's manifest.json untouched",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in arena.iterdir()),
+                ["existing-store"],
+                msg="no temporary or backup directory may be left next to the "
+                    "existing store",
+            )
+            prefix = "ERROR: store not written: "
+            error_lines = [
+                line for line in proc.stderr.splitlines() if line.startswith(prefix)
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"expected one store-not-written line in stderr; "
+                    f"stderr={proc.stderr!r}",
+            )
+            self.assertTrue(error_lines[0][len(prefix) :].strip())
+            summary_lines = [
+                line for line in proc.stderr.splitlines() if line.startswith("SUMMARY: ")
+            ]
+            self.assertEqual(len(summary_lines), 1, msg=f"stderr={proc.stderr!r}")
+            self.assertRegex(
+                summary_lines[0],
+                _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                msg=f"the CLI SUMMARY must report stored=0; got {summary_lines[0]!r}",
+            )
 
 
 if __name__ == "__main__":

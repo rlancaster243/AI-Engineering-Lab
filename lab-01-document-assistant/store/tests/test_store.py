@@ -18,6 +18,8 @@ import copy  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
+import os  # noqa: E402
+import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 import unittest  # noqa: E402
 
@@ -173,6 +175,108 @@ def _create_store(tmp_path, records=None, info=None, name="store"):
         info = _make_embedder_info()
     manifest = store.write_store(str(out_dir), records, info)
     return out_dir, manifest, records, info
+
+
+_REFUSAL_CHILD_SCRIPT = r"""
+import hashlib
+import json
+import sys
+
+store_dir, out_dir = sys.argv[1], sys.argv[2]
+sys.path.insert(0, store_dir)
+import store
+
+text = "Alpha beta"
+record = {
+    "id": "doc:01:001",
+    "source_id": "doc",
+    "source": "doc.txt",
+    "section": {"number": 1, "title": "SECTION ONE"},
+    "ordinal": 1,
+    "line_start": 1,
+    "line_end": 1,
+    "text": text,
+    "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    "word_count": 2,
+    "tokens": 2,
+    "vector": [1.0, 0.0, 0.0, 0.0],
+}
+info = {
+    "model_id": "test/fake-embedder",
+    "revision": "0" * 40,
+    "dim": 4,
+    "max_tokens": 100,
+    "pooling": "mean",
+    "normalized": True,
+    "weights_sha256": "a" * 64,
+    "tokenizer_sha256": "b" * 64,
+}
+try:
+    store.write_store(out_dir, [record], info)
+except store.StoreError as exc:
+    result = {"outcome": "StoreError", "message": str(exc)}
+except BaseException as exc:
+    result = {"outcome": type(exc).__name__, "message": str(exc)}
+else:
+    result = {"outcome": "returned"}
+sys.stdout.write(json.dumps(result) + "\n")
+"""
+
+
+def _run_refusal_in_subprocess(testcase, out_dir, cwd):
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            _REFUSAL_CHILD_SCRIPT,
+            str(_STORE_DIR),
+            str(out_dir),
+        ],
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    testcase.assertEqual(
+        proc.returncode,
+        0,
+        msg=f"the isolated write_store refusal probe failed: "
+            f"returncode={proc.returncode} stdout={proc.stdout!r} stderr={proc.stderr!r}",
+    )
+    lines = [line for line in proc.stdout.splitlines() if line.strip()]
+    testcase.assertTrue(
+        lines,
+        msg=f"the isolated write_store probe printed no result; "
+            f"stderr={proc.stderr!r}",
+    )
+    try:
+        return json.loads(lines[-1])
+    except json.JSONDecodeError as exc:
+        testcase.fail(
+            f"cannot parse the isolated write_store probe result {lines[-1]!r}: "
+            f"{exc}; stderr={proc.stderr!r}"
+        )
+
+
+def _tree_state(root):
+    root = str(root)
+    entries = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames.sort()
+        filenames.sort()
+        relative_dir = os.path.relpath(dirpath, root)
+        if relative_dir != ".":
+            entries.append((relative_dir.replace(os.sep, "/"), "dir"))
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            relative = os.path.relpath(path, root).replace(os.sep, "/")
+            if os.path.islink(path):
+                entries.append((relative, "symlink", os.readlink(path)))
+            else:
+                entries.append((relative, "file", Path(path).read_bytes()))
+    entries.sort(key=lambda item: item[0])
+    return entries
 
 
 class DumpsRecordTests(unittest.TestCase):
@@ -468,6 +572,42 @@ class ValidateRecordTests(unittest.TestCase):
             dim=8,
             label="dim argument must control the vector length",
         )
+
+
+    def test_vector_components_must_have_exact_float_type(self):
+        dim = 8
+        float_vector = [0.0] * dim
+        float_vector[0] = 1.0
+        self.assertEqual(
+            store.validate_record(
+                _make_record(dim=dim, vector=float_vector), dim, 100
+            ),
+            [],
+            msg="a unit vector of float components must be accepted",
+        )
+
+        int_first = [0.0] * dim
+        int_first[0] = 1
+        int_zero = [1.0] + [0] * (dim - 1)
+        bool_true = [0.0] * dim
+        bool_true[0] = True
+        bool_false = [1.0, False] + [0.0] * (dim - 2)
+        cases = (
+            ("int 1 component (norm 1 if accepted)", int_first),
+            ("int 0 components (norm 1 if accepted)", int_zero),
+            ("bool True component (norm 1 if accepted)", bool_true),
+            ("bool False component (norm 1 if accepted)", bool_false),
+        )
+        for label, vector in cases:
+            with self.subTest(case=label):
+                record = _make_record(dim=dim, vector=vector)
+                _assert_invalid(
+                    self,
+                    record,
+                    dim=dim,
+                    max_tokens=100,
+                    label=label,
+                )
 
 
 class WriteReadStoreTests(unittest.TestCase):
@@ -812,6 +952,393 @@ class WriteReadStoreTests(unittest.TestCase):
             self.assertEqual(len(read_records), 3)
 
 
+class WriteStorePathRefusalTests(unittest.TestCase):
+    """Clarification 12: write_store never destroys anything that is not a store."""
+
+    def test_refuses_existing_regular_file_and_leaves_it_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            target = tmp_path / "precious-file.txt"
+            content = b"precious bytes that must survive\n"
+            target.write_bytes(content)
+
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must refuse an out_dir that is a regular file",
+            ):
+                store.write_store(
+                    str(target), [_make_record()], _make_embedder_info()
+                )
+
+            self.assertTrue(
+                target.is_file(),
+                msg="the existing regular file must still be a regular file",
+            )
+            self.assertEqual(
+                target.read_bytes(),
+                content,
+                msg="the existing regular file's bytes must survive untouched",
+            )
+            self.assertEqual(
+                _leftover_temps(tmp_path, target.name),
+                [],
+                msg="a refused write_store must leave no temporary directory",
+            )
+
+    def test_refuses_non_store_directory_with_a_file_and_leaves_it_untouched(self):
+        cases = (
+            ("plain file", {"keep.txt": b"keep these bytes untouched\n"}),
+            (
+                "wrong manifest format",
+                {
+                    "manifest.json": b'{"format": "some-other/1"}\n',
+                    "keep.txt": b"keep these bytes untouched\n",
+                },
+            ),
+            (
+                "records only without a manifest",
+                {"records.jsonl": b"{}\n", "keep.txt": b"keep these bytes untouched\n"},
+            ),
+        )
+        for index, (label, files) in enumerate(cases):
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_path = Path(tmp)
+                    target = tmp_path / f"not-a-store-{index}"
+                    target.mkdir()
+                    for name, content in files.items():
+                        (target / name).write_bytes(content)
+
+                    with self.assertRaises(
+                        store.StoreError,
+                        msg=f"write_store must refuse a non-store directory ({label})",
+                    ):
+                        store.write_store(
+                            str(target), [_make_record()], _make_embedder_info()
+                        )
+
+                    self.assertTrue(
+                        target.is_dir(),
+                        msg="the non-store directory must still exist",
+                    )
+                    for name, content in files.items():
+                        with self.subTest(file=name):
+                            self.assertTrue(
+                                (target / name).is_file(),
+                                msg=f"{name} must survive the refused write",
+                            )
+                            self.assertEqual(
+                                (target / name).read_bytes(),
+                                content,
+                                msg=f"{name} must survive untouched",
+                            )
+                    self.assertEqual(
+                        sorted(entry.name for entry in target.iterdir()),
+                        sorted(files),
+                        msg="the non-store directory must contain only its original files",
+                    )
+                    self.assertEqual(_leftover_temps(tmp_path, target.name), [])
+
+    def test_refuses_symlink_and_leaves_the_link_and_target_untouched(self):
+        if not hasattr(os, "symlink"):
+            self.skipTest("this platform has no os.symlink")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            target_dir = tmp_path / "empty-target"
+            target_dir.mkdir()
+            link = tmp_path / "store-link"
+            try:
+                os.symlink(str(target_dir), str(link))
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"cannot create symlinks: {exc}")
+
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must refuse an out_dir that is a symlink",
+            ):
+                store.write_store(str(link), [_make_record()], _make_embedder_info())
+
+            self.assertTrue(
+                link.is_symlink(),
+                msg="the symlink must still be a symlink after the refused write",
+            )
+            self.assertEqual(
+                os.readlink(str(link)),
+                str(target_dir),
+                msg="the symlink must still point at its original target",
+            )
+            self.assertTrue(
+                target_dir.is_dir(),
+                msg="the symlink's target directory must survive untouched",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in target_dir.iterdir()),
+                [],
+                msg="nothing may be written through the symlink into its target",
+            )
+            self.assertEqual(_leftover_temps(tmp_path, link.name), [])
+
+            dangling_target = tmp_path / "missing-target"
+            dangling = tmp_path / "dangling-link"
+            try:
+                os.symlink(str(dangling_target), str(dangling))
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"cannot create dangling symlink: {exc}")
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must refuse a dangling symlink",
+            ):
+                store.write_store(
+                    str(dangling), [_make_record()], _make_embedder_info()
+                )
+            self.assertTrue(dangling.is_symlink(), msg="the dangling symlink must remain")
+            self.assertFalse(
+                dangling_target.exists(),
+                msg="a refused write must not create the dangling symlink's target",
+            )
+            self.assertEqual(_leftover_temps(tmp_path, dangling.name), [])
+
+    def test_refuses_missing_parent_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            missing_parent = tmp_path / "missing-parent"
+            target = missing_parent / "store"
+            self.assertFalse(missing_parent.exists())
+
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must raise StoreError when the parent directory "
+                    "does not exist",
+            ):
+                store.write_store(
+                    str(target), [_make_record()], _make_embedder_info()
+                )
+
+            self.assertFalse(
+                missing_parent.exists(),
+                msg="a refused write_store must not create the missing parent",
+            )
+            self.assertFalse(
+                target.exists(), msg="a refused write_store must not create out_dir"
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused write_store must not leave temporary directories",
+            )
+
+    def test_refuses_empty_and_whitespace_paths_without_touching_cwd(self):
+        for out_dir, label in (
+            ("", "empty string"),
+            ("   ", "spaces"),
+            ("\t", "tab"),
+            (" \t ", "mixed whitespace"),
+        ):
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_path = Path(tmp)
+                    work = tmp_path / "work"
+                    work.mkdir()
+                    marker = work / "marker.txt"
+                    marker.write_bytes(b"must survive\n")
+                    before = _tree_state(tmp_path)
+
+                    result = _run_refusal_in_subprocess(self, out_dir, work)
+                    after = _tree_state(tmp_path)
+
+                    self.assertEqual(
+                        result.get("outcome"),
+                        "StoreError",
+                        msg=f"write_store({out_dir!r}) must raise StoreError, "
+                            f"got {result!r}",
+                    )
+                    self.assertEqual(
+                        after,
+                        before,
+                        msg=f"write_store({out_dir!r}) must not create, replace or "
+                            f"modify anything before refusing",
+                    )
+
+    def _assert_special_path_refused(self, out_dir, cwd, root):
+        before = _tree_state(root)
+        result = _run_refusal_in_subprocess(self, out_dir, cwd)
+        after = _tree_state(root)
+        self.assertEqual(
+            result.get("outcome"),
+            "StoreError",
+            msg=f"write_store({out_dir!r}) must raise StoreError before writing "
+                f"or renaming anything, got {result!r}",
+        )
+        self.assertEqual(
+            after,
+            before,
+            msg=f"write_store({out_dir!r}) must leave every file and directory "
+                f"untouched",
+        )
+
+    def test_refuses_dot_dotdot_and_paths_ending_in_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base = tmp_path / "base"
+            work = base / "work"
+            work.mkdir(parents=True)
+            (work / "marker.txt").write_bytes(b"must survive\n")
+            self._assert_special_path_refused(".", work, tmp_path)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base = tmp_path / "base"
+            work = base / "work"
+            work.mkdir(parents=True)
+            (work / "marker.txt").write_bytes(b"must survive\n")
+            self._assert_special_path_refused("..", work, tmp_path)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base = tmp_path / "base"
+            watched = base / "watched"
+            watched.mkdir(parents=True)
+            (watched / "marker.txt").write_bytes(b"must survive\n")
+            self._assert_special_path_refused(
+                str(watched) + os.sep + ".", tmp_path, tmp_path
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base = tmp_path / "base"
+            watched = base / "watched"
+            watched.mkdir(parents=True)
+            (watched / "marker.txt").write_bytes(b"must survive\n")
+            self._assert_special_path_refused(
+                str(watched) + os.sep + "..", tmp_path, tmp_path
+            )
+
+    def test_refuses_filesystem_root(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("not probing the filesystem root refusal as root")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work = tmp_path / "work"
+            work.mkdir()
+            (work / "marker.txt").write_bytes(b"must survive\n")
+            self._assert_special_path_refused(
+                os.path.abspath(os.sep), work, tmp_path
+            )
+
+    def test_existing_empty_directory_is_replaceable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "empty-dir-store"
+            out_dir.mkdir()
+            records = [
+                _make_record(text="Replacement record one."),
+                _make_record(
+                    ordinal=2, line_start=3, line_end=3, text="Replacement record two."
+                ),
+            ]
+            info = _make_embedder_info()
+            manifest = store.write_store(str(out_dir), records, info)
+            self.assertEqual(manifest["record_count"], len(records))
+            read_manifest, read_records = store.read_store(str(out_dir))
+            self.assertEqual(read_manifest, manifest)
+            self.assertEqual(read_records, records)
+            self.assertEqual(
+                sorted(entry.name for entry in out_dir.iterdir()),
+                ["manifest.json", "records.jsonl"],
+                msg="an existing empty directory must be replaceable by a store",
+            )
+            self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+
+class WriteStoreDuplicateTests(unittest.TestCase):
+    """Clarification 13: duplicate ids or provenance triples are StoreError."""
+
+    def test_refuses_duplicate_id_and_duplicate_source_section_ordinal(self):
+        first = _make_record(
+            source_id="doc-a",
+            source="corpus/a.txt",
+            number=1,
+            title="SECTION ONE",
+            ordinal=1,
+            text="First record text.",
+        )
+        cases = (
+            ("exact duplicate id", copy.deepcopy(first)),
+            (
+                "same source_id, section.number, ordinal",
+                _make_record(
+                    source_id="doc-a",
+                    source="corpus/different.txt",
+                    number=1,
+                    title="DIFFERENT TITLE",
+                    ordinal=1,
+                    line_start=7,
+                    line_end=8,
+                    text="Different text with the same provenance triple.",
+                ),
+            ),
+        )
+        self.assertEqual(first["id"], cases[1][1]["id"])
+        self.assertEqual(
+            (first["source_id"], first["section"]["number"], first["ordinal"]),
+            (
+                cases[1][1]["source_id"],
+                cases[1][1]["section"]["number"],
+                cases[1][1]["ordinal"],
+            ),
+            msg="the fixture records must share id and (source_id, section, ordinal)",
+        )
+
+        for index, (label, duplicate) in enumerate(cases):
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_path = Path(tmp)
+                    out_dir = tmp_path / f"duplicate-store-{index}"
+                    with self.assertRaises(
+                        store.StoreError,
+                        msg=f"write_store must refuse duplicate records ({label})",
+                    ):
+                        store.write_store(
+                            str(out_dir),
+                            [first, duplicate],
+                            _make_embedder_info(),
+                        )
+                    self.assertFalse(
+                        out_dir.exists(),
+                        msg="a refused duplicate write must not create out_dir",
+                    )
+                    self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+    def test_duplicate_refusal_leaves_an_existing_store_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir, _manifest, _records, info = _create_store(tmp_path)
+            records_before = (out_dir / "records.jsonl").read_bytes()
+            manifest_before = (out_dir / "manifest.json").read_bytes()
+
+            with self.assertRaises(store.StoreError):
+                store.write_store(
+                    str(out_dir),
+                    [_make_record(), _make_record()],
+                    info,
+                )
+
+            self.assertEqual(
+                (out_dir / "records.jsonl").read_bytes(),
+                records_before,
+                msg="a refused duplicate write must leave existing records.jsonl "
+                    "untouched",
+            )
+            self.assertEqual(
+                (out_dir / "manifest.json").read_bytes(),
+                manifest_before,
+                msg="a refused duplicate write must leave existing manifest.json "
+                    "untouched",
+            )
+            self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+            store.read_store(str(out_dir))
+
+
 class ReadStoreRejectionTests(unittest.TestCase):
     def test_rejects_missing_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -925,6 +1452,36 @@ class ReadStoreRejectionTests(unittest.TestCase):
             with self.assertRaises(
                 store.StoreError,
                 msg="a wrong manifest format must raise StoreError",
+            ):
+                store.read_store(str(out_dir))
+
+
+    def test_rejects_invalid_utf8_manifest_with_store_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir, _manifest, _records, _info = _create_store(tmp)
+            (out_dir / "manifest.json").write_bytes(
+                b'{"format": "lab01-store/1", "note": "\xff\xfe"}\n'
+            )
+            with self.assertRaises(
+                store.StoreError,
+                msg="a manifest that is not valid UTF-8 must raise StoreError, "
+                    "not UnicodeDecodeError",
+            ):
+                store.read_store(str(out_dir))
+
+    def test_rejects_invalid_utf8_records_with_store_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir, manifest, _records, _info = _create_store(tmp)
+            raw = b'{"id": "doc-a:01:001", "text": "\xff\xfe"}\n'
+            (out_dir / "records.jsonl").write_bytes(raw)
+            manifest = copy.deepcopy(manifest)
+            manifest["record_count"] = 1
+            manifest["records_sha256"] = hashlib.sha256(raw).hexdigest()
+            _write_manifest(out_dir, manifest)
+            with self.assertRaises(
+                store.StoreError,
+                msg="records.jsonl that is not valid UTF-8 must raise StoreError, "
+                    "not UnicodeDecodeError (even when its sha256 matches)",
             ):
                 store.read_store(str(out_dir))
 
