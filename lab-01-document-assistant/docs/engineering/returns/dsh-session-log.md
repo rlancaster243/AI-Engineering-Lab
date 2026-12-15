@@ -147,6 +147,7 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 |---|---|---|---|---|---|---|---|---|---|---|
 | tmp:lab01-wp4-review-1 | 85dabbe8 | deepseek-flash / high | 35 | 442 | 171,367 | 6,049,920 | 105,405 | $0.2142 | 68 | 0 |
 | tmp:lab01-wp4-review-2 | 9346ec42 | deepseek-flash / high | 57 | 532 | 137,696 | 8,474,496 | 104,393 | $0.2174 | 72 | 0 |
+| tmp:lab01-wp4-review-3 | c8152ffb | deepseek-flash / high | 60 | 578 | 210,147 | 11,657,984 | 102,159 | $0.2556 | 89 | 0 |
 | ai-eng-lab-wp4-w01 | c21a4fa9 | deepseek-flash / high | 25 | 179 | 37,511 | 1,225,600 | 52,513 | $0.0816 | 30 | 0 |
 | ai-eng-lab-wp4-w02 | b7b87182 | deepseek-flash / high | 21 | 297 | 53,833 | 2,065,152 | 94,349 | $0.1418 | 28 | 0 |
 | ai-eng-lab-wp4-w03 | 4a098c3f | deepseek-flash / high | 18 | 73 | 43,482 | 772,992 | 16,233 | $0.0372 | 25 | 0 |
@@ -155,7 +156,6 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | ai-eng-lab-wp4-w04 | 6ae4f3f6 | deepseek-flash / high | 36 | 509 | 56,376 | 4,480,768 | 155,680 | $0.2306 | 53 | 0 |
 | ai-eng-lab-wp4-w04 | ae9f1adc | deepseek-flash / high | 39 | 257 | 105,229 | 3,946,752 | 64,185 | $0.1323 | 47 | 0 |
 | ai-eng-lab-wp4-w04 | b1312c91 | deepseek-flash / high | 19 | 113 | 65,178 | 1,020,160 | 26,653 | $0.0577 | 27 | 0 |
-| WP-4 DELTA (10 sessions logged up to the last commit of this file; sessions started after it are in the PR body) | | | 295 | | 754,648 | 30,910,976 | 752,073 | $1.3143 | | |
-| CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 74 sessions) | | | | | | | | $6.6931 | | |
-| CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 72 sessions) | | | | | | | | $6.5983 | | |
-| CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 72 sessions) | | | | | | | | $6.5983 | | |
+| WP-4 DELTA (11 sessions logged up to the last commit of this file; sessions started after it are in the PR body) | | | 355 | | 964,795 | 42,568,960 | 854,232 | $1.5699 | | |
+
+Cumulative before WP-4: 64 sessions, INFERRED USD $5.3788 (= 63 sessions and $5.1973 in the WP-3 table above, plus WP-3 review pass 4, one session of $0.1815 that is in the PR #3 body and not in the WP-3 table). Cumulative with this table: 75 sessions, INFERRED USD $6.9487.
