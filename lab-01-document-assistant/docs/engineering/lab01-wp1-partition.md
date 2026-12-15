@@ -22,7 +22,7 @@ A worker does not run git; the integrator commits each worker's files to its bra
 | w06 | /workspace/swarm/wt/deepseek/ai-eng-lab-wp1-w06 | deepseek/lab01-wp1-w06 | `lab-01-document-assistant/tests/audit/a1-record-audit.md` | independent re-read of two files of the rag-system-GPT-OSS repo (copied untracked into the worktree's `.inputs/`) to check every code claim in `tests/a1-record.md` |
 
 No path has two owners. No two workers do the same question or the same file. Audits are findings only: a worker never edits `test-set.json` or any w00 file.
-The partition has no worker for the corpus download or the plan records: both are finished and hash-checked by w00 (not redone). It has none for CI: `.github/workflows` is off-limits without Russell's own word, and the repo has no CI.
+The partition has no worker for the corpus download or the plan records: both are finished and hash-checked by w00 (not redone). It has none for CI: `.github/workflows` is off-limits without Russell's own word, and the repo had no CI when the partition was first written (superseded: Russell approved a CI workflow later, see the addendum at the end of this file).
 
 ## Integration order
 w01, w02, w03, w04, w05, w06, merged into `deepseek/lab01-wp1` by the single integrator with `git merge --no-ff`. A conflict means the partition was wrong: fix the partition in a new commit and redo that worker's change on its own paths.
@@ -43,5 +43,8 @@ New commits only on `deepseek/lab01-wp1`; no force-push, no rebase of pushed his
 | w08 | /workspace/swarm/wt/deepseek/ai-eng-lab-wp1-w08 | deepseek/lab01-wp1-w08 | `lab-01-document-assistant/tests/audit/q19-newcomen-absence-audit.md` | independent absence audit of Q19 against the full cleaned book |
 | w09 | /workspace/swarm/wt/deepseek/ai-eng-lab-wp1-w09 | deepseek/lab01-wp1-w09 | `lab-01-document-assistant/tests/audit/q20-guest-absence-audit.md` | independent absence audit of Q20 against the full cleaned book |
 
-w01 continues its existing branch (fast-forwarded to the new integration head, a descendant of its pushed tip). w02 to w06 are not touched. Q18 is not re-audited by a worker: only its check scope widens (the harness runs its regex over the full book). A-1 (`tests/a1-record.md`, NOT RUN) and DEV-3 are left as they are. The CI workflow is not in the repo: it is drafted outside it, at /workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/proposed-ci.yml, awaiting Russell.
+w01 continues its existing branch (fast-forwarded to the new integration head, a descendant of its pushed tip). w02 to w06 are not touched. Q18 is not re-audited by a worker: only its check scope widens (the harness runs its regex over the full book). A-1 (`tests/a1-record.md`, NOT RUN) and DEV-3 are left as they are. The CI workflow was first drafted outside the repo (/workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/proposed-ci.yml) because files under .github/workflows need Russell's own approval; he approved it (see the addendum below).
 Integration order: w01, w07, w08, w09 into `deepseek/lab01-wp1` with `git merge --no-ff`.
+
+### Addendum: CI workflow (approved)
+Russell answered card t134s470 at 9:02 AM CT Dec 15 2026, in his own words: "Yes, add the CI workflow to AI-Engineering-Lab PR #1." (relayed by Mesh). The integrator (w00) owns one more path, committed after this addendum as a separate new commit on `deepseek/lab01-wp1`: `.github/workflows/ci.yml` (the proposed file, unchanged). No worker owns it; it is part of the review loop. It runs on pull_request and on push to main, on ubuntu-latest, with actions/checkout, the runner's stock python3, `permissions: contents: read`, no secrets and no pip, and its only step is the harness command. A-1 (NOT RUN) and DEV-3 are still unchanged.

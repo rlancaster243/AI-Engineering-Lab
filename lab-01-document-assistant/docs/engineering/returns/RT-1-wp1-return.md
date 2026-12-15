@@ -21,7 +21,7 @@ Rework round 1 (this revision): the gate verdict on PR #1 @ 27cf4f2 (REWORK, Mes
 | Answerable-question audits (Q01-Q07, Q08-Q11, Q12-Q16) | w02, w03, w04 | `tests/audit/ch*-audit.md` |
 | Unanswerable-question audit of the first draft of Q17-Q20 (excerpt only; superseded by the rework) | w05 | `tests/audit/unanswerable-audit.md` |
 | Full-book absence audits of the replacement Q17, Q19, Q20 (rework) | w07, w08, w09 | `tests/audit/q17-poole-absence-audit.md`, `q19-newcomen-absence-audit.md`, `q20-guest-absence-audit.md` |
-| CI workflow draft (NOT in the repo; waits on Russell) | w00 | `/workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/proposed-ci.yml` |
+| CI workflow (approved by Russell, card t134s470, 9:02 AM CT Dec 15; DEV-6) | w00 | `.github/workflows/ci.yml` |
 | A-1 record code-claim audit | w06 | `tests/audit/a1-record-audit.md` |
 
 ## Observed (OBSERVED, run on the shared box, 2026-12-15 CT)
@@ -68,14 +68,14 @@ Nothing here is independently verified. The data checks are self-checks of verba
 - Whether each reference answer is the only reasonable answer: UNTESTED beyond the audits.
 - Whether 16 answerable questions suit the ER-3 "15 of 20" bar: not decided here.
 - Anything in WP-2 to WP-8.
-- CI: the repo has no CI and no workflow was created or edited. A draft workflow exists only outside the repo (`proposed-ci.yml`, in the tools folder on the box) and waits on Russell, because files under .github/workflows need his own approval. No CI check has run, so no check is green.
+- CI: one workflow, `.github/workflows/ci.yml`, was added after Russell's approval (DEV-6). Whether its check run is green on the final head is in the final report, not in this file (it cannot be known before the push).
 
 ## Issues for the owner (escalation candidates; no default chosen, nothing recorded as answered)
 1. WP-1 field 7 says "20/20 questions with a gold passage"; the plan's cover message (`lab01-plan-from-muse.txt` line 26, not one of the seven plan records) says "20 questions + gold passages incl. unanswerable". An unanswerable question has no gold passage. This return counts 16 + 4.
 2. The retrieval bar "15 of 20" (ER-3, `00-state.md`; PO-1 in `04-design-and-proofs.md` carries no number) is set while 4 of the 20 questions cannot be hits. Whether the denominator is 16 or 20 (or the set grows to 24) is open for WP-4.
 3. The plan's corpus statements still name BRAIN (DEV-1). The plan's A-1 question (refund policy) fits no Gutenberg text; DEV-5 proposes Q05 as the replacement, and A-1 is still NOT RUN.
 4. DEV-1 records Russell's own words relayed by Mesh; the plan records themselves are not revised. DEV-3 (harness script versus "no code") needs Russell's reading. DEV-5 (the A-1 replacement question) needs his approval.
-5. The CI workflow draft needs Russell's own approval before it can be committed.
+5. CI: the workflow is approved and added (DEV-6); nothing is open.
 
 ## Local log LD-1
 - Corpus changed mid-run; a BRAIN-based draft was deleted before any commit or push. Two of the integrator's own dsh review runs were cut short or superseded (review-2 was aborted when a cell was interrupted). Nothing else deviated.

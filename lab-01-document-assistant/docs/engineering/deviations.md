@@ -37,3 +37,9 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Why it does not fit:** the Gutenberg corpus has no refund policy; the question would be unanswerable by construction and would test refusal, not citation.
 - **Replacement question the implementer would use:** Q05 of `tests/test-set.json`: "What does Mr. Enfield call the place with the door, and why?" (gold: chapter 1, paragraph 10; answer 'Black Mail House' because he supposes the cheque-drawer is being blackmailed). It has a single gold passage with a distinctive phrase, so an exact-passage citation can be judged.
 - **Status:** the question swap is a proposal. `tests/a1-record.md` (A-1 NOT RUN) is deliberately unchanged, and no A-1 run was made. A-1 waits on Russell. Russell has not approved this replacement.
+
+## DEV-6 — CI workflow added under .github/workflows
+- **What the plan says:** nothing about CI. WP-1's write set is `lab-01-document-assistant/tests/`; the standing rule is that files under `.github/workflows` need Russell's own approval.
+- **What was done:** one workflow file, `.github/workflows/ci.yml`, committed as a separate commit on `deepseek/lab01-wp1`. It runs the harness (`python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant`) on pull_request and on push to main, on ubuntu-latest, with actions/checkout, the runner's stock python3, `permissions: contents: read`, no secrets and no pip.
+- **Authority:** Russell's own words, card t134s470, 9:02 AM CT Dec 15 2026: "Yes, add the CI workflow to AI-Engineering-Lab PR #1." (relayed by Mesh).
+- **Not covered:** no other workflow, no change to repository settings, branch protection or secrets.
