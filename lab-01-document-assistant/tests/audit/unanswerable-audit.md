@@ -1,3 +1,5 @@
+> SUPERSEDED (integrator note, rework round 1): this audit covers the first draft of Q17-Q20 against the chapters 1-5 excerpt only. The gate found those questions answered later in the book, and Q17, Q19 and Q20 were replaced. See q17/q19/q20 audits in this folder for the replacements. Original text follows unchanged.
+
 # Audit: unanswerable questions Q17-Q20
 
 Scope: `lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt` (958 lines) and the four

@@ -3,6 +3,8 @@ PASS cleaned text sha256 matches recorded
 PASS committed excerpt == cleaned text lines 27-984
 PASS excerpt sha256 matches recorded
 PASS no START/END marker lines in excerpt
+PASS committed full cleaned book == cleaned raw download
+PASS full_text.sha256 matches
 PASS Q01 gold text == excerpt lines 3-20 verbatim
 PASS Q01 gold text occurs exactly once in excerpt
 PASS Q01 gold text occurs exactly once in full cleaned book
@@ -116,16 +118,18 @@ PASS Q16 gold chapter = 5 INCIDENT OF THE LETTER
 PASS Q16 gold paragraph_in_chapter = 11
 PASS Q16 gold book/id match corpus
 PASS Q17 unanswerable has no gold passage
-PASS Q17 near-miss text == excerpt lines 3-20 verbatim
+PASS Q17 near-miss text == excerpt lines 463-463 verbatim
 PASS Q17 near-miss text occurs exactly once in excerpt
 PASS Q17 near-miss text occurs exactly once in full cleaned book
 PASS Q17 near-miss is exactly one blank-line-delimited paragraph
-PASS Q17 near-miss chapter = 1 STORY OF THE DOOR
-PASS Q17 near-miss paragraph_in_chapter = 1
+PASS Q17 near-miss chapter = 2 SEARCH FOR MR. HYDE
+PASS Q17 near-miss paragraph_in_chapter = 39
 PASS Q17 near-miss book/id match corpus
-PASS Q17 absence term 'Gabriel' occurs 0x in the excerpt corpus
-PASS Q17 absence term 'Gabe' occurs 0x in the excerpt corpus
-PASS Q17 absence regex \bG\.\s*(?:J\.\s*)?Utterson\b matches 0x in the excerpt corpus
+PASS Q17 absence_scope is full_book
+PASS Q17 surname Poole: 61 whole-word occurrences in the FULL book, all with a preceding word
+PASS Q17 no disallowed bare-capitalized word before Poole in the FULL book
+PASS Q17 allowed list equals the bare-capitalized words that occur before Poole: ['But', 'Here']
+PASS Q17 every substring occurrence of Poole is a whole word
 PASS Q18 unanswerable has no gold passage
 PASS Q18 near-miss text == excerpt lines 617-652 verbatim
 PASS Q18 near-miss text occurs exactly once in excerpt
@@ -134,38 +138,34 @@ PASS Q18 near-miss is exactly one blank-line-delimited paragraph
 PASS Q18 near-miss chapter = 4 THE CAREW MURDER CASE
 PASS Q18 near-miss paragraph_in_chapter = 1
 PASS Q18 near-miss book/id match corpus
-PASS Q18 absence regex \b1[5-9][0-9]{2}\b matches 0x in the excerpt corpus
+PASS Q18 absence_scope is full_book
+PASS Q18 absence regex \b1[5-9][0-9]{2}\b matches 0x in the FULL cleaned book
 PASS Q19 unanswerable has no gold passage
-PASS Q19 near-miss text == excerpt lines 776-799 verbatim
+PASS Q19 near-miss text == excerpt lines 731-734 verbatim
 PASS Q19 near-miss text occurs exactly once in excerpt
 PASS Q19 near-miss text occurs exactly once in full cleaned book
 PASS Q19 near-miss is exactly one blank-line-delimited paragraph
-PASS Q19 near-miss chapter = 5 INCIDENT OF THE LETTER
-PASS Q19 near-miss paragraph_in_chapter = 1
+PASS Q19 near-miss chapter = 4 THE CAREW MURDER CASE
+PASS Q19 near-miss paragraph_in_chapter = 13
 PASS Q19 near-miss book/id match corpus
-PASS Q19 absence term 'potion' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'powder' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'draught' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'draft' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'tincture' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'transform' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'drug' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'salt' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'solution' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'elixir' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'phial' occurs 0x in the excerpt corpus
-PASS Q19 absence term 'vial' occurs 0x in the excerpt corpus
+PASS Q19 absence_scope is full_book
+PASS Q19 surname Newcomen: 1 whole-word occurrences in the FULL book, all with a preceding word
+PASS Q19 no disallowed bare-capitalized word before Newcomen in the FULL book
+PASS Q19 allowed list equals the bare-capitalized words that occur before Newcomen: ['Inspector']
+PASS Q19 every substring occurrence of Newcomen is a whole word
 PASS Q20 unanswerable has no gold passage
-PASS Q20 near-miss text == excerpt lines 267-277 verbatim
+PASS Q20 near-miss text == excerpt lines 889-911 verbatim
 PASS Q20 near-miss text occurs exactly once in excerpt
 PASS Q20 near-miss text occurs exactly once in full cleaned book
 PASS Q20 near-miss is exactly one blank-line-delimited paragraph
-PASS Q20 near-miss chapter = 2 SEARCH FOR MR. HYDE
-PASS Q20 near-miss paragraph_in_chapter = 4
+PASS Q20 near-miss chapter = 5 INCIDENT OF THE LETTER
+PASS Q20 near-miss paragraph_in_chapter = 22
 PASS Q20 near-miss book/id match corpus
-PASS Q20 absence term 'Hastie' occurs 0x in the excerpt corpus
-PASS Q20 absence term 'Hasty' occurs 0x in the excerpt corpus
-PASS Q20 absence regex \bH\.\s*Lanyon\b matches 0x in the excerpt corpus
+PASS Q20 absence_scope is full_book
+PASS Q20 surname Guest: 9 whole-word occurrences in the FULL book, all with a preceding word
+PASS Q20 no disallowed bare-capitalized word before Guest in the FULL book
+PASS Q20 allowed list equals the bare-capitalized words that occur before Guest: []
+PASS Q20 every substring occurrence of Guest is a whole word
 PASS counts: 20 = 16 answerable + 4 unanswerable
 PASS 20 unique ids and questions
 FAILS: 0
