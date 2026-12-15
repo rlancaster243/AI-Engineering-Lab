@@ -1,0 +1,50 @@
+# WP-3 token-limit check (integrator, 2026-12-15 10:43 CST, Mesh computer, main at afe595c). Measured with the candidate embedder's own tokenizer (tokenizer.json, truncation disabled); special tokens [CLS]/[SEP] included.
+# model: jinaai/jina-embeddings-v2-small-en, revision 44e7d1d6caec8c883c2d4b207588504d519788d0 (Apache-2.0)
+# config.json: model_max_length 8192, max_position_embeddings 8192, position_embedding_type alibi; sentence_bert_config.json: max_seq_length 8192
+e9f999ac74497843ed9f4303246a8f43d9f100ee8aab8e133667903f447ceb48  tokenizer.json
+974fdefe71fc9889258f569132b35acae6278874c8d09dbdf7806d23ad0b4497  model.onnx
+c5412c83114b16f121ddead44e2887218f16dece45efb6681dac4dd82e4f3aaa  model-w-mean-pooling.onnx
+# python onnxruntime/tokenizers/numpy: 1.32.0 / 0.23.3 / 2.5.5
+
+## script (/tmp/recon2.py)
+
+import json,subprocess,sys,hashlib
+import numpy as np
+from tokenizers import Tokenizer
+import onnxruntime as ort
+M='/workspace/ai-eng-lab-models/jina-v2-small-en/'
+tk=Tokenizer.from_file(M+'tokenizer.json')
+def load(p): return [json.loads(l) for l in open(p)]
+ex=load('lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl')
+full=[json.loads(l) for l in subprocess.run([sys.executable,'-B','lab-01-document-assistant/chunker/chunker.py','lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt'],capture_output=True,text=True).stdout.splitlines() if l.startswith('{')]
+for name,rs in (('excerpt',ex),('whole book',full)):
+    c=sorted(((len(tk.encode(r['text']).ids),r['id'],r['word_count'],r['line_start'],r['line_end']) for r in rs),reverse=True)
+    print(name,len(rs),'chunks; max tokens',c[0][0],'; top5',c[:5],'; over 1100:',sum(1 for x in c if x[0]>1100),'; over 8192:',sum(1 for x in c if x[0]>8192))
+# pooling cross-check
+s1=ort.InferenceSession(M+'model.onnx',providers=['CPUExecutionProvider'])
+s2=ort.InferenceSession(M+'model-w-mean-pooling.onnx',providers=['CPUExecutionProvider'])
+print('pooled model outputs',[(o.name,o.shape) for o in s2.get_outputs()])
+worst=0
+for r in sorted(ex,key=lambda r:-r['word_count'])[:6]+ex[:4]:
+    e=tk.encode(r['text']);f={'input_ids':np.array([e.ids]),'attention_mask':np.array([e.attention_mask]),'token_type_ids':np.zeros((1,len(e.ids)),dtype=np.int64)}
+    h=s1.run(None,f)[0][0]; m=np.array(e.attention_mask)[:,None]
+    mine=(h*m).sum(0)/m.sum(); ref=s2.run(None,f)[0].reshape(-1)
+    cos=float(mine@ref/np.linalg.norm(mine)/np.linalg.norm(ref)); worst=max(worst,float(np.abs(mine-ref).max()))
+    print(r['id'],len(e.ids),'cos',round(cos,7))
+print('max abs diff mean-pool(numpy) vs onnx-pooled',worst)
+
+## output
+excerpt 151 chunks; max tokens 1042 ; top5 [(1042, 'pg43-chapters-1-5:01:008', 844, 77, 139), (558, 'pg43-chapters-1-5:04:001', 458, 617, 652), (509, 'pg43-chapters-1-5:02:013', 420, 313, 345), (476, 'pg43-chapters-1-5:02:001', 359, 229, 257), (406, 'pg43-chapters-1-5:02:050', 307, 504, 527)] ; over 1100: 0 ; over 8192: 0
+whole book 339 chunks; max tokens 1042 ; top5 [(1042, 'pg43-cleaned-full:01:008', 844, 103, 165), (826, 'pg43-cleaned-full:10:001', 676, 1939, 1993), (808, 'pg43-cleaned-full:10:026', 652, 2436, 2486), (558, 'pg43-cleaned-full:04:001', 458, 643, 678), (509, 'pg43-cleaned-full:02:013', 420, 339, 371)] ; over 1100: 0 ; over 8192: 0
+pooled model outputs [('last_hidden_state', ['batch_size', 512])]
+pg43-chapters-1-5:01:008 1042 cos 1.0
+pg43-chapters-1-5:04:001 558 cos 1.0
+pg43-chapters-1-5:02:013 509 cos 1.0
+pg43-chapters-1-5:02:001 476 cos 1.0
+pg43-chapters-1-5:02:050 406 cos 1.0
+pg43-chapters-1-5:05:001 361 cos 1.0
+pg43-chapters-1-5:01:001 291 cos 1.0
+pg43-chapters-1-5:01:002 255 cos 1.0
+pg43-chapters-1-5:01:003 180 cos 1.0
+pg43-chapters-1-5:01:004 174 cos 1.0
+max abs diff mean-pool(numpy) vs onnx-pooled 6.341211059579521e-07

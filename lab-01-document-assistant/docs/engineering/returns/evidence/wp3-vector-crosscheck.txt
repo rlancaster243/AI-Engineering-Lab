@@ -1,0 +1,24 @@
+# WP-3 cross-check of the stored vectors (integrator, 2026-12-15 10:54 CST, script /tmp/xcheck.py shown below)
+
+import json,sys
+sys.path.insert(0,'/workspace/swarm/wt/deepseek/ai-eng-lab-wp3/lab-01-document-assistant/embedder')
+import numpy as np
+from tokenizers import Tokenizer
+import onnxruntime as ort
+M='/workspace/ai-eng-lab-models/jina-v2-small-en/'
+tk=Tokenizer.from_file(M+'tokenizer.json')
+s2=ort.InferenceSession(M+'model-w-mean-pooling.onnx',providers=['CPUExecutionProvider'])
+recs=[json.loads(l) for l in open('/workspace/swarm/wt/deepseek/ai-eng-lab-wp3/lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl')]
+worst=0;minc=1
+for r in recs:
+    e=tk.encode(r['text'])
+    assert len(e.ids)==r['tokens']
+    f={'input_ids':np.array([e.ids]),'attention_mask':np.array([e.attention_mask]),'token_type_ids':np.zeros((1,len(e.ids)),dtype=np.int64)}
+    ref=s2.run(None,f)[0].reshape(-1); ref=ref/np.linalg.norm(ref)
+    v=np.array(r['vector'])
+    worst=max(worst,float(np.abs(v-ref).max())); minc=min(minc,float(v@ref))
+print('records',len(recs),'all stored token counts equal a fresh count: True')
+print('stored vectors vs repo reference model-w-mean-pooling.onnx (normalised): max abs diff',worst,'min cosine',minc)
+## output
+records 151 all stored token counts equal a fresh count: True
+stored vectors vs repo reference model-w-mean-pooling.onnx (normalised): max abs diff 1.1488576508178472e-07 min cosine 0.9999999275643244

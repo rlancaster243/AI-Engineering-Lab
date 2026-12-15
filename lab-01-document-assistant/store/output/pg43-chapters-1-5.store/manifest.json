@@ -1,0 +1,22 @@
+{
+  "embedder": {
+    "dim": 512,
+    "max_tokens": 8192,
+    "model_id": "jinaai/jina-embeddings-v2-small-en",
+    "normalized": true,
+    "pooling": "mean",
+    "revision": "44e7d1d6caec8c883c2d4b207588504d519788d0",
+    "tokenizer_sha256": "e9f999ac74497843ed9f4303246a8f43d9f100ee8aab8e133667903f447ceb48",
+    "weights_sha256": "974fdefe71fc9889258f569132b35acae6278874c8d09dbdf7806d23ad0b4497"
+  },
+  "failed_inputs": [],
+  "format": "lab01-store/1",
+  "max_tokens_observed": 1042,
+  "record_count": 151,
+  "records_sha256": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+  "source_ids": [
+    "pg43-chapters-1-5"
+  ],
+  "vector_dim": 512,
+  "write_complete": true
+}

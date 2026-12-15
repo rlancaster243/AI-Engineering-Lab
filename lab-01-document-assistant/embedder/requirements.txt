@@ -1,0 +1,4 @@
+# Pinned runtime for the local embedder (WP-3, DEV-15). Needed only on the machine that runs ingest; CI installs nothing.
+onnxruntime==1.32.0
+tokenizers==0.23.3
+numpy==2.5.5
