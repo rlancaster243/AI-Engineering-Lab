@@ -49,6 +49,8 @@ jobs:
           python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
       - name: Re-rank the committed queries offline and compare with the committed top-k results and tally
         run: python3 -B lab-01-document-assistant/retriever/run_measurement.py --offline --check
+      - name: Re-rank the WP-4b held-out and seen sets offline and compare with the committed WP-4b artifacts (any verdict)
+        run: python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --offline --check
       - name: Re-apply the harness to the committed results (consistency, any verdict)
         run: python3 -B lab-01-document-assistant/eval/harness.py retally lab-01-document-assistant/retriever/output/pg43-chapters-1-5.results.json
       - name: Can-fail record, a shuffled ranking must make the harness red
@@ -114,6 +116,9 @@ jobs:
       - name: Real-model check (cosine tolerance, never byte identity)
         if: steps.decide.outputs.run == 'true'
         run: python3 -B lab-01-document-assistant/retriever/run_measurement.py --model-dir model-cache --check
+      - name: Real-model check of the WP-4b held-out query vectors (cosine tolerance)
+        if: steps.decide.outputs.run == 'true'
+        run: python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --model-dir model-cache --check
       - name: Real-model unit tests (store and retriever live tests)
         if: steps.decide.outputs.run == 'true'
         env:
