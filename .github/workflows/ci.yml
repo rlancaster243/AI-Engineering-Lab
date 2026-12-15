@@ -16,3 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify the WP-1 test set against the committed corpus
         run: python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant
+      - name: Run the WP-2 chunker and provenance-scanner tests
+        run: python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests -v
+      - name: Regenerate the chunks and compare with the committed output
+        run: |
+          python3 -B lab-01-document-assistant/chunker/chunker.py --out "$RUNNER_TEMP/chunks.jsonl" lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt
+          cmp "$RUNNER_TEMP/chunks.jsonl" lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl
+      - name: Scan the committed chunk output for missing provenance
+        run: python3 -B lab-01-document-assistant/chunker/provenance_scan.py lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl
+      - name: Print five chunks
+        run: python3 -B lab-01-document-assistant/chunker/chunker.py --show 5 lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt

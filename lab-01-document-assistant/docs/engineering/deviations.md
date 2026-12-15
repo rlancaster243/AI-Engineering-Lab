@@ -62,3 +62,21 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Decision:** the ER-3 / PO-1 retrieval pass bar for WP-4 is 12 of 16 answerable questions (75%). The ratio is the same as the plan's 15 of 20; the denominator is the 16 answerable questions of `tests/test-set.json`. The rag-system baseline stays a reference point only, and the bar is still revisited at WP-7 scale-up.
 - **Authority:** Russell's own answer, Mesh DM card t1756s16917, answered by Russell, 9:53 AM CT Dec 15 2026.
 - **Not done here:** the plan records still say "15 of 20" (verbatim copies, not edited). WP-2 does not measure retrieval, so the bar is not applied in this work packet.
+
+## DEV-10 — no page numbers: provenance is source + section + line range (WP-2)
+- **What the plan says:** RQ-5, INV-3, BC-1, PD-1 Rules and WP-2 field 7 require every chunk to carry source, **page** and section; INV-3's falsifier is "one indexed chunk with missing source, page, or section"; BC-1 says an unreadable **page** is logged and skipped.
+- **Conflict with a recorded decision:** the corpus is Project Gutenberg #43 plain text (DEV-1; ER-2 answered 2026-12-12: cited by source + section heading), and DEV-1 already records that the provenance unit becomes book + chapter. Plain text has no pages, and inventing page numbers would be false provenance.
+- **What was done:** a chunk carries `source` (file), `section` (chapter number and heading), `ordinal` (paragraph within the section) and `line_start`/`line_end` (1-based lines of the source file) in place of a page; the record has no `page` key. The INV-3 / PO-4 oracle (`chunker/provenance_scan.py`) therefore treats a missing source, section or line range as a missing provenance. A file that cannot be read is logged and skipped instead of an unreadable page.
+- **Not decided here:** whether a line range is an acceptable stand-in for "page" for the later citation check (WP-6) and the PO-4 spot-check "the page number matches the document". Russell has not been asked.
+
+## DEV-11 — WP-2 write set widened: scanner, tests, committed output, CI steps
+- **What the plan says:** WP-2 field 3: write set = "the chunker script in the lab folder"; field 7's check is "PO-4's oracle (scan)", runner the user.
+- **What was done:** besides `chunker/chunker.py` (and its README) the repo has the PO-4 oracle as a script (`chunker/provenance_scan.py`), stdlib unittest suites for both (`chunker/tests/`), the chunk output for the corpus excerpt (`chunker/output/pg43-chapters-1-5.chunks.jsonl`, generated, byte-reproducible), and added steps in the existing `.github/workflows/ci.yml` that run the tests, regenerate and compare the output, scan it, and print five chunks.
+- **Authority:** Mesh brief, 9:53 AM CT Dec 15 2026 (steps 5, 6 and 7: stdlib-only; extend CI only by adding steps to the file Russell approved on card t134s470; tests part of CI). The workflow keeps `permissions: contents: read`, no secrets, and no other workflow file was touched.
+- **Dependencies:** none (Python 3 standard library only), so there is no dependency to justify.
+
+## DEV-12 — WP-2 acceptance run by the implementer, on the Mesh computer, with an open readability judgment
+- **What the plan says:** WP-2 field 7: "five chunks printed and readable out of context; every chunk carries source + page + section"; environment local; runner the user.
+- **What was done:** the runner is the implementer agent on the Mesh computer (DEV-4). The five printed chunks are an even sample chosen by a fixed rule (`--show 5`), and the provenance scan is a script. Whether a printed chunk is "readable out of context" is Russell's judgment; RT-2 reports what the sample shows (several paragraph chunks are short dialogue lines) and does not claim 5/5.
+- **Open, not decided here:** PDQ-4 (chunk-size values for XP-2) is unanswered, so the chunker has no size parameter and never merges paragraphs (ER-2 option a). See RT-2.
+
