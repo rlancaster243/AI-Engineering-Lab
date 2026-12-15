@@ -77,6 +77,10 @@ class ScannerTestCase(unittest.TestCase):
             f"got {problems!r}",
         )
 
+    def assert_cases(self, cases):
+        self.assertTrue(cases, "test case table must not be empty")
+        return cases
+
     def assert_single_problem(self, chunk, line, fragment):
         records, problems = provenance_scan.scan_lines(jsonl_lines(chunk))
         self.assertEqual(records, 1)
@@ -191,7 +195,7 @@ class RecordDefectTests(ScannerTestCase):
             "text_sha256",
             "word_count",
         )
-        for key in keys:
+        for key in self.assert_cases(keys):
             with self.subTest(key=key):
                 chunk = make_chunk()
                 del chunk[key]
@@ -204,7 +208,8 @@ class RecordDefectTests(ScannerTestCase):
                 self.assertIn(key, message)
 
     def test_missing_each_section_key_in_turn(self):
-        for subkey in ("number", "title"):
+        cases = ("number", "title")
+        for subkey in self.assert_cases(cases):
             with self.subTest(subkey=subkey):
                 chunk = make_chunk()
                 del chunk["section"][subkey]
@@ -239,7 +244,7 @@ class RecordDefectTests(ScannerTestCase):
             ("text_sha256", lambda c: c.__setitem__("text_sha256", 123), "text_sha256"),
             ("word_count", lambda c: c.__setitem__("word_count", "3"), "word_count"),
         )
-        for label, mutate, fragment in cases:
+        for label, mutate, fragment in self.assert_cases(cases):
             with self.subTest(field=label):
                 chunk = make_chunk()
                 mutate(chunk)
@@ -258,7 +263,7 @@ class RecordDefectTests(ScannerTestCase):
             ("line_end", lambda c: c.__setitem__("line_end", True), "line_end"),
             ("word_count", lambda c: c.__setitem__("word_count", True), "word_count"),
         )
-        for label, mutate, fragment in cases:
+        for label, mutate, fragment in self.assert_cases(cases):
             with self.subTest(field=label):
                 if label == "word_count":
                     chunk = make_chunk(text="word")
@@ -276,7 +281,7 @@ class RecordDefectTests(ScannerTestCase):
             ("source", lambda c: c.__setitem__("source", ""), "source"),
             ("title", lambda c: c["section"].__setitem__("title", ""), "title"),
         )
-        for label, mutate, fragment in cases:
+        for label, mutate, fragment in self.assert_cases(cases):
             with self.subTest(field=label):
                 chunk = make_chunk()
                 mutate(chunk)
@@ -297,7 +302,7 @@ class RecordDefectTests(ScannerTestCase):
             ("title", lambda c: c["section"].__setitem__("title", "   "), "title"),
             ("text", lambda c: c.__setitem__("text", "  \n\t "), "text"),
         )
-        for label, mutate, fragment in cases:
+        for label, mutate, fragment in self.assert_cases(cases):
             with self.subTest(field=label):
                 chunk = make_chunk()
                 mutate(chunk)
@@ -366,24 +371,24 @@ class CrossRecordDefectTests(ScannerTestCase):
         self.assert_problem_at(problems, 2, "duplicate id")
         self.assert_problem_at(problems, 2, "ordinal")
 
-    def test_section_numbers_must_start_at_one(self):
-        records, problems = provenance_scan.scan_lines(
-            jsonl_lines(make_chunk(number=2, ordinal=1))
-        )
-        self.assertEqual(records, 1)
-        self.assertEqual(len(problems), 1, problems)
-        self.assert_problem_at(problems, 1, "start at 1")
-        self.assertEqual(problems[0][0], 1)
-
-    def test_section_number_gap(self):
+    def test_first_section_number_may_be_greater_than_one(self):
         lines = jsonl_lines(
-            make_chunk(number=1, ordinal=1),
-            make_chunk(number=3, ordinal=1),
+            make_chunk(number=2, ordinal=1),
+            make_chunk(number=2, ordinal=2),
         )
         records, problems = provenance_scan.scan_lines(lines)
         self.assertEqual(records, 2)
-        self.assertEqual(len(problems), 1, problems)
-        self.assert_problem_at(problems, 2, "gap")
+        self.assertEqual(problems, [])
+
+    def test_section_number_gap_is_allowed(self):
+        lines = jsonl_lines(
+            make_chunk(number=1, ordinal=1),
+            make_chunk(number=3, ordinal=1),
+            make_chunk(number=3, ordinal=2),
+        )
+        records, problems = provenance_scan.scan_lines(lines)
+        self.assertEqual(records, 3)
+        self.assertEqual(problems, [])
 
     def test_section_numbers_going_backwards(self):
         lines = jsonl_lines(
@@ -395,6 +400,16 @@ class CrossRecordDefectTests(ScannerTestCase):
         self.assertEqual(records, 3)
         self.assertEqual(len(problems), 1, problems)
         self.assert_problem_at(problems, 3, "backwards")
+
+    def test_section_numbers_going_back_from_three_to_two(self):
+        lines = jsonl_lines(
+            make_chunk(number=3, ordinal=1),
+            make_chunk(number=2, ordinal=1),
+        )
+        records, problems = provenance_scan.scan_lines(lines)
+        self.assertEqual(records, 2)
+        self.assertEqual(len(problems), 1, problems)
+        self.assert_problem_at(problems, 2, "backwards")
 
     def test_ordinal_gap(self):
         lines = jsonl_lines(

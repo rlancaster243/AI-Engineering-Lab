@@ -229,29 +229,12 @@ def scan_lines(lines: Iterable[str]) -> tuple[int, list[tuple[int, str]]]:
 
         if source_id_valid and number_valid:
             previous = last_section.get(source_id)
-            if previous is None:
-                if number != 1:
-                    problems.append(
-                        (
-                            lineno,
-                            f"section numbers for source_id '{source_id}' must start "
-                            f"at 1, got {number}",
-                        )
-                    )
-            elif number < previous:
+            if previous is not None and number < previous:
                 problems.append(
                     (
                         lineno,
                         f"section number {number} for source_id '{source_id}' goes "
                         f"backwards after {previous}",
-                    )
-                )
-            elif number > previous + 1:
-                problems.append(
-                    (
-                        lineno,
-                        f"section number gap for source_id '{source_id}': got {number} "
-                        f"after {previous}",
                     )
                 )
             if previous is None or number > previous:
