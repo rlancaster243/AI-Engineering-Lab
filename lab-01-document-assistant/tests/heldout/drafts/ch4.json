@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 1,
+    "question": "What did the maid servant see from her window in the lane on the night Sir Danvers Carew was murdered?",
+    "kind": "event",
+    "reference_answer_note": "She saw an aged, white-haired gentleman politely accost a much smaller man she recognized as Mr. Hyde; Hyde, carrying a heavy cane, suddenly flew into a rage, clubbed the old man to the ground, and trampled him with 'ape-like fury' until the bones were audibly shattered, at which point she fainted.",
+    "uniqueness_check": "Searched 'trampling' (only CH4 P1), 'maid cane' (only CH4 P1), 'maid' (CH4 P1, P5, P8, P18), and 'Carew' (CH4 P4, CH5 P4). P5 says only that the officer recounted what the maid had seen; P8 and P18 contain only brief mentions of the maid; P4 merely identifies the victim, and CH5 P4 is a later conversation with Jekyll. None narrates the murder, so only P1 answers."
+  },
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 3,
+    "question": "The morning after Sir Danvers Carew's murder, an envelope bearing Mr. Utterson's name and address was delivered to him while he was still in bed. How did Utterson respond?",
+    "kind": "dialogue",
+    "reference_answer_note": "He said, 'I shall say nothing till I have seen the body,' and, calling the matter very serious, asked his caller to wait while he dressed; he then hurried through breakfast and drove to the police station, where he nodded on entering the cell.",
+    "uniqueness_check": "Searched 'envelope' (CH2 P1, CH4 P2, CH5 P12), 'seen the body' (CH1 P8, CH4 P3), and 'body police' (CH1 P8, CH4 P3). P2 only describes the envelope's address; CH5 P12 asks whether Utterson has the envelope; CH2 P1 concerns Jekyll's will; CH1 P8 is the earlier trampling of a child. Only P3 reports Utterson's response and actions, so it is the sole gold paragraph."
+  },
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 10,
+    "question": "What does the fog look like over Soho as Mr. Utterson rides in a cab to Mr. Hyde's house on the morning after the murder?",
+    "kind": "setting",
+    "reference_answer_note": "The fog is 'the first fog of the season,' a great 'chocolate-coloured pall' over heaven that the wind keeps shifting, giving changing twilight hues - dark as evening, lurid brown like a strange conflagration, and occasional shafts of daylight - so that Soho looks to Utterson like 'a district of some city in a nightmare.'",
+    "uniqueness_check": "Searched 'chocolate' (only CH4 P10), 'fog Soho' (only CH4 P10), and 'nightmare' (only CH4 P10). Separate searches for 'fog' and 'Soho' also reach P11, but P11 only notes that the fog lifted briefly at Hyde's address and then closed in again; the extended description of the fog over Soho is only in P10."
+  },
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 11,
+    "question": "When the cab stops at Mr. Hyde's address and the fog lifts briefly, what does Mr. Utterson see of the street and its people?",
+    "kind": "setting",
+    "reference_answer_note": "He sees 'a dingy street, a gin palace, a low French eating house,' a shop selling penny numbers and twopenny salads, ragged children huddled in doorways, and many women of different nationalities going out with keys in hand for a morning glass; then the fog settles back down 'as brown as umber.'",
+    "uniqueness_check": "Searched 'gin palace' (only CH4 P11), 'ragged' (only CH4 P11), and 'fog lifted' (only CH4 P11). P10 describes the foggy drive and the 'dismal quarter of Soho' glimpsed in general terms, but it does not give the specific street and people revealed when the cab draws up at Hyde's address; only P11 answers."
+  },
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 16,
+    "question": "What do Mr. Utterson and Inspector Newcomen find when they search Mr. Hyde's rooms?",
+    "kind": "event",
+    "reference_answer_note": "They find two luxuriously furnished rooms hurriedly ransacked - clothes on the floor with pockets inside out, open drawers, and a heap of grey ashes where papers were burned. The inspector recovers the butt end of a green cheque book from the embers, the other half of the stick is found behind the door, and a visit to the bank reveals several thousand pounds lying to Hyde's credit.",
+    "uniqueness_check": "Searched 'ransacked' (only CH4 P16), 'disinterred' (only CH4 P16), and 'house rooms' (CH4 P16 and CH5 P1). 'Cheque book' appears in CH4 P16 and P17, but P17 is only the inspector's boast about the burned cheque book and his plan to wait at the bank; CH5 P1 describes Jekyll's cabinet. Only P16 describes the search and what was found in Hyde's rooms."
+  },
+  {
+    "chapter": 4,
+    "paragraph_in_chapter": 18,
+    "question": "Why was it difficult to circulate a description of Mr. Hyde, and what was the only point on which those who had seen him agreed?",
+    "kind": "character",
+    "reference_answer_note": "Hyde had few familiars (even the servant maid's master had seen him only twice), his family could not be traced, and he had never been photographed, while the few people able to describe him differed widely. They agreed only on 'the haunting sense of unexpressed deformity' that Hyde impressed on those who beheld him.",
+    "uniqueness_check": "Searched 'photographed' (only CH4 P18), 'familiars' (only CH4 P18), and 'family traced' (only CH4 P18). 'Describe' and 'deformity' also occur in CH1 P22 (Enfield's attempt to describe Hyde) and CH2 P37 (Utterson's own impression), but neither concerns the hunt for Hyde, his untraceable family, or the lack of a photograph, and neither states the one point on which multiple observers agreed. Thus only P18 answers."
+  }
+]

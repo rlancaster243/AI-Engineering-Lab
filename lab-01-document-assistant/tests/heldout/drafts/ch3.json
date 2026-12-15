@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 1,
+    "question": "At the dinner party where Mr. Utterson stays behind after the other guests leave, what does the narrator tell us about Dr. Jekyll's appearance and his feelings toward Utterson?",
+    "kind": "character",
+    "reference_answer_note": "The narrator describes Jekyll as “a large, well-made, smooth-faced man of fifty,” with something of a “slyish cast” but “every mark of capacity and kindness,” and says his looks show that he cherished for Utterson “a sincere and warm affection.”",
+    "uniqueness_check": "Searched \"cherished affection\" and \"smooth-faced\": each occurs only in CH3 P1. Searched \"affection Utterson\": CH3 P1 and CH1 P2, but CH1 P2 describes Utterson's own general affections (\"his affections, like ivy\") and says nothing about the dinner party, Jekyll's looks, or Jekyll's affection for Utterson. No other paragraph gives Jekyll's appearance and his warm feelings for Utterson, so only CH3 P1 answers."
+  },
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 7,
+    "question": "When Mr. Utterson tells Dr. Jekyll that he has begun to learn things about Mr. Hyde, how does Dr. Jekyll react?",
+    "kind": "event",
+    "reference_answer_note": "Jekyll's “large handsome face” grows “pale to the very lips,” a “blackness” comes about his eyes, and he says he does “not care to hear more,” calling the matter one he thought they “had agreed to drop.”",
+    "uniqueness_check": "Searched \"blackness eyes,\" \"pale lips,\" \"Jekyll grew,\" and \"agreed to drop\": each returns only CH3 P7. Searched \"learning something\": only CH3 P6, which is Utterson's short statement that he has been learning about young Hyde, not Jekyll's reaction. Searched \"Jekyll pale\" and \"Jekyll face\": apart from incidental co-occurrences elsewhere, only CH3 P7 describes Jekyll paling at this news. So only CH3 P7 answers."
+  },
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 9,
+    "question": "After Mr. Utterson says that what he heard about Mr. Hyde was shocking, what does Dr. Jekyll say about his situation and about whether talking can improve it?",
+    "kind": "dialogue",
+    "reference_answer_note": "Jekyll says Utterson does not understand his position: he is “painfully situated,” his position is “a very strange” one, and it is one of those affairs that “cannot be mended by talking.”",
+    "uniqueness_check": "Searched \"painfully situated\" and \"mended by talking\": each returns only CH3 P9. Searched \"abominable\": only CH3 P8, Utterson's brief remark that prompts the reply. CH3 P11 has Jekyll call the matter private and ask Utterson to \"let it sleep,\" but it does not describe his position as strange or say that talking cannot mend it. So only CH3 P9 answers."
+  },
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 10,
+    "question": "What does Mr. Utterson ask Dr. Jekyll to do in confidence, and what does Utterson say he can do if Jekyll does?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks Jekyll to “make a clean breast of this in confidence,” and says he has no doubt that he can “get you out of it.”",
+    "uniqueness_check": "Searched \"clean breast\" and \"confidence Utterson\": each returns only CH3 P10. Searched \"get you out\": it returns CH1 P8, CH2 P13, CH2 P37, CH4 P17, and CH3 P10, but the earlier hits are only incidental co-occurrences of those three words; the exact phrase \"get you out of it\" appears only in CH3 P10. CH3 P11 is Jekyll's reply asking Utterson to \"let it sleep\" and contains neither the request to confess nor the promise to get him out. So only CH3 P10 answers."
+  },
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 14,
+    "question": "What promise does Dr. Jekyll ask Mr. Utterson to make about Mr. Hyde, and how does Jekyll say the promise would ease him?",
+    "kind": "dialogue",
+    "reference_answer_note": "Jekyll asks Utterson to promise that, if Jekyll is “taken away,” he will “bear with” Hyde and “get his rights for him,” and says it “would be a weight off my mind” if Utterson would promise.",
+    "uniqueness_check": "Searched \"get his rights,\" \"weight off my mind,\" \"Hyde promise,\" and \"Utterson promise Hyde\": each returns only CH3 P14. Searched \"Hyde rights\": CH3 P14 and CH5 P22, but CH5 P22 only mentions \"Mr. Hyde's familiarity\" and a letter that would \"put that mystery to rights\"; it has nothing about Jekyll asking for a promise. CH3 P16 asks for justice and help for Jekyll's sake, not for Hyde's rights or a weight off Jekyll's mind, and CH3 P17 is only Utterson's bare \"I promise.\" So only CH3 P14 answers."
+  },
+  {
+    "chapter": 3,
+    "paragraph_in_chapter": 16,
+    "question": "When Mr. Utterson says he will never be able to like Mr. Hyde, what does Dr. Jekyll ask of him instead?",
+    "kind": "dialogue",
+    "reference_answer_note": "Jekyll says he does not ask Utterson to like Hyde; he asks for “justice” and for Utterson to “help him for my sake, when I am no longer here.”",
+    "uniqueness_check": "Searched \"only ask justice,\" \"ask for justice,\" \"justice sake,\" and \"for my sake\": each returns only CH3 P16. Searched \"pretend like him\": only CH3 P15, Utterson's remark that prompts Jekyll's reply. Searched \"only ask\": CH2 P10 (\"only differed on some point of science,\" unrelated) and CH3 P16. No other paragraph has Jekyll asking Utterson to help Hyde for his sake once he is gone, so only CH3 P16 answers."
+  }
+]

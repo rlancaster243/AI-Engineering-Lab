@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 1,
+    "question": "When Mr. Utterson visits Dr. Jekyll on the afternoon of Sir Danvers Carew's murder, he is shown for the first time the part of Jekyll's house used as a laboratory. What does Utterson find there, and where does he finally meet Jekyll?",
+    "kind": "setting",
+    "reference_answer_note": "Utterson is taken across a yard to the former laboratory or dissecting rooms, through a gaunt, silent theatre strewn with crates and packing straw, and up a stair through a red-baize door into Jekyll's cabinet — a large room with glass presses, a cheval-glass, a business table, and three dusty iron-barred windows. There Jekyll sits close to the fire, looking deathly sick.",
+    "uniqueness_check": "Searched 'dissecting rooms', 'cheval-glass', 'glass presses', 'dusty windows', 'kitchen offices', 'deathly sick' and 'theatre'. All the descriptive terms occur only in CH5 P1; 'theatre' also occurs in CH1 P1 (about Utterson enjoying the theatre, not a room), 'dissecting' in CH2 P42 (the old dissecting room door, no interior description), and 'cabinet' in CH2 P40/P41 (Jekyll's hall with oak cabinets) and CH5 P21 (a mention that the letter may have been written in the cabinet). No other paragraph describes the rooms Utterson passes through or where he meets Jekyll, so only CH5 P1 answers the question."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 5,
+    "question": "After Sir Danvers Carew's murder, what does Dr. Jekyll swear to Mr. Utterson about Mr. Hyde, and how does he say the business will end?",
+    "kind": "dialogue",
+    "reference_answer_note": "Jekyll swears to God that he will never set eyes on Hyde again and binds his honour that he is done with Hyde in this world, saying the matter is 'all at an end.' He adds that Hyde does not want his help, is 'quite safe,' and 'will never more be heard of.'",
+    "uniqueness_check": "Searched 'swear set eyes', 'set eyes', 'honour' and 'safe'. 'swear set eyes' occurs only in CH5 P5; 'set eyes' also occurs in CH2 P13 (Utterson wishing he could set eyes on Hyde), and 'safe' occurs in CH2 P1/P2, CH5 P5, CH5 P11 and CH5 P38 in unrelated senses. 'honour' occurs only in CH5 P5. Jekyll's later remarks in CH5 P9 ('I am quite done with him') are not an oath and give no promise about how the affair will end, so only CH5 P5 answers the question."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 19,
+    "question": "When Mr. Utterson suggests that Mr. Hyde meant to murder Dr. Jekyll and that Jekyll had a narrow escape, how does Dr. Jekyll respond?",
+    "kind": "dialogue",
+    "reference_answer_note": "Jekyll replies that he has had something 'far more to the purpose' than a narrow escape: 'a lesson—O God, Utterson, what a lesson I have had!' He then covers his face with his hands for a moment.",
+    "uniqueness_check": "Searched 'lesson' and 'covered his face'. 'covered his face' occurs only in CH5 P19; 'lesson' also occurs in CH1 P27, where Enfield says he has learned a lesson to say nothing, which is unrelated. CH5 P18 contains Utterson's warning about Hyde and the 'fine escape' but not Jekyll's reply, and CH5 P17 only describes Jekyll's faintness and nod. Thus only CH5 P19 gives Jekyll's response to Utterson's warning."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 22,
+    "question": "Why does Mr. Utterson choose his head clerk, Mr. Guest, to show the letter written in Mr. Hyde's hand?",
+    "kind": "event",
+    "reference_answer_note": "Utterson reflects that Guest is 'a great student and critic of handwriting,' knows Poole, and has likely heard of Hyde's familiarity with the house, so he would find the request natural and obliging. He also values Guest as 'a man of counsel' who might let drop a remark that would guide his future course.",
+    "uniqueness_check": "Searched 'head clerk', 'wine guest', 'handwriting' and 'guest'. 'head clerk' and 'wine guest' occur only in CH5 P22; 'handwriting' occurs in CH5 P22 and CH5 P25, but CH5 P25 is Utterson introducing the letter to Guest as 'a murderer's autograph', not his reason for choosing Guest. CH5 P21 ends with Utterson longing for advice and hoping to fish for it, but it does not identify Guest or give the handwriting motive, so only CH5 P22 explains why he chooses Guest."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 31,
+    "question": "At the end of his evening with Mr. Utterson, what does Mr. Guest do with the two sheets of paper—the letter in Hyde's handwriting and Dr. Jekyll's note—and what does he say when he returns them?",
+    "kind": "event",
+    "reference_answer_note": "Guest lays the two sheets of paper side by side, earnestly compares their contents, and returns both with the remark, 'it's a very interesting autograph.'",
+    "uniqueness_check": "Searched 'two sheets', 'compared', 'compared contents' and 'autograph'. 'two sheets' occurs only in CH5 P31; 'compared' also occurs in CH2 P50 ('secrets compared to which poor Jekyll's worst...'), and 'autograph' occurs in CH5 P25 (Utterson calling the letter 'a murderer's autograph') and CH5 P31 (Guest's verdict). CH5 P33 gives Guest's later explanation of the resemblance between the hands but does not describe him laying the two sheets alongside, comparing them, or returning them with this remark, so only CH5 P31 answers the question."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 38,
+    "question": "After the evening with Mr. Guest, what does Mr. Utterson do with Dr. Jekyll's note, and what thought about Jekyll and Hyde comes over him?",
+    "kind": "character",
+    "reference_answer_note": "Utterson locks Jekyll's note in his safe, where it stays from then on, and thinks, 'Henry Jekyll forge for a murderer!' The thought makes his blood run cold in his veins.",
+    "uniqueness_check": "Searched 'forge murderer', 'forge', 'safe blood', 'blood' and 'safe'. 'forge murderer' occurs only in CH5 P38; 'forge' also occurs in CH1 P8 (the cheque was genuine, not a forgery) in an unrelated sense; 'safe' occurs in CH2 P1/P2 and CH5 P5/P11/P38, but only CH5 P38 has Utterson locking Jekyll's note in his safe that night and thinking 'Henry Jekyll forge for a murderer!' 'blood' also occurs in CH1 P2 and CH2 P41, but only CH5 P38 has his blood running cold at this thought, so only CH5 P38 answers the question."
+  }
+]
