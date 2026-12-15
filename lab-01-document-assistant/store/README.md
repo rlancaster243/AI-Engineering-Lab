@@ -48,29 +48,50 @@ Each record keeps every key of the chunker record unchanged:
 | `source_ids` | sorted list of distinct `source_id` values in the store |
 | `failed_inputs` | list of `{"path", "reason"}` objects for inputs that could not be read, in input order |
 
-There are no timestamps, host names or absolute paths in the manifest.
+There are no timestamps, host names or output paths in the manifest (and no
+output path appears in `records.jsonl`). Input paths are stored exactly as
+given on the command line (the record `source` and `failed_inputs[].path`);
+they may be absolute. The same inputs given by the same relative paths with
+the same model therefore produce byte-identical files.
+
 `write_store` validates every record before writing anything. It refuses with
 `StoreError`, before writing or renaming anything, when:
 
-- the record list is empty, or any record is invalid;
+- the record list is empty, or any record is invalid (including a string that
+  cannot be encoded as UTF-8, such as a lone surrogate from a non-UTF-8 POSIX
+  file name or a JSON `\ud800` escape);
 - two records have the same `id`, or the same (`source_id`,
   `section.number`, `ordinal`);
 - `out_dir` is empty or whitespace, `.` or `..` (or ends in a path component
   `.` or `..`), or a filesystem root;
 - the parent directory of `out_dir` does not exist;
+- the basename of `out_dir` is longer than 255 bytes in its filesystem
+  encoding;
 - `out_dir` already exists as a file, a symlink, or a directory that is
   neither empty nor a complete store (a directory containing `manifest.json`
   whose `format` is `"lab01-store/1"`).
 
 An existing empty directory or an existing complete store may be replaced; a
-non-store directory and everything in it is never touched. `write_store`
-writes the new store into a fresh sibling temporary directory
-`.<name>.tmp-<pid>` (`records.jsonl` first, `manifest.json` last), renames the
-old store aside, renames the new directory into place and removes the old one.
-This is not atomic against concurrent readers: a reader may fail transiently
-between the two renames. What is guaranteed: a directory without
-`manifest.json` is never presented as a store, and when a write fails the
-temporary directory is removed and any existing store is left untouched.
+non-store directory and everything in it is never touched. No pre-existing
+path is ever deleted except `out_dir` itself when it is empty or a store.
+`write_store` writes the new store into a fresh sibling temporary directory
+created with `tempfile.mkdtemp(prefix=".<name[:100]>.tmp-", dir=parent)`
+(`records.jsonl` first, `manifest.json` last). To replace an existing store it
+creates a fresh holder directory next to `out_dir` with
+`tempfile.mkdtemp(prefix=".<name[:100]>.old-", dir=parent)`, renames the old
+store into the holder, renames the new directory into `out_dir`, and removes
+the holder with `shutil.rmtree(..., ignore_errors=True)`. If installing the new
+directory fails, the old store is renamed back out of the holder and
+`StoreError` is raised, so the previous store is intact. Once the new
+directory is in place the new store is kept; a failure or partial failure to
+remove the holder (for example a read-only subdirectory in the old store) is
+not an error and leaves a harmless `.<name[:100]>.old-*` directory behind.
+Because only 100 characters of the name are used in the prefixes, basenames up
+to 255 bytes work; longer basenames are refused with `StoreError`. This is not
+atomic against concurrent readers: a reader may fail transiently between the
+renames. What is guaranteed: a directory without `manifest.json` is never
+presented as a store, and when a write fails the temporary directory created
+by that call is removed and any existing store is left untouched.
 `read_store` raises `StoreError` if either file is missing, is not valid UTF-8
 or JSON, `format` is wrong, `write_complete` is not true, `record_count` or
 `records_sha256` disagrees with `records.jsonl`, or a line is not a JSON
@@ -102,8 +123,8 @@ python3 store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE...
 - Duplicate source ids are a usage error.
 - The default source id is the file stem. Input paths are stored exactly as
   given on the command line: the record `source` and `failed_inputs[].path`
-  keep the given path unchanged (so the same relative paths give byte-identical
-  files).
+  keep the given path unchanged, and they may be absolute (so the same relative
+  paths give byte-identical files).
 - `ingest.py` adds `../chunker` and `../embedder` relative to its own location
   to `sys.path`. The stock `python3` can run store reads and chunking, but the
   real `LocalOnnxEmbedder` needs the venv Python where `onnxruntime`,
@@ -140,7 +161,7 @@ the previous store whole; there is no incremental patch.
 | `2` | usage error (bad or missing options, missing `--model-dir` or `--out`, no FILE, `--source-id` with more than one FILE, or duplicate source ids) |
 | `3` | model unavailable (ES-3: `LocalOnnxEmbedder` raised `ModelUnavailableError`); no store is written and any existing store is left untouched |
 | `4` | a chunk exceeds the embedder's token limit (`TokenLimitError`); no store is written and any existing store is left untouched |
-| `5` | the store could not be written (`StoreError` or `OSError` from `write_store`, including the refusal rules above); nothing is written and any existing store is left untouched |
+| `5` | the store could not be written (`StoreError` or `OSError` from `write_store`, including the refusal rules above and text or paths that cannot be encoded as UTF-8); nothing is written and any existing store is left untouched |
 
 Exit codes are 0, 1, 2, 3, 4 and 5. Exit code 4 is a loud failure: nothing is
 ever truncated, shortened or split to fit the token limit.

@@ -14,6 +14,7 @@ import json
 import math
 import os
 import shutil
+import tempfile
 from typing import Any, Iterable
 
 STORE_FORMAT = "lab01-store/1"
@@ -43,6 +44,33 @@ def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _is_utf8_encodable(value: str) -> bool:
+    """True when value can be encoded as UTF-8 (no lone surrogates)."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _collect_utf8_problems(value: Any, path: str, problems: list[str]) -> None:
+    """Report every string in a record that cannot be encoded as UTF-8."""
+    if isinstance(value, str):
+        if not _is_utf8_encodable(value):
+            problems.append(f"{path} is not encodable as UTF-8")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(key, str) and not _is_utf8_encodable(key):
+                problems.append(f"{path} has a key that is not encodable as UTF-8")
+                child_path = f"{path}.<?>"
+            else:
+                child_path = f"{path}.{key}"
+            _collect_utf8_problems(item, child_path, problems)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _collect_utf8_problems(item, f"{path}[{index}]", problems)
+
+
 def dumps_record(record: dict) -> str:
     """Return the JSON text of one record without a trailing newline."""
     return json.dumps(record, sort_keys=True, ensure_ascii=False)
@@ -53,6 +81,7 @@ def validate_record(record: dict, dim: int, max_tokens: int) -> list[str]:
     if not isinstance(record, dict):
         return ["record is not an object"]
     problems: list[str] = []
+    _collect_utf8_problems(record, "record", problems)
 
     for key in _RECORD_KEYS:
         if key not in record:
@@ -118,13 +147,14 @@ def validate_record(record: dict, dim: int, max_tokens: int) -> list[str]:
 
     text = record.get("text")
     if isinstance(text, str):
-        expected_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        if (
-            "text_sha256" in record
-            and isinstance(record.get("text_sha256"), str)
-            and record["text_sha256"] != expected_hash
-        ):
-            problems.append("text_sha256 does not match text")
+        if _is_utf8_encodable(text):
+            expected_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            if (
+                "text_sha256" in record
+                and isinstance(record.get("text_sha256"), str)
+                and record["text_sha256"] != expected_hash
+            ):
+                problems.append("text_sha256 does not match text")
 
         word_count = record.get("word_count")
         if "word_count" in record and _is_int(word_count):
@@ -149,7 +179,7 @@ def validate_record(record: dict, dim: int, max_tokens: int) -> list[str]:
     ):
         expected_id = f"{source_id}:{section_number:02d}:{id_ordinal:03d}"
         if record["id"] != expected_id:
-            problems.append(f"id does not match expected {expected_id}")
+            problems.append(f"id does not match expected {expected_id!r}")
 
     tokens = record.get("tokens")
     if "tokens" in record and _is_int(tokens):
@@ -205,17 +235,16 @@ def _normalize_failed_inputs(failed_inputs: Iterable[Any]) -> list[dict]:
             raise StoreError(
                 "failed_inputs path and reason must both be strings"
             )
+        if not _is_utf8_encodable(path):
+            raise StoreError(
+                "failed_inputs path is not encodable as UTF-8"
+            )
+        if not _is_utf8_encodable(reason):
+            raise StoreError(
+                "failed_inputs reason is not encodable as UTF-8"
+            )
         normalized.append({"path": path, "reason": reason})
     return normalized
-
-
-def _remove_path(path: str) -> None:
-    if os.path.islink(path) or os.path.isfile(path):
-        os.unlink(path)
-    elif os.path.isdir(path):
-        shutil.rmtree(path)
-    elif os.path.lexists(path):
-        os.unlink(path)
 
 
 def _is_complete_store(directory: str) -> bool:
@@ -262,6 +291,17 @@ def _validate_out_dir(out_dir: Any) -> tuple[str, str, str]:
     name = os.path.basename(out_path)
     if not name or parent == out_path:
         raise StoreError(f"invalid store directory: {out_dir!r}")
+    try:
+        name_bytes = os.fsencode(name)
+    except UnicodeEncodeError as exc:
+        raise StoreError(
+            f"store directory basename is not encodable: {out_dir!r}"
+        ) from exc
+    if len(name_bytes) > 255:
+        raise StoreError(
+            f"store directory basename is longer than 255 bytes "
+            f"({len(name_bytes)} bytes): {name!r}"
+        )
     if not os.path.isdir(parent):
         raise StoreError(
             f"store parent directory does not exist or is not a directory: "
@@ -298,20 +338,28 @@ def write_store(
 
     Refuses with StoreError before writing or renaming anything when out_dir
     is empty or whitespace, '.', '..' (or ends in such a component), a
-    filesystem root, whose parent does not exist, or when it exists as a
-    file, symlink, or a directory that is neither empty nor a complete store
-    (contains manifest.json with format "lab01-store/1"). It also refuses an
-    empty record list, invalid records, and duplicate record ids or
-    (source_id, section.number, ordinal) keys. An existing empty directory or
-    complete store may be replaced.
+    filesystem root, whose parent does not exist, whose basename is longer
+    than 255 bytes, or when it exists as a file, symlink, or a directory that
+    is neither empty nor a complete store (contains manifest.json with format
+    "lab01-store/1"). It also refuses an empty record list, invalid records
+    (including strings that cannot be encoded as UTF-8), and duplicate record
+    ids or (source_id, section.number, ordinal) keys. An existing empty
+    directory or complete store may be replaced.
 
-    The new store is written in a fresh sibling temporary directory
-    (.<name>.tmp-<pid>) with records.jsonl first and manifest.json last, then
-    installed by renaming the old store aside and the new directory into
-    place. This is not atomic against concurrent readers: a reader may fail
-    transiently between the two renames. Guaranteed: a directory without
-    manifest.json is never presented as a store, and an existing store is
-    left untouched when a write fails.
+    The new store is written in a fresh sibling temporary directory created
+    with tempfile.mkdtemp(prefix=".<name[:100]>.tmp-") with records.jsonl
+    first and manifest.json last. To replace an existing store, a fresh holder
+    directory created with tempfile.mkdtemp(prefix=".<name[:100]>.old-") is
+    used: the old store is renamed into it, the new directory is renamed into
+    place, and the holder is removed with shutil.rmtree(..., ignore_errors=True).
+    A failure to remove the holder after the new store is installed is not an
+    error and leaves a harmless .<name>.old-* directory behind. If installing
+    the new directory fails, the old store is renamed back out of the holder
+    and StoreError is raised. No pre-existing path is ever deleted except
+    out_dir itself when it is empty or a store. This is not atomic against
+    concurrent readers: a reader may fail transiently between the renames.
+    Guaranteed: a directory without manifest.json is never presented as a
+    store, and an existing store is left untouched when a write fails.
     """
     out_path, parent, name = _validate_out_dir(out_dir)
 
@@ -334,7 +382,7 @@ def write_store(
         if problems:
             record_id = record.get("id") if isinstance(record, dict) else "?"
             bad_records.append(
-                f"record {index} ({record_id}): {'; '.join(problems)}"
+                f"record {index} ({record_id!r}): {'; '.join(problems)}"
             )
     if bad_records:
         raise StoreError("invalid record(s): " + " | ".join(bad_records))
@@ -360,78 +408,128 @@ def write_store(
 
     normalized_failed = _normalize_failed_inputs(failed_inputs)
 
-    records_text = "".join(
-        dumps_record(record) + "\n" for record in records_list
-    )
-    records_bytes = records_text.encode("utf-8")
+    try:
+        records_text = "".join(
+            dumps_record(record) + "\n" for record in records_list
+        )
+        records_bytes = records_text.encode("utf-8")
 
-    manifest = {
-        "format": STORE_FORMAT,
-        "write_complete": True,
-        "record_count": len(records_list),
-        "records_sha256": hashlib.sha256(records_bytes).hexdigest(),
-        "vector_dim": dim,
-        "embedder": json.loads(json.dumps(embedder_info)),
-        "max_tokens_observed": max(r["tokens"] for r in records_list),
-        "source_ids": sorted({r["source_id"] for r in records_list}),
-        "failed_inputs": normalized_failed,
-    }
-    manifest_text = (
-        json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False)
-        + "\n"
-    )
-    manifest_bytes = manifest_text.encode("utf-8")
+        manifest = {
+            "format": STORE_FORMAT,
+            "write_complete": True,
+            "record_count": len(records_list),
+            "records_sha256": hashlib.sha256(records_bytes).hexdigest(),
+            "vector_dim": dim,
+            "embedder": json.loads(json.dumps(embedder_info)),
+            "max_tokens_observed": max(r["tokens"] for r in records_list),
+            "source_ids": sorted({r["source_id"] for r in records_list}),
+            "failed_inputs": normalized_failed,
+        }
+        manifest_text = (
+            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False)
+            + "\n"
+        )
+        manifest_bytes = manifest_text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise StoreError(
+            f"store content is not encodable as UTF-8: {exc}"
+        ) from exc
 
-    temp_dir = os.path.join(parent, f".{name}.tmp-{os.getpid()}")
-    backup_dir = os.path.join(parent, f".{name}.old-{os.getpid()}")
+    temp_dir: str | None = None
+    holder_dir: str | None = None
+    old_inside: str | None = None
     moved_old = False
     installed = False
+
     try:
-        if os.path.lexists(temp_dir):
-            _remove_path(temp_dir)
-        os.mkdir(temp_dir)
-        with open(
-            os.path.join(temp_dir, "records.jsonl"), "wb"
-        ) as handle:
-            handle.write(records_bytes)
-        with open(
-            os.path.join(temp_dir, "manifest.json"), "wb"
-        ) as handle:
-            handle.write(manifest_bytes)
-        if os.path.lexists(backup_dir):
-            _remove_path(backup_dir)
-        if os.path.lexists(out_path):
-            os.rename(out_path, backup_dir)
-            moved_old = True
-        os.rename(temp_dir, out_path)
-        installed = True
-        if moved_old:
-            _remove_path(backup_dir)
-            moved_old = False
-    except BaseException:
         try:
-            if moved_old and installed:
+            temp_dir = tempfile.mkdtemp(
+                prefix=f".{name[:100]}.tmp-", dir=parent
+            )
+        except OSError as exc:
+            raise StoreError(
+                f"cannot create temporary directory in {parent}: {exc}"
+            ) from exc
+        try:
+            with open(
+                os.path.join(temp_dir, "records.jsonl"), "wb"
+            ) as handle:
+                handle.write(records_bytes)
+            with open(
+                os.path.join(temp_dir, "manifest.json"), "wb"
+            ) as handle:
+                handle.write(manifest_bytes)
+        except OSError as exc:
+            raise StoreError(
+                f"cannot write temporary store {temp_dir}: {exc}"
+            ) from exc
+
+        if os.path.lexists(out_path):
+            try:
+                holder_dir = tempfile.mkdtemp(
+                    prefix=f".{name[:100]}.old-", dir=parent
+                )
+            except OSError as exc:
+                raise StoreError(
+                    f"cannot create holder directory in {parent}: {exc}"
+                ) from exc
+            old_inside = os.path.join(holder_dir, "old")
+            try:
+                os.rename(out_path, old_inside)
+            except OSError as exc:
+                raise StoreError(
+                    f"cannot move existing store aside: {exc}"
+                ) from exc
+            moved_old = True
+
+        try:
+            os.rename(temp_dir, out_path)
+        except OSError as exc:
+            restore_error: OSError | None = None
+            if moved_old and old_inside is not None:
                 try:
-                    _remove_path(out_path)
-                    os.rename(backup_dir, out_path)
+                    os.rename(old_inside, out_path)
                     moved_old = False
-                    installed = False
-                except OSError:
-                    pass
-            elif moved_old and os.path.lexists(backup_dir):
+                except OSError as rollback_exc:
+                    restore_error = rollback_exc
+            detail = f"cannot install new store at {out_path}: {exc}"
+            if restore_error is not None:
+                detail += (
+                    f"; also failed to restore the previous store: "
+                    f"{restore_error}"
+                )
+            raise StoreError(detail) from exc
+
+        installed = True
+        temp_dir = None
+        if moved_old and holder_dir is not None:
+            try:
+                shutil.rmtree(holder_dir, ignore_errors=True)
+            except Exception:
+                pass
+            holder_dir = None
+            moved_old = False
+        return manifest
+    except BaseException:
+        if not installed:
+            if moved_old and old_inside is not None:
                 if not os.path.lexists(out_path):
                     try:
-                        os.rename(backup_dir, out_path)
+                        os.rename(old_inside, out_path)
                         moved_old = False
                     except OSError:
                         pass
-            if os.path.lexists(temp_dir):
-                _remove_path(temp_dir)
-        except OSError:
-            pass
+            if temp_dir is not None:
+                try:
+                    shutil.rmtree(temp_dir, ignore_errors=True)
+                except Exception:
+                    pass
+            if holder_dir is not None and not moved_old:
+                try:
+                    shutil.rmtree(holder_dir, ignore_errors=True)
+                except Exception:
+                    pass
         raise
-
-    return manifest
 
 
 def read_store(store_dir: str) -> tuple[dict, list[dict]]:
