@@ -2,7 +2,10 @@
 """Read-only checks for the WP-1 test set, excerpt, and full cleaned book.
 
 Usage:
-  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]
+  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] [--heldout PATH]
+
+--heldout PATH (anywhere in the argument list) also checks the WP-4b held-out set at PATH
+(see tests/harness/README.md); without it the output is unchanged.
 
 Default REPO_LAB_DIR is the lab-01-document-assistant folder two levels above this
 script. A relative REPO_LAB_DIR is resolved against the current directory, falling

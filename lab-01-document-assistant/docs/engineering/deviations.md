@@ -168,3 +168,15 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **What was asked (my own rule, fixed in `tests/heldout/WRITER-RULES.md` before the writers started):** 6 questions per chapter, 2 from each third of the chapter by paragraph number.
 - **What the writers delivered** (thirds by paragraph number <= n/3, <= 2n/3, rest; chapter lengths 28, 50, 17, 18, 38 paragraphs): chapter 1: 2/1/3 (paragraphs 3, 6, 16, 19, 25, 26); chapter 2: 2/2/2; chapter 3: 1/3/2 (1, 7, 9, 10, 14, 16); chapter 4: 2/2/2; chapter 5: 2/2/2. The 6-per-chapter count, the distinct-paragraph rule, the exclusions and the kinds rule hold everywhere; `verify_test_set.py` does not check thirds (pre-run review pass 1 found this).
 - **Decision:** not corrected. Replacing a question after the audits would need new writing and a new audit for no gain in validity; the spread across each chapter is still wide (ch1 paragraphs 3 to 26 of 28, ch3 1 to 16 of 17). Recorded here and in `tests/heldout/README.md`. No result of any kind had been seen.
+
+
+## DEV-27 — Step 4 corrected `embedder/README.md` only; two other WP-3 files still carry the stale CI wording
+- **What was asked:** fix the stale "CI downloads no model" line in `embedder/README.md` (named in DEV-23) and make a negative `--window` exit with the usage-error code.
+- **What was done:** `embedder/README.md` now describes the no-model jobs and the conditional `real-model-check` job as `ci.yml` has them. A negative `--window` now exits 2 through `parser.error` in the CLI only; `Retriever(..., window=-1)` still raises `RetrieverError` and no ranking code changed. Tests were added for both.
+- **Left as is:** comments in `embedder/requirements.txt` and `embedder/fetch_model.py` that DEV-23 also listed. They were not in the brief, and `requirements.txt` is read by the pin test. They are still stale and are noted for a later packet.
+- **Authority:** the WP-4b brief, step 4.
+
+## DEV-28 — WP-4b CI additions; acceptance and the scored run were done by the implementer; XP-1 style verdict is FAIL
+- **CI (additions only, no removals, no new actions):** `pins-and-no-model-checks` runs `run_window_measurement.py --offline --check`; `real-model-check` runs `run_window_measurement.py --model-dir model-cache --check` (cosine tolerance, never byte identity) next to the PR #4 check. `contents: read`, no secrets, pins unchanged. The held-out verifier step was added in step 1.
+- **Implementer-run:** as in DEV-4, DEV-12, DEV-18 and DEV-24, the single scored run (15:47 CT, head `0df0fd8`, CPU, committed in `8288b7a`) and all checks were run by the implementer on the Mesh computer, not by Russell. dsh reviews are model sessions.
+- **Result:** seen set 6/16 under WM-1 against 9/16 baseline and a bar of 12 of 16: FAIL; held-out 15/30 against 16/30 baseline. Nothing (rule, k, bar, query text, model) was changed after the run, and the run was not repeated. The post-run docs, CI steps and step 4 changed no ranking code or number.

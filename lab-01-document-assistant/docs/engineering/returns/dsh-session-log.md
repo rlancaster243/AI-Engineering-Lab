@@ -159,3 +159,35 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | WP-4 DELTA (11 sessions logged up to the last commit of this file; sessions started after it are in the PR body) | | | 355 | | 964,795 | 42,568,960 | 854,232 | $1.5699 | | |
 
 Cumulative before WP-4: 64 sessions, INFERRED USD $5.3788 (= 63 sessions and $5.1973 in the WP-3 table above, plus WP-3 review pass 4, one session of $0.1815 that is in the PR #3 body and not in the WP-3 table). Cumulative with this table: 75 sessions, INFERRED USD $6.9487.
+
+
+# dsh session log — WP-4b (Lab 01)
+
+Same method as the WP-1 to WP-4 tables above: session files under `~/.dsh/sessions`, decoded on the box; dates 2026-12-15 CT; every session ran from `dsh headless --approval-policy never` with no `--patch` and no `--from-default-profile`; model and effort from each session's own request header (all deepseek-flash / high). USD is **UNKNOWN**; the INFERRED column uses $0.30 per 1M miss, $0.006 per 1M hit, $1.20 per 1M out. "/workspace refs in tool args" counts absolute /workspace paths in tool arguments: the writers and auditors (tmp:lab01-wp4b-ho/*) and reviewers (tmp:*) have none; the worker rows refer to their own worktree paths only. No web helper calls. No session was cut off (none ABORTED).
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp4b-ho/a01 | b6294c21 | deepseek-flash / high | 9 | 41 | 24,201 | 209,408 | 9,957 | $0.0205 | 12 | 0 | 0 |
+| tmp:lab01-wp4b-ho/a02 | 9eadb1d5 | deepseek-flash / high | 15 | 107 | 21,076 | 439,040 | 26,444 | $0.0407 | 17 | 0 | 0 |
+| tmp:lab01-wp4b-ho/a03 | b855826c | deepseek-flash / high | 13 | 44 | 27,933 | 275,072 | 10,092 | $0.0221 | 16 | 0 | 0 |
+| tmp:lab01-wp4b-ho/a04 | 56768c3c | deepseek-flash / high | 12 | 122 | 14,026 | 258,560 | 30,097 | $0.0419 | 13 | 0 | 0 |
+| tmp:lab01-wp4b-ho/a05 | 3348a642 | deepseek-flash / high | 8 | 39 | 10,764 | 107,648 | 9,150 | $0.0149 | 11 | 0 | 0 |
+| tmp:lab01-wp4b-ho/w01 | 50cfd146 | deepseek-flash / high | 15 | 57 | 11,270 | 263,040 | 13,701 | $0.0214 | 14 | 0 | 0 |
+| tmp:lab01-wp4b-ho/w02 | 5171019f | deepseek-flash / high | 8 | 29 | 9,116 | 105,600 | 6,362 | $0.0110 | 9 | 0 | 0 |
+| tmp:lab01-wp4b-ho/w03 | fbf1b569 | deepseek-flash / high | 12 | 64 | 11,012 | 200,960 | 15,836 | $0.0235 | 14 | 0 | 0 |
+| tmp:lab01-wp4b-ho/w04 | c1cfa527 | deepseek-flash / high | 10 | 55 | 11,555 | 175,744 | 13,306 | $0.0205 | 12 | 0 | 0 |
+| tmp:lab01-wp4b-ho/w05 | 9ddd73b6 | deepseek-flash / high | 8 | 46 | 9,168 | 116,608 | 11,137 | $0.0168 | 13 | 0 | 0 |
+| tmp:lab01-wp4b-review-1 | 4db856c8 | deepseek-flash / high | 61 | 432 | 185,808 | 9,598,208 | 98,273 | $0.2313 | 82 | 0 | 0 |
+| tmp:lab01-wp4b-review-2 | 51c41835 | deepseek-flash / high | 50 | 458 | 163,852 | 7,767,552 | 97,686 | $0.2130 | 77 | 0 | 0 |
+| ai-eng-lab-wp4b-w11 | 5110726c | deepseek-flash / high | 19 | 164 | 18,527 | 754,944 | 44,580 | $0.0636 | 22 | 9 | 0 |
+| ai-eng-lab-wp4b-w12 | 83e5a674 | deepseek-flash / high | 9 | 55 | 35,154 | 277,504 | 12,723 | $0.0275 | 19 | 0 | 0 |
+| ai-eng-lab-wp4b-w13 | 917ae699 | deepseek-flash / high | 13 | 139 | 45,066 | 774,656 | 47,060 | $0.0746 | 21 | 12 | 0 |
+| ai-eng-lab-wp4b-w14 | 3b09c585 | deepseek-flash / high | 26 | 542 | 81,616 | 3,953,408 | 168,231 | $0.2501 | 44 | 19 | 0 |
+| ai-eng-lab-wp4b-w14 | 99be86a5 | deepseek-flash / high | 26 | 160 | 78,404 | 1,935,744 | 35,766 | $0.0781 | 38 | 2 | 0 |
+| ai-eng-lab-wp4b-w15 | 00703921 | deepseek-flash / high | 25 | 319 | 122,761 | 2,733,056 | 58,669 | $0.1236 | 36 | 8 | 0 |
+| ai-eng-lab-wp4b-w15 | 1bf26239 | deepseek-flash / high | 53 | 306 | 114,050 | 5,831,296 | 60,689 | $0.1420 | 77 | 5 | 0 |
+| ai-eng-lab-wp4b-w15 | dedf71c3 | deepseek-flash / high | 37 | 664 | 111,263 | 6,729,472 | 199,909 | $0.3136 | 55 | 3 | 0 |
+| ai-eng-lab-wp4b-w16 | b3dcc5fb | deepseek-flash / high | 7 | 77 | 48,837 | 240,512 | 16,677 | $0.0361 | 20 | 19 | 0 |
+| WP-4b DELTA (21 sessions logged up to the last commit of this file; the later review sessions are in the PR body) | | | 436 | | 1,155,459 | 42,748,032 | 986,345 | $1.7867 | | | |
+
+Cumulative before WP-4b: 76 sessions, INFERRED USD $7.1242. Cumulative with this table: 97 sessions, INFERRED USD $8.9109.
