@@ -36,8 +36,14 @@ _HEADING_PUNCTUATION = frozenset(".,'\u2019-")
 
 
 def split_lines(text: str) -> list[str]:
-    """Split text into lines per rule 1 (CRLF and lone CR normalized to LF)."""
+    """Split text into lines per rule 1 (CRLF and lone CR normalized to LF).
+
+    One leading U+FEFF BOM at the very start of the text is removed before
+    lines are formed; a BOM anywhere else is ordinary text (clarification 9).
+    """
     normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    if normalized.startswith("\ufeff"):
+        normalized = normalized[1:]
     lines = normalized.split("\n")
     if normalized.endswith("\n"):
         lines.pop()
@@ -69,7 +75,7 @@ def is_heading(line: str) -> bool:
         return False
     if any(char.islower() for char in line):
         return False
-    if line.endswith("."):
+    if line.rstrip().endswith("."):
         return False
     for char in line:
         if not (char.isalpha() or char == " " or char in _HEADING_PUNCTUATION):
