@@ -1,0 +1,7 @@
+00-state.md 25433
+01-frame-and-understand.md 26176
+02-decisions.md 9778
+03-contracts-and-invariants.md 19573
+04-design-and-proofs.md 31021
+05-work-packets-and-returns.md 26795
+AGENTS.snippet.md 2704

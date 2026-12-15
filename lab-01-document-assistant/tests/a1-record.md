@@ -5,7 +5,7 @@
 ## Why not run
 - The system is `rlancaster243/rag-system-GPT-OSS` @ `e04fefb89da9259e6ac2a3959b85a961c144067f` (public). Its answers come from
   GPT-OSS 20B through the **Groq API**, a hosted, managed service that needs a `GROQ_API_KEY`. The brief forbids running A-1 if it needs
-  a managed or paid service. No Groq key is present on the shared box, and none was requested.
+  a managed or paid service. No Groq key was set in the session environment that wrote this record, and none was requested.
 - Citations are produced by that hosted model, so a retrieval-only run (which needs no key) would not test what A-1 asks.
 - It also needs a pip install of CPU torch and a model download, which is not a reason on its own; the hosted generator is.
 

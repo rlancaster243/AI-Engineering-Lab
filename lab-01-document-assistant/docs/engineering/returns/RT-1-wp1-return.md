@@ -21,11 +21,11 @@ Corpus identity changed after the brief (DEV-1); the work was split into a swarm
 | A-1 record code-claim audit | w06 | `tests/audit/a1-record-audit.md` |
 
 ## Observed (OBSERVED, run on the shared box, 2026-12-15 CT)
-- Plan file sha256 matched `52e749f6ec1b5897ad8a91f7b718aff2aaa318be156e973a9161248da09d0a86` before any work. All 7 embedded plan files matched their manifest sha256 and sizes.
+- Plan file sha256 matched `52e749f6ec1b5897ad8a91f7b718aff2aaa318be156e973a9161248da09d0a86` before any work. All 7 embedded plan files matched the sha256 and byte sizes listed in the plan's manifest message (the manifest itself is not in this repo); the values are recorded in `evidence/plan-files-sha256.txt` (`sha256sum -c` form) and `evidence/plan-files-sizes.txt`.
 - Catalog repo checked out at `5284a72478394b3eab9bf4b75eaa34336592e2cd` (also the tip of main when read). Gutenberg #43 is in it ("The Strange Case of Dr. Jekyll and Mr. Hyde").
 - One download of `https://www.gutenberg.org/cache/epub/43/pg43.txt`: HTTP 200, 163,495 bytes, sha256 `b43448a88391591f9cf82b25553df00faf47a2752a873185fcdd1156eebdb990`.
 - Cleaned-text sha256 `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a` (25,631 words). Excerpt = chapters 1-5, sha256 `7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0`, 9,436 words.
-- In-repo harness (w01), run by the integrator on the integrated tree: `evidence/harness-output.txt` = 68 PASS, FAILS: 0; with the raw download as second argument, `evidence/harness-output-with-raw.txt` = 74 PASS, FAILS: 0 (adds raw/cleaned hash, byte, word, line checks and excerpt = cleaned lines 27-984). These are the final, hardened script (second w01 round). The w01 README's own "64 PASS" raw-run note describes the earlier script version.
+- In-repo harness (w01), run by the integrator on the integrated tree: `evidence/harness-output.txt` = 68 PASS, FAILS: 0; with the raw download as second argument, `evidence/harness-output-with-raw.txt` = 74 PASS, FAILS: 0 (adds raw/cleaned hash, byte, word, line checks and excerpt = cleaned lines 27-984). These are the final, hardened script (second w01 round).
 - A second, separate cross-check script (integrator's, kept on the box at `/workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/verify_gold.py`, sha256 `6a07d26b371aea88f87e5c65f2f1684c47e4c4846e4de8d3f58eb8717773f8ab`, not committed): 170 PASS, 0 FAIL, output in `evidence/verify-output.txt`. Both scripts agree: all 16 gold passages and 4 near-miss passages equal their excerpt lines verbatim, occur once in the excerpt and once in the full cleaned book, are one blank-line-delimited paragraph, and carry the right chapter and paragraph number; every absence check found 0 matches.
 
 ## Counts
@@ -37,7 +37,7 @@ Total 20. Answerable 16 (gold passage each). Unanswerable 4 (Q17 Utterson's firs
 - w01 and w06 were fixed by their own dsh sessions on their own paths; re-review of both: CLEAN. A review of the integrated head (review-3) was CLEAN with 5 MINOR + 2 NIT; w01 was fixed again for the harness items (second round, merged), the integrator fixed the README status line and the audit-snapshot note. Open at that point: w01 3 MINOR + 2 NIT (ID sequence not asserted, absence field types not validated, unreadable input gives a traceback, README example command wrong from inside the lab folder, bool/float accepted as int); w06 4 NIT.
 - w02-w05 MINOR/NIT items were not fixed (quote-line and search-list inaccuracies inside the audit prose; conclusions unchanged). They are listed in the PR body.
 - Integrator applied audit suggestions to the test set: Q01 and Q10 wording, wider absence checks on Q17, Q19, Q20, two reference notes; and corrected `a1-record.md` (two location code paths, full chunk text reaches the prompt, no chapter key).
-- The integrated head's final review result is in the PR body.
+- Review verdicts with session ids are in `dsh-session-log.md` (section "Review verdicts"). The last review of the final head is in the PR body and the final report.
 
 ## Class B decisions (one line each, with default)
 - Question wording: plain, one fact each; default taken.

@@ -40,3 +40,20 @@ Session roles
 | ai-eng-lab-wp1-w06 | cdda91c6 | deepseek-flash / high | 15 | 105 | 24,982 | 412,800 | 23,538 | $0.0382 | 22 | 3 | 0 |
 | TOTAL (22 sessions) | | | 365 | | 994,487 | 18,478,464 | 846,496 | $1.4250 | | | |
 
+
+## Review verdicts (session id prefix -> verdict)
+| Review | Target | Verdict | Findings |
+|---|---|---|---|
+| review-1 dded84d3 | integrator head 805c44b (pre-swarm) | NOT CLEAN | 1 MAJOR (Q13 second valid answer), 3 MINOR, 2 NIT; fixed |
+| review-2 d0749f52 | integrator head | aborted, no verdict | - |
+| wreview-w01 b1c8caef | w01 branch | CLEAN | 5 MINOR, 2 NIT |
+| wreview-w02 65ff00b5 | w02 branch | CLEAN | 7 MINOR, 1 NIT (inaccurate quotes and search lists in audit prose; not fixed) |
+| wreview-w03 89732778 | w03 branch | CLEAN | 2 MINOR, 1 NIT (not fixed) |
+| wreview-w04 d21ed8ed | w04 branch | CLEAN | 3 NIT (not fixed) |
+| wreview-w05 e8d833b2 | w05 branch | CLEAN | 1 MINOR, 2 NIT (not fixed) |
+| wreview-w06 b6ffdb10 | w06 branch | NOT CLEAN | 1 MAJOR (audit misread a1-record line 15), fixed by w06 |
+| wreview2-w01 fd2f3275 | w01 after fix | CLEAN | 3 MINOR, 3 NIT; fixed in later rounds |
+| wreview2-w06 be37ddae | w06 after fix | CLEAN | 4 NIT (not fixed) |
+| review-3 (integrated head 7bf142d) | integrated | CLEAN | 5 MINOR, 2 NIT; mostly fixed |
+| review-4 (integrated head b15609b) | integrated | NOT CLEAN | 1 MAJOR (this log was a placeholder), 5 MINOR, 1 NIT; fixed |
+| review-5 (integrated head 24e52f0) | integrated | CLEAN | 3 MINOR, 3 NIT; doc fixes applied |
