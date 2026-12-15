@@ -59,7 +59,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 ## DEV-9 — retrieval pass bar for WP-4 is 12 of 16 answerable questions (75%)
 - **What the plan says:** ER-3 (00-state.md, answered 2026-12-12) set a provisional bar of 15 of 20 test questions (hit_rate@4 >= 0.75); the plan's cover message carries the same "15 of 20". (PO-1 in 04-design-and-proofs.md names the metric hit_rate@4 / MRR but carries no numeric bar, as RT-1 also says.)
 - **Why it needs changing:** 4 of the 20 questions are unanswerable and cannot be retrieval hits (RT-1, issue 2).
-- **Decision:** the ER-3 / PO-1 retrieval pass bar for WP-4 is 12 of 16 answerable questions (75%). The ratio is the same as the plan's 15 of 20; the denominator is the 16 answerable questions of `tests/test-set.json`. The rag-system baseline stays a reference point only, and the bar is still revisited at WP-7 scale-up.
+- **Decision:** the ER-3 retrieval pass bar (the one PO-1 measures) for WP-4 is 12 of 16 answerable questions (75%). The ratio is the same as the plan's 15 of 20; the denominator is the 16 answerable questions of `tests/test-set.json`. The rag-system baseline stays a reference point only, and the bar is still revisited at WP-7 scale-up.
 - **Authority:** Russell's own answer, Mesh DM card t1756s16917, answered by Russell, 9:53 AM CT Dec 15 2026.
 - **Not done here:** the plan records still say "15 of 20" (verbatim copies, not edited). WP-2 does not measure retrieval, so the bar is not applied in this work packet.
 

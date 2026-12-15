@@ -17,7 +17,8 @@ Conflicts between the plan text and decisions already recorded are deviations: n
 | Provenance scanner (PO-4 oracle) and its tests | w03 | `chunker/provenance_scan.py`, `chunker/tests/test_provenance_scan.py` |
 | Chunk output for the excerpt (generated, committed) | w00 | `chunker/output/pg43-chapters-1-5.chunks.jsonl` |
 | CI steps added to the approved workflow | w00 | `.github/workflows/ci.yml` |
-| Deviations DEV-10 to DEV-12, README, this return, session log | w00 | `docs/engineering/` |
+| Deviations DEV-10 to DEV-12, decisions-after-plan, contract and partition, this return, the evidence files, the session log | w00 | `docs/engineering/` and `docs/engineering/returns/` |
+| Lab README and `tests/README.md` (status lines) | w00 | `README.md`, `tests/README.md` |
 
 ## Observed (OBSERVED, run on the Mesh computer, 2026-12-15 CT, from the repo root)
 - Unit tests: `python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests` = 97 tests, OK (59 for the chunker, 38 for the scanner); full output in `evidence/wp2-unittest-output.txt`. The chunker suite was written by w02 from the contract before the chunker existed; two of its tests were wrong against the contract (a one-line block directly followed by a non-blank line is one paragraph) and were fixed in the test, not the chunker.
@@ -51,7 +52,8 @@ Nothing here is independently verified. The checks are self-checks of structure 
 1. Short paragraphs. With the ER-2 paragraph unit, many chunks are single dialogue lines. Options for Russell (each changes WP-2 or WP-4): (a) keep paragraph chunks and accept that embedding quality is measured at WP-4; (b) add a merge parameter that joins adjacent whole paragraphs of a section up to N words (never splitting a paragraph), which also answers PDQ-4 but breaks the 1:1 map between chunks and the test set's gold passages; (c) both, as the XP-2 comparison. No size was chosen here.
 2. PDQ-4 (chunk-size values for XP-2, owner the user, "by WP-2 start") is still unanswered.
 3. DEV-10: line range instead of page.
-4. The review-10 nits that were not in files WP-2 changed (the Q17/Q20 audit line range 1668-2522 and clean_raw's lone-CR handling) are still open; the USD rounding in the session log was fixed.
+4. Review pass 3 (see the PR body) noted that the public APIs raise UnicodeEncodeError on a text with a lone surrogate (reachable only through JSON escapes such as "\\ud800"; not from strict-UTF-8 source files). Not fixed, not on the WP-2 path: a known limit for the owner.
+5. The review-10 nits that were not in files WP-2 changed (the Q17/Q20 audit line range 1668-2522 and clean_raw's lone-CR handling) are still open; the USD rounding in the session log was fixed.
 
 ## Local log LD-2
 - No WP-2 session was lost or aborted. The w02 tests were written without the chunker present, as the partition says.
@@ -59,7 +61,7 @@ Nothing here is independently verified. The checks are self-checks of structure 
 ## dsh session log
 See `dsh-session-log.md` (section "WP-2"): every worker session with model and effort from the request header, steps, runtime, tokens, INFERRED USD. The review sessions of the final head are in the PR body and the final report.
 
-## Review pass 1 and the round-2 fixes (OBSERVED)
+## Review passes 1 and 2 and the round-2 and round-3 fixes (OBSERVED)
 Review pass 1 (session da978bdc, deepseek-flash / high, isolated /tmp copy of head 52a1a8d) returned CLEAN with 3 MINOR and 4 NIT, all fixed in round 2: empty sections made the scanner reject valid chunker output (contract clarification 8: the scanner no longer requires section numbers to start at 1 or be gapless), a leading BOM silently lost the first heading (clarification 9: removed), a heading with trailing whitespace after its period was accepted (clarification 10), two tests that could pass on an empty result and the no-op-overwrite test (guards and a sentinel added), the README exit-code list (failed --out write added), and the unrecorded can-fail counts (now an evidence file). Tests went from 87 to 95.
 
 Review pass 2 (session 6eb30356, deepseek-flash / high, isolated /tmp copy of head 2a321d3) returned CLEAN with 1 MINOR and 1 NIT, both fixed in round 3: the scanner resynchronized with max(expected, ordinal + 1) instead of ordinal + 1 as clarification 6 says (a valid continuation after a gap was flagged; w03 fixed it, two regression tests added, 97 tests now), and this section's heading now names the WP-2 fields it summarises. Later review passes are listed in the PR body and the final report.
