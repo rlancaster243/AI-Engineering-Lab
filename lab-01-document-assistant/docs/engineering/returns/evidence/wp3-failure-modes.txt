@@ -1,4 +1,4 @@
-# WP-3 failure-mode runs (integrator, 2026-12-15 11:35 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
+# WP-3 failure-mode runs (integrator, 2026-12-15 11:52 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
 
 ## 1. ES-3: model directory missing -> exit 3, no store written
 exit=3
@@ -36,7 +36,7 @@ exit=2
 usage: python3 lab-01-document-assistant/store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE [FILE ...]
 error: --out is required
 
-## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (re-run after fix round 3, 2026-12-15 11:37 CST)
+## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (2026-12-15 11:52 CST)
 -- out = /tmp/wp3-fm6/victim:
 exit=5
 ERROR: store not written: refusing to replace non-store directory: /tmp/wp3-fm6/victim
@@ -61,10 +61,19 @@ ERROR: store not written: invalid record(s): record 0 ('bad\udcffname:01:001'): 
 SUMMARY: files=2 chunks=4 stored=0 max_tokens=0 dropped=0 errors=0
 out_exists=no
 
-## 8. review pass 2 MAJOR: replacing a complete store whose old copy cannot be fully deleted keeps the NEW store (read-only subdirectory inside the old store; this box runs as uid 1000, not root)
+## 8. review pass 2 MAJOR: replacing a complete store whose old copy cannot be fully deleted keeps the NEW store (read-only subdirectory inside the old store; uid 1000, not root)
 exit=0
 SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
 exit=0
 SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
-read_store ok; first element type dict len 9
-locked entry still in out8: no; holder left next to it: 1
+read_store ok; records: 2
+locked entry still in out8: no; holders left next to it: 1
+
+## 9. review pass 3: a 255-byte output directory name and a multibyte one (61 x U+1F600, 244 bytes) work; 256 bytes is refused up front
+ingest of a 255 bytes (ASCII) output directory name: exit=0
+ingest of a 244 bytes (61 x U+1F600) output directory name: exit=0
+ingest of a 256 bytes (ASCII) output directory name: exit=5
+255 bytes, exists: True
+244 bytes, exists: True
+256 bytes, exists: False
+leftover hidden entries in /tmp/wp3-fm6: ['.out8.old-47jv5lvo']

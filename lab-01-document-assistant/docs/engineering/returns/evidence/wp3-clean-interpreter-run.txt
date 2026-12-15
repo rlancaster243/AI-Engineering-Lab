@@ -1,11 +1,11 @@
-# Clean-interpreter run (a venv with NO packages installed, as in CI), 2026-12-15 11:35 CST, head a89cb2e
+# Clean-interpreter run (a venv with NO packages installed, as in CI), 2026-12-15 11:52 CST, head f2dab73
 importable: {'onnxruntime': False, 'tokenizers': False, 'numpy': False}
 ----------------------------------------------------------------------
-Ran 21 tests in 0.040s
+Ran 21 tests in 0.038s
 
 OK
 ----------------------------------------------------------------------
-Ran 163 tests in 1.677s
+Ran 169 tests in 1.677s
 
 OK (skipped=1)
 SUMMARY: files=1 chunks=151 skipped=0 dropped=0 errors=0
