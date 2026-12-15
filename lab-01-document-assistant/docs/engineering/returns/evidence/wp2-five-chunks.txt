@@ -1,0 +1,36 @@
+--- chunk pg43-chapters-1-5:01:001 | source: lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt | section: 1 STORY OF THE DOOR | paragraph 1 | lines 3-20 | 224 words
+Mr. Utterson the lawyer was a man of a rugged countenance that was
+never lighted by a smile; cold, scanty and embarrassed in discourse;
+backward in sentiment; lean, long, dusty, dreary and yet somehow
+lovable. At friendly meetings, and when the wine was to his taste,
+something eminently human beaconed from his eye; something indeed which
+never found its way into his talk, but which spoke not only in these
+silent symbols of the after-dinner face, but more often and loudly in
+the acts of his life. He was austere with himself; drank gin when he
+was alone, to mortify a taste for vintages; and though he enjoyed the
+theatre, had not crossed the doors of one for twenty years. But he had
+an approved tolerance for others; sometimes wondering, almost with
+envy, at the high pressure of spirits involved in their misdeeds; and
+in any extremity inclined to help rather than to reprove. “I incline to
+Cain’s heresy,” he used to say quaintly: “I let my brother go to the
+devil in his own way.” In this character, it was frequently his fortune
+to be the last reputable acquaintance and the last good influence in
+the lives of downgoing men. And to such as these, so long as they came
+about his chambers, he never marked a shade of change in his demeanour.
+
+--- chunk pg43-chapters-1-5:02:003 | source: lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt | section: 2 SEARCH FOR MR. HYDE | paragraph 3 | lines 262-265 | 49 words
+With that he blew out his candle, put on a greatcoat, and set forth in
+the direction of Cavendish Square, that citadel of medicine, where his
+friend, the great Dr. Lanyon, had his house and received his crowding
+patients. “If anyone knows, it will be Lanyon,” he had thought.
+
+--- chunk pg43-chapters-1-5:02:033 | source: lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt | section: 2 SEARCH FOR MR. HYDE | paragraph 33 | lines 423-423 | 6 words
+“Jekyll, for instance,” said the lawyer.
+
+--- chunk pg43-chapters-1-5:03:013 | source: lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt | section: 3 DR. JEKYLL WAS QUITE AT EASE | paragraph 13 | lines 595-596 | 16 words
+“I have no doubt you are perfectly right,” he said at last, getting to
+his feet.
+
+--- chunk pg43-chapters-1-5:05:008 | source: lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt | section: 5 INCIDENT OF THE LETTER | paragraph 8 | lines 828-829 | 14 words
+“You fear, I suppose, that it might lead to his detection?” asked the
+lawyer.

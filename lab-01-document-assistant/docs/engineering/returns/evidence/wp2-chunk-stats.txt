@@ -1,0 +1,12 @@
+chunks: 151  words total: 9414
+word_count min/median/max: 2 25 844
+chunks with <= 10 words: 25
+chunks with <= 20 words: 63
+chunks with <= 40 words: 97
+the five printed chunks (indices i*n//5):
+  pg43-chapters-1-5:01:001 224 words
+  pg43-chapters-1-5:02:003 49 words
+  pg43-chapters-1-5:02:033 6 words
+  pg43-chapters-1-5:03:013 16 words
+  pg43-chapters-1-5:05:008 14 words
+chunks per section: [(1, 28), (2, 50), (3, 17), (4, 18), (5, 38)]
