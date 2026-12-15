@@ -1,0 +1,30 @@
+# WP-3 can-fail (mutation) record. Integrator, 2026-12-15 10:55 CST, throwaway copy of the committed tree at 4a632b7 in /tmp/mut7. The unit suites of embedder/ and store/ run in the venv with LAB01_MODEL_DIR set, so the live-model tests are active (in CI they are skipped). Each line: the suite tail for embedder/tests then store/tests.
+## baseline (no mutation)
+Ran 16 tests in 0.034s  OK Ran 124 tests in 1.144s  FAILED (errors=2) 
+## M1: check_token_limits off by one (limit + 1 accepted)
+mutated embedder/embedder.py : if limit <= 0 or count > limit: -> if limit <= 0 or count > limit + 1:
+Ran 16 tests in 0.034s  FAILED (failures=2) Ran 124 tests in 1.126s  FAILED (failures=1, errors=2) 
+## M2: LocalOnnxEmbedder.embed no longer refuses an over-limit text (it would silently feed the model more than its limit)
+mutated embedder/embedder.py : if self.max_tokens <= 0 or count > self.max_tokens: -> if False:
+Ran 16 tests in 0.033s  OK Ran 124 tests in 1.187s  FAILED (errors=2) 
+## M3: read_store stops checking records_sha256
+mutated store/store.py : manifest.get("records_sha256") != actual_sha -> False
+Ran 16 tests in 0.033s  OK Ran 124 tests in 1.181s  FAILED (failures=1, errors=2) 
+## M4: ingest skips the token-limit guard
+mutated store/ingest.py : counts = check_token_limits(all_chunks, embedder) -> counts = [embedder.count_tokens(c["text"]) for c in all_chunks]
+Ran 16 tests in 0.041s  OK Ran 124 tests in 1.175s  FAILED (failures=1, errors=2) 
+## M5: scanner stops flagging tokens above the limit
+mutated store/store_scan.py : tokens > max_tokens -> False
+Ran 16 tests in 0.034s  OK Ran 124 tests in 1.185s  FAILED (failures=1, errors=2) 
+## M6: one digit of one stored vector component changed in the committed store (data tamper)
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'store/output/pg43-chapters-1-5.store/records.jsonl'
+Ran 16 tests in 0.035s  OK Ran 124 tests in 1.174s  FAILED (errors=2) 
+PROBLEM 0: records.jsonl is missing
+SUMMARY: 0 records, 2 provenance problems
+scanner exit=0
+## after restoring
+Ran 16 tests in 0.038s  OK Ran 124 tests in 1.171s  FAILED (errors=2) 
+cmp: invalid option -- 'r'
+cmp: Try 'cmp --help' for more information.

@@ -1,0 +1,37 @@
+# WP-3 failure-mode runs (integrator, 2026-12-15 10:54 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
+
+## 1. ES-3: model directory missing -> exit 3, no store written
+exit=3
+ERROR: model unavailable: model file missing: /tmp/wp3-fm/nomodel/model.onnx
+out_exists=no
+
+## 2. a paragraph over the 8192-token limit -> exit 4, nothing truncated, no store written (the good paragraph in the same file is not stored either)
+exit=4
+token limit exceeded (limit=8192): big:01:002 (9002 tokens)
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+out_exists=no
+
+## 3. BC-1: one unreadable file and one good file -> exit 1, the good file is stored, failed_inputs recorded
+exit=1
+ERROR /tmp/wp3-fm/missing.txt: [Errno 2] No such file or directory: '/tmp/wp3-fm/missing.txt'
+SUMMARY: files=2 chunks=2 stored=2 max_tokens=9 dropped=0 errors=1
+record_count 2 failed_inputs [{'path': '/tmp/wp3-fm/missing.txt', 'reason': "[Errno 2] No such file or directory: '/tmp/wp3-fm/missing.txt'"}]
+
+## 4. an existing complete store survives failed re-runs (model missing, then over-limit)
+before:
+c0661bd014f0fd29736d654f71373c2e5442ef5f7eaff432c6f4464601c3994a  records.jsonl
+dd281d954cdd7ec09b5460082fb6e5d5a5c2f25310c21cd70ab2df2184da7744  manifest.json
+exit=3
+ERROR: model unavailable: model file missing: /tmp/wp3-fm/nomodel/model.onnx
+exit=4
+token limit exceeded (limit=8192): big:01:002 (9002 tokens)
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+after:
+c0661bd014f0fd29736d654f71373c2e5442ef5f7eaff432c6f4464601c3994a  records.jsonl
+dd281d954cdd7ec09b5460082fb6e5d5a5c2f25310c21cd70ab2df2184da7744  manifest.json
+directory entries next to the store: big.txt last.out out3 small.txt 
+
+## 5. usage: missing --out -> exit 2
+exit=2
+usage: python3 lab-01-document-assistant/store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE [FILE ...]
+error: --out is required
