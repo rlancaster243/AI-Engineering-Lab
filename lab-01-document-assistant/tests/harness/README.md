@@ -51,6 +51,8 @@ python3 tests/harness/verify_test_set.py . /path/to/pg43.txt
   `corpus.cleaned_text_words`, that the excerpt equals cleaned lines
   `cleaned_text_line_start..cleaned_text_line_end` plus a final newline, and that the
   re-derived cleaned text equals the committed `tests/corpus/pg43-cleaned-full.txt`.
+  If `test-set.json` has a non-object JSON root or a non-object `corpus` field, raw-mode
+  checks are skipped with a `FAIL` line instead of raising an error.
 
 ## Checks
 
@@ -58,9 +60,13 @@ The script performs these checks and prints one `PASS`/`FAIL` line for each:
 
 - Excerpt chapter headings are the 5 expected headings, ordered, alone, and
   blank-surrounded.
-- `test-set.json` corpus metadata (`corpus`, `corpus.excerpt`, `corpus.full_text`) are
-  JSON objects; excerpt sha256 and word count match `corpus.excerpt.sha256` and
-  `corpus.excerpt.words`.
+- `test-set.json` is a JSON object and its corpus metadata (`corpus`, `corpus.excerpt`,
+  `corpus.full_text`) are JSON objects; excerpt sha256 and word count match
+  `corpus.excerpt.sha256` and `corpus.excerpt.words`.
+- `corpus.raw_bytes` is a positive JSON integer; `corpus.cleaned_text_lines` and
+  `corpus.cleaned_text_words` are JSON integers (not booleans, strings, or floats)
+  equal to `corpus.full_text.lines` and `corpus.full_text.words` and to the actual
+  line and word counts of the committed `tests/corpus/pg43-cleaned-full.txt`.
 - The full cleaned book file exists and is readable UTF-8; its sha256 equals both
   `corpus.cleaned_text_sha256` and `corpus.full_text.sha256`; its byte, word, and line
   counts equal `corpus.full_text.bytes`, `corpus.full_text.words`, and
@@ -93,9 +99,11 @@ The script performs these checks and prints one `PASS`/`FAIL` line for each:
   whitespace-delimited bare capitalized word (`^[A-Z][a-z]+$`) unless that word is in
   `allowed_capitalized_preceding_words`.
 - Integer fields (`chapter`, `paragraph_in_chapter`, line numbers, counts, recorded
-  word/line/byte counts) must be JSON integers, not booleans or floats. Malformed values
-  and unreadable, missing, or invalid UTF-8/JSON input files produce `FAIL` lines with
-  exit code 1 rather than tracebacks.
+  word/line/byte counts, `corpus.raw_bytes`, `corpus.cleaned_text_lines`, and
+  `corpus.cleaned_text_words`) must be JSON integers, not booleans, strings, or floats;
+  `corpus.raw_bytes` must be positive. Malformed values and unreadable, missing, or
+  invalid UTF-8/JSON input files produce `FAIL` lines with exit code 1 rather than
+  tracebacks.
 
 ## Output and exit status
 
