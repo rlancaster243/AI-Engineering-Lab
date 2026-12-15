@@ -54,7 +54,7 @@ Nothing here is independently verified. The checks are self-checks of structure 
 4. The review-10 nits that were not in files WP-2 changed (the Q17/Q20 audit line range 1668-2522 and clean_raw's lone-CR handling) are still open; the USD rounding in the session log was fixed.
 
 ## Local log LD-2
-- One review session in WP-1 (review-7) was aborted and one dsh poll cell was aborted in WP-2's start; no WP-2 session was lost. The w02 tests were written without the chunker present, as the partition says.
+- No WP-2 session was lost or aborted. The w02 tests were written without the chunker present, as the partition says.
 
 ## dsh session log
 See `dsh-session-log.md` (section "WP-2"): every worker session with model and effort from the request header, steps, runtime, tokens, INFERRED USD. The review sessions of the final head are in the PR body and the final report.
