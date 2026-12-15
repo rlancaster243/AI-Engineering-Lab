@@ -165,6 +165,50 @@ def _questions(test_set: dict) -> list[dict]:
     return checked
 
 
+def _strict_equal(left: Any, right: Any) -> bool:
+    """JSON-value equality that does not treat booleans as numbers."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return (
+            isinstance(left, bool)
+            and isinstance(right, bool)
+            and left == right
+        )
+    if left is None or right is None:
+        return left is right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return set(left) == set(right) and all(
+            _strict_equal(left[key], right[key]) for key in left
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _strict_equal(a, b) for a, b in zip(left, right)
+        )
+    return left == right
+
+
+def _expected_gold_entry(question: dict) -> Any:
+    """Return the gold block the harness builds from one test-set question."""
+    if not question.get("answerable"):
+        return None
+    gold_passage = question.get("gold_passage")
+    if not isinstance(gold_passage, dict):
+        raise MeasurementError(
+            f"{question.get('id')}: answerable test-set question has no "
+            "gold_passage object"
+        )
+    try:
+        gold_sha = harness.gold_hash(gold_passage)
+    except harness.HarnessError as exc:
+        raise MeasurementError(f"{question.get('id')}: {exc}") from exc
+    return {
+        "text_sha256": gold_sha,
+        "chapter": gold_passage.get("chapter"),
+        "paragraph_in_chapter": gold_passage.get("paragraph_in_chapter"),
+        "line_start": gold_passage.get("line_start"),
+        "line_end": gold_passage.get("line_end"),
+    }
+
+
 def _load_store(store_dir: str) -> tuple[dict, list[dict]]:
     manifest, records = read_store(store_dir)
     if not isinstance(manifest, dict):
@@ -641,6 +685,10 @@ def _run_check_offline(args: argparse.Namespace) -> int:
         test_text_by_id = {
             question["id"]: question["question"] for question in questions
         }
+        test_gold_by_id = {
+            question["id"]: _expected_gold_entry(question)
+            for question in questions
+        }
         if isinstance(committed_questions, list):
             seen_ids: set[Any] = set()
             for entry in committed_questions:
@@ -657,6 +705,56 @@ def _run_check_offline(args: argparse.Namespace) -> int:
                         f"{qid}: committed question text differs from the "
                         "test set"
                     )
+                expected_gold = test_gold_by_id[qid]
+                actual_gold = entry.get("gold")
+                if "gold" not in entry:
+                    differences.append(
+                        f"{qid}: committed gold is missing "
+                        f"(test-set gold is {expected_gold!r})"
+                    )
+                elif not isinstance(actual_gold, dict) or not isinstance(
+                    expected_gold, dict
+                ):
+                    if not _strict_equal(actual_gold, expected_gold):
+                        differences.append(
+                            f"{qid}: committed gold {actual_gold!r} differs "
+                            f"from test-set gold {expected_gold!r}"
+                        )
+                else:
+                    gold_fields = list(expected_gold)
+                    gold_fields.extend(
+                        sorted(
+                            key
+                            for key in actual_gold
+                            if key not in expected_gold
+                        )
+                    )
+                    for field in gold_fields:
+                        in_actual = field in actual_gold
+                        in_expected = field in expected_gold
+                        actual_value = actual_gold.get(field)
+                        expected_value = expected_gold.get(field)
+                        if in_actual and in_expected and _strict_equal(
+                            actual_value, expected_value
+                        ):
+                            continue
+                        if not in_actual:
+                            differences.append(
+                                f"{qid}: committed gold.{field} is missing "
+                                f"(test-set gold.{field} is "
+                                f"{expected_value!r})"
+                            )
+                        elif not in_expected:
+                            differences.append(
+                                f"{qid}: committed gold has unexpected field "
+                                f"{field!r} {actual_value!r}"
+                            )
+                        else:
+                            differences.append(
+                                f"{qid}: committed gold.{field} "
+                                f"{actual_value!r} differs from test-set "
+                                f"gold.{field} {expected_value!r}"
+                            )
                 seen_ids.add(qid)
             for question in questions:
                 if question["id"] not in seen_ids:
@@ -691,6 +789,15 @@ def _run_check_offline(args: argparse.Namespace) -> int:
                     f"{committed_test_set_sha!r} differs from test set "
                     f"sha256 {test_set_sha!r}"
                 )
+            expected_test_set_id = test_set.get("test_set_id")
+            if "test_set_id" not in committed_meta or not _strict_equal(
+                committed_meta.get("test_set_id"), expected_test_set_id
+            ):
+                differences.append(
+                    f"committed meta test_set_id "
+                    f"{committed_meta.get('test_set_id')!r} differs from test "
+                    f"set id {expected_test_set_id!r}"
+                )
             manifest_records_sha = manifest.get("records_sha256")
             committed_records_sha = committed_meta.get("store_records_sha256")
             if committed_records_sha != manifest_records_sha:
@@ -699,9 +806,22 @@ def _run_check_offline(args: argparse.Namespace) -> int:
                     f"{committed_records_sha!r} differs from store manifest "
                     f"records_sha256 {manifest_records_sha!r}"
                 )
-            manifest_weights_sha = _manifest_embedder_info(manifest).get(
-                "weights_sha256"
-            )
+            manifest_embedder = _manifest_embedder_info(manifest)
+            for meta_key, manifest_key in (
+                ("embedder_model_id", "model_id"),
+                ("embedder_revision", "revision"),
+            ):
+                expected_value = manifest_embedder.get(manifest_key)
+                actual_value = committed_meta.get(meta_key)
+                if meta_key not in committed_meta or not _strict_equal(
+                    actual_value, expected_value
+                ):
+                    differences.append(
+                        f"committed meta {meta_key} {actual_value!r} differs "
+                        f"from store manifest {manifest_key} "
+                        f"{expected_value!r}"
+                    )
+            manifest_weights_sha = manifest_embedder.get("weights_sha256")
             committed_weights_sha = committed_meta.get(
                 "embedder_weights_sha256"
             )
@@ -710,6 +830,28 @@ def _run_check_offline(args: argparse.Namespace) -> int:
                     f"committed meta embedder_weights_sha256 "
                     f"{committed_weights_sha!r} differs from store manifest "
                     f"weights_sha256 {manifest_weights_sha!r}"
+                )
+
+        committed_bar = committed.get("bar")
+        expected_bar = {"hits": harness.BAR_HITS, "of": harness.BAR_OF}
+        if not isinstance(committed_bar, dict):
+            differences.append(
+                f"committed bar {committed_bar!r} differs from protocol bar "
+                f"{expected_bar!r}"
+            )
+        else:
+            for key in ("hits", "of"):
+                if key not in committed_bar or not _strict_equal(
+                    committed_bar.get(key), expected_bar[key]
+                ):
+                    differences.append(
+                        f"committed bar.{key} {committed_bar.get(key)!r} "
+                        f"differs from protocol constant {expected_bar[key]!r}"
+                    )
+            for key in sorted(set(committed_bar) - set(expected_bar)):
+                differences.append(
+                    f"committed bar has unexpected field {key!r} "
+                    f"{committed_bar.get(key)!r}"
                 )
 
         try:
