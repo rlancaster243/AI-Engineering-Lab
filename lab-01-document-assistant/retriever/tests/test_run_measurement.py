@@ -388,6 +388,27 @@ class RunMeasurementOfflineTests(unittest.TestCase):
         self.assertEqual(snapshot_tree(self.base), before)
         return proc
 
+    def _tamper_committed_results(
+        self, mutate, regenerate_report=True, expect_consistent=True
+    ):
+        paths = artifact_paths(self.workspace["out_dir"])
+        results = harness.load_results(str(paths["results"]))
+        mutate(results)
+        problems = harness.check_consistent(results)
+        if expect_consistent:
+            self.assertEqual(problems, [])
+        else:
+            self.assertTrue(problems)
+        paths["results"].write_text(
+            harness.dump_results(results), encoding="utf-8"
+        )
+        if regenerate_report:
+            paths["report"].write_text(
+                build_expected_report(self.workspace, results),
+                encoding="utf-8",
+            )
+        return results, problems
+
     def test_offline_mode_writes_four_valid_artifacts(self):
         workspace = self.workspace
         query_before = workspace["query_vectors_path"].read_bytes()
@@ -719,6 +740,121 @@ class RunMeasurementOfflineTests(unittest.TestCase):
             build_expected_report(self.workspace, results),
             encoding="utf-8",
         )
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_meta_weights_sha_exits_1_with_message(self):
+        self._produce_artifacts()
+        tampered_value = "0" * 64
+        self.assertNotEqual(EMBEDDER_INFO["weights_sha256"], tampered_value)
+
+        def mutate(results):
+            results["meta"]["embedder_weights_sha256"] = tampered_value
+
+        self._tamper_committed_results(mutate)
+        proc = self._assert_check_exit_1_without_writes()
+        combined = proc.stdout + proc.stderr
+        lines = [line for line in combined.splitlines() if line.strip()]
+        self.assertTrue(
+            any("embedder_weights_sha256" in line for line in lines),
+            msg="expected an explicit message naming "
+            f"meta.embedder_weights_sha256; got {lines!r}",
+        )
+        self.assertIn(EMBEDDER_INFO["weights_sha256"], combined)
+
+    def test_check_offline_tampered_rr_only_consistency_catches_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            entry = next(
+                question
+                for question in results["questions"]
+                if question["answerable"]
+            )
+            entry["rr"] = 0.5 if entry["rr"] != 0.5 else 0.25
+
+        _results, problems = self._tamper_committed_results(
+            mutate, expect_consistent=False
+        )
+        self.assertTrue(
+            any("rr" in problem for problem in problems),
+            msg=f"expected check_consistent to report rr; got {problems!r}",
+        )
+        proc = self._assert_check_exit_1_without_writes()
+        combined = proc.stdout + proc.stderr
+        self.assertTrue(
+            any("rr" in line for line in combined.splitlines()),
+            msg="expected the check_consistent rr problem to be printed; "
+            f"got {combined!r}",
+        )
+
+    def test_check_offline_tampered_gold_line_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            entry = next(
+                question
+                for question in results["questions"]
+                if question["answerable"]
+            )
+            entry["gold"]["line_start"] = entry["gold"]["line_start"] + 1000
+
+        self._tamper_committed_results(mutate)
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_bar_hits_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            self.assertEqual(results["bar"], {"hits": 12, "of": 16})
+            results["bar"]["hits"] = 11
+
+        self._tamper_committed_results(mutate)
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_bar_of_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            self.assertEqual(results["bar"], {"hits": 12, "of": 16})
+            results["bar"]["of"] = 15
+
+        self._tamper_committed_results(mutate)
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_meta_test_set_id_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            self.assertEqual(results["meta"]["test_set_id"], "tiny-ts")
+            results["meta"]["test_set_id"] = "tampered-test-set"
+
+        self._tamper_committed_results(mutate)
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_meta_embedder_model_id_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            self.assertEqual(
+                results["meta"]["embedder_model_id"],
+                EMBEDDER_INFO["model_id"],
+            )
+            results["meta"]["embedder_model_id"] = "tampered/model"
+
+        self._tamper_committed_results(mutate)
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_meta_embedder_revision_exits_1(self):
+        self._produce_artifacts()
+
+        def mutate(results):
+            self.assertEqual(
+                results["meta"]["embedder_revision"],
+                EMBEDDER_INFO["revision"],
+            )
+            results["meta"]["embedder_revision"] = "0" * 40
+
+        self._tamper_committed_results(mutate)
         self._assert_check_exit_1_without_writes()
 
     def test_check_offline_changed_question_text_exits_1(self):
