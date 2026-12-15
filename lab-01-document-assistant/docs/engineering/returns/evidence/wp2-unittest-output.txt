@@ -61,6 +61,8 @@ test_duplicate_id_and_repeated_ordinal_reported_on_second_record (test_provenanc
 test_first_section_number_may_be_greater_than_one (test_provenance_scan.CrossRecordDefectTests.test_first_section_number_may_be_greater_than_one) ... ok
 test_ordinal_gap (test_provenance_scan.CrossRecordDefectTests.test_ordinal_gap) ... ok
 test_ordinal_must_start_at_one (test_provenance_scan.CrossRecordDefectTests.test_ordinal_must_start_at_one) ... ok
+test_repeat_resyncs_on_the_repeated_ordinal (test_provenance_scan.CrossRecordDefectTests.test_repeat_resyncs_on_the_repeated_ordinal) ... ok
+test_resync_after_gap_and_out_of_order (test_provenance_scan.CrossRecordDefectTests.test_resync_after_gap_and_out_of_order) ... ok
 test_section_number_gap_is_allowed (test_provenance_scan.CrossRecordDefectTests.test_section_number_gap_is_allowed) ... ok
 test_section_numbers_going_back_from_three_to_two (test_provenance_scan.CrossRecordDefectTests.test_section_numbers_going_back_from_three_to_two) ... ok
 test_section_numbers_going_backwards (test_provenance_scan.CrossRecordDefectTests.test_section_numbers_going_backwards) ... ok
@@ -95,6 +97,6 @@ test_sequences_are_tracked_per_source_id (test_provenance_scan.ScanLinesValidTes
 test_valid_two_section_file_has_zero_problems (test_provenance_scan.ScanLinesValidTests.test_valid_two_section_file_has_zero_problems) ... ok
 
 ----------------------------------------------------------------------
-Ran 95 tests in 0.622s
+Ran 97 tests in 0.643s
 
 OK
