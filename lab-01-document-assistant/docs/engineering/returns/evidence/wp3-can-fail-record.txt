@@ -1,28 +1,28 @@
-# WP-3 can-fail (mutation) record. Integrator, 2026-12-15 10:57 CST, throwaway copy of the committed tree at 3624933 in /tmp/mut7. The unit suites of embedder/ and store/ run in the venv with LAB01_MODEL_DIR set, so the live-model tests are active (in CI they are skipped). Each result line: the tail of embedder/tests then of store/tests, with the process exit code. A run whose tail has no 'Ran N tests' line was aborted (the process died).
+# WP-3 can-fail (mutation) record. Integrator, 2026-12-15 11:01 CST, throwaway copy of the committed tree at 95a0e7d in /tmp/mut7. The unit suites of embedder/ and store/ run in the venv with LAB01_MODEL_DIR set, so the live-model tests are active (in CI they are skipped). Each result line: the tail of embedder/tests then of store/tests, with the process exit code. A run whose tail has no 'Ran N tests' line was aborted (the process died).
 ## baseline (no mutation)
-Ran 16 tests in 0.032s  OK (exit 0) Ran 136 tests in 5.093s  OK (exit 0) 
+Ran 17 tests in 0.033s  OK (exit 0) Ran 136 tests in 4.910s  OK (exit 0) 
 ## M1: check_token_limits off by one (limit + 1 accepted)
 mutated embedder/embedder.py : if limit <= 0 or count > limit: -> if limit <= 0 or count > limit + 1:
-Ran 16 tests in 0.033s  FAILED (failures=2) (exit 1) Ran 136 tests in 4.966s  FAILED (failures=1) (exit 1) 
+Ran 17 tests in 0.033s  FAILED (failures=2) (exit 1) Ran 136 tests in 4.909s  FAILED (failures=1) (exit 1) 
 ## M2: LocalOnnxEmbedder.embed no longer refuses an over-limit text (the live over-limit test then feeds 9,002 tokens to the runtime)
 mutated embedder/embedder.py : if self.max_tokens <= 0 or count > self.max_tokens: -> if False:
-Ran 16 tests in 0.032s  OK (exit 0) /tmp/mut7.sh: line 8: 4066979 Killed                  timeout 150 $V -B -m unittest discover -s $d/tests > /tmp/mut7-run.txt 2>&1
+Ran 17 tests in 0.067s  FAILED (errors=1) (exit 1) /tmp/mut7.sh: line 8: 4071512 Killed                  timeout 150 $V -B -m unittest discover -s $d/tests > /tmp/mut7-run.txt 2>&1
 .....................(exit 137) 
 ## M3: read_store stops checking records_sha256
 mutated store/store.py : manifest.get("records_sha256") != actual_sha -> False
-Ran 16 tests in 0.032s  OK (exit 0) Ran 136 tests in 5.243s  FAILED (failures=1) (exit 1) 
+Ran 17 tests in 0.034s  OK (exit 0) Ran 136 tests in 5.378s  FAILED (failures=1) (exit 1) 
 ## M4: ingest skips the token-limit guard
 mutated store/ingest.py : counts = check_token_limits(all_chunks, embedder) -> counts = [embedder.count_tokens(c["text"]) for c in all_chunks]
-Ran 16 tests in 0.033s  OK (exit 0) Ran 136 tests in 4.998s  FAILED (failures=1) (exit 1) 
+Ran 17 tests in 0.033s  OK (exit 0) Ran 136 tests in 4.980s  FAILED (failures=1) (exit 1) 
 ## M5: scanner stops flagging tokens above the limit
 mutated store/store_scan.py : tokens > max_tokens -> False
-Ran 16 tests in 0.032s  OK (exit 0) Ran 136 tests in 4.959s  FAILED (failures=1) (exit 1) 
+Ran 17 tests in 0.033s  OK (exit 0) Ran 136 tests in 4.979s  FAILED (failures=1) (exit 1) 
 ## M6: first character of the first stored vector changed in the committed store (data tamper)
 changed first character of the first vector
-Ran 16 tests in 0.033s  OK (exit 0) Ran 124 tests in 1.168s  FAILED (errors=2) (exit 1) 
+Ran 17 tests in 0.034s  OK (exit 0) Ran 124 tests in 1.168s  FAILED (errors=2) (exit 1) 
 scanner exit=1
 PROBLEM 1: vector norm 10.100773421281632 is not within 1e-4 of 1
 SUMMARY: 151 records, 2 provenance problems
 ## after restoring
-Ran 16 tests in 0.033s  OK (exit 0) Ran 136 tests in 4.967s  OK (exit 0) 
+Ran 17 tests in 0.034s  OK (exit 0) Ran 136 tests in 4.934s  OK (exit 0) 
 tree identical to the committed tree

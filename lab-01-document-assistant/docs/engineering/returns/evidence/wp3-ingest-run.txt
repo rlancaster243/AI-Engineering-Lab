@@ -1,8 +1,12 @@
-# Ingest run and rebuild comparison (Mesh computer, real model), 2026-12-15 10:58 CST
---: line 7: /usr/bin/time: No such file or directory
---: line 7: /usr/bin/time: No such file or directory
-cmp: /tmp/wp3-r1/records.jsonl: No such file or directory
-diff: /tmp/wp3-r1: No such file or directory
-8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62  lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json
-eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl
-records.jsonl bytes 1236871
+# Ingest run and rebuild comparison (Mesh computer, real model, venv python), 2026-12-15 11:01 CST, head c191748
+SUMMARY: files=1 chunks=151 stored=151 max_tokens=1042 dropped=0 errors=0
+run 1: 6.3 s wall
+SUMMARY: files=1 chunks=151 stored=151 max_tokens=1042 dropped=0 errors=0
+run 2: 6.2 s wall
+runs 1 and 2: records.jsonl and manifest.json byte-identical
+run 1 equals the committed store directory
+eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  records.jsonl
+8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62  manifest.json
+1236871 records.jsonl
+    694 manifest.json
+1237565 total

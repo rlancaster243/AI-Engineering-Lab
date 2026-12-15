@@ -1,4 +1,4 @@
-# CI-like run: stock python3 (no model, no onnxruntime on the path of this interpreter's tests), 2026-12-15 10:58 CST, head 3624933 + uncommitted docs
+# CI-like run: stock python3 (this interpreter has numpy and onnxruntime but not tokenizers; no LAB01_MODEL_DIR), 2026-12-15 11:01 CST, head c191748
 Python 3.13.5
 test_exactly_at_limit_passes_and_limit_plus_one_fails (test_embedder.CheckTokenLimitsTests.test_exactly_at_limit_passes_and_limit_plus_one_fails) ... ok
 test_lists_all_offenders_in_attributes_and_message (test_embedder.CheckTokenLimitsTests.test_lists_all_offenders_in_attributes_and_message) ... ok
@@ -11,6 +11,7 @@ test_import_embedder_does_not_import_model_runtime (test_embedder.ImportIsolatio
 test_missing_directory_raises_model_unavailable (test_embedder.LocalOnnxEmbedderConstructionTests.test_missing_directory_raises_model_unavailable) ... ok
 test_missing_model_files_raise_model_unavailable (test_embedder.LocalOnnxEmbedderConstructionTests.test_missing_model_files_raise_model_unavailable) ... ok
 test_wrong_hash_files_raise_model_unavailable (test_embedder.LocalOnnxEmbedderConstructionTests.test_wrong_hash_files_raise_model_unavailable) ... ok
+test_embed_over_limit_raises_token_limit_error_and_never_truncates (test_embedder.LocalOnnxEmbedderEmbedLimitTests.test_embed_over_limit_raises_token_limit_error_and_never_truncates) ... ok
 test_default_manifest_pins_match_the_contract_and_committed_manifest (test_embedder.ManifestTests.test_default_manifest_pins_match_the_contract_and_committed_manifest) ... ok
 test_explicit_manifest_path_is_read (test_embedder.ManifestTests.test_explicit_manifest_path_is_read) ... ok
 test_load_manifest_rejects_invalid_json (test_embedder.ManifestTests.test_load_manifest_rejects_invalid_json) ... ok
@@ -18,7 +19,7 @@ test_load_manifest_rejects_json_without_required_keys (test_embedder.ManifestTes
 test_load_manifest_rejects_missing_file (test_embedder.ManifestTests.test_load_manifest_rejects_missing_file) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.032s
+Ran 17 tests in 0.034s
 
 OK
 test_every_record_text_sha256_is_correct (test_committed_store.CommittedStoreTests.test_every_record_text_sha256_is_correct) ... ok
@@ -41,7 +42,7 @@ test_unreadable_file_gives_code_1_stores_others_and_records_failed_inputs (test_
 test_explicit_source_id_is_used_for_ids_and_manifest (test_ingest.IngestSuccessTests.test_explicit_source_id_is_used_for_ids_and_manifest) ... ok
 test_rebuild_twice_and_into_another_out_dir_is_byte_identical (test_ingest.IngestSuccessTests.test_rebuild_twice_and_into_another_out_dir_is_byte_identical) ... ok
 test_success_stores_chunks_with_provenance_and_unchanged_ids (test_ingest.IngestSuccessTests.test_success_stores_chunks_with_provenance_and_unchanged_ids) ... ok
-setUpClass (test_live_model.LiveModelTests) ... ERROR
+setUpClass (test_live_model.LiveModelTests) ... skipped 'LAB01_MODEL_DIR is not set; live model tests are skipped'
 test_dumps_record_uses_sorted_keys_ensure_ascii_false_and_no_newline (test_store.DumpsRecordTests.test_dumps_record_uses_sorted_keys_ensure_ascii_false_and_no_newline) ... ok
 test_rejects_invalid_manifest_json (test_store.ReadStoreRejectionTests.test_rejects_invalid_manifest_json) ... ok
 test_rejects_invalid_records_lines (test_store.ReadStoreRejectionTests.test_rejects_invalid_records_lines) ... ok
@@ -154,27 +155,7 @@ test_valid_store_allows_first_section_above_one_and_gaps (test_store_scan.ValidS
 test_valid_store_has_zero_problems (test_store_scan.ValidStoreTests.test_valid_store_has_zero_problems) ... ok
 test_vector_norm_tolerance_boundary_is_accepted (test_store_scan.ValidStoreTests.test_vector_norm_tolerance_boundary_is_accepted) ... ok
 
-======================================================================
-ERROR: setUpClass (test_live_model.LiveModelTests)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/workspace/swarm/wt/deepseek/ai-eng-lab-wp3/lab-01-document-assistant/embedder/embedder.py", line 238, in __init__
-    from tokenizers import Tokenizer
-ModuleNotFoundError: No module named 'tokenizers'
+Ran 131 tests in 0.985s
 
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/workspace/swarm/wt/deepseek/ai-eng-lab-wp3/lab-01-document-assistant/store/tests/test_live_model.py", line 56, in setUpClass
-    cls.embedder = embedder.LocalOnnxEmbedder(model_dir)
-                   ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/workspace/swarm/wt/deepseek/ai-eng-lab-wp3/lab-01-document-assistant/embedder/embedder.py", line 240, in __init__
-    raise ModelUnavailableError(
-        f"embedding runtime is not installed: {exc}"
-    ) from exc
-embedder.ModelUnavailableError: embedding runtime is not installed: No module named 'tokenizers'
-
-----------------------------------------------------------------------
-Ran 131 tests in 1.372s
-
-FAILED (errors=1)
+OK (skipped=1)

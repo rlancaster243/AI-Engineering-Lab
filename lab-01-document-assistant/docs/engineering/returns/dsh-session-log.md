@@ -112,3 +112,18 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 
 Cumulative with the tables above: 45 sessions, INFERRED USD $3.3648. USD is UNKNOWN (no billing record was read).
 
+
+
+## WP-3 (embedder + store), branch deepseek/lab01-wp3
+Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. The lock file `~/.dsh/profiles/headless/cordis.patch.yml` was checked at the start (sha256 `0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d`, mode 444). Worker sessions ran in their own worktrees; the only /workspace paths in their tool arguments are their own worktree and the read-only model directory and Python of `/workspace/ai-eng-lab-models/` (checked by script: no other /workspace path). Review sessions run from isolated /tmp directories; the review passes after the last committed edit of this file are in the PR body and the final report.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ai-eng-lab-wp3-w01 (embedder) | c0860f18 | deepseek-flash / high | 14 | 134 | 22,515 | 574,208 | 34,910 | $0.0521 | 27 | 0 |
+| ai-eng-lab-wp3-w02 (store + ingest) | 4be34d79 | deepseek-flash / high | 16 | 238 | 29,779 | 974,848 | 75,098 | $0.1049 | 23 | 0 |
+| ai-eng-lab-wp3-w03 (store scanner) | 51028168 | deepseek-flash / high | 13 | 239 | 42,503 | 868,352 | 69,564 | $0.1014 | 22 | 0 |
+| ai-eng-lab-wp3-w04 (tests) | 0fb43f81 | deepseek-flash / high | 24 | 440 | 57,589 | 2,851,840 | 122,731 | $0.1817 | 41 | 0 |
+| ai-eng-lab-wp3-w04 (fix round 1) | d5aaf809 | deepseek-flash / high | 18 | 90 | 55,334 | 871,424 | 17,195 | $0.0425 | 29 | 0 |
+| WP-3 DELTA so far (5 sessions: 4 workers and one fix round) | | | 85 | | 207,720 | 6,140,672 | 319,498 | $0.4826 | | |
+
+Cumulative before WP-3: 46 sessions, INFERRED USD $3.5004 (WP-1 $2.6204 through its table, WP-2 $0.8800 including WP-2 review pass 4, which is in the PR #2 body and not in the WP-2 table above). Cumulative with this table: 51 sessions, INFERRED USD $3.9830. USD is UNKNOWN (no billing record was read).
