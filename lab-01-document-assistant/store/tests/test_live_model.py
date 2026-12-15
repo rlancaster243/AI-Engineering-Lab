@@ -1,7 +1,8 @@
 """Live-model checks for the committed WP-3 store (skipped without the model).
 
 These tests run only when LAB01_MODEL_DIR names an existing model directory and
-onnxruntime imports; otherwise every test is skipped with a clear reason.
+onnxruntime, tokenizers and numpy all import; otherwise every test is skipped
+with a clear reason naming what is missing.
 Written from docs/engineering/lab01-wp3-contract.md only.
 """
 
@@ -17,6 +18,8 @@ for _subdir in ("store", "embedder"):
 import embedder  # noqa: E402  (import after sys.path setup)
 import store  # noqa: E402
 
+import importlib  # noqa: E402
+import importlib.util  # noqa: E402
 import math  # noqa: E402
 import os  # noqa: E402
 import unittest  # noqa: E402
@@ -28,6 +31,28 @@ LARGEST_ID = "pg43-chapters-1-5:01:008"
 LARGEST_TOKENS = 1042
 COMMITTED_RECORD_COUNT = 151
 FIVE_CHUNK_COUNT = 5
+REQUIRED_RUNTIME_MODULES = ("onnxruntime", "tokenizers", "numpy")
+
+
+def _unavailable_runtime_modules():
+    """Return descriptions of the required modules that cannot be imported."""
+    unavailable = []
+    for module_name in REQUIRED_RUNTIME_MODULES:
+        try:
+            spec = importlib.util.find_spec(module_name)
+        except (ImportError, ValueError) as exc:
+            unavailable.append(f"{module_name} ({exc})")
+            continue
+        if spec is None:
+            unavailable.append(f"{module_name} (not importable)")
+    if unavailable:
+        return unavailable
+    for module_name in REQUIRED_RUNTIME_MODULES:
+        try:
+            importlib.import_module(module_name)
+        except ImportError as exc:
+            unavailable.append(f"{module_name} ({exc})")
+    return unavailable
 
 
 class LiveModelTests(unittest.TestCase):
@@ -43,11 +68,11 @@ class LiveModelTests(unittest.TestCase):
                 f"LAB01_MODEL_DIR={model_dir!r} is not an existing directory; "
                 f"live model tests are skipped"
             )
-        try:
-            import onnxruntime  # noqa: F401
-        except ImportError as exc:
+        missing = _unavailable_runtime_modules()
+        if missing:
             raise unittest.SkipTest(
-                f"onnxruntime is not importable ({exc}); live model tests are skipped"
+                "missing model runtime module(s) for the live model tests: "
+                + ", ".join(missing)
             )
 
         cls.model_dir = model_dir

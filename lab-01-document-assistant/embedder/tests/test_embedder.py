@@ -404,6 +404,90 @@ class CheckTokenLimitsTests(unittest.TestCase):
                 )
 
 
+class _StubEncoding:
+    def __init__(self, ids):
+        self.ids = list(ids)
+        self.attention_mask = [1] * len(self.ids)
+
+
+class _StubTokenizer:
+    """Whitespace tokenizer stub: one token per word plus special tokens."""
+
+    def __init__(self, special_tokens=2):
+        self.special_tokens = special_tokens
+        self.calls = []
+
+    def encode(self, text, add_special_tokens=True):
+        self.calls.append((text, add_special_tokens))
+        word_ids = list(range(1, len(text.split()) + 1))
+        if add_special_tokens:
+            ids = [0] * self.special_tokens + word_ids
+        else:
+            ids = word_ids
+        return _StubEncoding(ids)
+
+
+class LocalOnnxEmbedderEmbedLimitTests(unittest.TestCase):
+    """embed() must enforce the token limit without loading the real model."""
+
+    def _stub_embedder(self, max_tokens, special_tokens=2):
+        instance = object.__new__(embedder.LocalOnnxEmbedder)
+        instance.max_tokens = max_tokens
+        tokenizer = _StubTokenizer(special_tokens=special_tokens)
+        instance._tokenizer = tokenizer
+        return instance, tokenizer
+
+    def test_embed_over_limit_raises_token_limit_error_and_never_truncates(self):
+        limit = 4
+        instance, tokenizer = self._stub_embedder(limit)
+        text = _words(5)
+        expected_count = 5 + 2
+        self.assertGreater(
+            expected_count, limit, msg="fixture text must exceed the stub limit"
+        )
+
+        with self.assertRaises(
+            embedder.TokenLimitError,
+            msg="embed() must raise TokenLimitError for text over max_tokens",
+        ) as caught:
+            instance.embed(text)
+        error = caught.exception
+
+        self.assertEqual(
+            error.limit, limit, msg="TokenLimitError.limit must be max_tokens"
+        )
+        self.assertIsInstance(
+            error.offenders, list, msg="offenders must be a list of (id, count)"
+        )
+        self.assertEqual(
+            len(error.offenders),
+            1,
+            msg="one over-limit text must give exactly one offender",
+        )
+        self.assertEqual(
+            tuple(error.offenders[0]),
+            ("<text>", expected_count),
+            msg="offender must carry the full token count (5 words + 2 special), "
+                "never a count clipped to the limit",
+        )
+        self.assertIn(
+            str(expected_count),
+            str(error),
+            msg="the error message must name the full over-limit token count",
+        )
+        self.assertIn(
+            str(limit),
+            str(error),
+            msg="the error message must include the token limit",
+        )
+        self.assertEqual(
+            tokenizer.calls,
+            [(text, True)],
+            msg="embed must encode the whole text once with special tokens, "
+                "never a truncated prefix",
+        )
+
+
 class LocalOnnxEmbedderConstructionTests(unittest.TestCase):
     def test_missing_directory_raises_model_unavailable(self):
         with tempfile.TemporaryDirectory() as tmp:
