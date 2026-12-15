@@ -82,3 +82,6 @@ Nothing here is independently verified. The data checks are self-checks of verba
 
 ## dsh session log
 See `dsh-session-log.md` in this folder (every worker and review session, with model and effort from the request header, steps, runtime, tokens, inferred USD). It covers the sessions up to the last review run before the final commit; any later review session is listed in the PR body and the final report.
+
+## Decisions after the gate (added with WP-2)
+PR #1 was merged at head 648577b (merge commit 5a5ef6b). Russell's three decisions, Mesh DM card t1756s16917, answered by Russell, 9:53 AM CT Dec 15 2026: (a) A-1 live run waived, stub result stands (DEV-7); (b) DEV-3 confirmed, the checker script stays (DEV-8); (c) the WP-4 retrieval pass bar is 12 of 16 answerable questions, 75% (DEV-9). They close issues 2 and 4 above (the denominator and DEV-3). The sentences above that call A-1 or DEV-3 unconfirmed describe the state at the WP-1 gate.

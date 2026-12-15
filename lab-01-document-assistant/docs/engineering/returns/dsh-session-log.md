@@ -74,9 +74,10 @@ Same source, method and caveats as above. Sessions below were started after the 
 | ai-eng-lab-wp1-w01 (fix round) | 1c5ee7c2 | deepseek-flash / high | 10 | 54 | 18,072 | 233,216 | 14,577 | $0.0243 | 17 | 10 | 0 |
 | tmp:lab01-wp1-review-8 | 5fe16082 | deepseek-flash / high | 51 | 380 | 128,608 | 6,484,224 | 86,357 | $0.1811 | 105 | 0 | 0 |
 | tmp:lab01-wp1-review-9 | 1b776c32 | deepseek-flash / high | 53 | 416 | 137,911 | 7,041,408 | 101,530 | $0.2055 | 94 | 0 | 0 |
-| DELTA (10 sessions) | | | 285 | | 733,438 | 27,028,608 | 523,841 | $1.0109 | | | |
+| tmp:lab01-wp1-review-10 (added in WP-2: it was the last WP-1 review and was missing from this table) | e3d28dfe | deepseek-flash / high | 56 | 373 | 127,547 | 6,946,176 | 87,222 | $0.1846 | 77 | 0 | 0 |
+| DELTA (11 sessions) | | | 341 | | 860,985 | 33,974,784 | 611,063 | $1.1954 | | | |
 
-Cumulative with the first table: 32 sessions, INFERRED USD $2.4359. USD is still UNKNOWN (no billing record was read).
+Cumulative with the first table: 33 sessions, INFERRED USD $2.6204. (Corrected in WP-2: an earlier revision of this line said $1.0109 / $2.4359, which was a rounding error of $0.0001 in the sum; the exact sums are $1.0108 for the ten rows then listed and $2.4358 cumulative.) USD is still UNKNOWN (no billing record was read).
 
 Rework review verdicts
 | Review | Target | Verdict | Findings |
@@ -85,6 +86,29 @@ Rework review verdicts
 | review-7 e4aa2e87 | rework head 559c24d | aborted, no report | the run was cut off by the integrator's own tool call being aborted; no final report exists and it is not counted as a pass. The session file shows it was heading to a MAJOR on this log lacking the rework sessions, which is what this section fixes. |
 | review-8 5fe16082 | rework head 39e1599 (with ci.yml) | CLEAN | 4 MINOR, 3 NIT, all fixed afterwards: this log (review-5 row, totals), RT-1 line on verdicts, harness raw-mode traceback on a non-object root and default-mode metadata checks (w01 fix round), backstop regexes for Q17/Q19/Q20, why_unanswerable wording, line-count note in the Q17 audit |
 | review-9 1b776c32 | rework head 983e201 (after the fix round) | CLEAN | 1 MINOR, 3 NIT, all wording: RT-1 summary of the audits, 'only date form' in RT-1, 'no given name anywhere' in the Q19 and Q20 audits (fixed); the surname check only inspects the word before the surname (a documented limit, kept) |
+| review-10 e3d28dfe | rework head 648577b (the head that was pushed and merged) | CLEAN | 1 MINOR, 2 NIT: the USD rounding above (fixed here), the Q17/Q20 audit line range 1668-2522 (should be 1668-2523) and clean_raw's lone-CR handling (both left open: the files were not changed by WP-2) |
 | w01, w07, w08, w09 | worker branches | no separate per-worker review | covered by the review of the integrated head; the worker audits report 0 BLOCKER and 0 MAJOR themselves |
 
 The reviews of the final head are listed in the PR body and the final report, not here (this file is committed before they run); review-8 and review-9 above are reviews of earlier heads.
+
+## WP-2 (the chunker), branch deepseek/lab01-wp2
+Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. Worker sessions ran in their own worktrees; their tool arguments name /workspace only as their own worktree. Review pass 1 is the row tmp:lab01-wp2-review-1 (isolated /tmp copy). Review passes after pass 3 are listed in the PR body and the final report, not here, because this file is committed before they run. Review pass 1 verdict: CLEAN, 3 MINOR and 4 NIT, all fixed in fix round 2. Review pass 2 (head 2a321d3): CLEAN, 1 MINOR and 1 NIT, fixed in fix round 3. Review pass 3 (head d2319d4): CLEAN, 3 MINOR and 2 NIT: the DEV-9 and decisions-after-plan wording about PO-1, this log's sentence, two RT-2 headings/paths (all fixed in documentation) and the lone-surrogate limit (recorded in RT-2, not fixed).
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ai-eng-lab-wp2-w01 (chunker) | d8d1355e | deepseek-flash / high | 14 | 128 | 23,888 | 512,512 | 39,329 | $0.0574 | 21 | 0 | 0 |
+| ai-eng-lab-wp2-w02 (tests) | 3af7fae1 | deepseek-flash / high | 12 | 207 | 50,215 | 374,912 | 62,374 | $0.0922 | 17 | 0 | 0 |
+| ai-eng-lab-wp2-w03 (scanner) | 99b7b8ed | deepseek-flash / high | 10 | 106 | 11,587 | 289,408 | 31,935 | $0.0435 | 14 | 0 | 0 |
+| ai-eng-lab-wp2-w02 (fix round 1) | fa57d7d2 | deepseek-flash / high | 9 | 65 | 29,638 | 312,704 | 18,069 | $0.0325 | 16 | 2 | 0 |
+| ai-eng-lab-wp2-w03 (fix round 1) | 78b0f2ba | deepseek-flash / high | 4 | 9 | 14,914 | 53,504 | 2,149 | $0.0074 | 11 | 2 | 0 |
+| tmp:lab01-wp2-review-1 | da978bdc | deepseek-flash / high | 31 | 368 | 125,363 | 3,704,704 | 92,536 | $0.1709 | 75 | 0 | 0 |
+| ai-eng-lab-wp2-w01 (fix round 2) | 65ee176e | deepseek-flash / high | 5 | 21 | 10,327 | 69,504 | 5,690 | $0.0103 | 9 | 9 | 0 |
+| ai-eng-lab-wp2-w02 (fix round 2) | 6a3b0112 | deepseek-flash / high | 6 | 47 | 28,183 | 168,448 | 13,916 | $0.0262 | 16 | 16 | 0 |
+| ai-eng-lab-wp2-w03 (fix round 2) | db0cf2f5 | deepseek-flash / high | 6 | 17 | 15,992 | 105,856 | 4,576 | $0.0109 | 15 | 3 | 0 |
+| tmp:lab01-wp2-review-2 | 6eb30356 | deepseek-flash / high | 23 | 267 | 99,925 | 1,967,616 | 66,590 | $0.1217 | 46 | 0 | 0 |
+| ai-eng-lab-wp2-w03 (fix round 3) | 91d0c983 | deepseek-flash / high | 7 | 17 | 15,492 | 108,032 | 3,751 | $0.0098 | 12 | 0 | 0 |
+| tmp:lab01-wp2-review-3 | 057c269d | deepseek-flash / high | 37 | 336 | 123,788 | 4,289,408 | 82,287 | $0.1616 | 60 | 0 | 0 |
+| WP-2 DELTA so far (12 sessions, through review pass 3) | | | 164 | | 549,312 | 11,956,608 | 423,202 | $0.7444 | | | |
+
+Cumulative with the tables above: 45 sessions, INFERRED USD $3.3648. USD is UNKNOWN (no billing record was read).
+

@@ -21,3 +21,6 @@ Read of `rag_app/rag_chain.py` and `rag_app/retrieval.py` at the commit above. N
 ## Plan note
 The plan's A-1 question is the refund-policy question. That question belongs to a different corpus and is unanswerable over this one.
 If A-1 is run later, ask an answerable question from `test-set.json` (for example Q05, "Black Mail House") and check whether the answer names the passage it relies on. The system has no chapter key, so a chapter in the answer could only come from the passage text itself.
+
+## Decision (Dec 15 2026): live run waived
+Russell waived the live A-1 run and the stub result stands: A-1 stays NOT RUN, and the static code read above is its only evidence. Authority: Mesh DM card t1756s16917, answered by Russell, 9:53 AM CT Dec 15 2026. Recorded as DEV-7 in `docs/engineering/deviations.md`. The text above is unchanged.
