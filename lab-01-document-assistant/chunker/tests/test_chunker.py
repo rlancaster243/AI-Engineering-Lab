@@ -469,6 +469,11 @@ class ChunkTextSyntheticTests(unittest.TestCase):
 
     def test_records_have_no_page_key_and_all_chunks_validate(self):
         chunks, _skipped, _dropped = self._chunk_synthetic()
+        self.assertTrue(
+            chunks,
+            msg="the synthetic sample must produce chunks so the checks below "
+                "are not vacuous",
+        )
         for chunk in chunks:
             with self.subTest(chunk_id=chunk.get("id")):
                 self.assertNotIn(
@@ -486,6 +491,191 @@ class ChunkTextSyntheticTests(unittest.TestCase):
                     [],
                     msg=f"emitted chunk {chunk.get('id')} must validate: {problems!r}",
                 )
+
+
+class Round2ClarificationTests(unittest.TestCase):
+    def test_split_lines_removes_one_leading_bom(self):
+        got = chunker.split_lines("\ufeffalpha\nbeta\n")
+        self.assertEqual(
+            got,
+            ["alpha", "beta"],
+            msg="one leading U+FEFF at the very start of the text must be "
+                "removed before line 1 is formed",
+        )
+
+    def test_split_lines_keeps_bom_in_the_middle_of_a_line(self):
+        got = chunker.split_lines("alpha\ufeffbeta\n\ufeffgamma\n")
+        self.assertEqual(
+            got,
+            ["alpha\ufeffbeta", "\ufeffgamma"],
+            msg="a U+FEFF that is not at the very start of the text is ordinary "
+                "text and must be kept, including in the middle of a line",
+        )
+
+    def test_chunk_text_recognises_first_heading_after_leading_bom(self):
+        text = "\ufeffFIRST HEADING\n\nBody paragraph.\n"
+        chunks, skipped, dropped = chunker.chunk_text(text, "bom.txt", "bom")
+        self.assertEqual(
+            skipped,
+            [],
+            msg="a leading BOM must be removed so line 1 is the first heading, "
+                "not skipped front matter",
+        )
+        self.assertEqual(
+            dropped, [], msg="the valid paragraph must not be dropped"
+        )
+        self.assertEqual(
+            len(chunks),
+            1,
+            msg="the paragraph after the BOM-prefixed heading must be chunked "
+                "as section 1",
+        )
+        chunk = chunks[0]
+        self.assertEqual(
+            chunk["id"],
+            "bom:01:001",
+            msg="the first heading must be recognised as section 1 ordinal 1",
+        )
+        self.assertEqual(
+            chunk["section"],
+            {"number": 1, "title": "FIRST HEADING"},
+            msg="a leading BOM must not stop the first heading being recognised",
+        )
+        self.assertEqual(
+            (chunk["line_start"], chunk["line_end"]),
+            (3, 3),
+            msg="line numbers must count line 1 as the BOM-stripped heading line",
+        )
+        self.assertEqual(
+            chunk["text"], "Body paragraph.", msg="paragraph text must be verbatim"
+        )
+
+    def test_chunk_text_keeps_bom_inside_paragraph_text(self):
+        text = "FIRST HEADING\n\nAlpha\ufeffBeta paragraph.\n"
+        chunks, skipped, dropped = chunker.chunk_text(text, "bom.txt", "bom")
+        self.assertEqual(skipped, [], msg="there is no front matter in this sample")
+        self.assertEqual(dropped, [], msg="the valid paragraph must not be dropped")
+        self.assertEqual(
+            len(chunks), 1, msg="the sample must yield exactly one chunk"
+        )
+        self.assertEqual(
+            chunks[0]["text"],
+            "Alpha\ufeffBeta paragraph.",
+            msg="a BOM in the middle of a line is ordinary text and must be kept "
+                "verbatim in the chunk text",
+        )
+        self.assertEqual(
+            chunks[0]["text_sha256"],
+            _sha256("Alpha\ufeffBeta paragraph."),
+            msg="text_sha256 must hash the BOM-containing text as-is",
+        )
+
+    def test_is_heading_rejects_trailing_space_after_trailing_period(self):
+        self.assertFalse(
+            chunker.is_heading("HASTIE LANYON. "),
+            msg="rule 3(d) is tested with trailing whitespace removed, so "
+                "'HASTIE LANYON. ' ends with a period and is not a heading",
+        )
+        self.assertFalse(
+            chunker.is_heading("HASTIE LANYON.  "),
+            msg="'HASTIE LANYON.  ' with multiple trailing spaces is still not "
+                "a heading",
+        )
+
+    def test_heading_with_trailing_spaces_is_recognised_and_title_is_stripped(self):
+        self.assertTrue(
+            chunker.is_heading("STORY OF THE DOOR  "),
+            msg="trailing spaces are removed before rule 3, so "
+                "'STORY OF THE DOOR  ' is a heading",
+        )
+        text = "STORY OF THE DOOR  \n\nBody paragraph.\n"
+        chunks, skipped, dropped = chunker.chunk_text(text, "heading.txt", "h")
+        self.assertEqual(
+            skipped,
+            [],
+            msg="the heading with trailing spaces must be recognised, not skipped",
+        )
+        self.assertEqual(dropped, [], msg="the valid paragraph must not be dropped")
+        self.assertEqual(
+            len(chunks),
+            1,
+            msg="the paragraph after the heading must become one chunk",
+        )
+        chunk = chunks[0]
+        self.assertEqual(
+            chunk["section"],
+            {"number": 1, "title": "STORY OF THE DOOR"},
+            msg="section.title must be the heading text with surrounding "
+                "whitespace removed",
+        )
+        self.assertEqual(
+            chunk["id"],
+            "h:01:001",
+            msg="the heading with trailing spaces must start section 1",
+        )
+        self.assertEqual(
+            chunk["text"],
+            "Body paragraph.",
+            msg="the heading line with trailing spaces must not be emitted as a chunk",
+        )
+
+    def test_two_consecutive_headings_make_first_section_empty(self):
+        text = (
+            "FIRST HEADING\n"
+            "\n"
+            "SECOND HEADING\n"
+            "\n"
+            "Paragraph after two headings.\n"
+        )
+        chunks, skipped, dropped = chunker.chunk_text(text, "two.txt", "two")
+        self.assertEqual(
+            skipped,
+            [],
+            msg="both lines are headings; nothing here is skipped front matter",
+        )
+        self.assertEqual(
+            dropped,
+            [],
+            msg="the paragraph after the second heading must not be dropped",
+        )
+        self.assertEqual(
+            len(chunks),
+            1,
+            msg="the empty first section must produce no chunks and the "
+                "paragraph after the second heading must produce one",
+        )
+        chunk = chunks[0]
+        self.assertEqual(
+            chunk["id"],
+            "two:02:001",
+            msg="section numbering must still count the empty first section, so "
+                "the next paragraph is section 2 ordinal 1 (id ending :02:001)",
+        )
+        self.assertTrue(
+            chunk["id"].endswith(":02:001"),
+            msg="chunk id must end with :02:001",
+        )
+        self.assertEqual(
+            chunk["section"],
+            {"number": 2, "title": "SECOND HEADING"},
+            msg="the paragraph after two consecutive headings belongs to "
+                "section 2 (the second heading)",
+        )
+        self.assertEqual(
+            chunk["ordinal"],
+            1,
+            msg="the ordinal restarts at 1 in the empty section's successor",
+        )
+        self.assertEqual(
+            (chunk["line_start"], chunk["line_end"]),
+            (5, 5),
+            msg="the paragraph is the one-line paragraph on line 5",
+        )
+        self.assertEqual(
+            chunk["text"],
+            "Paragraph after two headings.",
+            msg="the paragraph text must be verbatim",
+        )
 
 
 class ValidateChunkTests(unittest.TestCase):
@@ -831,6 +1021,11 @@ class CorpusExcerptTests(unittest.TestCase):
             msg=f"chunk count must equal the {blocks} blank-line-delimited "
                 f"blocks minus the 5 headings = {blocks - 5}; got {len(chunks)}",
         )
+        self.assertTrue(
+            chunks,
+            msg="the excerpt must produce chunks so the per-chunk checks below "
+                "are not vacuous",
+        )
         for chunk in chunks:
             self.assertEqual(
                 chunk["source"],
@@ -944,6 +1139,11 @@ class CorpusExcerptTests(unittest.TestCase):
         text = EXCERPT_PATH.read_text(encoding="utf-8")
         first = chunker.chunk_text(text, EXCERPT_SOURCE_NAME, "pg43-chapters-1-5")
         second = chunker.chunk_text(text, EXCERPT_SOURCE_NAME, "pg43-chapters-1-5")
+        self.assertTrue(
+            first[0],
+            msg="the excerpt must produce chunks so the equality check is not "
+                "vacuous on two empty results",
+        )
         self.assertEqual(
             first,
             second,
@@ -996,6 +1196,16 @@ class FullBookTests(unittest.TestCase):
         full_first_five = [
             chunk for chunk in full_chunks if chunk["section"]["number"] <= 5
         ]
+        self.assertTrue(
+            excerpt_chunks,
+            msg="the excerpt must produce chunks so the comparison is not "
+                "vacuous on two empty lists",
+        )
+        self.assertTrue(
+            full_first_five,
+            msg="the full book's first five sections must produce chunks so the "
+                "comparison is not vacuous",
+        )
 
         def triple(chunk):
             return chunk["text"], chunk["section"], chunk["ordinal"]
@@ -1128,6 +1338,11 @@ class CliTests(unittest.TestCase):
             expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
                 CLI_SAMPLE_TEXT, "cli-sample.txt", "cli-sample"
             )
+            self.assertTrue(
+                expected_chunks,
+                msg="the CLI sample must produce chunks so the JSONL record "
+                    "comparison is not vacuous",
+            )
             self.assertEqual(
                 expected_dropped,
                 [],
@@ -1171,6 +1386,11 @@ class CliTests(unittest.TestCase):
             tmp_path = Path(tmp)
             self._write_cli_sample(tmp_path)
             out_path = tmp_path / "out.jsonl"
+            sentinel = (
+                b"PRE-EXISTING SENTINEL CONTENT - MUST BE OVERWRITTEN\n"
+                b"\x00\x01\xffnot jsonl\n"
+            )
+            out_path.write_bytes(sentinel)
             first_proc = _run_cli(
                 ["--out", str(out_path), "cli-sample.txt"], cwd=tmp_path
             )
@@ -1183,6 +1403,18 @@ class CliTests(unittest.TestCase):
             self.assertTrue(
                 first_bytes, msg="the written JSONL file must not be empty"
             )
+            self.assertNotIn(
+                b"PRE-EXISTING SENTINEL CONTENT",
+                first_bytes,
+                msg="the sentinel bytes pre-filled in --out must be gone after "
+                    "the first run, proving the existing file was overwritten",
+            )
+            self.assertNotEqual(
+                first_bytes,
+                sentinel,
+                msg="--out must be overwritten, not left with the sentinel content",
+            )
+            out_path.write_bytes(sentinel)
             second_proc = _run_cli(
                 ["--out", str(out_path), "cli-sample.txt"], cwd=tmp_path
             )
@@ -1192,6 +1424,12 @@ class CliTests(unittest.TestCase):
                 msg=f"second CLI run failed: stderr={second_proc.stderr!r}",
             )
             second_bytes = out_path.read_bytes()
+            self.assertNotIn(
+                b"PRE-EXISTING SENTINEL CONTENT",
+                second_bytes,
+                msg="the sentinel bytes pre-filled in --out must be gone after "
+                    "the second run, proving the existing file was overwritten",
+            )
             self.assertEqual(
                 second_bytes,
                 first_bytes,
@@ -1315,6 +1553,16 @@ class CliTests(unittest.TestCase):
             )
             expected_two, _s2, _d2 = chunker.chunk_text(
                 GOOD_TWO_TEXT, "good-two.txt", "good-two"
+            )
+            self.assertTrue(
+                expected_one,
+                msg="good-one.txt must produce chunks so the records comparison "
+                    "is not vacuous",
+            )
+            self.assertTrue(
+                expected_two,
+                msg="good-two.txt must produce chunks so the records comparison "
+                    "is not vacuous",
             )
             self.assertTrue(
                 out_path.is_file(),
@@ -1658,6 +1906,11 @@ class CliTests(unittest.TestCase):
             expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
                 full_text, FULL_BOOK_SOURCE_NAME, "pg43-cleaned-full"
             )
+            self.assertTrue(
+                expected_chunks,
+                msg="the full book must produce chunks so the SUMMARY check is "
+                    "not vacuous",
+            )
             self.assertEqual(
                 expected_dropped,
                 [],
@@ -1750,6 +2003,11 @@ class CliTests(unittest.TestCase):
             expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
                 CLI_SAMPLE_TEXT, "cli-sample.txt", "cli-sample"
             )
+            self.assertTrue(
+                expected_chunks,
+                msg="the CLI sample must produce chunks so the SUMMARY check is "
+                    "not vacuous",
+            )
             expected_summary = (
                 f"SUMMARY: files=1 chunks={len(expected_chunks)} "
                 f"skipped={len(expected_skipped)} dropped={len(expected_dropped)} "
@@ -1789,6 +2047,16 @@ class CommittedOutputTests(unittest.TestCase):
             )
             committed_bytes = COMMITTED_OUTPUT.read_bytes()
             regenerated_bytes = regenerated.read_bytes()
+            self.assertTrue(
+                committed_bytes,
+                msg="the committed output must not be empty so the byte "
+                    "comparison is not vacuous",
+            )
+            self.assertTrue(
+                regenerated_bytes,
+                msg="the regenerated output must not be empty so the byte "
+                    "comparison is not vacuous",
+            )
             self.assertEqual(
                 regenerated_bytes,
                 committed_bytes,
