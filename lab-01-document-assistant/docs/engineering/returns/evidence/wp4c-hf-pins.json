@@ -69,40 +69,6 @@
    "model_id": "BAAI/bge-m3",
    "sha": "5617a9f61b028005a4858fdac845db406aefb181"
   },
-  "jinabase": {
-   "files": {
-    "config.json": {
-     "git_blob": "67db533366e32d0f46d77de0e3a570002a47cb5e",
-     "lfs_sha256": null,
-     "size": 1176
-    },
-    "model.onnx": {
-     "git_blob": "50cca95ff09022332afc251929a06919c129a9ec",
-     "lfs_sha256": "a6bccce798906f269ee6990d35b8a516390a9593cde824de2e6b9d087b07fa4d",
-     "size": 547390322
-    },
-    "modules.json": {
-     "git_blob": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
-     "lfs_sha256": null,
-     "size": 349
-    },
-    "sentence_bert_config.json": {
-     "git_blob": "1698ffd71428cea597b9881b038bb159c8a146e5",
-     "lfs_sha256": null,
-     "size": 99
-    },
-    "tokenizer.json": {
-     "git_blob": "65f2b2bc19a33ac8019179fbd08807ae45de7768",
-     "lfs_sha256": null,
-     "size": 711577
-    }
-   },
-   "gated": false,
-   "lastModified": "2025-01-06T16:24:38.000Z",
-   "license": "apache-2.0",
-   "model_id": "jinaai/jina-embeddings-v2-base-en",
-   "sha": "322d4d7e2f35e84137961a65af894fda0385eb7a"
-  },
   "nomic": {
    "files": {
     "config.json": {
@@ -174,5 +140,5 @@
    "sha": "e9b6763023c676ca8431644204f50c2b100d9aab"
   }
  },
- "note": "HF revision metadata fetched 2026-12-15 about 4:45 PM CT with the public API (no token): GET /api/models/ID, /api/models/ID/tree/REV[/onnx], and raw config files at the pinned revision. lfs_sha256 is the sha256 HF records for the file; files without LFS have only a git blob id, so the nomic tokenizer.json sha256 was computed by downloading that one 711 KB file (the only download). No weights were downloaded. Only nomic and bgem3 are candidates; jinabase was looked at and not used."
+ "note": "HF revision metadata fetched 2026-12-15 about 4:45 PM CT with the public API (no token): GET /api/models/ID, /api/models/ID/tree/REV[/onnx], and raw config files at the pinned revision. lfs_sha256 is the sha256 HF records for the file; files without LFS have only a git blob id, so the nomic tokenizer.json sha256 was computed by downloading that one 711 KB file (the only download). No weights were downloaded. Only nomic and bgem3 are candidates. An entry for jinaai/jina-embeddings-v2-base-en (looked at once as a possible third embedder, never a candidate) was removed in amendment 1 of the pre-registration so that the file holds metadata only for the two models the pre-registration uses (it still lists files of those two that are not used, such as the quantised nomic graphs)."
 }
