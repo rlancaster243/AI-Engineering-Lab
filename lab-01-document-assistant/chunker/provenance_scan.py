@@ -63,7 +63,7 @@ def _check_record(record: dict) -> list[str]:
     if "source_id" in record:
         if not isinstance(source_id, str):
             problems.append("source_id must be a string")
-        elif source_id == "":
+        elif source_id.strip() == "":
             problems.append("source_id must not be empty")
         else:
             source_id_ok = True
@@ -72,7 +72,7 @@ def _check_record(record: dict) -> list[str]:
     if "source" in record:
         if not isinstance(source, str):
             problems.append("source must be a string")
-        elif source == "":
+        elif source.strip() == "":
             problems.append("source must not be empty")
 
     number = None
@@ -98,7 +98,7 @@ def _check_record(record: dict) -> list[str]:
                 title = section["title"]
                 if not isinstance(title, str):
                     problems.append("section.title must be a string")
-                elif title == "":
+                elif title.strip() == "":
                     problems.append("section.title must not be empty")
 
     ordinal = record.get("ordinal")
@@ -143,7 +143,7 @@ def _check_record(record: dict) -> list[str]:
             problems.append("text must be a string")
         else:
             text_is_str = True
-            if text == "":
+            if text.strip() == "":
                 problems.append("text must not be empty")
 
     if "text_sha256" in record:
@@ -218,7 +218,7 @@ def scan_lines(lines: Iterable[str]) -> tuple[int, list[tuple[int, str]]]:
                 seen_ids[rec_id] = lineno
 
         source_id = obj.get("source_id")
-        source_id_valid = isinstance(source_id, str) and source_id != ""
+        source_id_valid = isinstance(source_id, str) and source_id.strip() != ""
 
         section = obj.get("section")
         number = section.get("number") if isinstance(section, dict) else None
