@@ -37,8 +37,8 @@ Counts:
 ## (b) Can any occurrence give or imply a first/given name?
 
 **No.** The only occurrence is the full name phrase "Inspector Newcomen of Scotland Yard."
-No given name, initial, possessive, hyphenated form, abbreviation, nickname, or spelling
-variant appears anywhere in the full cleaned book. Lines 757-784 add only Utterson's
+No given name for Newcomen, initial, possessive, hyphenated form, abbreviation, nickname, or spelling
+variant of him appears anywhere in the full cleaned book. Lines 757-784 add only Utterson's
 introduction, the inspector's actions, and later unnamed mentions ("the inspector",
 "the officer"); they supply no first name. The contents list has only chapter titles, and
 the last two chapters contain no Newcomen reference at all.

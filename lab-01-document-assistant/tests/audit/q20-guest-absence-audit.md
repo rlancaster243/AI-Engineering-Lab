@@ -46,7 +46,7 @@ of Jekyll, not the clerk). The excerpt contains 8 of the 9 surname occurrences
 - **Unexpected places:** contents list lines 1..26 has 0 `guest` (case-insensitive);
   last two chapters, lines 1668..2522 (DR. LANYON’S NARRATIVE and HENRY JEKYLL’S FULL
   STATEMENT OF THE CASE), have 0; chapters 1-4 and 7-10 have 0. All surname
-  occurrences are in chapters 5-6 only. No first/given name is present anywhere in
+  occurrences are in chapters 5-6 only. No first/given name for Guest is present anywhere in
   the full cleaned book.
 
 ## (c) Wording and near_miss passage
