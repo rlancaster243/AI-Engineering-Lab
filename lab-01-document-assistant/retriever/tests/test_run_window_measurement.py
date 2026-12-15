@@ -5,6 +5,7 @@ model-directory modes use a fake LocalOnnxEmbedder patched into the driver
 module, and offline modes use recorded vectors from a tiny synthetic store.
 """
 
+import builtins
 import contextlib
 import copy
 import hashlib
@@ -34,6 +35,32 @@ PR4_RESULTS_PATH = (
     _LAB_DIR / "retriever" / "output" / "pg43-chapters-1-5.results.json"
 )
 
+# Clarification items 1-3 of lab01-wp4b-contract.md.
+RULE_BULLET_PREFIXES = (
+    "- Window size:",
+    "- How the ranks merge:",
+    "- Final ranking:",
+)
+ARTIFACT_FILENAMES = {
+    "results": "wp4b.results.json",
+    "tally": "wp4b.tally.txt",
+    "report": "wp4b.report.md",
+    "heldout_vectors": "wp4b.heldout-query-vectors.jsonl",
+}
+EXPECTED_REGENERATE_COMMANDS = [
+    "python3 -B lab-01-document-assistant/retriever/"
+    "run_window_measurement.py --model-dir DIR --out NEWDIR",
+    "python3 -B lab-01-document-assistant/retriever/"
+    "run_window_measurement.py --offline --out NEWDIR --vectors "
+    "lab-01-document-assistant/retriever/output/wp4b/"
+    "wp4b.heldout-query-vectors.jsonl",
+    "diff -r NEWDIR lab-01-document-assistant/retriever/output/wp4b",
+    "python3 -B lab-01-document-assistant/retriever/"
+    "run_window_measurement.py --offline --check",
+    "python3 -B lab-01-document-assistant/retriever/"
+    "run_window_measurement.py --model-dir DIR --check",
+]
+
 SEEN_IDS = [f"Q{i:02d}" for i in range(1, 21)]
 SEEN_ANSWERABLE = SEEN_IDS[:16]
 HELDOUT_IDS = [f"H{i:02d}" for i in range(1, 31)]
@@ -61,6 +88,188 @@ def _sha256_bytes(data):
 
 def _round9(value):
     return float(f"{value:.9g}")
+
+
+def rule_text_variants(prereg_path=PREREG_PATH):
+    """Return the three WM-1 bullets of the prereg as (raw, marker-stripped).
+
+    The three bullets are copied verbatim, joined with a newline.  Both the
+    full Markdown bullet lines (with the leading "- ") and their text without
+    the bullet marker are returned so the tests can accept either rendering
+    while still requiring the exact verbatim text of all three bullets in
+    order.
+    """
+    lines = Path(prereg_path).read_text(encoding="utf-8").splitlines()
+    bullets = []
+    for prefix in RULE_BULLET_PREFIXES:
+        matches = [
+            line
+            for line in lines
+            if line.startswith(prefix) or line.lstrip().startswith(prefix)
+        ]
+        if len(matches) != 1:
+            raise AssertionError(
+                f"expected exactly one WM-1 bullet starting {prefix!r} in "
+                f"{prereg_path}, found {matches!r}"
+            )
+        bullets.append(matches[0].rstrip("\r"))
+    raw = "\n".join(bullets)
+    stripped_lines = []
+    for line in bullets:
+        marker = line.find("- ")
+        stripped_lines.append(line[marker + 2 :] if marker != -1 else line)
+    stripped = "\n".join(stripped_lines)
+    return raw, stripped
+
+
+def expected_rule_texts(prereg_path=PREREG_PATH):
+    raw, stripped = rule_text_variants(prereg_path)
+    return (raw,) if raw == stripped else (raw, stripped)
+
+
+def _path_matches(path, target_abs):
+    try:
+        value = os.fspath(path)
+    except TypeError:
+        return False
+    if isinstance(value, bytes):
+        value = os.fsdecode(value)
+    return os.path.abspath(value) == target_abs
+
+
+@contextlib.contextmanager
+def patch_io_primitives(driver_module, on_open=None, on_rename=None):
+    """Patch file-open and file-rename primitives during a driver call.
+
+    ``on_open(path, mode)`` is called before opening; ``on_rename(src, dst,
+    opname)`` before renaming.  Either callback may raise OSError to inject a
+    write failure.  Both builtins/io/os primitives and any same-object names
+    imported into the driver module are patched.
+    """
+    real_builtin_open = builtins.open
+    real_io_open = io.open
+    real_os_open = os.open
+    real_os_replace = os.replace
+    real_os_rename = os.rename
+
+    def make_open(real):
+        def wrapper(file, *args, **kwargs):
+            mode = args[0] if args else kwargs.get("mode", "r")
+            if on_open is not None:
+                on_open(file, mode)
+            return real(file, *args, **kwargs)
+
+        return wrapper
+
+    def make_rename(real, opname):
+        def wrapper(src, dst, *args, **kwargs):
+            if on_rename is not None:
+                on_rename(src, dst, opname)
+            return real(src, dst, *args, **kwargs)
+
+        return wrapper
+
+    wrappers = {
+        "builtin_open": make_open(real_builtin_open),
+        "io_open": make_open(real_io_open),
+        "os_open": make_open(real_os_open),
+        "os_replace": make_rename(real_os_replace, "replace"),
+        "os_rename": make_rename(real_os_rename, "rename"),
+    }
+    saved = []
+    targets = [
+        (builtins, "open", real_builtin_open, wrappers["builtin_open"]),
+        (io, "open", real_io_open, wrappers["io_open"]),
+        (os, "open", real_os_open, wrappers["os_open"]),
+        (os, "replace", real_os_replace, wrappers["os_replace"]),
+        (os, "rename", real_os_rename, wrappers["os_rename"]),
+    ]
+    real_by_name = {
+        "builtin_open": real_builtin_open,
+        "io_open": real_io_open,
+        "os_open": real_os_open,
+        "os_replace": real_os_replace,
+        "os_rename": real_os_rename,
+    }
+    for name, value in list(vars(driver_module).items()):
+        for key, real in real_by_name.items():
+            if value is real:
+                targets.append((driver_module, name, real, wrappers[key]))
+                break
+    try:
+        for obj, name, _real, wrapper in targets:
+            if hasattr(obj, name):
+                saved.append((obj, name, getattr(obj, name)))
+                setattr(obj, name, wrapper)
+        yield
+    finally:
+        for obj, name, old_value in reversed(saved):
+            setattr(obj, name, old_value)
+
+
+@contextlib.contextmanager
+def inject_write_error(driver_module, target_path, stage):
+    """Inject an OSError while writing/renaming one artifact path.
+
+    stage="temp_write" fails when the temporary ``<name>.tmp`` file is
+    created/written (or renamed into existence); stage="rename" fails when
+    the final artifact path is renamed into place.
+    """
+    target_abs = os.path.abspath(os.fspath(target_path))
+    tmp_abs = target_abs + ".tmp"
+
+    def on_open(path, mode):
+        if _path_matches(path, tmp_abs):
+            raise OSError("injected failure while writing temporary file")
+
+    def on_rename(src, dst, opname):
+        dst_abs = os.path.abspath(os.fsdecode(dst) if isinstance(dst, bytes) else dst)
+        if stage == "temp_write" and dst_abs == tmp_abs:
+            raise OSError("injected failure while creating temporary file")
+        if stage == "rename" and dst_abs == target_abs:
+            raise OSError("injected failure while renaming artifact into place")
+
+    if stage not in ("temp_write", "rename"):
+        raise AssertionError(f"unknown injection stage {stage!r}")
+    with patch_io_primitives(
+        driver_module,
+        on_open=on_open if stage == "temp_write" else None,
+        on_rename=on_rename,
+    ):
+        yield
+
+
+@contextlib.contextmanager
+def record_artifact_renames(driver_module, out_dir, events):
+    """Record the final renames of the four WP-4b artifacts in ``out_dir``."""
+    out_abs = os.path.abspath(os.fspath(out_dir))
+    final_by_abs = {
+        os.path.join(out_abs, name): key
+        for key, name in ARTIFACT_FILENAMES.items()
+    }
+
+    def on_rename(src, dst, opname):
+        dst_text = os.fsdecode(dst) if isinstance(dst, bytes) else os.fspath(dst)
+        dst_abs = os.path.abspath(dst_text)
+        key = final_by_abs.get(dst_abs)
+        if key is not None:
+            existing = {
+                name
+                for other in ARTIFACT_FILENAMES.values()
+                for name in [other]
+                if os.path.exists(os.path.join(out_abs, other))
+            }
+            events.append(
+                {
+                    "key": key,
+                    "dst": os.path.basename(dst_abs),
+                    "op": opname,
+                    "final_already_present": existing,
+                }
+            )
+
+    with patch_io_primitives(driver_module, on_rename=on_rename):
+        yield
 
 
 def require_driver(test_case):
@@ -383,6 +592,8 @@ def make_workspace(base, scenario):
     fake_model_dir.mkdir()
     pr4_ref_dir = base / "pr4-reference"
     pr4_ref_dir.mkdir()
+    prereg_path = base / "wp4b-preregistration.md"
+    prereg_path.write_bytes(PREREG_PATH.read_bytes())
 
     return {
         "base": base,
@@ -403,6 +614,7 @@ def make_workspace(base, scenario):
         "model_vectors": model_vectors,
         "fake_model_dir": fake_model_dir,
         "pr4_ref_dir": pr4_ref_dir,
+        "prereg_path": prereg_path,
         "baseline_results_path": base / "pr4-baseline.results.json",
         "coords": coords,
     }
@@ -517,6 +729,9 @@ def discover_flags(driver_module):
             ):
                 seen_vectors_flag = option
                 break
+    prereg_flag = exact(
+        ["--prereg", "--prereg-path", "--preregistration", "--prereg-file"]
+    ) or find(lambda o, h: "prereg" in o or "pre-reg" in o)
     protected = {
         store_flag,
         seen_flag,
@@ -524,6 +739,7 @@ def discover_flags(driver_module):
         seen_vectors_flag,
         heldout_vectors_flag,
         out_flag,
+        prereg_flag,
         "--model-dir",
         "--offline",
         "--check",
@@ -554,6 +770,7 @@ def discover_flags(driver_module):
         "seen_vectors": seen_vectors_flag,
         "heldout_vectors": heldout_vectors_flag,
         "out": out_flag,
+        "prereg": prereg_flag,
         "baseline": baseline_flag,
     }
 
@@ -575,6 +792,10 @@ def patch_driver_defaults(
             new_value = str(workspace["store_dir"])
         elif "query-vectors.jsonl" in value and "wp4b" not in value:
             new_value = str(workspace["seen_vectors_path"])
+        elif "wp4b-preregistration.md" in value and workspace.get(
+            "prereg_path"
+        ):
+            new_value = str(workspace["prereg_path"])
         elif baseline_results_path and (
             "pg43-chapters-1-5.results.json" in value
             or (
@@ -730,6 +951,8 @@ def build_args(
         args += [flags["seen_vectors"], str(workspace["seen_vectors_path"])]
     if flags.get("out"):
         args += [flags["out"], str(out_dir)]
+    if flags.get("prereg") and workspace.get("prereg_path"):
+        args += [flags["prereg"], str(workspace["prereg_path"])]
     if baseline_results_path and flags.get("baseline"):
         args += [flags["baseline"], str(baseline_results_path)]
     if use_vectors and flags.get("heldout_vectors"):
@@ -849,6 +1072,223 @@ def find_rule_text(meta):
 
 # ---------------------------------------------------------------------------
 # Tests
+
+
+class DriverAtomicWriteTests(unittest.TestCase):
+    """Clarification item 1: all-or-nothing artifact writes."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+        self.driver = require_driver(self)
+        self.flags = discover_flags(self.driver)
+        self.workspace = make_workspace(self.base / "atomic-ws", "fail")
+
+    def _run(self, out_dir, mode, io_ctx=None, fake_class=None):
+        argv = build_args(
+            self.workspace,
+            self.flags,
+            out_dir,
+            mode,
+            check=False,
+            use_vectors=True,
+        )
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(
+                patch_driver_defaults(
+                    self.driver,
+                    self.workspace,
+                    out_dir=out_dir,
+                )
+            )
+            if fake_class is not None:
+                stack.enter_context(
+                    patch_fake_local_onnx(self.driver, fake_class)
+                )
+            if io_ctx is not None:
+                stack.enter_context(io_ctx)
+            return call_driver_main(self.driver, argv)
+
+    def _fake(self, mode):
+        if mode == "model":
+            return make_fake_model_class(self.workspace["model_vectors"])
+        return None
+
+    def test_injected_oserror_on_each_write_leaves_dir_unchanged_and_rerun_allowed(self):
+        for mode in ("offline", "model"):
+            for stage in ("temp_write", "rename"):
+                for artifact in ("heldout_vectors", "tally", "report", "results"):
+                    label = f"{mode}-{stage}-{artifact}"
+                    with self.subTest(case=label):
+                        out_dir = self.workspace["base"] / f"inject-{label}"
+                        out_dir.mkdir()
+                        sentinel = out_dir / "existing-marker.txt"
+                        sentinel.write_text("keep me\n", encoding="utf-8")
+                        before = snapshot_tree(out_dir)
+                        target = artifact_paths(out_dir)[artifact]
+                        ctx = inject_write_error(
+                            self.driver, target, stage
+                        )
+                        code, out, err = self._run(
+                            out_dir,
+                            mode,
+                            io_ctx=ctx,
+                            fake_class=self._fake(mode),
+                        )
+                        self.assertEqual(
+                            code,
+                            3,
+                            msg=f"{label}: injected OSError must exit 3: "
+                            f"stdout={out!r} stderr={err!r}",
+                        )
+                        self.assertNotIn("Traceback", out + err)
+                        self.assertTrue(
+                            (out + err).strip(),
+                            msg=f"{label}: the error must be printed",
+                        )
+                        self.assertEqual(
+                            snapshot_tree(out_dir),
+                            before,
+                            msg=f"{label}: failed write must leave the "
+                            "output directory exactly as before",
+                        )
+                        self.assertFalse(
+                            (out_dir / "wp4b.results.json").exists(),
+                            msg=f"{label}: results.json must not exist",
+                        )
+                        self.assertFalse(
+                            any(
+                                path.name.endswith(".tmp")
+                                for path in out_dir.iterdir()
+                            ),
+                            msg=f"{label}: .tmp files must be removed",
+                        )
+                        # The once-guard keys on results.json, which is absent,
+                        # so a rerun into the same directory must be allowed.
+                        code2, out2, err2 = self._run(
+                            out_dir,
+                            mode,
+                            fake_class=self._fake(mode),
+                        )
+                        self.assertEqual(
+                            code2,
+                            1,
+                            msg=f"{label}: rerun after failed write must be "
+                            f"allowed (exit 1 for the fail scenario): "
+                            f"stdout={out2!r} stderr={err2!r}",
+                        )
+                        self.assertNotIn("Traceback", out2 + err2)
+                        self.assertEqual(
+                            sorted(path.name for path in out_dir.iterdir()),
+                            sorted(
+                                ["existing-marker.txt"]
+                                + list(ARTIFACT_FILENAMES.values())
+                            ),
+                        )
+
+    def test_success_leaves_complete_set_and_results_renamed_last(self):
+        for mode in ("offline", "model"):
+            with self.subTest(mode=mode):
+                out_dir = self.workspace["base"] / f"success-{mode}"
+                out_dir.mkdir()
+                sentinel = out_dir / "existing-marker.txt"
+                sentinel.write_text("pre-existing file\n", encoding="utf-8")
+                events = []
+                ctx = record_artifact_renames(
+                    self.driver, out_dir, events
+                )
+                code, out, err = self._run(
+                    out_dir,
+                    mode,
+                    io_ctx=ctx,
+                    fake_class=self._fake(mode),
+                )
+                self.assertEqual(
+                    code,
+                    1,
+                    msg=f"{mode}: stdout={out!r} stderr={err!r}",
+                )
+                self.assertNotIn("Traceback", out + err)
+                # With the pre-existing marker plus the four documented
+                # artifacts, the output directory holds the complete five-file
+                # set and no .tmp leftovers.
+                self.assertEqual(
+                    sorted(path.name for path in out_dir.iterdir()),
+                    sorted(
+                        ["existing-marker.txt"]
+                        + list(ARTIFACT_FILENAMES.values())
+                    ),
+                )
+                self.assertFalse(
+                    any(
+                        path.name.endswith(".tmp")
+                        for path in out_dir.iterdir()
+                    )
+                )
+                self.assertEqual(
+                    len(events),
+                    4,
+                    msg=f"expected four final artifact renames, got {events!r}",
+                )
+                self.assertEqual(
+                    [event["key"] for event in events].count("results"),
+                    1,
+                    msg="results.json must be renamed exactly once",
+                )
+                self.assertEqual(
+                    {event["key"] for event in events},
+                    set(ARTIFACT_FILENAMES),
+                    msg="each artifact must be renamed into place",
+                )
+                self.assertEqual(
+                    events[-1]["key"],
+                    "results",
+                    msg="wp4b.results.json must be renamed LAST",
+                )
+                other_names = set(ARTIFACT_FILENAMES.values()) - {
+                    "wp4b.results.json"
+                }
+                self.assertTrue(
+                    other_names <= events[-1]["final_already_present"],
+                    msg="all other artifacts must already be in place before "
+                    "results.json is renamed",
+                )
+
+    def test_failure_in_new_out_dir_leaves_no_partial_set_and_rerun_allowed(self):
+        out_dir = self.workspace["base"] / "new-out-failure"
+        self.assertFalse(out_dir.exists())
+        ctx = inject_write_error(
+            self.driver,
+            artifact_paths(out_dir)["results"],
+            "rename",
+        )
+        code, out, err = self._run(out_dir, "offline", io_ctx=ctx)
+        self.assertEqual(
+            code,
+            3,
+            msg=f"injected OSError must exit 3: stdout={out!r} stderr={err!r}",
+        )
+        self.assertNotIn("Traceback", out + err)
+        self.assertTrue((out + err).strip())
+        if out_dir.exists():
+            self.assertEqual(
+                list(out_dir.iterdir()),
+                [],
+                msg="no partial artifact or .tmp may remain in a new out dir",
+            )
+        code2, out2, err2 = self._run(out_dir, "offline")
+        self.assertEqual(
+            code2,
+            1,
+            msg=f"rerun into the same directory must be allowed: "
+            f"stdout={out2!r} stderr={err2!r}",
+        )
+        self.assertNotIn("Traceback", out2 + err2)
+        self.assertEqual(
+            sorted(path.name for path in out_dir.iterdir()),
+            sorted(ARTIFACT_FILENAMES.values()),
+        )
 
 
 class DriverOfflineTests(unittest.TestCase):
@@ -1013,7 +1453,7 @@ class DriverOfflineTests(unittest.TestCase):
             manifest["records_sha256"],
             EMBEDDER_INFO["model_id"],
             EMBEDDER_INFO["revision"],
-            _sha256_bytes(PREREG_PATH.read_bytes()),
+            _sha256_bytes(workspace["prereg_path"].read_bytes()),
             "synthetic-seen-set",
             "synthetic-heldout-set",
         }
@@ -1025,17 +1465,26 @@ class DriverOfflineTests(unittest.TestCase):
         meta_values = list(walk_values(meta))
         self.assertIn(4, meta_values)
         self.assertIn(20, meta_values)
-        rule_text = find_rule_text(meta)
-        self.assertIsNotNone(rule_text, msg=f"no rule text found in meta: {meta!r}")
-        prereg_raw = PREREG_PATH.read_text(encoding="utf-8")
-        prereg_clean = re.sub(r"(?m)^\s*-\s*", "", prereg_raw)
-        prereg_text = " ".join(prereg_clean.split())
-        rule_clean = re.sub(r"(?m)^\s*-\s*", "", rule_text)
-        normalized_rule = " ".join(rule_clean.split())
+        rule_text = meta.get("rule_text")
+        self.assertIsInstance(
+            rule_text, str, msg=f"meta.rule_text missing: {meta!r}"
+        )
         self.assertIn(
-            normalized_rule,
-            prereg_text,
-            msg="the meta rule text must be copied from the prereg",
+            rule_text,
+            expected_rule_texts(workspace["prereg_path"]),
+            msg="meta.rule_text must be the three WM-1 bullets of the prereg "
+            "read at run time, joined with a newline",
+        )
+        prereg_sha = _sha256_bytes(workspace["prereg_path"].read_bytes())
+        self.assertIn(
+            prereg_sha,
+            meta_strings,
+            msg="meta must record the sha256 of the prereg file",
+        )
+        self.assertEqual(
+            meta.get("prereg_sha256", prereg_sha),
+            prereg_sha,
+            msg="meta prereg sha256 does not match the prereg file",
         )
 
         # Held-out query vectors artifact: 30 vectors for the held-out texts.
@@ -1049,6 +1498,58 @@ class DriverOfflineTests(unittest.TestCase):
         self.assertTrue(tally_text.strip())
         report_text = paths["report"].read_text(encoding="utf-8")
         self.assertTrue(report_text.strip())
+
+    def test_rule_text_is_read_from_prereg_at_runtime_three_bullets(self):
+        workspace = make_workspace(self.base / "runtime-prereg", "fail")
+        prereg_path = workspace["prereg_path"]
+        lines = prereg_path.read_text(encoding="utf-8").splitlines()
+        marked = []
+        for line in lines:
+            if any(
+                line.startswith(prefix) or line.lstrip().startswith(prefix)
+                for prefix in RULE_BULLET_PREFIXES
+            ):
+                line = line + " [synthetic runtime marker]"
+            marked.append(line)
+        prereg_path.write_text("\n".join(marked) + "\n", encoding="utf-8")
+        out_dir, code, out, err = self._produce(
+            workspace=workspace, name="runtime-prereg-out"
+        )
+        self.assertEqual(
+            code, 1, msg=f"stdout={out!r} stderr={err!r}"
+        )
+        paths = artifact_paths(out_dir)
+        results = json.loads(paths["results"].read_text(encoding="utf-8"))
+        meta = results["meta"]
+        rule_text = meta.get("rule_text")
+        self.assertIsInstance(rule_text, str)
+        expected = expected_rule_texts(prereg_path)
+        self.assertIn(
+            rule_text,
+            expected,
+            msg="meta.rule_text must be the three WM-1 bullets of the "
+            "prereg file read at run time, joined with a newline",
+        )
+        self.assertIn("[synthetic runtime marker]", rule_text)
+        self.assertNotIn(
+            rule_text,
+            expected_rule_texts(PREREG_PATH),
+            msg="meta.rule_text must not be hard-coded from the repository "
+            "prereg when --prereg points elsewhere",
+        )
+        prereg_sha = _sha256_bytes(prereg_path.read_bytes())
+        self.assertIn(
+            prereg_sha,
+            [value for value in walk_values(meta) if isinstance(value, str)],
+            msg="meta must record the sha256 of the prereg file read",
+        )
+        report = paths["report"].read_text(encoding="utf-8")
+        self.assertIn(
+            rule_text,
+            report,
+            msg="the report must contain the exact rule text copied from the "
+            "prereg",
+        )
 
     def test_offline_byte_identical_regeneration_in_new_out_dirs(self):
         workspace = self.workspace
@@ -1981,9 +2482,6 @@ class DriverReportTests(unittest.TestCase):
 
     def _check_report(self, scenario, workspace, results, report):
         expected = EXPECTED_COUNTS[scenario]
-        prereg_text = " ".join(
-            PREREG_PATH.read_text(encoding="utf-8").split()
-        )
         first_line = next(
             line for line in report.splitlines() if line.strip()
         )
@@ -2221,20 +2719,77 @@ class DriverReportTests(unittest.TestCase):
         else:
             self.assertIn("DID NOT HOLD", lt_line)
 
-        # Rule text copied from the prereg appears after the regenerate section.
-        rule_text = find_rule_text(results["meta"])
-        self.assertIsNotNone(rule_text)
-        normalized_report = " ".join(report.split())
-        self.assertIn(" ".join(rule_text.split()), normalized_report)
+        # Rule text: the three WM-1 bullets of the prereg copied verbatim,
+        # in meta and in the report after the regenerate section.
+        meta = results["meta"]
+        rule_text = meta.get("rule_text")
+        self.assertIsInstance(
+            rule_text, str, msg=f"meta.rule_text missing: {meta!r}"
+        )
+        self.assertIn(
+            rule_text,
+            expected_rule_texts(workspace["prereg_path"]),
+            msg="meta.rule_text must be the three WM-1 bullets of the prereg "
+            "joined with a newline",
+        )
         regen_tail = report[indices["regen"] :]
         self.assertIn(
-            " ".join(rule_text.split())[:60],
-            " ".join(regen_tail.split()),
+            rule_text,
+            regen_tail,
+            msg="the report must contain the exact three-bullet rule text "
+            "after the How to regenerate section",
         )
-        # The exact regenerate command names the driver and modes.
-        self.assertIn("run_window_measurement.py", regen_tail)
-        self.assertIn("--model-dir", regen_tail)
-        self.assertIn("--offline --check", regen_tail)
+        # Clarification item 2: the How to regenerate section prints exactly
+        # these commands, in this order, independent of the output directory.
+        command_lines = [
+            line.strip()
+            for line in regen_tail.splitlines()
+            if line.strip().startswith(("python3 -B ", "diff -r "))
+        ]
+        self.assertEqual(
+            command_lines,
+            EXPECTED_REGENERATE_COMMANDS,
+            msg=f"How to regenerate commands differ from the contract: "
+            f"{command_lines!r}",
+        )
+
+    def test_regenerate_commands_exact_and_independent_of_out_dir(self):
+        workspace = make_workspace(self.base / "ws-commands", "fail")
+        reports = []
+        for name in ("out-a", "out-b"):
+            out_dir = workspace["base"] / name
+            code, out, err = run_driver(
+                self.driver,
+                workspace,
+                self.flags,
+                out_dir,
+                "offline",
+                use_vectors=True,
+            )
+            self.assertEqual(code, 1, msg=f"stdout={out!r} stderr={err!r}")
+            reports.append(
+                artifact_paths(out_dir)["report"].read_text(encoding="utf-8")
+            )
+        self.assertEqual(reports[0], reports[1])
+        report = reports[0]
+        start = report.find("How to regenerate")
+        self.assertNotEqual(start, -1)
+        section = report[start:]
+        command_lines = [
+            line.strip()
+            for line in section.splitlines()
+            if line.strip().startswith(("python3 -B ", "diff -r "))
+        ]
+        self.assertEqual(command_lines, EXPECTED_REGENERATE_COMMANDS)
+        # The commands name NEWDIR and the committed output directory, never
+        # the concrete temporary output directory used for this run.
+        self.assertIn("NEWDIR", section)
+        self.assertIn(
+            "lab-01-document-assistant/retriever/output/wp4b", section
+        )
+        self.assertNotIn(str(workspace["base"]), section)
+        self.assertNotIn("out-a", section)
+        self.assertNotIn("out-b", section)
 
     def test_report_order_and_all_prediction_rows_fail_scenario(self):
         workspace, results, report = self._report_and_results("fail", "ws-fail")
