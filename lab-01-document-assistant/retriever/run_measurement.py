@@ -240,6 +240,11 @@ def _rank_text(value: Any) -> str:
     return "-" if value is None else str(value)
 
 
+def _summary_value(value: Any, default: Any) -> Any:
+    """Return ``value`` unless it is None, in which case return ``default``."""
+    return default if value is None else value
+
+
 # ---------------------------------------------------------------------------
 # Report
 
@@ -261,10 +266,17 @@ def build_report(
     tally = (
         results.get("tally") if isinstance(results.get("tally"), dict) else {}
     )
-    test_set_id = results.get("test_set_id", "")
-    k = results.get("k", K)
-    display_k = results.get("display_k", DISPLAY_K)
-    window_n = meta.get("window", WINDOW)
+    bar = results.get("bar") if isinstance(results.get("bar"), dict) else {}
+    test_set_id = _summary_value(results.get("test_set_id"), "")
+    k = _summary_value(results.get("k"), K)
+    display_k = _summary_value(results.get("display_k"), DISPLAY_K)
+    window_n = _summary_value(meta.get("window"), WINDOW)
+    hits = _summary_value(tally.get("hits"), 0)
+    bar_of = bar.get("of")
+    if bar_of is None:
+        bar_of = tally.get("bar_of")
+    if bar_of is None:
+        bar_of = harness.BAR_OF
 
     lines: list[str] = []
     lines.append(f"# WP-4 retrieval report: {test_set_id}")
@@ -274,24 +286,35 @@ def build_report(
     lines.append(f"- k (measured): {k}")
     lines.append(f"- display k: {display_k}")
     lines.append(f"- window: {window_n}")
-    lines.append(f"- similarity: {meta.get('similarity', SIMILARITY)}")
-    lines.append(f"- tie break: {meta.get('tie_break', TIE_BREAK)}")
-    lines.append(f"- query prefix: {meta.get('query_prefix', QUERY_PREFIX)}")
+    lines.append(
+        f"- similarity: {_summary_value(meta.get('similarity'), SIMILARITY)}"
+    )
+    lines.append(
+        f"- tie break: {_summary_value(meta.get('tie_break'), TIE_BREAK)}"
+    )
+    lines.append(
+        f"- query prefix: {_summary_value(meta.get('query_prefix'), QUERY_PREFIX)}"
+    )
     lines.append(
         "- method: gold chunk matched by text sha256; HIT = gold chunk in "
         "top-k; MRR@k as defined in wp4-measurement-protocol.md"
     )
-    lines.append(f"- hits: {tally.get('hits')}/{tally.get('of')}")
-    lines.append(f"- hit_rate@4: {tally.get('hit_rate_at_k')}")
-    lines.append(f"- MRR@4: {tally.get('mrr_at_k')}")
+    lines.append(f"- hits: {hits}/{bar_of}")
+    lines.append(
+        f"- hit_rate@4: {_summary_value(tally.get('hit_rate_at_k'), 0.0)}"
+    )
+    lines.append(f"- MRR@4: {_summary_value(tally.get('mrr_at_k'), 0.0)}")
     lines.append(
         "- MRR within display k (INFORMATIONAL, not the reported MRR): "
-        f"{tally.get('mrr_within_display_k_informational')}"
+        f"{_summary_value(tally.get('mrr_within_display_k_informational'), 0.0)}"
     )
     lines.append(
-        f"- bar: at least {tally.get('bar_hits')} of {tally.get('bar_of')}"
+        f"- bar: at least {_summary_value(tally.get('bar_hits'), harness.BAR_HITS)} "
+        f"of {_summary_value(tally.get('bar_of'), harness.BAR_OF)}"
     )
-    lines.append(f"- VERDICT: {tally.get('verdict')}")
+    lines.append(
+        f"- VERDICT: {_summary_value(tally.get('verdict'), '')}"
+    )
     lines.append("")
 
     for question in results.get("questions", []):
@@ -538,6 +561,25 @@ def _run_can_fail(args: argparse.Namespace) -> int:
     return 0 if verdict == "FAIL" else 1
 
 
+def _read_committed_text(path: str, label: str) -> str:
+    """Read a committed UTF-8 text artifact exactly; missing is an error."""
+    if not os.path.isfile(path):
+        raise MeasurementError(f"missing committed {label}: {path}")
+    try:
+        with open(path, "rb") as handle:
+            raw = handle.read()
+    except OSError as exc:
+        raise MeasurementError(
+            f"cannot read committed {label} {path}: {exc}"
+        ) from exc
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise MeasurementError(
+            f"committed {label} {path} is not valid UTF-8: {exc}"
+        ) from exc
+
+
 def _run_check_offline(args: argparse.Namespace) -> int:
     test_set, test_set_sha = _load_test_set(args.test_set)
     questions = _questions(test_set)
@@ -545,7 +587,25 @@ def _run_check_offline(args: argparse.Namespace) -> int:
     stem = stem_for_store(args.store)
     paths = artifact_paths(args.out, stem)
 
-    committed = harness.load_results(paths["results"])
+    # Missing committed artifacts are errors (exit 4), not differences.
+    if not os.path.isfile(paths["results"]):
+        raise MeasurementError(
+            f"missing committed results file: {paths['results']}"
+        )
+    if not os.path.isfile(paths["query_vectors"]):
+        raise MeasurementError(
+            "missing committed query-vectors file: "
+            f"{paths['query_vectors']}"
+        )
+    committed_tally_text = _read_committed_text(paths["tally"], "tally file")
+    committed_report_text = _read_committed_text(paths["report"], "report file")
+
+    try:
+        committed = harness.load_results(paths["results"])
+    except (OSError, ValueError) as exc:
+        raise MeasurementError(
+            f"cannot read committed results file {paths['results']}: {exc}"
+        ) from exc
     recorded_map = load_query_vectors(paths["query_vectors"])
 
     differences: list[str] = []
@@ -559,12 +619,13 @@ def _run_check_offline(args: argparse.Namespace) -> int:
             f"missing recorded query vector for {question['id']}"
         )
 
+    recorded_embedder = RecordedQueryEmbedder(paths["query_vectors"])
+    retriever_obj = Retriever.from_store(
+        args.store, recorded_embedder, window=WINDOW
+    )
+
     fresh: dict | None = None
     if not missing:
-        recorded_embedder = RecordedQueryEmbedder(paths["query_vectors"])
-        retriever_obj = Retriever.from_store(
-            args.store, recorded_embedder, window=WINDOW
-        )
         meta = _make_meta(
             test_set,
             test_set_sha,
@@ -575,38 +636,135 @@ def _run_check_offline(args: argparse.Namespace) -> int:
 
     differences.extend(harness.check_consistent(committed))
 
-    committed_meta = (
-        committed.get("meta")
-        if isinstance(committed, dict)
-        and isinstance(committed.get("meta"), dict)
-        else {}
-    )
-    manifest_records_sha = manifest.get("records_sha256")
-    if committed_meta.get("store_records_sha256") != manifest_records_sha:
-        differences.append(
-            "committed meta store_records_sha256 "
-            f"{committed_meta.get('store_records_sha256')!r} differs from "
-            f"store manifest records_sha256 {manifest_records_sha!r}"
-        )
-    manifest_weights_sha = _manifest_embedder_info(manifest).get(
-        "weights_sha256"
-    )
-    committed_weights_sha = committed_meta.get("embedder_weights_sha256")
-    if committed_weights_sha != manifest_weights_sha:
-        differences.append(
-            "committed meta embedder_weights_sha256 "
-            f"{committed_weights_sha!r} differs from store manifest "
-            f"weights_sha256 {manifest_weights_sha!r}"
-        )
+    if isinstance(committed, dict):
+        committed_questions = committed.get("questions")
+        test_text_by_id = {
+            question["id"]: question["question"] for question in questions
+        }
+        if isinstance(committed_questions, list):
+            seen_ids: set[Any] = set()
+            for entry in committed_questions:
+                if not isinstance(entry, dict):
+                    continue
+                qid = entry.get("id")
+                if not isinstance(qid, str) or qid not in test_text_by_id:
+                    differences.append(
+                        f"committed results has unexpected question id {qid!r}"
+                    )
+                    continue
+                if entry.get("question") != test_text_by_id[qid]:
+                    differences.append(
+                        f"{qid}: committed question text differs from the "
+                        "test set"
+                    )
+                seen_ids.add(qid)
+            for question in questions:
+                if question["id"] not in seen_ids:
+                    differences.append(
+                        f"committed results is missing question {question['id']}"
+                    )
+
+        committed_meta = committed.get("meta")
+        if not isinstance(committed_meta, dict):
+            differences.append(
+                "committed results meta is missing or not an object"
+            )
+        else:
+            for key, expected in (
+                ("query_prefix", QUERY_PREFIX),
+                ("similarity", SIMILARITY),
+                ("tie_break", TIE_BREAK),
+                ("k", K),
+                ("display_k", DISPLAY_K),
+                ("window", WINDOW),
+            ):
+                actual = committed_meta.get(key)
+                if key not in committed_meta or actual != expected:
+                    differences.append(
+                        f"committed meta {key} {actual!r} differs from "
+                        f"protocol constant {expected!r}"
+                    )
+            committed_test_set_sha = committed_meta.get("test_set_sha256")
+            if committed_test_set_sha != test_set_sha:
+                differences.append(
+                    f"committed meta test_set_sha256 "
+                    f"{committed_test_set_sha!r} differs from test set "
+                    f"sha256 {test_set_sha!r}"
+                )
+            manifest_records_sha = manifest.get("records_sha256")
+            committed_records_sha = committed_meta.get("store_records_sha256")
+            if committed_records_sha != manifest_records_sha:
+                differences.append(
+                    f"committed meta store_records_sha256 "
+                    f"{committed_records_sha!r} differs from store manifest "
+                    f"records_sha256 {manifest_records_sha!r}"
+                )
+            manifest_weights_sha = _manifest_embedder_info(manifest).get(
+                "weights_sha256"
+            )
+            committed_weights_sha = committed_meta.get(
+                "embedder_weights_sha256"
+            )
+            if committed_weights_sha != manifest_weights_sha:
+                differences.append(
+                    f"committed meta embedder_weights_sha256 "
+                    f"{committed_weights_sha!r} differs from store manifest "
+                    f"weights_sha256 {manifest_weights_sha!r}"
+                )
+
+        try:
+            expected_tally_text = harness.render_tally(committed)
+        except (harness.HarnessError, KeyError, TypeError, ValueError) as exc:
+            differences.append(
+                f"cannot render tally from committed results: {exc}"
+            )
+        else:
+            if committed_tally_text != expected_tally_text:
+                differences.append(
+                    "committed tally.txt differs from harness.render_tally "
+                    "of the committed results"
+                )
+
+        try:
+            expected_report_text = build_report(
+                committed, retriever_obj, records, stem
+            )
+        except (
+            MeasurementError,
+            RetrieverError,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as exc:
+            differences.append(
+                f"cannot build report from committed results: {exc}"
+            )
+        else:
+            if committed_report_text != expected_report_text:
+                differences.append(
+                    "committed report.md differs from the report built from "
+                    "the committed results and the store"
+                )
 
     if fresh is not None:
-        differences.extend(
-            harness.compare_results(committed, fresh, score_tol=1e-6)
-        )
+        for problem in harness.compare_results(
+            committed, fresh, score_tol=1e-6
+        ):
+            if problem.startswith(
+                (
+                    "meta.test_set_sha256 differs:",
+                    "meta.store_records_sha256 differs:",
+                    "meta.embedder_weights_sha256 differs:",
+                )
+            ):
+                continue
+            differences.append(problem)
 
     if differences:
         for problem in differences:
-            print(problem)
+            line = str(problem).replace("\r", " ").replace("\n", " ")
+            print(line)
         return 1
     print("OK: committed artifacts are consistent")
     return 0

@@ -44,14 +44,22 @@ is a usage error (exit 2).
    (the query-vector file is the input and is left unchanged) and exits like
    mode 1.
 3. `--offline --check` (CI, no model): evaluates from the recorded query
-   vectors into memory, writes nothing, and compares with the committed
-   artifacts in the out dir: `harness.check_consistent` on the committed
-   results, `harness.compare_results` with `score_tol=1e-6`, committed `meta`
-   matches the store manifest (`records_sha256` and `embedder.weights_sha256`),
-   and every test-set question has a recorded vector. Exit 0 when everything
-   matches, 1 for any difference (printed one per line), 4 for errors (including
-   a missing or invalid query-vector file or results file). The verdict itself
-   (PASS or FAIL) never makes `--check` fail.
+   vectors into memory, writes nothing, and verifies every committed artifact
+   in the out dir: `harness.check_consistent` on the committed results;
+   `harness.compare_results` with `score_tol=1e-6`; the committed results
+   `meta` carries the protocol constants (`query_prefix` `"none"`, `similarity`
+   `"cosine"`, `tie_break` `"id ascending"`, `k` 4, `display_k` 20, `window`
+   1), the test-set sha256 and the store `records_sha256` of the files in use,
+   and the store manifest `embedder.weights_sha256`; every test-set question
+   has a recorded vector; every committed question text equals the test set's;
+   the committed `<stem>.tally.txt` equals `harness.render_tally` of the
+   committed results; and the committed `<stem>.report.md` equals the report
+   built from the committed results and the store (the same `build_report`
+   used by regeneration). Exit 0 when everything matches, 1 for any difference
+   (one printed line per mismatch), 4 for errors (including a missing or
+   invalid committed artifact such as tally.txt, report.md, results.json or
+   the query-vector file). The verdict itself (PASS or FAIL) never makes
+   `--check` fail.
 4. `--model-dir DIR --check` (real-model check): never writes. (a) the
    embedder constructor verifies the model pins and file hashes; (b) every
    store chunk text is re-embedded and its cosine with the stored vector is
