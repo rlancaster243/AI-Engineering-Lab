@@ -1003,6 +1003,66 @@ class WriteReadStoreTests(unittest.TestCase):
                 msg="a refused surrogate write must leave no temporary directory",
             )
 
+    def test_write_store_rejects_lone_surrogate_in_embedder_info(self):
+        # Clarification 20: a lone surrogate in embedder_info (not in a record)
+        # is converted from UnicodeEncodeError to StoreError, before anything
+        # is created.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "surrogate-info-store"
+            info = _make_embedder_info()
+            info["model_id"] = "bad\ud800model"
+            record = _make_record(text="Valid record text.")
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must raise StoreError for a lone surrogate in "
+                    "embedder_info, not UnicodeEncodeError",
+            ):
+                store.write_store(str(out_dir), [record], info)
+            self.assertFalse(
+                out_dir.exists(),
+                msg="a refused surrogate embedder_info write must not create out_dir",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused surrogate embedder_info write must leave no "
+                    "temporary or holder directory",
+            )
+
+    def test_write_store_rejects_lone_surrogate_in_failed_inputs_path(self):
+        # Clarification 20: failed_inputs text that cannot be encoded as UTF-8
+        # must raise StoreError, never UnicodeEncodeError, and leave nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "surrogate-failed-store"
+            info = _make_embedder_info()
+            record = _make_record(text="Valid record text.")
+            failed_inputs = [
+                {"path": "bad\ud800path.txt", "reason": "unreadable"}
+            ]
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must raise StoreError for a lone surrogate in "
+                    "a failed_inputs path, not UnicodeEncodeError",
+            ):
+                store.write_store(
+                    str(out_dir),
+                    [record],
+                    info,
+                    failed_inputs=failed_inputs,
+                )
+            self.assertFalse(
+                out_dir.exists(),
+                msg="a refused surrogate failed_inputs write must not create out_dir",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused surrogate failed_inputs write must leave no "
+                    "temporary or holder directory",
+            )
+
 
 class WriteStoreReplacementRegressionTests(unittest.TestCase):
     """Clarifications 18 and 19: replacement cleanup and name handling."""
@@ -1177,41 +1237,122 @@ class WriteStoreReplacementRegressionTests(unittest.TestCase):
                                 f"{sibling_name} must survive unchanged",
                         )
 
-    def test_basename_lengths_200_and_250_work_and_300_is_store_error(self):
+    def test_basename_255_bytes_ascii_and_61_emoji_work_fresh_and_replace(self):
+        # Clarification 22: temp and holder prefixes shorten the basename by
+        # encoded bytes, not by characters, and cut only at a character
+        # boundary. 255 ASCII bytes and 61 x U+1F600 (244 bytes) must work.
         info = _make_embedder_info()
-        records = [_make_record(text="Long basename record.")]
-        for length in (200, 250):
-            with self.subTest(length=length):
+        old_records = [_make_record(text="Old basename record.")]
+        new_records = [
+            _make_record(text="New basename record one."),
+            _make_record(
+                ordinal=2,
+                line_start=3,
+                line_end=3,
+                text="New basename record two.",
+            ),
+        ]
+        names = (
+            ("ascii-255", "s" * 255, 255),
+            ("emoji-61", "\U0001F600" * 61, 244),
+        )
+        for label, name, expected_bytes in names:
+            with self.subTest(name=label):
+                self.assertEqual(
+                    len(name.encode("utf-8")),
+                    expected_bytes,
+                    msg="basename fixture must have the documented byte length",
+                )
+                for mode in ("fresh", "replace"):
+                    with self.subTest(name=label, mode=mode):
+                        with tempfile.TemporaryDirectory() as tmp:
+                            tmp_path = Path(tmp)
+                            out_dir = tmp_path / name
+                            if mode == "replace":
+                                store.write_store(
+                                    str(out_dir), old_records, info
+                                )
+                                self.assertTrue(
+                                    (out_dir / "manifest.json").is_file(),
+                                    msg="the existing store fixture must be complete",
+                                )
+                            manifest = store.write_store(
+                                str(out_dir), new_records, info
+                            )
+                            self.assertEqual(manifest["record_count"], 2)
+                            read_manifest, read_records = store.read_store(
+                                str(out_dir)
+                            )
+                            self.assertEqual(read_records, new_records)
+                            self.assertEqual(read_manifest, manifest)
+                            self.assertEqual(
+                                sorted(
+                                    entry.name
+                                    for entry in tmp_path.iterdir()
+                                ),
+                                [name],
+                                msg=f"{label} {mode}: a {expected_bytes}-byte "
+                                    "basename must work and leave no temporary "
+                                    "or holder directory behind",
+                            )
+
+    def test_basename_longer_than_255_bytes_is_store_error_before_writing(self):
+        # Clarification 22: 256 bytes is refused up front with a StoreError
+        # whose message says 255 bytes, before any temp directory or rename is
+        # attempted (the later rename failure would also be a StoreError, but
+        # with a different message and after a temp directory was created).
+        info = _make_embedder_info()
+        records = [_make_record(text="Overlong basename record.")]
+        cases = (
+            ("ascii-256", "s" * 256),
+            ("emoji-64", "\U0001F600" * 64),
+        )
+        for label, name in cases:
+            with self.subTest(name=label):
+                self.assertEqual(
+                    len(name.encode("utf-8")),
+                    256,
+                    msg="overlong basename fixture must be 256 encoded bytes",
+                )
                 with tempfile.TemporaryDirectory() as tmp:
                     tmp_path = Path(tmp)
-                    out_dir = tmp_path / ("s" * length)
-                    manifest = store.write_store(
-                        str(out_dir), records, info
+                    out_dir = tmp_path / name
+                    with mock.patch.object(
+                        store.tempfile, "mkdtemp"
+                    ) as mkdtemp_mock:
+                        mkdtemp_mock.side_effect = AssertionError(
+                            "a >255-byte basename must be refused before "
+                            "creating a temporary directory"
+                        )
+                        with mock.patch.object(
+                            store.os, "rename"
+                        ) as rename_mock:
+                            rename_mock.side_effect = AssertionError(
+                                "a >255-byte basename must be refused before "
+                                "any rename"
+                            )
+                            with self.assertRaises(
+                                store.StoreError,
+                                msg="a 256-byte basename must raise "
+                                    "StoreError, not OSError",
+                            ) as caught:
+                                store.write_store(
+                                    str(out_dir), records, info
+                                )
+                    self.assertIn(
+                        "255",
+                        str(caught.exception),
+                        msg="the >255-byte StoreError message must mention "
+                            "255 bytes",
                     )
-                    self.assertEqual(manifest["record_count"], 1)
-                    read_manifest, read_records = store.read_store(str(out_dir))
-                    self.assertEqual(read_records, records)
-                    self.assertEqual(read_manifest, manifest)
                     self.assertEqual(
-                        sorted(entry.name for entry in tmp_path.iterdir()),
-                        [out_dir.name],
-                        msg=f"basename length {length} must work and leave no "
-                            "temporary or holder directory behind",
+                        sorted(
+                            entry.name for entry in tmp_path.iterdir()
+                        ),
+                        [],
+                        msg=f"{label}: a refused overly long basename must "
+                            "create nothing",
                     )
-
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            out_dir = tmp_path / ("s" * 300)
-            with self.assertRaises(
-                store.StoreError,
-                msg="a 300-byte basename must raise StoreError, not OSError",
-            ):
-                store.write_store(str(out_dir), records, info)
-            self.assertEqual(
-                sorted(entry.name for entry in tmp_path.iterdir()),
-                [],
-                msg="a refused overly long basename must leave no directory",
-            )
 
 
 class WriteStorePathRefusalTests(unittest.TestCase):
@@ -1510,6 +1651,26 @@ class WriteStorePathRefusalTests(unittest.TestCase):
                 msg="an existing empty directory must be replaceable by a store",
             )
             self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+    def test_out_dir_containing_nul_is_store_error(self):
+        # Clarification 23: a NUL character in out_dir is a StoreError, never
+        # a raw ValueError.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = str(tmp_path) + os.sep + "bad\x00store"
+            info = _make_embedder_info()
+            records = [_make_record(text="NUL out_dir record.")]
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must raise StoreError for a NUL in out_dir, "
+                    "not ValueError",
+            ):
+                store.write_store(out_dir, records, info)
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused NUL out_dir write must create nothing",
+            )
 
 
 class WriteStoreDuplicateTests(unittest.TestCase):

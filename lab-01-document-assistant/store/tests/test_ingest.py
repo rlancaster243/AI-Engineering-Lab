@@ -1055,6 +1055,164 @@ class IngestFailureTests(unittest.TestCase):
             finally:
                 _unlink_quietly(path_bytes)
 
+    def test_input_path_with_lone_surrogate_is_skipped_next_to_good_file(self):
+        # Clarification 23: a path that chunker/open cannot handle
+        # (UnicodeEncodeError for a lone surrogate passed through the Python
+        # API) is treated like an unreadable input (BC-1), logged and recorded
+        # in failed_inputs with its path escaped using backslashreplace, and
+        # ingestion continues.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            good = tmp_path / "good.txt"
+            good.write_text(GOOD_ONE_TEXT, encoding="utf-8")
+            bad_path = os.path.join(str(tmp_path), "\ud800bad.txt")
+            expected_bad_path = bad_path.encode(
+                "utf-8", "backslashreplace"
+            ).decode("utf-8")
+            self.assertIn("\\ud800", expected_bad_path)
+            self.assertEqual(
+                expected_bad_path.encode("utf-8").decode("utf-8"),
+                expected_bad_path,
+            )
+
+            expected_chunks, _skipped, dropped = _expected_chunks(good)
+            self.assertGreater(
+                len(expected_chunks), 0, msg="the good file must yield chunks"
+            )
+            self.assertEqual(dropped, [])
+
+            out_dir = tmp_path / "store"
+            fake = FakeEmbedder(max_tokens=100)
+            logs = []
+            result = ingest.ingest(
+                [str(good), bad_path], str(out_dir), fake, log=logs.append
+            )
+
+            self.assertEqual(
+                result.code,
+                1,
+                msg=f"a lone-surrogate input next to a good file must give "
+                    f"code 1; logs={logs!r}",
+            )
+            self.assertEqual(result.chunks, len(expected_chunks))
+            self.assertEqual(result.stored, len(expected_chunks))
+            self.assertEqual(result.dropped, 0)
+            self.assertEqual(result.skipped_paragraphs, 0)
+            self.assertEqual(
+                len(result.failed_inputs),
+                1,
+                msg=f"failed_inputs must list the bad path; got "
+                    f"{result.failed_inputs!r}",
+            )
+            entry = result.failed_inputs[0]
+            self.assertEqual(set(entry.keys()), {"path", "reason"})
+            self.assertEqual(entry["path"], expected_bad_path)
+            self.assertIsInstance(entry["reason"], str)
+            self.assertTrue(entry["reason"].strip())
+            self.assertEqual(
+                fake.embed_calls,
+                [chunk["text"] for chunk in expected_chunks],
+                msg="the good file's chunks must still be embedded in order",
+            )
+            self.assertFalse(
+                any("Traceback" in line for line in logs),
+                msg=f"ingest must log the failure, not a traceback; logs={logs!r}",
+            )
+            error_lines = [
+                line for line in logs if line.startswith("ERROR ")
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"one ERROR line expected for the bad path; logs={logs!r}",
+            )
+            error_prefix = f"ERROR {expected_bad_path}: "
+            self.assertTrue(
+                error_lines[0].startswith(error_prefix),
+                msg=f"expected ERROR line starting {error_prefix!r}, got "
+                    f"{error_lines[0]!r}",
+            )
+            self.assertTrue(error_lines[0][len(error_prefix) :].strip())
+            self.assertRegex(
+                logs[-1],
+                _summary_pattern(
+                    2, len(expected_chunks), len(expected_chunks), 0, 1
+                ),
+                msg=f"last log line must be SUMMARY; got {logs[-1]!r}",
+            )
+
+            manifest, records = store.read_store(str(out_dir))
+            self.assertEqual(manifest["record_count"], len(expected_chunks))
+            self.assertEqual(manifest["failed_inputs"], result.failed_inputs)
+            self.assertEqual(manifest["source_ids"], ["good"])
+            _assert_records_match_chunks(self, records, expected_chunks, fake)
+            self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+    def test_only_lone_surrogate_input_gives_code_1_no_chunks_and_no_store(self):
+        # Clarification 23 with no good input: the bad path is recorded and
+        # logged, there are no chunks at all, so code 1 and no store.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bad_path = os.path.join(str(tmp_path), "\ud800bad.txt")
+            expected_bad_path = bad_path.encode(
+                "utf-8", "backslashreplace"
+            ).decode("utf-8")
+            self.assertIn("\\ud800", expected_bad_path)
+
+            out_dir = tmp_path / "store"
+            fake = FakeEmbedder(max_tokens=100)
+            logs = []
+            result = ingest.ingest(
+                [bad_path], str(out_dir), fake, log=logs.append
+            )
+
+            self.assertEqual(
+                result.code,
+                1,
+                msg=f"only a bad lone-surrogate path means no chunks, which "
+                    f"must give code 1; logs={logs!r}",
+            )
+            self.assertEqual(result.chunks, 0)
+            self.assertEqual(result.stored, 0)
+            self.assertEqual(result.dropped, 0)
+            self.assertEqual(result.skipped_paragraphs, 0)
+            self.assertEqual(len(result.failed_inputs), 1)
+            entry = result.failed_inputs[0]
+            self.assertEqual(set(entry.keys()), {"path", "reason"})
+            self.assertEqual(entry["path"], expected_bad_path)
+            self.assertIsInstance(entry["reason"], str)
+            self.assertTrue(entry["reason"].strip())
+            self.assertEqual(
+                fake.embed_calls, [], msg="no chunk means no embedding call"
+            )
+            self.assertFalse(
+                out_dir.exists(), msg="no chunks means no store is written"
+            )
+            self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+            self.assertFalse(
+                any("Traceback" in line for line in logs),
+                msg=f"ingest must log the failure, not a traceback; logs={logs!r}",
+            )
+            error_lines = [
+                line for line in logs if line.startswith("ERROR ")
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"one ERROR line expected for the bad path; logs={logs!r}",
+            )
+            error_prefix = f"ERROR {expected_bad_path}: "
+            self.assertTrue(
+                error_lines[0].startswith(error_prefix),
+                msg=f"expected ERROR line starting {error_prefix!r}, got "
+                    f"{error_lines[0]!r}",
+            )
+            self.assertRegex(
+                logs[-1],
+                _summary_pattern(1, 0, 0, 0, 1),
+                msg=f"last log line must be SUMMARY; got {logs[-1]!r}",
+            )
+
     def test_no_chunk_at_all_gives_code_1_and_writes_no_store(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
