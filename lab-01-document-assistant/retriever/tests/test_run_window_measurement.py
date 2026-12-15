@@ -1626,6 +1626,328 @@ class DriverOfflineTests(unittest.TestCase):
             self.assertIn(question["question"], embedded_set)
 
 
+    def test_offline_check_tamper_heldout_vector_question_text_exits_1(self):
+        workspace = self.workspace
+        out_dir, code, stdout, stderr = self._produce(name="tamper-vector-text")
+        self.assertEqual(code, 1, msg=stdout + stderr)
+        ensure_baseline_reference(workspace, out_dir)
+        paths = artifact_paths(out_dir)
+        original = paths["heldout_vectors"].read_bytes()
+        try:
+            lines = [
+                json.loads(line)
+                for line in original.decode("utf-8").splitlines()
+                if line.strip()
+            ]
+            self.assertTrue(lines)
+            new_text = lines[0]["question"] + " (tampered)"
+            lines[0]["question"] = new_text
+            lines[0]["question_sha256"] = _sha256_text(new_text)
+            paths["heldout_vectors"].write_text(
+                "".join(
+                    json.dumps(line, sort_keys=True, ensure_ascii=False) + "\n"
+                    for line in lines
+                ),
+                encoding="utf-8",
+            )
+            before = snapshot_tree(workspace["base"])
+            code, out, err = run_driver(
+                self.driver,
+                workspace,
+                self.flags,
+                out_dir,
+                "offline",
+                check=True,
+                use_vectors=False,
+                baseline_results_path=workspace["baseline_results_path"],
+            )
+            self.assertEqual(
+                code,
+                1,
+                msg=f"tampered held-out vector question text must exit 1: "
+                f"stdout={out!r} stderr={err!r}",
+            )
+            self.assertNotIn("Traceback", out + err)
+            self.assertTrue((out + err).strip())
+            self.assertEqual(snapshot_tree(workspace["base"]), before)
+        finally:
+            paths["heldout_vectors"].write_bytes(original)
+
+    def test_offline_check_tamper_meta_exits_1_and_reports_key(self):
+        workspace = self.workspace
+        out_dir, code, stdout, stderr = self._produce(name="tamper-meta")
+        self.assertEqual(code, 1, msg=stdout + stderr)
+        ensure_baseline_reference(workspace, out_dir)
+        paths = artifact_paths(out_dir)
+        original = paths["results"].read_bytes()
+        try:
+            results = json.loads(original.decode("utf-8"))
+            self.assertIn("store_manifest_sha256", results["meta"])
+            results["meta"]["store_manifest_sha256"] = "0" * 64
+            paths["results"].write_text(
+                harness.dump_results(results), encoding="utf-8"
+            )
+            before = snapshot_tree(workspace["base"])
+            code, out, err = run_driver(
+                self.driver,
+                workspace,
+                self.flags,
+                out_dir,
+                "offline",
+                check=True,
+                use_vectors=False,
+                baseline_results_path=workspace["baseline_results_path"],
+            )
+            self.assertEqual(
+                code,
+                1,
+                msg=f"tampered meta must exit 1: stdout={out!r} stderr={err!r}",
+            )
+            self.assertNotIn("Traceback", out + err)
+            self.assertIn(
+                "store_manifest_sha256",
+                out + err,
+                msg="the meta mismatch must name the tampered meta key",
+            )
+            self.assertEqual(snapshot_tree(workspace["base"]), before)
+        finally:
+            paths["results"].write_bytes(original)
+
+    def test_offline_check_tamper_heldout_ranking_rank_reports_consistency(self):
+        workspace = self.workspace
+        out_dir, code, stdout, stderr = self._produce(name="tamper-rank")
+        self.assertEqual(code, 1, msg=stdout + stderr)
+        ensure_baseline_reference(workspace, out_dir)
+        paths = artifact_paths(out_dir)
+        original = paths["results"].read_bytes()
+        try:
+            results = json.loads(original.decode("utf-8"))
+            results["heldout"]["window"]["questions"][0]["ranking"][0][
+                "rank"
+            ] = 99
+            paths["results"].write_text(
+                harness.dump_results(results), encoding="utf-8"
+            )
+            before = snapshot_tree(workspace["base"])
+            code, out, err = run_driver(
+                self.driver,
+                workspace,
+                self.flags,
+                out_dir,
+                "offline",
+                check=True,
+                use_vectors=False,
+                baseline_results_path=workspace["baseline_results_path"],
+            )
+            self.assertEqual(
+                code,
+                1,
+                msg=f"tampered ranking rank must exit 1: "
+                f"stdout={out!r} stderr={err!r}",
+            )
+            self.assertNotIn("Traceback", out + err)
+            self.assertIn(
+                "ranks must be",
+                out + err,
+                msg="check_set_consistent must report the bad ranking rank",
+            )
+            self.assertEqual(snapshot_tree(workspace["base"]), before)
+        finally:
+            paths["results"].write_bytes(original)
+
+
+PRED_SEEN_QIDS = ("Q04", "Q05", "Q06", "Q07", "Q08", "Q10", "Q11", "Q13", "Q14")
+PRED_DEFAULT_WINDOW_HITS = {
+    "Q04": True,
+    "Q05": False,
+    "Q06": True,
+    "Q07": True,
+    "Q08": False,
+    "Q10": False,
+    "Q11": False,
+    "Q13": True,
+    "Q14": True,
+}
+PRED_DEFAULT_BASELINE_HITS = {
+    "Q04": True,
+    "Q05": False,
+    "Q06": False,
+    "Q07": False,
+    "Q08": False,
+    "Q10": False,
+    "Q11": False,
+    "Q13": False,
+    "Q14": True,
+}
+
+
+def make_prediction_results(
+    seen_window_hits=10,
+    heldout_baseline_hits=15,
+    heldout_window_hits=15,
+    heldout_n=30,
+    seen_window_q_hits=None,
+):
+    """Minimal results dict accepted by prediction_rows for boundary tests."""
+    window_hits = dict(PRED_DEFAULT_WINDOW_HITS)
+    if seen_window_q_hits is not None:
+        window_hits.update(seen_window_q_hits)
+
+    def question_entry(qid, hit):
+        return {
+            "id": qid,
+            "hit": bool(hit),
+            "gold_rank": 1 if hit else None,
+        }
+
+    seen_baseline_questions = [
+        question_entry(qid, PRED_DEFAULT_BASELINE_HITS[qid])
+        for qid in PRED_SEEN_QIDS
+    ]
+    seen_window_questions = [
+        question_entry(qid, window_hits[qid]) for qid in PRED_SEEN_QIDS
+    ]
+    baseline_rate = (
+        _round9(heldout_baseline_hits / heldout_n) if heldout_n else 0.0
+    )
+    window_rate = (
+        _round9(heldout_window_hits / heldout_n) if heldout_n else 0.0
+    )
+    info_bar = (3 * heldout_n + 3) // 4
+
+    def heldout_tally(hits, rate):
+        return {
+            "n": heldout_n,
+            "hits": hits,
+            "hit_rate": rate,
+            "mrr": 0.0,
+            "mrr_display": 0.0,
+            "info_bar": info_bar,
+            "info_verdict": "AT OR ABOVE" if hits >= info_bar else "BELOW",
+        }
+
+    return {
+        "seen": {
+            "baseline": {
+                "questions": seen_baseline_questions,
+                "tally": {"n": 16, "hits": 7},
+            },
+            "window": {
+                "questions": seen_window_questions,
+                "tally": {"n": 16, "hits": seen_window_hits},
+            },
+        },
+        "heldout": {
+            "baseline": {
+                "questions": [],
+                "tally": heldout_tally(heldout_baseline_hits, baseline_rate),
+            },
+            "window": {
+                "questions": [],
+                "tally": heldout_tally(heldout_window_hits, window_rate),
+            },
+        },
+    }
+
+
+def find_prediction_row(rows, prefix):
+    matches = [
+        row
+        for row in rows
+        if isinstance(row.get("claim"), str) and row["claim"].startswith(prefix)
+    ]
+    if len(matches) != 1:
+        raise AssertionError(
+            f"expected exactly one prediction row starting {prefix!r}, got "
+            f"{[row.get('claim') for row in rows]!r}"
+        )
+    return matches[0]
+
+
+class DriverPredictionBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.driver = require_driver(self)
+
+    def _rows(self, **kwargs):
+        return self.driver.prediction_rows(make_prediction_results(**kwargs))
+
+    def test_seen_tally_prediction_boundaries_9_through_11_inclusive(self):
+        prefix = "Seen-set WM-1 tally is 9 to 11 hits"
+        for hits, expected in (
+            (8, False),
+            (9, True),
+            (10, True),
+            (11, True),
+            (12, False),
+            (13, False),
+        ):
+            with self.subTest(window_hits=hits):
+                row = find_prediction_row(
+                    self._rows(seen_window_hits=hits), prefix
+                )
+                self.assertIs(row["held"], expected)
+                self.assertIn(str(hits), row["observed"])
+
+    def test_seen_bar_not_reached_prediction_boundary_at_12(self):
+        prefix = "Seen-set bar of 12 of 16 is NOT reached"
+        for hits, expected in ((11, True), (12, False), (13, False)):
+            with self.subTest(window_hits=hits):
+                row = find_prediction_row(
+                    self._rows(seen_window_hits=hits), prefix
+                )
+                self.assertIs(row["held"], expected)
+                self.assertIn(str(hits), row["observed"])
+
+    def test_heldout_baseline_rate_prediction_boundaries_inclusive(self):
+        prefix = (
+            "Held-out baseline hit rate is between 0.41 and 0.71 inclusive"
+        )
+        for baseline_hits, expected in (
+            (40, False),
+            (41, True),
+            (71, True),
+            (72, False),
+        ):
+            with self.subTest(baseline_hits_of_100=baseline_hits):
+                row = find_prediction_row(
+                    self._rows(
+                        heldout_baseline_hits=baseline_hits,
+                        heldout_n=100,
+                    ),
+                    prefix,
+                )
+                self.assertIs(row["held"], expected)
+
+    def test_heldout_window_ge_baseline_and_info_line_boundaries(self):
+        ge_prefix = (
+            "Held-out WM-1 hit count is at least the baseline hit count"
+        )
+        info_prefix = "Held-out WM-1 hits are below"
+        cases = (
+            (15, 14, False, True),
+            (15, 15, True, True),
+            (15, 16, True, True),
+            (15, 21, True, True),
+            (15, 22, True, True),
+            (15, 23, True, False),
+            (15, 30, True, False),
+        )
+        for baseline_hits, window_hits, expected_ge, expected_lt in cases:
+            with self.subTest(
+                baseline_hits=baseline_hits, window_hits=window_hits
+            ):
+                rows = self._rows(
+                    heldout_baseline_hits=baseline_hits,
+                    heldout_window_hits=window_hits,
+                )
+                ge_row = find_prediction_row(rows, ge_prefix)
+                info_row = find_prediction_row(rows, info_prefix)
+                self.assertIs(ge_row["held"], expected_ge)
+                self.assertIs(info_row["held"], expected_lt)
+                self.assertIn(f"{window_hits}/", info_row["observed"])
+                self.assertIn("below 23 of 30", info_row["claim"])
+
+
 class DriverReportTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

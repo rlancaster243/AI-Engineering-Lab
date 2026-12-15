@@ -587,6 +587,7 @@ class HeldoutEvaluateSetTests(unittest.TestCase):
                         test_set,
                         retriever_obj,
                         [gold_hash, other_hash],
+                        k=2,
                         display_k=2,
                     )
                 self.assertIn("QX", str(ctx.exception))
@@ -595,6 +596,7 @@ class HeldoutEvaluateSetTests(unittest.TestCase):
                 test_set,
                 FakeRetriever({"Validation question?": [good_hit]}),
                 [gold_hash, other_hash],
+                k=2,
                 display_k=2,
             )
             self.assertEqual(results["questions"][0]["gold_rank"], 1)
