@@ -82,6 +82,17 @@ def jsonl_bytes(records):
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+def escaped_jsonl_bytes(records):
+    """Serialize records with ASCII escapes, safe for lone surrogates."""
+    if not records:
+        return b""
+    lines = [
+        json.dumps(record, sort_keys=True, ensure_ascii=True)
+        for record in records
+    ]
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
 def default_embedder():
     return {
         "model_id": "test-model",
@@ -1627,6 +1638,107 @@ class CliTests(StoreScanTestCase):
             code = store_scan.main([])
         self.assertEqual(code, 2)
         self.assertIn("usage", err.getvalue().lower())
+
+
+class UnicodeEncodeTests(StoreScanTestCase):
+    """Clarification 20: a lone surrogate is a problem, never a crash."""
+
+    def make_surrogate_store(self, mutate):
+        record = make_record()
+        mutate(record)
+        raw = escaped_jsonl_bytes([record])
+        manifest = make_manifest([record], records_bytes=raw)
+        store = self.write_store(records=[record], raw_records=raw, manifest=manifest)
+        return store, raw
+
+    def assert_single_utf8_problem(self, problems, line, fragment):
+        self.assertEqual(len(problems), 1, problems)
+        self.assert_has_problem(problems, line, fragment)
+        self.assert_has_problem(problems, line, "utf-8")
+        self.assertFalse(
+            [p for p in problems if "vector" in p.lower()],
+            f"a valid stored vector must not be blamed: {problems!r}",
+        )
+
+    def test_lone_surrogate_in_text_is_a_problem_not_an_exception(self):
+        def mutate(record):
+            record["text"] = "Alpha \ud800 beta"
+            record["text_sha256"] = "0" * 64
+            record["word_count"] = len(record["text"].split())
+
+        store, _ = self.make_surrogate_store(mutate)
+        count, problems = self.scan(store)
+        self.assertEqual(count, 1)
+        self.assert_single_utf8_problem(problems, 1, "text")
+
+    def test_lone_surrogate_in_source_is_a_problem_not_an_exception(self):
+        def mutate(record):
+            record["source"] = "corpus/doc-\ud800.txt"
+
+        store, _ = self.make_surrogate_store(mutate)
+        count, problems = self.scan(store)
+        self.assertEqual(count, 1)
+        self.assert_single_utf8_problem(problems, 1, "source")
+
+    def test_lone_surrogate_in_section_title_is_a_problem_not_an_exception(self):
+        def mutate(record):
+            record["section"]["title"] = "CHAPTER \ud800"
+
+        store, _ = self.make_surrogate_store(mutate)
+        count, problems = self.scan(store)
+        self.assertEqual(count, 1)
+        self.assert_single_utf8_problem(problems, 1, "section.title")
+
+    def test_lone_surrogate_in_manifest_field_is_a_problem_not_an_exception(self):
+        record = make_record()
+        manifest = make_manifest([record])
+        manifest["embedder"]["model_id"] = "model-\ud800"
+        manifest_bytes = (
+            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+        ).encode("ascii")
+        store = self.write_store(records=[record], manifest_bytes=manifest_bytes)
+        count, problems = self.scan(store)
+        self.assertEqual(count, 1)
+        self.assertEqual(len(problems), 1, problems)
+        self.assert_has_problem(problems, 0, "embedder.model_id")
+        self.assert_has_problem(problems, 0, "utf-8")
+
+    def test_problem_strings_are_utf8_encodable(self):
+        def mutate(record):
+            record["id"] = "doc-a:01:001-\ud800"
+
+        store, _ = self.make_surrogate_store(mutate)
+        count, problems = self.scan(store)
+        self.assertEqual(count, 1)
+        self.assertTrue(problems)
+        for problem in problems:
+            problem.encode("utf-8")
+
+    def test_cli_lone_surrogate_prints_problem_summary_exits_one(self):
+        def mutate(record):
+            record["text"] = "Alpha \ud800 beta"
+            record["text_sha256"] = "0" * 64
+            record["word_count"] = len(record["text"].split())
+
+        store, _ = self.make_surrogate_store(mutate)
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCANNER_PATH), str(store)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertTrue(
+            any(
+                line.startswith("PROBLEM 1: ") and "utf-8" in line.lower()
+                for line in lines
+            ),
+            result.stdout,
+        )
+        self.assertEqual(
+            lines[-1], "SUMMARY: 1 records, 1 provenance problems"
+        )
 
 
 class IndependenceTests(StoreScanTestCase):
