@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""File-backed vector store for Lab 01 (WP-3).
+
+Implements the store and manifest format in
+docs/engineering/lab01-wp3-contract.md. Python 3 standard library only.
+A store is a directory with two files: records.jsonl and manifest.json
+(written last). There is no retrieval, search or ranking code here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import shutil
+from typing import Any, Iterable
+
+STORE_FORMAT = "lab01-store/1"
+
+_CHUNKER_KEYS = (
+    "id",
+    "source_id",
+    "source",
+    "section",
+    "ordinal",
+    "line_start",
+    "line_end",
+    "text",
+    "text_sha256",
+    "word_count",
+)
+
+_RECORD_KEYS = _CHUNKER_KEYS + ("tokens", "vector")
+
+
+class StoreError(Exception):
+    """Raised when a store cannot be written or read as a valid store."""
+
+
+def _is_int(value: Any) -> bool:
+    """True for integers, but not for booleans (bool is an int subclass)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def dumps_record(record: dict) -> str:
+    """Return the JSON text of one record without a trailing newline."""
+    return json.dumps(record, sort_keys=True, ensure_ascii=False)
+
+
+def validate_record(record: dict, dim: int, max_tokens: int) -> list[str]:
+    """Return the problems with a record; an empty list means it is valid."""
+    if not isinstance(record, dict):
+        return ["record is not an object"]
+    problems: list[str] = []
+
+    for key in _RECORD_KEYS:
+        if key not in record:
+            problems.append(f"missing key: {key}")
+
+    string_keys = ("id", "source_id", "source", "text", "text_sha256")
+    for key in string_keys:
+        if key in record and not isinstance(record[key], str):
+            problems.append(f"{key} must be a string")
+
+    int_keys = ("ordinal", "line_start", "line_end", "word_count", "tokens")
+    for key in int_keys:
+        if key in record and not _is_int(record[key]):
+            problems.append(f"{key} must be an integer (not bool)")
+
+    section_number = None
+    if "section" in record:
+        section = record["section"]
+        if not isinstance(section, dict):
+            problems.append("section must be an object")
+        else:
+            if "number" not in section:
+                problems.append("missing key: section.number")
+            elif not _is_int(section["number"]):
+                problems.append("section.number must be an integer (not bool)")
+            else:
+                section_number = section["number"]
+                if section_number < 1:
+                    problems.append("section.number must be >= 1")
+
+            if "title" not in section:
+                problems.append("missing key: section.title")
+            elif not isinstance(section["title"], str):
+                problems.append("section.title must be a string")
+            elif section["title"].strip() == "":
+                problems.append("section.title must be non-empty")
+
+    for key in ("source_id", "source", "text"):
+        if (
+            key in record
+            and isinstance(record[key], str)
+            and record[key].strip() == ""
+        ):
+            problems.append(f"{key} must be non-empty")
+
+    ordinal = record.get("ordinal")
+    if "ordinal" in record and _is_int(ordinal):
+        if ordinal < 1:
+            problems.append("ordinal must be >= 1")
+    else:
+        ordinal = None
+
+    line_start = record.get("line_start")
+    line_end = record.get("line_end")
+    start_ok = "line_start" in record and _is_int(line_start)
+    end_ok = "line_end" in record and _is_int(line_end)
+    if start_ok and line_start < 1:
+        problems.append("line_start must be >= 1")
+    if end_ok and line_end < 1:
+        problems.append("line_end must be >= 1")
+    if start_ok and end_ok and line_start > line_end:
+        problems.append("line_start is greater than line_end")
+
+    text = record.get("text")
+    if isinstance(text, str):
+        expected_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if (
+            "text_sha256" in record
+            and isinstance(record.get("text_sha256"), str)
+            and record["text_sha256"] != expected_hash
+        ):
+            problems.append("text_sha256 does not match text")
+
+        word_count = record.get("word_count")
+        if "word_count" in record and _is_int(word_count):
+            expected_words = len(text.split())
+            if word_count != expected_words:
+                problems.append(
+                    f"word_count is {word_count}, expected {expected_words}"
+                )
+
+    source_id = record.get("source_id")
+    if not isinstance(source_id, str):
+        source_id = None
+    id_ordinal = record.get("ordinal")
+    if not _is_int(id_ordinal):
+        id_ordinal = None
+    if (
+        "id" in record
+        and isinstance(record.get("id"), str)
+        and source_id is not None
+        and section_number is not None
+        and id_ordinal is not None
+    ):
+        expected_id = f"{source_id}:{section_number:02d}:{id_ordinal:03d}"
+        if record["id"] != expected_id:
+            problems.append(f"id does not match expected {expected_id}")
+
+    tokens = record.get("tokens")
+    if "tokens" in record and _is_int(tokens):
+        if not _is_int(max_tokens) or tokens < 1 or tokens > max_tokens:
+            problems.append(f"tokens must be in 1..{max_tokens}")
+
+    if "vector" in record:
+        vector = record["vector"]
+        if not isinstance(vector, list):
+            problems.append("vector must be a list")
+        else:
+            if not _is_int(dim) or len(vector) != dim:
+                problems.append(f"vector must have length {dim}")
+            floats: list[float] = []
+            values_ok = True
+            for value in vector:
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    problems.append(
+                        "vector entries must be finite numbers (not bool)"
+                    )
+                    values_ok = False
+                    break
+                try:
+                    number = float(value)
+                except (OverflowError, ValueError):
+                    problems.append("vector entries must be finite numbers")
+                    values_ok = False
+                    break
+                if not math.isfinite(number):
+                    problems.append("vector entries must be finite numbers")
+                    values_ok = False
+                    break
+                floats.append(number)
+            if values_ok and len(vector) > 0:
+                norm = math.hypot(*floats)
+                if not math.isfinite(norm) or abs(norm - 1.0) > 1e-4:
+                    problems.append(
+                        f"vector norm {norm!r} is not within 1e-4 of 1"
+                    )
+            elif values_ok and len(vector) == 0:
+                problems.append("vector norm 0.0 is not within 1e-4 of 1")
+
+    return problems
+
+
+def _normalize_failed_inputs(failed_inputs: Iterable[Any]) -> list[dict]:
+    normalized: list[dict] = []
+    for item in failed_inputs:
+        if isinstance(item, dict):
+            path = item.get("path")
+            reason = item.get("reason")
+        elif isinstance(item, (tuple, list)) and len(item) == 2:
+            path, reason = item
+        else:
+            raise StoreError(
+                "failed_inputs entries must be objects with path and reason"
+            )
+        if not isinstance(path, str) or not isinstance(reason, str):
+            raise StoreError(
+                "failed_inputs path and reason must both be strings"
+            )
+        normalized.append({"path": path, "reason": reason})
+    return normalized
+
+
+def _remove_path(path: str) -> None:
+    if os.path.islink(path) or os.path.isfile(path):
+        os.unlink(path)
+    elif os.path.isdir(path):
+        shutil.rmtree(path)
+    elif os.path.lexists(path):
+        os.unlink(path)
+
+
+def write_store(
+    out_dir: str,
+    records: Iterable[dict],
+    embedder_info: dict,
+    failed_inputs: Iterable[Any] = (),
+) -> dict:
+    """Validate records, write a complete store atomically, return manifest."""
+    out_path = os.path.abspath(os.fspath(out_dir))
+    parent = os.path.dirname(out_path)
+    name = os.path.basename(out_path)
+    if not name or parent == out_path:
+        raise StoreError(f"invalid store directory: {out_dir!r}")
+
+    records_list = list(records)
+    if not records_list:
+        raise StoreError("refusing to write a store with no records")
+
+    if not isinstance(embedder_info, dict):
+        raise StoreError("embedder_info must be an object")
+    dim = embedder_info.get("dim")
+    max_tokens = embedder_info.get("max_tokens")
+    if not _is_int(dim) or dim < 1:
+        raise StoreError("embedder_info.dim must be a positive integer")
+    if not _is_int(max_tokens) or max_tokens < 1:
+        raise StoreError("embedder_info.max_tokens must be a positive integer")
+
+    bad_records: list[str] = []
+    for index, record in enumerate(records_list):
+        problems = validate_record(record, dim, max_tokens)
+        if problems:
+            record_id = record.get("id") if isinstance(record, dict) else "?"
+            bad_records.append(
+                f"record {index} ({record_id}): {'; '.join(problems)}"
+            )
+    if bad_records:
+        raise StoreError("invalid record(s): " + " | ".join(bad_records))
+
+    normalized_failed = _normalize_failed_inputs(failed_inputs)
+
+    records_text = "".join(
+        dumps_record(record) + "\n" for record in records_list
+    )
+    records_bytes = records_text.encode("utf-8")
+
+    manifest = {
+        "format": STORE_FORMAT,
+        "write_complete": True,
+        "record_count": len(records_list),
+        "records_sha256": hashlib.sha256(records_bytes).hexdigest(),
+        "vector_dim": dim,
+        "embedder": json.loads(json.dumps(embedder_info)),
+        "max_tokens_observed": max(r["tokens"] for r in records_list),
+        "source_ids": sorted({r["source_id"] for r in records_list}),
+        "failed_inputs": normalized_failed,
+    }
+    manifest_text = (
+        json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n"
+    )
+    manifest_bytes = manifest_text.encode("utf-8")
+
+    temp_dir = os.path.join(parent, f".{name}.tmp-{os.getpid()}")
+    backup_dir = os.path.join(parent, f".{name}.old-{os.getpid()}")
+    moved_old = False
+    installed = False
+    try:
+        if os.path.lexists(temp_dir):
+            _remove_path(temp_dir)
+        os.mkdir(temp_dir)
+        with open(
+            os.path.join(temp_dir, "records.jsonl"), "wb"
+        ) as handle:
+            handle.write(records_bytes)
+        with open(
+            os.path.join(temp_dir, "manifest.json"), "wb"
+        ) as handle:
+            handle.write(manifest_bytes)
+        if os.path.lexists(backup_dir):
+            _remove_path(backup_dir)
+        if os.path.lexists(out_path):
+            os.rename(out_path, backup_dir)
+            moved_old = True
+        os.rename(temp_dir, out_path)
+        installed = True
+        if moved_old:
+            _remove_path(backup_dir)
+            moved_old = False
+    except BaseException:
+        try:
+            if moved_old and installed:
+                try:
+                    _remove_path(out_path)
+                    os.rename(backup_dir, out_path)
+                    moved_old = False
+                    installed = False
+                except OSError:
+                    pass
+            elif moved_old and os.path.lexists(backup_dir):
+                if not os.path.lexists(out_path):
+                    try:
+                        os.rename(backup_dir, out_path)
+                        moved_old = False
+                    except OSError:
+                        pass
+            if os.path.lexists(temp_dir):
+                _remove_path(temp_dir)
+        except OSError:
+            pass
+        raise
+
+    return manifest
+
+
+def read_store(store_dir: str) -> tuple[dict, list[dict]]:
+    """Read and validate a store; raise StoreError if it is not a full store."""
+    store_path = os.fspath(store_dir)
+    if not os.path.isdir(store_path):
+        raise StoreError(f"store directory not found: {store_dir}")
+
+    manifest_path = os.path.join(store_path, "manifest.json")
+    records_path = os.path.join(store_path, "records.jsonl")
+    if not os.path.isfile(manifest_path):
+        raise StoreError(f"missing manifest.json: {manifest_path}")
+    if not os.path.isfile(records_path):
+        raise StoreError(f"missing records.jsonl: {records_path}")
+
+    try:
+        with open(manifest_path, "r", encoding="utf-8", newline="") as handle:
+            manifest_text = handle.read()
+    except OSError as exc:
+        raise StoreError(f"cannot read manifest.json: {exc}") from exc
+    try:
+        manifest = json.loads(manifest_text)
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise StoreError(f"manifest.json is not valid JSON: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise StoreError("manifest.json is not a JSON object")
+
+    if manifest.get("format") != STORE_FORMAT:
+        raise StoreError(
+            f"manifest.json format is {manifest.get('format')!r}, "
+            f"expected {STORE_FORMAT!r}"
+        )
+    if manifest.get("write_complete") is not True:
+        raise StoreError("manifest.json write_complete is not true")
+
+    try:
+        with open(records_path, "rb") as handle:
+            records_bytes = handle.read()
+    except OSError as exc:
+        raise StoreError(f"cannot read records.jsonl: {exc}") from exc
+
+    actual_sha = hashlib.sha256(records_bytes).hexdigest()
+    if manifest.get("records_sha256") != actual_sha:
+        raise StoreError("manifest.json records_sha256 does not match file")
+
+    try:
+        records_text = records_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise StoreError(f"records.jsonl is not valid UTF-8: {exc}") from exc
+
+    lines = records_text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+
+    record_count = manifest.get("record_count")
+    if not _is_int(record_count) or record_count != len(lines):
+        raise StoreError(
+            f"manifest.json record_count {record_count!r} differs from "
+            f"{len(lines)} line(s) in records.jsonl"
+        )
+
+    records: list[dict] = []
+    for line_number, line in enumerate(lines, 1):
+        try:
+            record = json.loads(line)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise StoreError(
+                f"records.jsonl line {line_number} is not valid JSON: {exc}"
+            ) from exc
+        if not isinstance(record, dict):
+            raise StoreError(
+                f"records.jsonl line {line_number} is not a JSON object"
+            )
+        records.append(record)
+
+    return manifest, records
