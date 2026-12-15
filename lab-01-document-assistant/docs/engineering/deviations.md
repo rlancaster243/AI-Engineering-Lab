@@ -92,6 +92,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 ## DEV-14 — embedding model chosen by the implementer: jinaai/jina-embeddings-v2-small-en, local ONNX (WP-3)
 - **What the plan says:** WP-3 field 2 names "ER-4 answer (embedding model — GATING)". ER-4 was answered 2026-12-12 by Russell only as "local embedding model first (small open model on his machine); no corpus egress; hosted embedder only if local misses the ER-3 bar; XP-3 swap compares embedders". No model is named.
 - **What was done:** the Mesh brief (10:39 AM CT Dec 15 2026) tells the implementer to choose the smallest local model that meets the plan and the token limit. Chosen: `jinaai/jina-embeddings-v2-small-en` (33M parameters, 512 dimensions, Apache-2.0, input limit 8,192 tokens) run through its ONNX export. Measurements, the reason and the rejected small models are in `wp3-embedder-choice.md`; the numbers are in `returns/evidence/wp3-token-limit-check.txt`: the largest chunk (`01:008`, 844 words, lines 77 to 139) is 1,042 tokens with the model's own tokenizer, the limit is 8,192, so the brief's STOP condition (limit below about 1,100 tokens, or a chunk over it) did not trigger. The largest chunk of the whole book is the same one.
+- **Status (Dec 15 2026, 1:01 PM CT): RESOLVED. Russell (relayed by Mesh; the card text was not seen by the implementer) keeps this model for now; embedders are compared later in XP-3. See DEV-19.**
 - **Authority:** the brief's delegation to the implementer; Russell has not named or accepted a model. **Needs Russell:** accept or name another model. A different model changes the store (vector size) and WP-4/XP-3.
 - **Not decided:** retrieval quality (WP-4), a hosted embedder, the XP-3 comparison.
 
@@ -118,3 +119,21 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 ## DEV-18 — WP-3 acceptance run by the implementer on the Mesh computer
 - **What the plan says:** WP-3 field 7: environment local, runner the user.
 - **What was done:** as in DEV-4 and DEV-12, the implementer ran the checks on the Mesh computer: chunk count stored (151) equals chunker output (151), a re-run of ingest compared byte for byte, PO-4 scan with zero problems. No independent human run. Dsh review sessions are model sessions, not independent humans.
+
+## DEV-19 — Russell's decisions relayed by Mesh at 1:01 PM CT Dec 15: keep the embedder, close EI-1 at the ER-3 bar (WP-4 first commit)
+- **Authority:** relayed by Mesh, 1:01 PM CT Dec 15 2026, as Russell's answers. The answer card text was not seen by the implementer (as with DEV-4); this entry records only what Mesh relayed in the WP-4 brief.
+- **DEV-14 resolved:** keep `jinaai/jina-embeddings-v2-small-en` for now. Embedders are compared later in XP-3, which first needs a bigger gold set. The embedder, its pins and the WP-3 store are not changed in WP-4.
+- **EI-1 resolved:** the readability pass line is the ER-3 bar alone: at least 12 of the 16 answerable questions hit (DEV-9). There is no subgroup gate and no subgroup readout. Written into `wp4-measurement-protocol.md`; EI-1 is closed in `wp4-entry-and-carry-forward.md`.
+- **Carry-forward items recorded as OPEN for later work packets (not implemented in WP-4):** CF-3 to CF-7 in `wp4-entry-and-carry-forward.md`.
+- **Recorded before any measurement:** this entry, DEV-20 and the protocol document are in the first commit of the branch; no retrieval number existed when they were written.
+
+## DEV-20 — how WP-4 defines a "hit", and the parameters fixed before measuring (WP-4 first commit)
+- **What the plan says:** PO-1: "gold passage in top 4"; ER-3 (answered 2026-12-12): "hit_rate@4 >= 0.75"; WP-4 field 7: "hit_rate@4 and MRR reported on the 20-question test set, with the test set and method named"; field 5: k for display beyond the measured k is a class B choice, "measurement stays k=4". DEV-9 set the bar to 12 of the 16 answerable questions. The plan does not say how a gold passage is matched to a chunk, how MRR treats a miss, or what happens to the 4 unanswerable questions.
+- **Definitions fixed here (full text in `wp4-measurement-protocol.md`):** a question is a HIT when a chunk whose text equals the question's gold passage text (matched by sha256 of the UTF-8 text, never by chunk id, CF-2) is among the top 4 chunks returned for the verbatim question text. HIT is only defined for the 16 answerable questions. hit_rate@4 = hits / 16. MRR@4 = the mean over the 16 answerable questions of 1/rank of the gold chunk if its rank is 1 to 4, else 0. The 4 unanswerable questions are retrieved and recorded but not scored. The bar is hits >= 12.
+- **Parameters, set before the measurement and not changed after seeing numbers:** k = 4 (plan: "Top-k = 4 everywhere"); cosine similarity of unit vectors; ties broken by chunk id ascending; the question is embedded verbatim with no prefix; display k = 20 (class B, shown for information only, never used in the tally); display window = 1 paragraph before and after a hit, same section only (class B, display only: it is never part of the scored top 4).
+- **Authority:** the plan text above and DEV-9; the choices in the last bullet are class B (WP-4 field 5).
+
+## DEV-21 — XP-2 (chunk-size experiment) and XP-3 (model swap) are not run in WP-4
+- **What the plan says:** WP-4 field 7: "XP-2 and XP-3 run here as the chunk-size and model-swap experiments (their results are part of this return)."
+- **What was done instead:** neither is run. XP-2 would change the chunks (their ids, the store and the gold mapping), which the WP-4 brief forbids (any readability fix is at retrieval or display time only). XP-3 is deferred by Russell's decision in DEV-19 (embedders are compared later in XP-3, after the gold set is bigger).
+- **Authority:** the WP-4 brief (relayed by Mesh, 1:01 PM CT Dec 15 2026) and DEV-19.
