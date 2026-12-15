@@ -946,6 +946,85 @@ class HarnessCliTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
 
 
+_DYNAMIC_IMPORT_NAMES = ("__import__", "import_module")
+
+
+def find_dynamic_import_calls(source):
+    """Return every dynamic-import call/import form found in source text.
+
+    Any call to ``__import__`` or ``import_module`` is rejected regardless of
+    its argument form (positional, keyword ``name=``, non-constant), and
+    whether it is reached as a bare Name, an Attribute, via
+    ``from importlib import import_module`` or via
+    ``getattr(module, "import_module")``.
+    """
+    tree = ast.parse(source)
+    violations = []
+
+    def import_call_name(func):
+        if isinstance(func, ast.Name) and func.id in _DYNAMIC_IMPORT_NAMES:
+            return func.id
+        if (
+            isinstance(func, ast.Attribute)
+            and func.attr in _DYNAMIC_IMPORT_NAMES
+        ):
+            return func.attr
+        return None
+
+    def getattr_call_name(call):
+        func = call.func
+        is_getattr = (
+            isinstance(func, ast.Name) and func.id == "getattr"
+        ) or (
+            isinstance(func, ast.Attribute) and func.attr == "getattr"
+        )
+        if not is_getattr:
+            return None
+        arguments = list(call.args[1:]) + [
+            keyword.value for keyword in call.keywords
+        ]
+        for argument in arguments:
+            for node in ast.walk(argument):
+                if (
+                    isinstance(node, ast.Constant)
+                    and isinstance(node.value, str)
+                    and node.value in _DYNAMIC_IMPORT_NAMES
+                ):
+                    return node.value
+        return None
+
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", "?")
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name in _DYNAMIC_IMPORT_NAMES:
+                    violations.append(
+                        f"line {line}: imports {alias.name!r} from "
+                        f"{node.module!r}"
+                    )
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                if root in _DYNAMIC_IMPORT_NAMES:
+                    violations.append(
+                        f"line {line}: imports {alias.name!r}"
+                    )
+        elif isinstance(node, ast.Call):
+            name = import_call_name(node.func)
+            if name is not None:
+                violations.append(
+                    f"line {line}: call to {name} via {ast.dump(node.func)}"
+                )
+                continue
+            getattr_name = getattr_call_name(node)
+            if getattr_name is not None:
+                violations.append(
+                    f"line {line}: getattr reaching {getattr_name!r} "
+                    f"via {ast.dump(node)}"
+                )
+    return violations
+
+
 class HarnessIndependenceTests(unittest.TestCase):
     def test_harness_imports_only_stdlib_and_no_repo_modules(self):
         source = HARNESS_PATH.read_text(encoding="utf-8")
@@ -987,30 +1066,48 @@ class HarnessIndependenceTests(unittest.TestCase):
                     {"lab-01-document-assistant"},
                 )
 
-    def test_harness_has_no_dynamic_imports_of_repo_modules(self):
-        tree = ast.parse(HARNESS_PATH.read_text(encoding="utf-8"))
-        forbidden = {"retriever", "store", "embedder", "chunker"}
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            func = node.func
-            is_dynamic_import = (
-                isinstance(func, ast.Name) and func.id == "__import__"
-            ) or (
-                isinstance(func, ast.Attribute)
-                and func.attr == "import_module"
-            )
-            if not is_dynamic_import:
-                continue
-            for arg in node.args[:1]:
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                    root = arg.value.split(".")[0]
-                    self.assertNotIn(
-                        root,
-                        forbidden,
-                        msg=f"harness dynamically imports forbidden module "
-                        f"{arg.value!r} via {ast.dump(func)}",
-                    )
+    def test_harness_rejects_every_dynamic_import_call_form(self):
+        source = HARNESS_PATH.read_text(encoding="utf-8")
+        violations = find_dynamic_import_calls(source)
+        self.assertEqual(
+            violations,
+            [],
+            msg="harness must not call __import__ or import_module in any "
+            f"form; found: {violations!r}",
+        )
+
+    def test_dynamic_import_audit_detects_each_import_form(self):
+        forms = [
+            ("non_constant_name", 'module = "retriever"\n__import__(module)\n'),
+            ("keyword_name", '__import__(name="retriever")\n'),
+            (
+                "attribute_non_constant",
+                'import importlib\nimportlib.import_module(module)\n',
+            ),
+            (
+                "attribute_keyword_name",
+                'import importlib\nimportlib.import_module(name="retriever")\n',
+            ),
+            (
+                "from_importlib_import_module",
+                "from importlib import import_module\n"
+                'import_module("retriever")\n',
+            ),
+            (
+                "getattr_import_module",
+                'import importlib\ngetattr(importlib, "import_module")("retriever")\n',
+            ),
+            (
+                "builtins_dunder_import",
+                'import builtins\nbuiltins.__import__("retriever")\n',
+            ),
+        ]
+        for label, snippet in forms:
+            with self.subTest(form=label):
+                self.assertTrue(
+                    find_dynamic_import_calls(snippet),
+                    msg=f"audit missed dynamic import form {label}: {snippet!r}",
+                )
 
     def test_harness_runtime_import_audit_blocks_repo_modules(self):
         forbidden = ("retriever", "store", "embedder", "chunker")
