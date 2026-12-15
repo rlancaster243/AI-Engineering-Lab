@@ -39,9 +39,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
-import tempfile
 from typing import Any
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -185,32 +185,70 @@ def _sha256_file(path: str) -> str:
     return _sha256_bytes(_read_bytes(path, "file"))
 
 
-def _atomic_write_bytes(path: str, data: bytes) -> None:
-    target = os.fspath(path)
-    directory = os.path.dirname(os.path.abspath(target))
-    basename = os.path.basename(target)
-    fd, temp_path = tempfile.mkstemp(
-        prefix=f".{basename}.tmp-", dir=directory
-    )
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temp_path, target)
-        temp_path = None
-    finally:
-        if temp_path is not None:
+def _render_query_vectors(
+    items: list[tuple[str, str, list[float]]],
+) -> str:
+    """Render query-vector JSONL text in the PR #4 format, without writing."""
+    lines: list[str] = []
+    for index, item in enumerate(items):
+        try:
+            qid, question, vector = item
+        except (TypeError, ValueError) as exc:
+            raise DataError(
+                f"query-vector item {index} must be a (qid, question, vector) "
+                "triple"
+            ) from exc
+        if not isinstance(qid, str):
+            raise DataError(f"query-vector item {index} qid must be a string")
+        if not isinstance(question, str):
+            raise DataError(
+                f"query-vector item {index} question must be a string"
+            )
+        try:
+            question_hash = hashlib.sha256(
+                question.encode("utf-8")
+            ).hexdigest()
+        except UnicodeEncodeError as exc:
+            raise DataError(
+                f"query-vector item {index} question is not valid UTF-8"
+            ) from exc
+        if not isinstance(vector, (list, tuple)):
+            raise DataError(
+                f"query-vector item {index} vector must be a list of floats"
+            )
+        raw_vector: list[float] = []
+        for component_index, component in enumerate(vector):
+            if isinstance(component, bool) or not isinstance(
+                component, (int, float)
+            ):
+                raise DataError(
+                    f"query-vector item {index} vector[{component_index}] is "
+                    "not a number"
+                )
             try:
-                os.unlink(temp_path)
-            except OSError:
-                pass
-
-
-def _atomic_write_text(path: str, text: str) -> None:
-    if not isinstance(text, str):
-        raise DataError(f"text to write to {path!r} is not a string")
-    _atomic_write_bytes(path, text.encode("utf-8"))
+                number = float(component)
+            except (OverflowError, ValueError) as exc:
+                raise DataError(
+                    f"query-vector item {index} vector[{component_index}] is "
+                    "not a valid float"
+                ) from exc
+            if not math.isfinite(number):
+                raise DataError(
+                    f"query-vector item {index} vector[{component_index}] is "
+                    "not a finite float"
+                )
+            raw_vector.append(number)
+        formatted = [float(f"{component:.9g}") for component in raw_vector]
+        record = {
+            "id": qid,
+            "question": question,
+            "question_sha256": question_hash,
+            "vector": formatted,
+        }
+        lines.append(
+            json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n"
+        )
+    return "".join(lines)
 
 
 def _strict_equal(left: Any, right: Any) -> bool:
@@ -334,8 +372,15 @@ def _load_vectors(path: str, label: str) -> dict[str, list[float]]:
         raise DataError(f"{label} error: {exc}") from exc
 
 
+_PREREG_RULE_MARKERS = (
+    "- Window size:",
+    "- How the ranks merge:",
+    "- Final ranking:",
+)
+
+
 def _load_prereg(path: str) -> tuple[str, str]:
-    """Return the WM-1 rule paragraph copied from the preregistration."""
+    """Return the three WM-1 bullets copied verbatim from the preregistration."""
     if not os.path.isfile(path):
         raise MissingInputError(f"missing preregistration file: {path}")
     try:
@@ -348,12 +393,21 @@ def _load_prereg(path: str) -> tuple[str, str]:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise DataError(f"preregistration {path} is not valid UTF-8: {exc}") from exc
-    for line in text.splitlines():
-        if line.lstrip().startswith("- Window size: 1."):
-            return line.rstrip("\r\n"), sha
-    raise DataError(
-        f"cannot find the WM-1 rule paragraph in preregistration {path}"
-    )
+    lines = text.splitlines()
+    bullets: list[str] = []
+    search_from = 0
+    for marker in _PREREG_RULE_MARKERS:
+        for index in range(search_from, len(lines)):
+            if lines[index].lstrip().startswith(marker):
+                bullets.append(lines[index].rstrip("\r\n"))
+                search_from = index + 1
+                break
+        else:
+            raise DataError(
+                f"cannot find the WM-1 rule bullet starting {marker!r} in "
+                f"preregistration {path}"
+            )
+    return "\n".join(bullets), sha
 
 
 def _heldout_vector_map_problems(
@@ -1046,19 +1100,41 @@ def build_report(results: dict) -> str:
         )
     lines.append("")
 
-    # (5) How to regenerate.
+    # (5) How to regenerate. The commands are fixed text, independent of the
+    # output directory used for the current run.
     lines.append("## How to regenerate")
     lines.append("")
-    lines.append("The scored run (real model, once; refuses if the artifacts exist):")
+    lines.append(
+        "(a) The scored run (real model, once). NEWDIR must not contain "
+        "wp4b.results.json; the committed directory refuses by design."
+    )
     lines.append("")
     lines.append("```sh")
     lines.append(
         "python3 -B lab-01-document-assistant/retriever/"
-        "run_window_measurement.py --model-dir DIR"
+        "run_window_measurement.py --model-dir DIR --out NEWDIR"
     )
     lines.append("```")
     lines.append("")
-    lines.append("Model-free check (writes nothing):")
+    lines.append(
+        "(b) The model-free regeneration into NEWDIR, followed by a recursive "
+        "diff against the committed output directory (the diff must be empty):"
+    )
+    lines.append("")
+    lines.append("```sh")
+    lines.append(
+        "python3 -B lab-01-document-assistant/retriever/"
+        "run_window_measurement.py --offline --out NEWDIR "
+        "--vectors lab-01-document-assistant/retriever/output/wp4b/"
+        "wp4b.heldout-query-vectors.jsonl"
+    )
+    lines.append(
+        "diff -r NEWDIR "
+        "lab-01-document-assistant/retriever/output/wp4b"
+    )
+    lines.append("```")
+    lines.append("")
+    lines.append("(c) The model-free check (writes nothing):")
     lines.append("")
     lines.append("```sh")
     lines.append(
@@ -1067,12 +1143,12 @@ def build_report(results: dict) -> str:
     )
     lines.append("```")
     lines.append("")
-    lines.append("Model-free regeneration from the recorded query vectors:")
+    lines.append("(d) The real-model check (writes nothing):")
     lines.append("")
     lines.append("```sh")
     lines.append(
         "python3 -B lab-01-document-assistant/retriever/"
-        "run_window_measurement.py --offline"
+        "run_window_measurement.py --model-dir DIR --check"
     )
     lines.append("```")
     lines.append("")
@@ -1101,34 +1177,150 @@ def _guard_once(out_dir: str) -> None:
         )
 
 
-def _write_artifacts(
-    out_dir: str,
-    results: dict,
-    heldout_items: list[tuple[str, str, list[float]]] | None = None,
-    heldout_vectors_source: str | None = None,
-) -> dict[str, str]:
-    paths = artifact_paths(out_dir)
+def _render_artifacts(
+    results: dict, heldout_vectors_content: bytes
+) -> dict[str, bytes]:
+    """Render and validate every artifact in memory before any write."""
+    if not isinstance(heldout_vectors_content, (bytes, bytearray)):
+        raise DataError("held-out query-vector content must be bytes")
+    results_text = harness.dump_results(results)
+    tally_text = render_tally(results)
+    report_text = build_report(results)
+    if not isinstance(results_text, str) or not isinstance(tally_text, str):
+        raise DataError("rendered results and tally must be strings")
+    if not isinstance(report_text, str):
+        raise DataError("rendered report must be a string")
+    if not results_text.strip() or not tally_text.strip() or not report_text.strip():
+        raise DataError("rendered artifacts must not be empty")
     try:
-        os.makedirs(out_dir, exist_ok=True)
+        parsed_results = json.loads(results_text)
+    except (TypeError, ValueError) as exc:
+        raise DataError(f"rendered results are not valid JSON: {exc}") from exc
+    if not isinstance(parsed_results, dict):
+        raise DataError("rendered results are not a JSON object")
+    if parsed_results.get("format") != RESULTS_FORMAT:
+        raise DataError(
+            f"rendered results format is {parsed_results.get('format')!r}, "
+            f"expected {RESULTS_FORMAT!r}"
+        )
+    for set_name, ranker in (
+        ("seen", "baseline"),
+        ("seen", "window"),
+        ("heldout", "baseline"),
+        ("heldout", "window"),
+    ):
+        section = _section(parsed_results, set_name, ranker)
+        if not section:
+            raise DataError(
+                f"rendered results lack the {set_name}.{ranker} section"
+            )
+        if set_name == "seen":
+            problems = harness.check_consistent(section)
+        elif heldout is not None:
+            problems = heldout.check_set_consistent(section)
+        else:
+            problems = ["eval/heldout.py is not available"]
+        if problems:
+            raise DataError(
+                f"rendered results {set_name}.{ranker} are not consistent: "
+                + "; ".join(str(problem) for problem in problems)
+            )
+    try:
+        vectors_text = bytes(heldout_vectors_content).decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise DataError(
+            f"rendered held-out query vectors are not valid UTF-8: {exc}"
+        ) from exc
+    if not vectors_text.strip():
+        raise DataError("rendered held-out query vectors must not be empty")
+    try:
+        for line in vectors_text.splitlines():
+            item = json.loads(line)
+            if not isinstance(item, dict):
+                raise ValueError("line is not a JSON object")
+    except ValueError as exc:
+        raise DataError(
+            f"rendered held-out query vectors are not valid JSONL: {exc}"
+        ) from exc
+    return {
+        "heldout_query_vectors": bytes(heldout_vectors_content),
+        "tally": tally_text.encode("utf-8"),
+        "report": report_text.encode("utf-8"),
+        "results": results_text.encode("utf-8"),
+    }
+
+
+def _create_out_dir(out_dir: str) -> list[str]:
+    """Create ``out_dir``; return the newly created directories deepest-first."""
+    out = os.path.abspath(os.fspath(out_dir))
+    missing: list[str] = []
+    cursor = out
+    while cursor and not os.path.exists(cursor):
+        missing.append(cursor)
+        parent = os.path.dirname(cursor)
+        if parent == cursor:
+            break
+        cursor = parent
+    try:
+        os.makedirs(out, exist_ok=True)
     except OSError as exc:
         raise DataError(
             f"cannot create output directory {out_dir}: {exc}"
         ) from exc
-    if not os.path.isdir(out_dir):
+    if not os.path.isdir(out):
         raise DataError(f"output path is not a directory: {out_dir}")
+    return missing
 
-    if heldout_items is not None:
-        write_query_vectors(paths["heldout_query_vectors"], heldout_items)
-    elif heldout_vectors_source is not None:
-        source = os.path.abspath(os.fspath(heldout_vectors_source))
-        target = os.path.abspath(paths["heldout_query_vectors"])
-        if source != target:
-            raw = _read_bytes(source, "held-out query vectors")
-            _atomic_write_bytes(paths["heldout_query_vectors"], raw)
 
-    _atomic_write_text(paths["results"], harness.dump_results(results))
-    _atomic_write_text(paths["tally"], render_tally(results))
-    _atomic_write_text(paths["report"], build_report(results))
+def _write_artifacts(
+    out_dir: str, results: dict, heldout_vectors_content: bytes
+) -> dict[str, str]:
+    """Write the four artifacts all-or-nothing; results.json is renamed last."""
+    paths = artifact_paths(out_dir)
+    contents = _render_artifacts(results, heldout_vectors_content)
+    ordered = [
+        ("heldout_query_vectors", paths["heldout_query_vectors"]),
+        ("tally", paths["tally"]),
+        ("report", paths["report"]),
+        ("results", paths["results"]),
+    ]
+    created_dirs = _create_out_dir(out_dir)
+    existed_before = {
+        key: os.path.lexists(path) for key, path in ordered
+    }
+    temp_paths = {key: path + ".tmp" for key, path in ordered}
+    renamed: list[tuple[str, str]] = []
+    try:
+        # Phase 1: write every artifact to <name>.tmp in the output directory.
+        for key, _path in ordered:
+            temp_path = temp_paths[key]
+            with open(temp_path, "wb") as handle:
+                handle.write(contents[key])
+                handle.flush()
+                os.fsync(handle.fileno())
+        # Phase 2: rename into place, with results.json (the once-guard key)
+        # last so a failure before it leaves no results.json behind.
+        for key, path in ordered:
+            os.replace(temp_paths[key], path)
+            renamed.append((key, path))
+    except BaseException:
+        for key, _path in ordered:
+            try:
+                os.unlink(temp_paths[key])
+            except OSError:
+                pass
+        for key, path in reversed(renamed):
+            if not existed_before.get(key, False):
+                try:
+                    os.unlink(path)
+                except OSError:
+                    pass
+        for directory in created_dirs:
+            try:
+                os.rmdir(directory)
+            except OSError:
+                pass
+        raise
     return paths
 
 
@@ -1223,7 +1415,10 @@ def _run_model(args: argparse.Namespace) -> int:
         heldout_meta,
         meta,
     )
-    _write_artifacts(args.out, results, heldout_items=heldout_items)
+    heldout_vectors_text = _render_query_vectors(heldout_items)
+    _write_artifacts(
+        args.out, results, heldout_vectors_text.encode("utf-8")
+    )
     sys.stdout.write(render_tally(results))
     return 0 if _seen_window_verdict(results) == "PASS" else 1
 
@@ -1296,11 +1491,10 @@ def _run_offline(args: argparse.Namespace) -> int:
         heldout_meta,
         meta,
     )
-    _write_artifacts(
-        args.out,
-        results,
-        heldout_vectors_source=heldout_vectors_path,
+    heldout_vectors_content = _read_bytes(
+        heldout_vectors_path, "held-out query vectors"
     )
+    _write_artifacts(args.out, results, heldout_vectors_content)
     sys.stdout.write(render_tally(results))
     return 0 if _seen_window_verdict(results) == "PASS" else 1
 
