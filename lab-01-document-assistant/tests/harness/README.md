@@ -5,23 +5,47 @@
 
 ## Usage
 
+Default mode (excerpt checks only), from the repository root:
+
+```sh
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py
+```
+
+Default mode, from inside the `lab-01-document-assistant` folder:
+
+```sh
+python3 tests/harness/verify_test_set.py
+```
+
+Both commands default `REPO_LAB_DIR` to the `lab-01-document-assistant` folder (two
+directories above the script's `tests/harness` folder), so no path argument is needed.
+
+Raw mode (excerpt plus raw/cleaned-corpus checks) needs a local copy of the upstream
+Project Gutenberg #43 file from <https://www.gutenberg.org/cache/epub/43/pg43.txt>; that
+file is not stored in this repository. Pass the lab folder and the path to the downloaded
+raw file.
+
 From the repository root:
 
 ```sh
-python3 lab-01-document-assistant/tests/harness/verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py \
+  lab-01-document-assistant /path/to/pg43.txt
 ```
 
 From inside the `lab-01-document-assistant` folder:
 
 ```sh
-python3 tests/harness/verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]
+python3 tests/harness/verify_test_set.py . /path/to/pg43.txt
 ```
 
+Replace `/path/to/pg43.txt` with the path to the downloaded raw file; an absolute path or
+a path relative to the current working directory works in either form.
+
 - `REPO_LAB_DIR` is optional; the default is the `lab-01-document-assistant` folder two
-  levels above the script, so both commands above work without a path argument. Relative
-  `REPO_LAB_DIR` arguments are resolved against the current working directory; if that path
-  does not exist, the script tries the repository root (three levels above the harness
-  folder). An absolute path also works.
+  levels above the script, so both default-mode commands above work without a path
+  argument. Relative `REPO_LAB_DIR` arguments are resolved against the current working
+  directory; if that path does not exist, the script tries the repository root (three
+  levels above the harness folder). An absolute path also works.
 - `RAW_PG43_PATH` is optional and, if relative, is resolved against the current working
   directory. If given, the script re-applies the cleaning rules (CRLF to LF; cut after the
   first START marker line; cut before the first END marker line; strip; collapse 3+
@@ -31,8 +55,9 @@ python3 tests/harness/verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]
   cleaned line and word counts against `corpus.cleaned_text_lines` and
   `corpus.cleaned_text_words`, and that the excerpt equals cleaned lines
   `cleaned_text_line_start..cleaned_text_line_end` plus a final newline.
-- Output is one `PASS`/`FAIL` line per check followed by `FAILS: n`. Exit code is 1 if any
-  check fails, else 0.
+- Output is one `PASS`/`FAIL` line per check followed by `FAILS: n`. Exit code is 0 if
+  every check passes, 1 if any check fails (including unreadable or invalid input files),
+  and 2 if too many command-line arguments are given.
 
 Checks: chapter headings are the 5 expected headings, ordered, alone, and blank-surrounded;
 corpus sha256 and word count match `corpus.excerpt`; counts are 20/16/4 and agree with the
@@ -52,73 +77,18 @@ input files produce `FAIL` lines with exit code 1 rather than tracebacks.
 
 ## Last run
 
-Command (from the repository root): `python3 lab-01-document-assistant/tests/harness/verify_test_set.py`
+The last run of this revision used the commands above. From the repository root,
+`python3 lab-01-document-assistant/tests/harness/verify_test_set.py` exited 0 with
+`FAILS: 0`; the same result is produced from inside `lab-01-document-assistant` by
+`python3 tests/harness/verify_test_set.py`. Raw mode was also run end-to-end against the
+real Gutenberg #43 file using both documented raw-mode command forms and exited 0 with
+`FAILS: 0`.
 
-The same output is produced from inside `lab-01-document-assistant` by
-`python3 tests/harness/verify_test_set.py`.
-
-```text
-PASS chapter headings: 5 expected headings, ordered, alone, blank-surrounded
-PASS corpus sha256 equals corpus.excerpt.sha256
-PASS corpus word count equals corpus.excerpt.words
-PASS every question is a JSON object
-PASS every question answerable is true or false
-PASS counts: total 20 in questions and file
-PASS counts: answerable 16 in questions and file
-PASS counts: unanswerable 4 in questions and file
-PASS every question id is a Qdd string
-PASS question ids are unique
-PASS question ids are Q01..Q20 in order
-PASS answerable flags: Q01..Q16 true, Q17..Q20 false
-PASS every question has a non-empty string question
-PASS question strings are unique
-PASS every answerable question has a gold_passage object
-PASS every unanswerable question has gold_passage null
-PASS every unanswerable question has a near_miss_passage object
-PASS Q01 gold_passage lines 3-20: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q02 gold_passage lines 22-38: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q03 gold_passage lines 53-64: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q04 gold_passage lines 77-139: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q05 gold_passage lines 143-151: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q06 gold_passage lines 161-168: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q07 gold_passage lines 195-202: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q08 gold_passage lines 229-257: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q09 gold_passage lines 290-295: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q10 gold_passage lines 347-351: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q11 gold_passage lines 372-378: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q12 gold_passage lines 550-557: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q13 gold_passage lines 583-591: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q14 gold_passage lines 682-685: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q15 gold_passage lines 723-729: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q16 gold_passage lines 839-845: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q17 near_miss_passage lines 3-20: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q17 absence_terms is a JSON array
-PASS Q17 absence_regex is a JSON array
-PASS Q17 has at least one non-empty absence term or regex
-PASS Q17 absence term 'Gabriel': 0 case-insensitive matches
-PASS Q18 near_miss_passage lines 617-652: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q18 absence_terms is a JSON array
-PASS Q18 absence_regex is a JSON array
-PASS Q18 has at least one non-empty absence term or regex
-PASS Q18 absence regex '\\b1[5-9][0-9]{2}\\b': 0 case-insensitive matches
-PASS Q19 near_miss_passage lines 776-799: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q19 absence_terms is a JSON array
-PASS Q19 absence_regex is a JSON array
-PASS Q19 has at least one non-empty absence term or regex
-PASS Q19 absence term 'potion': 0 case-insensitive matches
-PASS Q19 absence term 'powder': 0 case-insensitive matches
-PASS Q19 absence term 'draught': 0 case-insensitive matches
-PASS Q19 absence term 'tincture': 0 case-insensitive matches
-PASS Q19 absence term 'transform': 0 case-insensitive matches
-PASS Q20 near_miss_passage lines 267-277: verbatim, one paragraph, unique, chapter, paragraph
-PASS Q20 absence_terms is a JSON array
-PASS Q20 absence_regex is a JSON array
-PASS Q20 has at least one non-empty absence term or regex
-PASS Q20 absence term 'Hastie': 0 case-insensitive matches
-FAILS: 0
-```
-
-Exit code: 0.
+The full PASS transcript and PASS count are not embedded here because the PASS count
+changes when `tests/test-set.json` changes. Recorded runs are kept, relative to the
+`lab-01-document-assistant` folder, in
+`docs/engineering/returns/evidence/harness-output.txt` (default mode) and
+`docs/engineering/returns/evidence/harness-output-with-raw.txt` (raw mode).
 
 ## Findings
 
@@ -134,16 +104,14 @@ errors, and unverified raw/cleaned corpus fields) are covered by the checks abov
   `corpus.cleaned_text_sha256`, `corpus.cleaned_text_words`, and
   `corpus.cleaned_text_lines` are not cross-checked in default mode; all of them are
   checked when `RAW_PG43_PATH` is supplied.
-- Raw-mode run: in the integrated tree the `RAW_PG43_PATH` branch was run end-to-end
-  against the real Gutenberg #43 raw file with
-  `python3 tests/harness/verify_test_set.py repo/lab-01-document-assistant source/pg43.txt`;
-  the recorded evidence (`docs/engineering/returns/evidence/harness-output-with-raw.txt`)
-  reports 64 PASS and `FAILS: 0` (pre-revision script), verifying the raw/cleaned hashes,
-  counts, and excerpt lines. That raw file and evidence file are not present in this worker
-  worktree and network access is out of scope here, so raw mode was not rerun after this
-  revision; the six raw-mode checks were exercised in a scratch copy with synthetic raw
-  bytes. The pinned upstream `clean.py` source was not available here for a line-by-line
-  comparison of `clean_raw`.
+- Raw-mode checks: the raw Gutenberg #43 file is not stored in this repository, so the six
+  raw/cleaned checks (raw sha256, raw byte count, cleaned-text sha256, cleaned line count,
+  cleaned word count, and excerpt equals cleaned lines) run only when `RAW_PG43_PATH` is
+  supplied. Raw mode was run end-to-end against the upstream file; its recorded output is
+  `docs/engineering/returns/evidence/harness-output-with-raw.txt`. The pinned upstream
+  `clean.py` source was not available here for a line-by-line comparison of `clean_raw`,
+  so the cleaning reimplementation is checked only against the recorded hashes, counts,
+  and excerpt.
 - Coverage gap (non-exhaustive absence checks): the absence checks only validate the
   terms and regexes listed in `tests/test-set.json`. They are not exhaustive: Q19 does not
   list `liquid`/`dose` (both have 0 matches today) and Q18 uses the broad
