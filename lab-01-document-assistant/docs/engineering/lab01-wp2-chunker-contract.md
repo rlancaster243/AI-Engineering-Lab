@@ -71,3 +71,10 @@ Test files add `sys.path.insert(0, <chunker folder>)` and import `chunker` / `pr
 5. In `SUMMARY`, `files` is the number of input files given (including unreadable ones), `skipped` counts skipped paragraphs (one per `SKIP` line), `dropped` counts dropped chunks, `errors` counts unreadable files. A failure to write `--out` prints `ERROR <out>: <reason>`, exits 1, and does not change the counts.
 6. `scan_lines` counts every non-blank line as a scanned record, including non-JSON ones; blank lines are problems but not records. After a sequence problem the scanner resynchronizes on the record it just saw (expects the next ordinal after it, and never lowers its section number).
 7. Paragraphs are maximal runs of consecutive non-blank lines (rule 2): a one-line paragraph directly followed by a non-blank line is part of that run.
+
+## Clarifications after round 2 (integrator, from review pass 1; they bind all owners)
+8. **Empty sections.** A heading directly followed by another heading (or the end of the file) is a section with no chunks. Section numbers still follow heading order, so the output can skip a number. The scanner therefore requires section numbers to be non-decreasing and >= 1 per `source_id`, but no longer requires the first number to be 1 or the numbers to be gapless; ordinals within a section must still be 1, 2, 3 ... without gap or repeat.
+9. **BOM.** One leading U+FEFF at the very start of the text is removed by `split_lines` before lines are formed (line 1 is then the line without it); a BOM elsewhere is ordinary text.
+10. **Trailing whitespace on a heading line.** Rule 3(d) is tested on the line with trailing whitespace removed: `HASTIE LANYON. ` is not a heading either.
+11. **Exit codes in the chunker README** must list a failed `--out` write as an exit-1 cause.
+
