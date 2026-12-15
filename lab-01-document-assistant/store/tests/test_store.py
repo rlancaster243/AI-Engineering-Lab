@@ -22,6 +22,7 @@ import os  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 import unittest  # noqa: E402
+from unittest import mock  # noqa: E402
 
 
 CHUNK_KEYS = (
@@ -610,6 +611,25 @@ class ValidateRecordTests(unittest.TestCase):
                 )
 
 
+    def test_rejects_lone_surrogate_text_without_raising(self):
+        # Clarification 20: text that cannot be encoded as UTF-8 must be
+        # reported as a problem string, never crash with UnicodeEncodeError.
+        text = "Lone surrogate \ud800 in the text."
+        record = _make_record(text="Placeholder text.")
+        record["text"] = text
+        record["text_sha256"] = hashlib.sha256(
+            text.encode("utf-8", errors="surrogatepass")
+        ).hexdigest()
+        record["word_count"] = len(text.split())
+        _assert_invalid(
+            self,
+            record,
+            dim=8,
+            max_tokens=100,
+            label="lone surrogate in text",
+        )
+
+
 class WriteReadStoreTests(unittest.TestCase):
     def _sample_records(self):
         return [
@@ -950,6 +970,248 @@ class WriteReadStoreTests(unittest.TestCase):
             read_manifest, read_records = store.read_store(str(out_dir))
             self.assertEqual(read_manifest, json.loads(manifest_before.decode("utf-8")))
             self.assertEqual(len(read_records), 3)
+
+
+    def test_write_store_rejects_lone_surrogate_text_with_store_error(self):
+        # Clarification 20: never raise UnicodeEncodeError from write_store.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "surrogate-store"
+            text = "Lone surrogate \ud800 in the text."
+            record = _make_record(text="Placeholder text.")
+            record["text"] = text
+            record["text_sha256"] = hashlib.sha256(
+                text.encode("utf-8", errors="surrogatepass")
+            ).hexdigest()
+            record["word_count"] = len(text.split())
+
+            with self.assertRaises(
+                store.StoreError,
+                msg="write_store must raise StoreError for a lone surrogate in "
+                    "record text, not UnicodeEncodeError",
+            ):
+                store.write_store(
+                    str(out_dir), [record], _make_embedder_info()
+                )
+            self.assertFalse(
+                out_dir.exists(),
+                msg="a refused surrogate write must not create out_dir",
+            )
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused surrogate write must leave no temporary directory",
+            )
+
+
+class WriteStoreReplacementRegressionTests(unittest.TestCase):
+    """Clarifications 18 and 19: replacement cleanup and name handling."""
+
+    def test_unremovable_entry_in_old_store_does_not_fail_replacement(self):
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("read-only directory is not unremovable as root")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "store"
+            info = _make_embedder_info()
+            old_records = [_make_record(text="Old record text.")]
+            new_records = [
+                _make_record(text="New record one."),
+                _make_record(
+                    ordinal=2,
+                    line_start=3,
+                    line_end=3,
+                    text="New record two.",
+                ),
+            ]
+            store.write_store(str(out_dir), old_records, info)
+            locked_dir = out_dir / "unremovable-dir"
+            locked_dir.mkdir()
+            (locked_dir / "keep.txt").write_bytes(b"cannot be removed\n")
+            os.chmod(locked_dir, 0o555)
+            try:
+                manifest = store.write_store(
+                    str(out_dir), new_records, info
+                )
+                read_manifest, read_records = store.read_store(str(out_dir))
+            finally:
+                # Restore write permission on any copy left in a leftover
+                # holder so TemporaryDirectory cleanup can remove it.
+                for dirpath, dirnames, _filenames in os.walk(tmp_path):
+                    for dirname in dirnames:
+                        if dirname == locked_dir.name:
+                            try:
+                                os.chmod(
+                                    os.path.join(dirpath, dirname), 0o755
+                                )
+                            except OSError:
+                                pass
+
+            self.assertEqual(
+                read_records,
+                new_records,
+                msg="once the new store is installed it must be kept even if "
+                    "removing the old holder directory fails",
+            )
+            self.assertEqual(read_manifest, manifest)
+            self.assertEqual(manifest["record_count"], len(new_records))
+
+    def test_failed_second_rename_restores_old_store_byte_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "store"
+            info = _make_embedder_info()
+            old_records = [_make_record(text="Old record text.")]
+            new_records = [_make_record(text="New record text.")]
+            store.write_store(str(out_dir), old_records, info)
+            (out_dir / "old-sentinel.txt").write_bytes(b"old store sentinel\n")
+            old_manifest = (out_dir / "manifest.json").read_bytes()
+            old_records_bytes = (out_dir / "records.jsonl").read_bytes()
+            before_tree = _tree_state(out_dir)
+
+            original_rename = os.rename
+            rename_calls = []
+
+            def flaky_rename(src, dst, *args, **kwargs):
+                rename_calls.append((src, dst))
+                if len(rename_calls) == 2:
+                    raise OSError("simulated failure on the second rename")
+                return original_rename(src, dst, *args, **kwargs)
+
+            with mock.patch.object(
+                store.os, "rename", side_effect=flaky_rename
+            ):
+                with self.assertRaises(
+                    store.StoreError,
+                    msg="a failure of the second rename must raise StoreError",
+                ):
+                    store.write_store(str(out_dir), new_records, info)
+
+            self.assertGreaterEqual(
+                len(rename_calls),
+                2,
+                msg="replacement of an existing store must perform renames",
+            )
+            self.assertEqual(
+                (out_dir / "manifest.json").read_bytes(),
+                old_manifest,
+                msg="a failed second rename must restore the old manifest "
+                    "byte-identically",
+            )
+            self.assertEqual(
+                (out_dir / "records.jsonl").read_bytes(),
+                old_records_bytes,
+                msg="a failed second rename must restore the old records "
+                    "byte-identically",
+            )
+            self.assertEqual(
+                _tree_state(out_dir),
+                before_tree,
+                msg="a failed second rename must leave the whole old store "
+                    "untouched",
+            )
+            read_manifest, read_records = store.read_store(str(out_dir))
+            self.assertEqual(read_records, old_records)
+            self.assertEqual(
+                read_manifest["records_sha256"],
+                hashlib.sha256(old_records_bytes).hexdigest(),
+            )
+
+    def test_preexisting_tmp_and_old_sibling_directories_survive(self):
+        pid = os.getpid()
+        for mode in ("fresh", "replace"):
+            with self.subTest(mode=mode):
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_path = Path(tmp)
+                    out_dir = tmp_path / "store"
+                    info = _make_embedder_info()
+                    if mode == "replace":
+                        store.write_store(
+                            str(out_dir),
+                            [_make_record(text="Old record text.")],
+                            info,
+                        )
+                    sibling_data = {}
+                    for sibling_name in (
+                        f".{out_dir.name}.tmp-1",
+                        f".{out_dir.name}.old-1",
+                        f".{out_dir.name}.tmp-{pid}",
+                        f".{out_dir.name}.old-{pid}",
+                    ):
+                        sibling = tmp_path / sibling_name
+                        sibling.mkdir()
+                        payload = f"keep sibling {sibling_name}\n".encode("utf-8")
+                        (sibling / "keep.txt").write_bytes(payload)
+                        sibling_data[sibling_name] = payload
+
+                    new_records = [
+                        _make_record(text="Fresh record one."),
+                        _make_record(
+                            ordinal=2,
+                            line_start=3,
+                            line_end=3,
+                            text="Fresh record two.",
+                        ),
+                    ]
+                    store.write_store(str(out_dir), new_records, info)
+                    _manifest, read_records = store.read_store(str(out_dir))
+                    self.assertEqual(read_records, new_records)
+
+                    for sibling_name, payload in sibling_data.items():
+                        sibling = tmp_path / sibling_name
+                        self.assertTrue(
+                            sibling.is_dir(),
+                            msg=f"{mode}: pre-existing sibling {sibling_name} "
+                                "must survive",
+                        )
+                        self.assertEqual(
+                            sorted(entry.name for entry in sibling.iterdir()),
+                            ["keep.txt"],
+                            msg=f"{mode}: pre-existing sibling {sibling_name} "
+                                "must retain only its original file",
+                        )
+                        self.assertEqual(
+                            (sibling / "keep.txt").read_bytes(),
+                            payload,
+                            msg=f"{mode}: contents of pre-existing sibling "
+                                f"{sibling_name} must survive unchanged",
+                        )
+
+    def test_basename_lengths_200_and_250_work_and_300_is_store_error(self):
+        info = _make_embedder_info()
+        records = [_make_record(text="Long basename record.")]
+        for length in (200, 250):
+            with self.subTest(length=length):
+                with tempfile.TemporaryDirectory() as tmp:
+                    tmp_path = Path(tmp)
+                    out_dir = tmp_path / ("s" * length)
+                    manifest = store.write_store(
+                        str(out_dir), records, info
+                    )
+                    self.assertEqual(manifest["record_count"], 1)
+                    read_manifest, read_records = store.read_store(str(out_dir))
+                    self.assertEqual(read_records, records)
+                    self.assertEqual(read_manifest, manifest)
+                    self.assertEqual(
+                        sorted(entry.name for entry in tmp_path.iterdir()),
+                        [out_dir.name],
+                        msg=f"basename length {length} must work and leave no "
+                            "temporary or holder directory behind",
+                    )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / ("s" * 300)
+            with self.assertRaises(
+                store.StoreError,
+                msg="a 300-byte basename must raise StoreError, not OSError",
+            ):
+                store.write_store(str(out_dir), records, info)
+            self.assertEqual(
+                sorted(entry.name for entry in tmp_path.iterdir()),
+                [],
+                msg="a refused overly long basename must leave no directory",
+            )
 
 
 class WriteStorePathRefusalTests(unittest.TestCase):
@@ -1458,16 +1720,64 @@ class ReadStoreRejectionTests(unittest.TestCase):
 
     def test_rejects_invalid_utf8_manifest_with_store_error(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out_dir, _manifest, _records, _info = _create_store(tmp)
-            (out_dir / "manifest.json").write_bytes(
-                b'{"format": "lab01-store/1", "note": "\xff\xfe"}\n'
+            out_dir, manifest, records, _info = _create_store(tmp)
+            records_bytes = (out_dir / "records.jsonl").read_bytes()
+            self.assertEqual(manifest["format"], "lab01-store/1")
+            self.assertIs(manifest["write_complete"], True)
+            self.assertEqual(manifest["record_count"], len(records))
+            self.assertEqual(
+                manifest["records_sha256"],
+                hashlib.sha256(records_bytes).hexdigest(),
+                msg="fixture manifest must describe the real records file",
             )
+
+            # Build a fully valid manifest, then put one invalid UTF-8 byte
+            # inside an otherwise unused string field of the raw bytes.
+            # decode(errors="replace") would turn it into valid JSON that
+            # passes every other read_store check.
+            manifest = copy.deepcopy(manifest)
+            manifest["failed_inputs"] = [
+                {"path": "unused.txt", "reason": "INVALID_BYTE_GOES_HERE"}
+            ]
+            raw_manifest = (
+                json.dumps(
+                    manifest, indent=2, sort_keys=True, ensure_ascii=False
+                )
+                + "\n"
+            ).encode("utf-8")
+            marker = b"INVALID_BYTE_GOES_HERE"
+            self.assertEqual(
+                raw_manifest.count(marker),
+                1,
+                msg="fixture marker must occur exactly once in the manifest",
+            )
+            raw_manifest = raw_manifest.replace(marker, b"bad\xffvalue")
+            (out_dir / "manifest.json").write_bytes(raw_manifest)
+
+            # Sanity: with replacement decoding this manifest is fully valid.
+            relaxed_manifest = json.loads(
+                raw_manifest.decode("utf-8", errors="replace")
+            )
+            self.assertEqual(relaxed_manifest["format"], "lab01-store/1")
+            self.assertIs(relaxed_manifest["write_complete"], True)
+            self.assertEqual(relaxed_manifest["record_count"], len(records))
+            self.assertEqual(
+                relaxed_manifest["records_sha256"],
+                hashlib.sha256(records_bytes).hexdigest(),
+            )
+
             with self.assertRaises(
                 store.StoreError,
                 msg="a manifest that is not valid UTF-8 must raise StoreError, "
                     "not UnicodeDecodeError",
-            ):
+            ) as captured:
                 store.read_store(str(out_dir))
+            self.assertIn(
+                "utf-8",
+                str(captured.exception).lower(),
+                msg="the invalid-UTF-8 StoreError must mention UTF-8, got "
+                    f"{str(captured.exception)!r}",
+            )
 
     def test_rejects_invalid_utf8_records_with_store_error(self):
         with tempfile.TemporaryDirectory() as tmp:

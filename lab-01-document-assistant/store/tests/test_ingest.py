@@ -187,6 +187,53 @@ def _summary_pattern(files, chunks, stored, dropped, errors):
     )
 
 
+def _create_non_utf8_named_file(directory, content):
+    """Create a file whose name contains a byte that is not valid UTF-8.
+
+    Returns (bytes_path, str_path, None) on success, or (None, None, reason)
+    when the filesystem rejects such a name.
+    """
+    directory_bytes = os.fsencode(str(directory))
+    name_bytes = b"bad-\xff-name.txt"
+    path_bytes = os.path.join(directory_bytes, name_bytes)
+    try:
+        fd = os.open(path_bytes, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except (OSError, UnicodeError) as exc:
+        return None, None, str(exc)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
+    except BaseException:
+        try:
+            os.unlink(path_bytes)
+        except OSError:
+            pass
+        raise
+    path_str = os.fsdecode(path_bytes)
+    if os.fsencode(path_str) != path_bytes:
+        try:
+            os.unlink(path_bytes)
+        except OSError:
+            pass
+        return None, None, "filesystem does not preserve the raw name bytes"
+    try:
+        path_str.encode("utf-8")
+    except UnicodeEncodeError:
+        return path_bytes, path_str, None
+    try:
+        os.unlink(path_bytes)
+    except OSError:
+        pass
+    return None, None, "the created name decoded as valid UTF-8"
+
+
+def _unlink_quietly(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
 def _run_cli(args, cwd=None):
     command = [sys.executable, "-B", str(INGEST_PATH)] + [str(arg) for arg in args]
     return subprocess.run(
@@ -904,6 +951,110 @@ class IngestFailureTests(unittest.TestCase):
             )
             self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
 
+    def test_non_utf8_input_file_name_gives_code_5_with_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            path_bytes, path_str, reason = _create_non_utf8_named_file(
+                tmp_path, GOOD_TWO_TEXT.encode("utf-8")
+            )
+            if path_bytes is None:
+                self.skipTest(
+                    f"filesystem rejects non-UTF-8 file names: {reason}"
+                )
+            try:
+                expected_chunks, _skipped, _dropped = _expected_chunks(path_str)
+                self.assertGreater(
+                    len(expected_chunks),
+                    0,
+                    msg="the non-UTF-8-named file must yield a chunk for "
+                        "chunker to pass to write_store",
+                )
+
+                out_dir = tmp_path / "store"
+                fake = FakeEmbedder(max_tokens=100)
+                logs = []
+                result = ingest.ingest(
+                    [path_str], str(out_dir), fake, log=logs.append
+                )
+                self.assertEqual(
+                    result.code,
+                    5,
+                    msg=f"a non-UTF-8 file name must give code 5; logs={logs!r}",
+                )
+                self.assertEqual(result.chunks, len(expected_chunks))
+                self.assertEqual(result.stored, 0)
+                self.assertEqual(result.failed_inputs, [])
+                self.assertEqual(
+                    fake.embed_calls,
+                    [chunk["text"] for chunk in expected_chunks],
+                    msg="embedding must succeed before write_store refuses the "
+                        "unencodable record text/source",
+                )
+                self.assertFalse(
+                    out_dir.exists(),
+                    msg="code 5 must not create a store",
+                )
+                prefix = "ERROR: store not written: "
+                error_lines = [
+                    line for line in logs if line.startswith(prefix)
+                ]
+                self.assertEqual(
+                    len(error_lines),
+                    1,
+                    msg=f"one store-not-written line expected; logs={logs!r}",
+                )
+                self.assertTrue(
+                    error_lines[0][len(prefix) :].strip(),
+                    msg="the store-not-written line must include a reason",
+                )
+                self.assertRegex(
+                    logs[-1],
+                    _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                    msg=f"last log line must be SUMMARY with stored=0; "
+                        f"got {logs[-1]!r}",
+                )
+                self.assertEqual(_leftover_temps(tmp_path, out_dir.name), [])
+
+                # The same failure must leave an existing complete store
+                # untouched.
+                good = tmp_path / "good.txt"
+                good.write_text(GOOD_ONE_TEXT, encoding="utf-8")
+                existing = tmp_path / "existing-store"
+                setup = ingest.ingest(
+                    [str(good)],
+                    str(existing),
+                    FakeEmbedder(max_tokens=100),
+                    log=lambda message: None,
+                )
+                self.assertEqual(setup.code, 0)
+                existing_records = (existing / "records.jsonl").read_bytes()
+                existing_manifest = (existing / "manifest.json").read_bytes()
+                logs_again = []
+                result_again = ingest.ingest(
+                    [path_str],
+                    str(existing),
+                    FakeEmbedder(max_tokens=100),
+                    log=logs_again.append,
+                )
+                self.assertEqual(result_again.code, 5)
+                self.assertEqual(
+                    (existing / "records.jsonl").read_bytes(),
+                    existing_records,
+                    msg="code 5 must keep existing records.jsonl untouched",
+                )
+                self.assertEqual(
+                    (existing / "manifest.json").read_bytes(),
+                    existing_manifest,
+                    msg="code 5 must keep existing manifest.json untouched",
+                )
+                self.assertRegex(
+                    logs_again[-1],
+                    _summary_pattern(1, len(expected_chunks), 0, 0, 0),
+                    msg=f"last log line must be SUMMARY; got {logs_again[-1]!r}",
+                )
+            finally:
+                _unlink_quietly(path_bytes)
+
     def test_no_chunk_at_all_gives_code_1_and_writes_no_store(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -1237,6 +1388,75 @@ class CliTests(unittest.TestCase):
                 _summary_pattern(1, len(expected_chunks), 0, 0, 0),
                 msg=f"the CLI SUMMARY must report stored=0; got {summary_lines[0]!r}",
             )
+
+
+    def test_non_utf8_input_file_name_exits_5_with_summary_via_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            path_bytes, path_str, reason = _create_non_utf8_named_file(
+                tmp_path, GOOD_ONE_TEXT.encode("utf-8")
+            )
+            if path_bytes is None:
+                self.skipTest(
+                    f"filesystem rejects non-UTF-8 file names: {reason}"
+                )
+            try:
+                expected_chunks, _skipped, _dropped = _expected_chunks(path_str)
+                self.assertGreater(len(expected_chunks), 0)
+                out_dir = tmp_path / "store"
+                proc = _run_cli_with_fake_embedder(
+                    [
+                        "--model-dir",
+                        str(tmp_path / "ignored-model-dir"),
+                        "--out",
+                        str(out_dir),
+                        path_str,
+                    ],
+                    cwd=tmp_path,
+                )
+                self.assertEqual(
+                    proc.returncode,
+                    5,
+                    msg="the CLI must exit 5 for a non-UTF-8 input file name; "
+                        f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+                )
+                self.assertFalse(
+                    out_dir.exists(),
+                    msg="an exit 5 CLI failure must not create a store",
+                )
+                stderr_lines = proc.stderr.splitlines()
+                prefix = "ERROR: store not written: "
+                error_lines = [
+                    line for line in stderr_lines if line.startswith(prefix)
+                ]
+                self.assertEqual(
+                    len(error_lines),
+                    1,
+                    msg=f"expected one store-not-written line in stderr; "
+                        f"stderr={proc.stderr!r}",
+                )
+                self.assertTrue(error_lines[0][len(prefix) :].strip())
+                summary_lines = [
+                    line
+                    for line in stderr_lines
+                    if line.startswith("SUMMARY: ")
+                ]
+                self.assertEqual(
+                    len(summary_lines),
+                    1,
+                    msg=f"expected one SUMMARY line in stderr; "
+                        f"stderr={proc.stderr!r}",
+                )
+                self.assertRegex(
+                    summary_lines[0],
+                    _summary_pattern(
+                        1, len(expected_chunks), 0, 0, 0
+                    ),
+                    msg=f"the CLI SUMMARY must report stored=0; "
+                        f"got {summary_lines[0]!r}",
+                )
+            finally:
+                _unlink_quietly(path_bytes)
 
 
 if __name__ == "__main__":
