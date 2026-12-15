@@ -1,0 +1,13 @@
+# Clean-interpreter run (a venv with NO packages installed, as in CI), 2026-12-15 11:03 CST, head f93d60f
+importable: {'onnxruntime': False, 'tokenizers': False, 'numpy': False}
+----------------------------------------------------------------------
+Ran 17 tests in 0.034s
+
+OK
+----------------------------------------------------------------------
+Ran 131 tests in 0.932s
+
+OK (skipped=1)
+SUMMARY: files=1 chunks=151 skipped=0 dropped=0 errors=0
+SUMMARY: 151 records, 0 provenance problems
+scan exit=0
