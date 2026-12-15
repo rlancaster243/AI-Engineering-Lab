@@ -1,0 +1,42 @@
+# dsh session log — WP-1 (Lab 01)
+
+Source: session files under `~/.dsh/sessions`, decoded with the zstd decoder on the box. Dates are 2026-12-15 CT.
+Every session ran on the shared box, from `dsh headless --approval-policy never`, with no `--patch` and no `--from-default-profile`. The model and effort columns are read from each session's own request header.
+Tokens: "miss" is the session's summed `inputTokens` (assumed to be the cache-miss input), "hit" is `cacheReadTokens`, "out" is `outputTokens`. USD is **UNKNOWN** (no billing record was read). The "INFERRED USD" column is an estimate at the peak rate: $0.30 per 1M miss, $0.006 per 1M hit, $1.20 per 1M out.
+Web-search helper calls (deepseek-v4-flash): none in any session below (column "web helper calls" counts web_search / web_fetch tool calls).
+Review sessions ran from isolated `/tmp/lab01-wp1-*` directories; no tool call in any of them referenced a `/workspace` path. Worker and fix sessions ran in their own worktrees; their only `/workspace` references are paths inside their own worktree (and the `.inputs/` staging folder of that worktree).
+
+Session roles
+- `tmp:lab01-wp1-review-1`: integrator review of an early head (805c44b, pre-swarm, BRAIN-free); NOT CLEAN, 1 MAJOR, fixed.
+- `tmp:lab01-wp1-review-2`: integrator review that was aborted when the run was interrupted; no verdict was produced and it is not counted as a pass.
+- `ai-eng-lab-wp1-w01`..`w06`: the worker sessions, in order of start; w01 and w06 have additional fix sessions (w01 three, w06 one).
+- `tmp:lab01-wp1-wreview-wNN`, `wreview2-wNN`: per-worker-branch reviews and re-reviews.
+- `tmp:lab01-wp1-review-3`, `review-4`: reviews of the integrated head. review-3 CLEAN (MINOR/NIT). review-4 NOT CLEAN on 1 MAJOR (the RT-1 session-log placeholder; this file is the fix) plus MINOR/NIT.
+- A final review of the last head runs after this file is committed; it is listed in the PR body and the final report, not here.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp1-review-1 | dded84d3 | deepseek-flash / high | 30 | 291 | 75,559 | 2,111,104 | 66,795 | $0.1155 | 43 | 0 | 0 |
+| tmp:lab01-wp1-review-2 | d0749f52 | deepseek-flash / high | 17 | 216 | 94,514 | 1,181,440 | 44,842 | $0.0893 | 40 | 0 | 0 |
+| tmp:lab01-wp1-review-3 | a84a1351 | deepseek-flash / high | 32 | 256 | 110,572 | 2,884,608 | 55,351 | $0.1169 | 39 | 0 | 0 |
+| tmp:lab01-wp1-review-4 | 0ffabb47 | deepseek-flash / high | 20 | 329 | 113,309 | 2,007,296 | 79,604 | $0.1416 | 59 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w01 | b1c8caef | deepseek-flash / high | 16 | 192 | 27,933 | 662,144 | 39,527 | $0.0598 | 25 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w02 | 65ff00b5 | deepseek-flash / high | 11 | 265 | 42,657 | 497,024 | 62,906 | $0.0913 | 21 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w03 | 89732778 | deepseek-flash / high | 33 | 270 | 49,486 | 1,612,672 | 56,511 | $0.0923 | 32 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w04 | d21ed8ed | deepseek-flash / high | 9 | 150 | 50,723 | 342,400 | 34,096 | $0.0582 | 15 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w05 | e8d833b2 | deepseek-flash / high | 10 | 197 | 42,385 | 434,560 | 45,798 | $0.0703 | 16 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w06 | b6ffdb10 | deepseek-flash / high | 6 | 127 | 26,850 | 80,128 | 27,773 | $0.0419 | 12 | 0 | 0 |
+| tmp:lab01-wp1-wreview2-w01 | fd2f3275 | deepseek-flash / high | 15 | 156 | 37,029 | 684,800 | 35,497 | $0.0578 | 24 | 0 | 0 |
+| tmp:lab01-wp1-wreview2-w06 | be37ddae | deepseek-flash / high | 7 | 136 | 28,088 | 201,216 | 35,596 | $0.0523 | 13 | 0 | 0 |
+| ai-eng-lab-wp1-w01 | 2eeeedc3 | deepseek-flash / high | 26 | 150 | 29,500 | 1,189,888 | 39,033 | $0.0628 | 35 | 7 | 0 |
+| ai-eng-lab-wp1-w01 | 4e194288 | deepseek-flash / high | 14 | 102 | 13,886 | 370,048 | 28,132 | $0.0401 | 27 | 6 | 0 |
+| ai-eng-lab-wp1-w01 | db7ddc87 | deepseek-flash / high | 12 | 51 | 17,950 | 257,664 | 12,799 | $0.0223 | 20 | 5 | 0 |
+| ai-eng-lab-wp1-w01 | f0d464df | deepseek-flash / high | 17 | 105 | 31,431 | 563,328 | 26,415 | $0.0445 | 26 | 1 | 0 |
+| ai-eng-lab-wp1-w02 | df5698b9 | deepseek-flash / high | 15 | 107 | 29,254 | 528,256 | 25,204 | $0.0422 | 23 | 1 | 0 |
+| ai-eng-lab-wp1-w03 | 2a365987 | deepseek-flash / high | 22 | 150 | 35,668 | 781,184 | 33,175 | $0.0552 | 39 | 0 | 0 |
+| ai-eng-lab-wp1-w04 | 57b8cc96 | deepseek-flash / high | 14 | 115 | 40,042 | 631,936 | 27,433 | $0.0487 | 25 | 0 | 0 |
+| ai-eng-lab-wp1-w05 | c53b6e9a | deepseek-flash / high | 14 | 162 | 45,831 | 801,280 | 35,313 | $0.0609 | 30 | 0 | 0 |
+| ai-eng-lab-wp1-w06 | 5d160af8 | deepseek-flash / high | 10 | 45 | 26,838 | 242,688 | 11,158 | $0.0229 | 22 | 17 | 0 |
+| ai-eng-lab-wp1-w06 | cdda91c6 | deepseek-flash / high | 15 | 105 | 24,982 | 412,800 | 23,538 | $0.0382 | 22 | 3 | 0 |
+| TOTAL (22 sessions) | | | 365 | | 994,487 | 18,478,464 | 846,496 | $1.4250 | | | |
+

@@ -10,7 +10,7 @@
 - It also needs a pip install of CPU torch and a model download, which is not a reason on its own; the hosted generator is.
 
 ## Static code read (OBSERVED in code; not an A-1 result)
-Read of `rag_app/rag_chain.py` and `rag_app/retrieval.py` at the commit above. Nothing was executed.
+Read of `rag_app/rag_chain.py` and `rag_app/retrieval.py` at the commit above. Nothing was executed. The model name (GPT-OSS 20B), the Groq key requirement and the install notes in the section above come from that repo's `README.md` and `.env.example`, which were also read, not from these two code files. That no key is set was checked in the shell environment of the session that wrote this record only.
 - The prompt asks the model to cite as `[source: filename, type, location]`.
 - Two code paths build a location from chunk metadata. The prompt context (`format_documents`, `rag_chain.py:50-55`) uses `Page N` if a `page` key exists, else `Cell N`, else `N/A`.
   The returned sources list (`format_sources`, `retrieval.py:55-62`) uses `Page N`, else `Cell N`, else `Title: ...`, else `N/A`.

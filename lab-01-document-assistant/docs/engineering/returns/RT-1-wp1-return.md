@@ -21,9 +21,9 @@ Corpus identity changed after the brief (DEV-1); the work was split into a swarm
 | A-1 record code-claim audit | w06 | `tests/audit/a1-record-audit.md` |
 
 ## Observed (OBSERVED, run on the shared box, 2026-12-15 CT)
-- Plan file sha256 matched `52e749f6…a0a86` before any work. All 7 embedded plan files matched their manifest sha256 and sizes.
+- Plan file sha256 matched `52e749f6ec1b5897ad8a91f7b718aff2aaa318be156e973a9161248da09d0a86` before any work. All 7 embedded plan files matched their manifest sha256 and sizes.
 - Catalog repo checked out at `5284a72478394b3eab9bf4b75eaa34336592e2cd` (also the tip of main when read). Gutenberg #43 is in it ("The Strange Case of Dr. Jekyll and Mr. Hyde").
-- One download of `https://www.gutenberg.org/cache/epub/43/pg43.txt`: HTTP 200, 163,495 bytes, sha256 `b43448a8…eb990`.
+- One download of `https://www.gutenberg.org/cache/epub/43/pg43.txt`: HTTP 200, 163,495 bytes, sha256 `b43448a88391591f9cf82b25553df00faf47a2752a873185fcdd1156eebdb990`.
 - Cleaned-text sha256 `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a` (25,631 words). Excerpt = chapters 1-5, sha256 `7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0`, 9,436 words.
 - In-repo harness (w01), run by the integrator on the integrated tree: `evidence/harness-output.txt` = 68 PASS, FAILS: 0; with the raw download as second argument, `evidence/harness-output-with-raw.txt` = 74 PASS, FAILS: 0 (adds raw/cleaned hash, byte, word, line checks and excerpt = cleaned lines 27-984). These are the final, hardened script (second w01 round). The w01 README's own "64 PASS" raw-run note describes the earlier script version.
 - A second, separate cross-check script (integrator's, kept on the box at `/workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/verify_gold.py`, sha256 `6a07d26b371aea88f87e5c65f2f1684c47e4c4846e4de8d3f58eb8717773f8ab`, not committed): 170 PASS, 0 FAIL, output in `evidence/verify-output.txt`. Both scripts agree: all 16 gold passages and 4 near-miss passages equal their excerpt lines verbatim, occur once in the excerpt and once in the full cleaned book, are one blank-line-delimited paragraph, and carry the right chapter and paragraph number; every absence check found 0 matches.
@@ -54,13 +54,13 @@ Nothing here is independently verified. The data checks are self-checks of verba
 ## Not attempted / UNTESTED
 - A-1 (see `tests/a1-record.md`): UNTESTED.
 - Whether each reference answer is the only reasonable answer: UNTESTED beyond the audits.
-- Whether 16 answerable questions suit PO-1's "15 of 20" bar: not decided here.
+- Whether 16 answerable questions suit the ER-3 "15 of 20" bar: not decided here.
 - Anything in WP-2 to WP-8.
 - CI: the repo has no CI and no workflow was created or edited. No check has run, so no check is green.
 
 ## Issues for the owner (escalation candidates; no default chosen, nothing recorded as answered)
 1. WP-1 field 7 says "20/20 questions with a gold passage"; the plan's cover message (`lab01-plan-from-muse.txt` line 26, not one of the seven plan records) says "20 questions + gold passages incl. unanswerable". An unanswerable question has no gold passage. This return counts 16 + 4.
-2. PO-1 says "15 of 20" while 4 of the 20 questions cannot be hits. Whether the denominator is 16 or 20 (or the set grows to 24) is open for WP-4.
+2. The retrieval bar "15 of 20" (ER-3, `00-state.md`; PO-1 in `04-design-and-proofs.md` carries no number) is set while 4 of the 20 questions cannot be hits. Whether the denominator is 16 or 20 (or the set grows to 24) is open for WP-4.
 3. The plan's corpus statements still name BRAIN (DEV-1). The plan's A-1 question (refund policy) fits no Gutenberg text.
 4. DEV-1 rests on a relayed message, not a record revision. DEV-3 (harness script versus "no code") also needs Russell's reading.
 
@@ -68,4 +68,4 @@ Nothing here is independently verified. The data checks are self-checks of verba
 - Corpus changed mid-run; a BRAIN-based draft was deleted before any commit or push. Two of the integrator's own dsh review runs were cut short or superseded (review-2 was aborted when a cell was interrupted). Nothing else deviated.
 
 ## dsh session log
-(filled in by the final commit)
+See `dsh-session-log.md` in this folder (every worker and review session, with model and effort from the request header, steps, runtime, tokens, inferred USD). It covers the sessions up to the last review run before the final commit; any later review session is listed in the PR body and the final report.
