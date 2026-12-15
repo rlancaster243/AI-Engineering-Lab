@@ -64,6 +64,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Not done here:** the plan records still say "15 of 20" (verbatim copies, not edited). WP-2 does not measure retrieval, so the bar is not applied in this work packet.
 
 ## DEV-10 — no page numbers: provenance is source + section + line range (WP-2)
+- **Status (Dec 15 2026, 10:38 AM CT):** ACCEPTED by Russell (item 2 of Mesh DM card t1763s16945, answered by Russell). Line ranges replace page numbers. See DEV-13. The "Not decided here" sentence below is superseded.
 - **What the plan says:** RQ-5, INV-3, BC-1, PD-1 Rules and WP-2 field 7 require every chunk to carry source, **page** and section; INV-3's falsifier is "one indexed chunk with missing source, page, or section"; BC-1 says an unreadable **page** is logged and skipped.
 - **Conflict with a recorded decision:** the corpus is Project Gutenberg #43 plain text (DEV-1; ER-2 answered 2026-12-12: cited by source + section heading), and DEV-1 already records that the provenance unit becomes book + chapter. Plain text has no pages, and inventing page numbers would be false provenance.
 - **What was done:** a chunk carries `source` (file), `section` (chapter number and heading), `ordinal` (paragraph within the section) and `line_start`/`line_end` (1-based lines of the source file) in place of a page; the record has no `page` key. The INV-3 / PO-4 oracle (`chunker/provenance_scan.py`) therefore treats a missing source, section or line range as a missing provenance. A file that cannot be read is logged and skipped instead of an unreadable page.
@@ -76,7 +77,15 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Dependencies:** none (Python 3 standard library only), so there is no dependency to justify.
 
 ## DEV-12 — WP-2 acceptance run by the implementer, on the Mesh computer, with an open readability judgment
+- **Status (Dec 15 2026, 10:38 AM CT):** the readability question is answered by Russell as option (a) (item 1 of card t1763s16945): paragraph chunks are kept and readability is judged at WP-4 with the retrieval numbers. See DEV-13 and `wp4-entry-and-carry-forward.md` (a written pass/fail threshold must exist before WP-4 measures).
 - **What the plan says:** WP-2 field 7: "five chunks printed and readable out of context; every chunk carries source + page + section"; environment local; runner the user.
 - **What was done:** the runner is the implementer agent on the Mesh computer (DEV-4). The five printed chunks are an even sample chosen by a fixed rule (`--show 5`), and the provenance scan is a script. Whether a printed chunk is "readable out of context" is Russell's judgment; RT-2 reports what the sample shows (several paragraph chunks are short dialogue lines) and does not claim 5/5.
 - **Open, not decided here:** PDQ-4 (chunk-size values for XP-2) is unanswered, so the chunker has no size parameter and never merges paragraphs (ER-2 option a). See RT-2.
+
+## DEV-13 — Russell's answers on card t1763s16945: keep paragraph chunks, line ranges accepted (WP-3 first commit)
+- **Authority:** Mesh DM card t1763s16945, 10:38 AM CT Dec 15 2026, answered by Russell; the card outcome was seen by Mesh in its transcript and relayed in the WP-3 brief (Mesh, 10:39 AM CT Dec 15). The implementer did not see the card itself.
+- **Item 1 (WP-2 readability finding, RT-2 issue 1):** option (a). Keep the paragraph chunks as they are, add no merge parameter, and judge readability at WP-4 together with the retrieval numbers. Effect: the RT-2 "UNTESTED" entry on "readable out of context" is no longer an open question for WP-2; it moves to WP-4, where a written pass/fail threshold must exist first (see `wp4-entry-and-carry-forward.md`, EI-1; the threshold is not set here).
+- **Item 2 (DEV-10):** accepted. Line ranges replace page numbers as the provenance unit for this corpus.
+- **Correction (Mesh, from the WP-2 gate):** 16 gold passages each equal exactly one chunk, not 20, because Q17 to Q20 have no gold passage; they have 4 near-miss passages, which also each equal exactly one chunk (16 + 4 = 20 passages). The repo files already said "16 gold passages and 4 near-miss passages" (RT-2 line 25), now made explicit there; the phrase "all 20 gold and near-miss passages" was in the WP-2 gate report and review summaries, not in a committed file.
+- **Not changed:** the code and the committed chunk output of WP-2.
 

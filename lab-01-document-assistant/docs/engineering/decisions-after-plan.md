@@ -11,3 +11,12 @@ Source of the three decisions below: Mesh DM card t1756s16917, answered by Russe
 | The ER-3 retrieval pass bar for WP-4 (the bar PO-1 measures) is 12 of 16 answerable questions (75%) | "15 of 20 test questions (hit_rate@4 >= 0.75)" in ER-3 (00-state.md); PO-1 in 04-design-and-proofs.md names the metric but no number | DEV-9 |
 
 Other recorded decisions that already apply (not new): corpus = Project Gutenberg #43 (DEV-1); runtime = the Mesh computer (DEV-4); CI workflow approved (DEV-6); passage unit = paragraph, cited by source + section heading (ER-2 option a, answered 2026-12-12).
+
+## Second batch: Mesh DM card t1763s16945, answered by Russell, 10:38 AM CT Dec 15 2026
+| Decision | Supersedes in the plan text | Where recorded |
+|---|---|---|
+| WP-2 readability: keep paragraph chunks (option a); readability is judged at WP-4 with the retrieval numbers | WP-2 field 7 "five chunks ... readable out of context" as a WP-2 acceptance item | DEV-13; RT-2 (Not attempted / UNTESTED); `wp4-entry-and-carry-forward.md` EI-1 |
+| DEV-10 accepted: line ranges replace page numbers | "page" in RQ-5, INV-3, BC-1, PD-1 and WP-2 field 7 | DEV-10 status; DEV-13 |
+
+Correction recorded with them: 16 gold passages (Q1 to Q16), not 20, each equal exactly one chunk; Q17 to Q20 have no gold passage (4 near-miss passages instead). See DEV-13.
+
