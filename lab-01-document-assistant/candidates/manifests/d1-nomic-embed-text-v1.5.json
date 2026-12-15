@@ -1,0 +1,45 @@
+{
+  "format": "lab01-candidate-manifest/1",
+  "model_id": "nomic-ai/nomic-embed-text-v1.5",
+  "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+  "license": "Apache-2.0",
+  "dim": 768,
+  "pooling": "mean",
+  "query_prefix": "search_query: ",
+  "document_prefix": "search_document: ",
+  "max_tokens_limit": 2048,
+  "files": {
+    "onnx/model.onnx": {
+      "sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965",
+      "bytes": 547310275
+    },
+    "tokenizer.json": {
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "bytes": 711396
+    },
+    "config.json": {
+      "sha256": null,
+      "bytes": 2538,
+      "git_blob": "785a8d58b3e2c47f9709d7ac87759a6ac96a106f"
+    },
+    "1_Pooling/config.json": {
+      "sha256": null,
+      "bytes": null,
+      "git_blob": null
+    }
+  },
+  "weights_file": "onnx/model.onnx",
+  "tokenizer_file": "tokenizer.json",
+  "config_file": "config.json",
+  "pooling_config_file": "1_Pooling/config.json",
+  "onnx_output": "last_hidden_state",
+  "runtime": {
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "numpy": "2.5.5"
+  },
+  "intra_op_num_threads": 1,
+  "inter_op_num_threads": 1,
+  "batch_size": 1,
+  "expected_hidden_size": 768
+}
