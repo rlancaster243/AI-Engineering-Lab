@@ -28,7 +28,7 @@ from embedder import (  # noqa: E402
     TokenLimitError,
     check_token_limits,
 )
-from store import write_store  # noqa: E402
+from store import StoreError, write_store  # noqa: E402
 
 
 USAGE = (
@@ -80,7 +80,11 @@ def ingest(
     source_id: str | None = None,
     log: Callable[[str], None] | None = None,
 ) -> IngestResult:
-    """Chunk, check token limits, embed and write a complete store."""
+    """Chunk, check token limits, embed and write a complete store.
+
+    Returns code 5 (and writes nothing) if write_store raises StoreError or
+    OSError; an existing store is left untouched in that case.
+    """
     if log is None:
         log = _default_log
 
@@ -106,7 +110,7 @@ def ingest(
     skipped_count = 0
 
     for path, path_source_id in zip(path_list, source_ids):
-        source_name = path.replace("\\", "/")
+        source_name = path
         try:
             chunks, skipped, dropped = chunker.chunk_file(
                 path, source_name=source_name, source_id=path_source_id
@@ -173,9 +177,13 @@ def ingest(
         log(str(exc))
         return finish(4, 0, 0)
 
-    manifest = write_store(
-        out_dir, records, embedder_info, failed_inputs=failed_inputs
-    )
+    try:
+        manifest = write_store(
+            out_dir, records, embedder_info, failed_inputs=failed_inputs
+        )
+    except (StoreError, OSError) as exc:
+        log(f"ERROR: store not written: {exc}")
+        return finish(5, 0, 0)
     stored = len(records)
     max_tokens = manifest["max_tokens_observed"]
     code = 0 if not failed_inputs and dropped_count == 0 else 1
