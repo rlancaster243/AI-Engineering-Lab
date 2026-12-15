@@ -4,8 +4,10 @@ Standard library only. No network. The real model is never loaded: the CLI
 model-unavailable test points at a missing model directory only.
 """
 
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import math
 import subprocess
@@ -13,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 _LAB_DIR = Path(__file__).resolve().parents[2]
 _RETRIEVER_DIR = _LAB_DIR / "retriever"
@@ -323,6 +326,15 @@ class RetrieverValidationTests(unittest.TestCase):
                     records, FakeEmbedder(dim=2), window=good_window
                 )
                 self.assertIsInstance(ret, retriever.Retriever)
+
+    def test_constructor_still_rejects_negative_window(self):
+        records = [self._valid_record()]
+        for bad_window in (-1, -5):
+            with self.subTest(bad_window=bad_window):
+                with self.assertRaises(retriever.RetrieverError):
+                    retriever.Retriever(
+                        records, FakeEmbedder(dim=2), window=bad_window
+                    )
 
 
 def window_records(reverse=False):
@@ -680,6 +692,25 @@ class RetrieverCliTests(unittest.TestCase):
             cwd=cwd,
         )
 
+    def _call_main(self, args, embedder=None):
+        out = io.StringIO()
+        err = io.StringIO()
+        patcher = (
+            mock.patch.object(
+                retriever, "LocalOnnxEmbedder", lambda _model_dir: embedder
+            )
+            if embedder is not None
+            else contextlib.nullcontext()
+        )
+        with patcher, contextlib.redirect_stdout(
+            out
+        ), contextlib.redirect_stderr(err):
+            try:
+                code = retriever.main(list(args))
+            except SystemExit as exc:
+                code = exc.code if isinstance(exc.code, int) else 1
+        return code, out.getvalue(), err.getvalue()
+
     def test_missing_model_dir_exits_3_without_traceback(self):
         with tempfile.TemporaryDirectory() as tmp:
             missing_model = str(Path(tmp) / "no-such-model-dir")
@@ -747,6 +778,60 @@ class RetrieverCliTests(unittest.TestCase):
                 )
                 self.assertNotIn("Traceback", proc.stderr)
                 self.assertNotIn("Traceback", proc.stdout)
+
+    def test_negative_window_exits_2_with_usage_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing_model = str(Path(tmp) / "no-such-model-dir")
+            for window_args in (["--window", "-1"], ["--window=-2"]):
+                with self.subTest(window_args=window_args):
+                    args = [
+                        "--store",
+                        str(COMMITTED_STORE_DIR),
+                        "--model-dir",
+                        missing_model,
+                        *window_args,
+                        "question",
+                    ]
+                    proc = self._run(args)
+                    self.assertEqual(
+                        proc.returncode,
+                        2,
+                        msg=f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+                    )
+                    self.assertIn("usage:", proc.stderr.lower())
+                    self.assertIn("--window", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stdout)
+                    self.assertNotIn("store error", proc.stderr)
+
+                    code, out, err = self._call_main(args)
+                    self.assertEqual(
+                        code, 2, msg=f"stdout={out!r} stderr={err!r}"
+                    )
+                    self.assertIn("usage:", err.lower())
+                    self.assertIn("--window", err)
+                    self.assertNotIn("Traceback", out + err)
+
+    def test_window_zero_and_one_still_work(self):
+        for window in (0, 1):
+            with self.subTest(window=window):
+                code, out, err = self._call_main(
+                    [
+                        "--store",
+                        str(COMMITTED_STORE_DIR),
+                        "--model-dir",
+                        "/unused-fake-model-dir",
+                        "--window",
+                        str(window),
+                        "probe question",
+                    ],
+                    embedder=FakeEmbedder(dim=512),
+                )
+                self.assertEqual(
+                    code, 0, msg=f"stdout={out!r} stderr={err!r}"
+                )
+                self.assertNotIn("Traceback", out + err)
+                self.assertIn("#1 score ", out)
 
 
 if __name__ == "__main__":

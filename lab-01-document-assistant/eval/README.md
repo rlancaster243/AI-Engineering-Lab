@@ -111,6 +111,57 @@ file. Exit codes:
 - `3`: `check_consistent` found problems (printed before the tally);
 - `2`: usage error or unreadable/invalid JSON file.
 
+## Held-out set scorer (`eval/heldout.py`)
+
+`eval/heldout.py` is the WP-4b scorer for a held-out gold set of any size (the
+fixed 12-of-16 `harness.py` is unchanged). It imports only the standard library
+plus `import harness`, and uses only harness's public names (`gold_hash`,
+`HarnessError`, constants); it never imports `retriever`, `store`, `embedder`
+or `chunker`, and has no CLI. Its results format string is
+`RESULTS_FORMAT = "lab01-wp4b-setresults/1"`.
+
+- `info_bar(n) -> int`: the smallest integer `>= 0.75 * n`, computed by integer
+  arithmetic as `(3*n + 3)//4` (for example 12 of 16, 23 of 30).
+- `evaluate_set(test_set, retriever, corpus_hashes, k=4, display_k=20, meta=None) -> dict`:
+  every question in `test_set["questions"]` must be answerable, have a unique
+  string `id`, a string `question`, and a `gold_passage`; otherwise
+  `HarnessError`. `corpus_hashes` is a collection of chunk text hashes and each
+  gold hash must appear exactly once in it. The retriever is called **once** per
+  question as `retriever.retrieve(question, display_k)`; the first `k` entries
+  are the measured top-k. Returned lists are validated like the harness
+  (list, at most `display_k` entries, dict hits, ranks `1..n` in order, unique
+  ids and text hashes, string id/hash, finite non-increasing scores, an
+  optional finite `own_score`, and a matching `text` hash when `text` is
+  present); every message names the question id. The result dict has `format`,
+  `meta`, `k`, `display_k`, `test_set_id`, `questions` and `tally`. Each question
+  records `id`, `question`, `gold` (`text_sha256`, `chapter`,
+  `paragraph_in_chapter`, `line_start`, `line_end`, `chunk_id` from
+  `gold_chunk_id` or `null`), `ranking` (up to `display_k` entries with `rank`,
+  `id`, `score`, `text_sha256` and `own_score` when present), `gold_rank`
+  (first rank within the first `k` entries matching the gold hash, or `null`),
+  `gold_rank_display` (first rank up to `display_k`, or `null`), `hit` and `rr`
+  (`1/gold_rank` or `0.0`, 9 significant digits). The tally has `n`, `hits`,
+  `hit_rate`, `mrr`, `mrr_display` (informational: `1/gold_rank_display`
+  averaged), `info_bar` and `info_verdict` (`AT OR ABOVE` if `hits >= info_bar`,
+  else `BELOW`). All rates and means are rounded to 9 significant digits.
+- `retally_set(results) -> dict`: returns the tally recomputed purely from the
+  questions' gold hashes, rankings and `k`; the input is not mutated.
+- `check_set_consistent(results) -> list[str]`: returns consistency problems
+  (empty means consistent) for format, `k` and `display_k`, unique question ids,
+  ranking ranks/ids/hashes/scores, stored `gold_rank`/`gold_rank_display`/
+  `hit`/`rr` against the recomputation, and the `tally` against the
+  recomputation.
+- `render_set_tally(results, label) -> str`: deterministic newline-terminated
+  text with a header containing the label, test set id, `k`, `n`, hits,
+  `hit_rate`, `MRR@4`, informational MRR, the informational line and its
+  verdict word, then one line per question (`id`, `HIT` or `MISS`, gold rank,
+  display rank).
+- `compare_set_results(committed, fresh, score_tol=1e-4) -> list[str]`:
+  differences in question ids/order, `gold_rank`/`gold_rank_display`/`hit`,
+  ranking id sequences, and any ranking score differing by more than
+  `score_tol` (a difference equal to `score_tol` is accepted). The informational
+  line never changes the fixed harness bar.
+
 ## Plugging in another retriever
 
 No import of the harness into the retriever and no import of the retriever into

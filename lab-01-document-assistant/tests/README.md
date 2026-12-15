@@ -24,7 +24,9 @@ Files
 - `test-set.json` — 20 questions: 16 answerable (each with one gold passage) and 4 unanswerable (no gold passage;
   each has a near-miss passage and absence checks over the whole book: Q17, Q19 and Q20 ask for the first name of Poole, Inspector Newcomen and Mr. Guest, which the book never gives; Q18 asks for the year of the Carew murder, which it gives only as '18—'). Gold text is verbatim, with the original hard line wraps.
 - `a1-record.md` — test A-1, recorded as NOT RUN with the reason; the live run is waived (DEV-7).
-- `harness/` — `verify_test_set.py`, a stdlib-only, read-only data check of the test set against the excerpt and the full book (worker w01), with its README.
+- `harness/` — `verify_test_set.py`, a stdlib-only, read-only data check of the test set against the excerpt and the full book (worker w01), with its README. WP-4b adds an optional `--heldout PATH` mode that also checks the held-out set.
+- `test-set-heldout.json` — WP-4b: 30 further answerable questions (H01 to H30; schema as above plus `gold_chunk_id`), written from the excerpt only and kept apart from `test-set.json`, which is untouched. How they were written, what each writer could see, the audits and the selection: `heldout/README.md`.
+- `heldout/` — WP-4b: the writer and audit rules, the paragraph lister, the drafts, the audit reports and the build script for `test-set-heldout.json`.
 - `audit/` — eight worker audit reports (ambiguity of each answerable question by chapter; `unanswerable-audit.md`, superseded, which audited the first draft of Q17-Q20 against the excerpt only, before the gate found those questions answered later in the book; full-book absence audits of the replacement Q17, Q19 and Q20; and the A-1 record's code claims). They are findings, not part of the test set. Each is a snapshot taken against the test set and `a1-record.md` as they stood when the worker ran (before the integrator applied the audit suggestions); quotes and 'defect' rows may no longer match the current files.
 
 Citation unit: book + chapter. A gold passage is one blank-line-delimited paragraph of the excerpt, given as

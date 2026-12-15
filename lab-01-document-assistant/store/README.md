@@ -187,8 +187,8 @@ ever truncated, shortened or split to fit the token limit.
 - No truncation of over-limit text; an over-limit chunk fails with code 4.
 - No incremental updates, patching or migration; the store is rebuilt whole
   from the corpus.
-- No model download or network access; `embedder/fetch_model.py` is the manual
-  one-time model fetcher.
+- No model download or network access; `embedder/fetch_model.py` is the model
+  fetcher (run manually, or by the conditional `real-model-check` CI job).
 - No page numbers (DEV-10): provenance is source, section, paragraph ordinal
   and line range.
 - No secrets, environment credentials or auth files are read or written.

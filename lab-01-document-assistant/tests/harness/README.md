@@ -54,6 +54,25 @@ python3 tests/harness/verify_test_set.py . /path/to/pg43.txt
   If `test-set.json` has a non-object JSON root or a non-object `corpus` field, raw-mode
   checks are skipped with a `FAIL` line instead of raising an error.
 
+### Held-out question file
+
+`--heldout PATH` is optional and may appear anywhere in the argument list (including
+before or after the positional arguments); it is removed before the existing positional
+parsing. A relative `PATH` is resolved like `REPO_LAB_DIR` (current working directory
+first, then the repository root). Without `--heldout`, the script's behaviour and output
+are unchanged. With it, after the existing checks, the script runs the held-out checks on
+`PATH`, prints each held-out result as `heldout PASS ...` or `heldout FAIL ... -- ...`,
+counts those lines in the same final `SUMMARY` line, and exits 1 on any failure.
+
+The CI command is:
+
+```sh
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant --heldout lab-01-document-assistant/tests/test-set-heldout.json
+```
+
+An unreadable, non-UTF-8, or invalid-JSON held-out file (or a non-object JSON root)
+produces a `heldout FAIL` line rather than a traceback.
+
 ## Checks
 
 The script performs these checks and prints one `PASS`/`FAIL` line for each:
@@ -104,6 +123,39 @@ The script performs these checks and prints one `PASS`/`FAIL` line for each:
   `corpus.raw_bytes` must be positive. Malformed values and unreadable, missing, or
   invalid UTF-8/JSON input files produce `FAIL` lines with exit code 1 rather than
   tracebacks.
+
+When `--heldout PATH` is given, the script also checks the held-out file:
+
+- The file is readable UTF-8 JSON with a JSON-object root; its top-level keys
+  (`test_set_id`, `work_packet`, `status`, `corpus`, `passage_granularity`, `counts`,
+  `questions`) are present, `test_set_id` is a string, and its `corpus` object equals the
+  `corpus` object in `tests/test-set.json`.
+- `questions` is a JSON array of JSON objects; `counts` is a JSON object with `total`
+  30, `answerable` 30, and `unanswerable` 0, equal to the actual question counts.
+- Question ids are `Hdd` strings, unique, and exactly `H01..H30` in order; every
+  `answerable` is `true`; every question and `reference_answer_note` is a non-empty
+  string; held-out question texts are unique after lowercasing and collapsing
+  whitespace; and no held-out question text equals an original `test-set.json` question
+  text after the same normalization.
+- Every `kind` is one of `character`, `event`, `setting`, or `dialogue`.
+- Every question has a `gold_passage` object with all schema fields (`book`,
+  `gutenberg_id`, `chapter`, `chapter_title`, `paragraph_in_chapter`, `file`,
+  `line_start`, `line_end`, `text`); each gold passage passes the same verbatim-text,
+  line-range, chapter, title, and paragraph checks as the original answerable gold
+  passages (using the `check_passage` check with kind label `gold`), and its text has at
+  least 25 words.
+- Gold paragraphs (`chapter`, `paragraph_in_chapter` pairs) are pairwise distinct within
+  the held-out file and do not match any original `tests/test-set.json` gold paragraph.
+- Each `gold_chunk_id` equals
+  `pg43-chapters-1-5:CC:PPP` built from the gold passage's zero-padded 2-digit chapter
+  and 3-digit paragraph number; the chunk with that id in
+  `lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl` exists and
+  its `text_sha256` equals the SHA-256 of the gold text encoded as UTF-8.
+- Each of chapters 1 through 5 has exactly 6 questions, and each chapter has at least 2
+  different kinds.
+
+The script is read-only: it never writes or modifies `tests/test-set.json` (or any other
+file).
 
 ## Output and exit status
 

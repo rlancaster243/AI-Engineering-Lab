@@ -156,3 +156,28 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Result of the single measurement run (head 2399dc3, committed as produced in fc2e087):** 9 of 16 answerable questions HIT; hit_rate@4 = 0.5625; MRR@4 = 0.34375; VERDICT FAIL against the bar of 12 of 16 (DEV-9, DEV-19). Nothing (k, window, query text, prefix, model) was changed after seeing it. This is the stop condition of WP-4 field 6 (retrieval below the bar: "retrieval is fixed first"; WP-5 does not start). What to do next is Russell's decision; nothing was tuned here.
 
 - **Superseded WP-3 statements (DEV-23, added after review pass 2):** `embedder/README.md`, `embedder/requirements.txt` and `embedder/fetch_model.py` still say that CI installs nothing, downloads no model, and that `fetch_model.py` is a one-time manual downloader. WP-4 may not write under `embedder/`, so those files were left as WP-3 wrote them. They now describe only the no-model job; the conditional `real-model-check` job installs `requirements-lock.txt` and runs `fetch_model.py` to download the two pinned public files (hash-verified), with no secrets.
+
+
+## DEV-25 — WP-4b pre-registration first committed with the held-out build commit
+- **What was asked:** step 1 (held-out questions) and step 2 (pre-registration) as separate commits whose order is provable from ancestry.
+- **What happened:** the pre-registration file was written to disk while the audits ran and was swept into the `git add -A` of commit `41ac48a` (drafts, build script, built set). The audits, the held-out record and the CI step followed in `9679279`. A separate step-2 commit now exists (this note), a descendant of all of step 1.
+- **Effect on the measurement:** none. The rule, predictions and reporting text were not changed after the first commit (only a note was added), no rule code and no run exists at or before the step-2 commit, and all 30 questions were unchanged by the audits.
+
+
+## DEV-26 — held-out questions: two chapters do not follow "two per third"
+- **What was asked (my own rule, fixed in `tests/heldout/WRITER-RULES.md` before the writers started):** 6 questions per chapter, 2 from each third of the chapter by paragraph number.
+- **What the writers delivered** (thirds by paragraph number <= n/3, <= 2n/3, rest; chapter lengths 28, 50, 17, 18, 38 paragraphs): chapter 1: 2/1/3 (paragraphs 3, 6, 16, 19, 25, 26); chapter 2: 2/2/2; chapter 3: 1/3/2 (1, 7, 9, 10, 14, 16); chapter 4: 2/2/2; chapter 5: 2/2/2. The 6-per-chapter count, the distinct-paragraph rule, the exclusions and the kinds rule hold everywhere; `verify_test_set.py` does not check thirds (pre-run review pass 1 found this).
+- **Decision:** not corrected. Replacing a question after the audits would need new writing and a new audit for no gain in validity; the spread across each chapter is still wide (ch1 paragraphs 3 to 26 of 28, ch3 1 to 16 of 17). Recorded here and in `tests/heldout/README.md`. No result of any kind had been seen.
+
+
+## DEV-27 — Step 4 corrected `embedder/README.md` only; two other WP-3 files still carry the stale CI wording
+- **What was asked:** fix the stale "CI downloads no model" line in `embedder/README.md` (named in DEV-23) and make a negative `--window` exit with the usage-error code.
+- **What was done:** `embedder/README.md` now describes the no-model jobs and the conditional `real-model-check` job as `ci.yml` has them. A negative `--window` now exits 2 through `parser.error` in the CLI only; `Retriever(..., window=-1)` still raises `RetrieverError` and no ranking code changed. Tests were added for the negative `--window` exit code and for the constructor still rejecting a negative window; no test asserts the README wording.
+- **Left as is:** comments in `embedder/requirements.txt` and `embedder/fetch_model.py` that DEV-23 also listed. They were not in the brief, and `requirements.txt` is read by the pin test. They are still stale and are noted for a later packet.
+- **Historical notes narrowed by step 4:** the note under DEV-24 labelled "Superseded WP-3 statements (DEV-23)" and DEV-15's "none in CI" and "manual use only, never in tests or CI" wording reflect different times: DEV-15's wording predates the conditional `real-model-check` job, while the DEV-24 note records that the three listed files were still stale after that job was added, until step 4. After step 4 only `embedder/requirements.txt` and `embedder/fetch_model.py` still carry the stale wording; `embedder/README.md` and `store/README.md` no longer do.
+- **Authority:** the WP-4b brief, step 4.
+
+## DEV-28 — WP-4b CI additions; acceptance and the scored run were done by the implementer; XP-1 style verdict is FAIL
+- **CI (additions only, no removals, no new actions):** `pins-and-no-model-checks` runs `run_window_measurement.py --offline --check`; `real-model-check` runs `run_window_measurement.py --model-dir model-cache --check` (cosine tolerance, never byte identity) next to the PR #4 check. `contents: read`, no secrets, pins unchanged. The held-out verifier step was added in step 1.
+- **Implementer-run:** as in DEV-4, DEV-12, DEV-18 and DEV-24, the single scored run (15:47 CT, head `0df0fd8`, CPU, committed in `8288b7a`) and all checks were run by the implementer on the Mesh computer, not by Russell. dsh reviews are model sessions.
+- **Result:** seen set 6/16 under WM-1 against 9/16 baseline and a bar of 12 of 16: FAIL; held-out 15/30 against 16/30 baseline. Nothing (rule, k, bar, query text, model) was changed after the run, and the run was not repeated. The post-run docs, CI steps and step 4 changed no ranking code or number.

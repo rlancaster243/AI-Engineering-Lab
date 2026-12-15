@@ -2,7 +2,10 @@
 """Read-only checks for the WP-1 test set, excerpt, and full cleaned book.
 
 Usage:
-  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]
+  python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] [--heldout PATH]
+
+--heldout PATH (anywhere in the argument list) also checks the WP-4b held-out set at PATH
+(see tests/harness/README.md); without it the output is unchanged.
 
 Default REPO_LAB_DIR is the lab-01-document-assistant folder two levels above this
 script. A relative REPO_LAB_DIR is resolved against the current directory, falling
@@ -27,15 +30,16 @@ class Checks:
     def __init__(self):
         self.passes = 0
         self.fails = 0
+        self.prefix = ""
 
     def check(self, ok, name, detail=""):
         if ok:
             self.passes += 1
-            print("PASS " + name)
+            print(self.prefix + "PASS " + name)
         else:
             self.fails += 1
             detail = str(detail).replace("\n", "\\n")
-            print("FAIL " + name + (" -- " + detail if detail else ""))
+            print(self.prefix + "FAIL " + name + (" -- " + detail if detail else ""))
 
     def summary(self):
         print(f"SUMMARY: {self.passes} PASS, {self.fails} FAIL")
@@ -439,24 +443,288 @@ def run_checks(ch, test_set, excerpt_bytes, excerpt_text, full_bytes, full_text,
             check_absence(ch, q, qid, full_text)
 
 
+VALID_HELDOUT_KINDS = ("character", "event", "setting", "dialogue")
+HELDOUT_GOLD_FIELDS = ("book", "gutenberg_id", "chapter", "chapter_title",
+                       "paragraph_in_chapter", "file", "line_start", "line_end", "text")
+
+
+def normalize_question(text):
+    return re.sub(r"\s+", " ", text.lower()).strip()
+
+
+def heldout_paragraph_key(passage):
+    if not isinstance(passage, dict):
+        return None
+    chapter = passage.get("chapter")
+    paragraph = passage.get("paragraph_in_chapter")
+    try:
+        hash((chapter, paragraph))
+        return (chapter, paragraph)
+    except TypeError:
+        return (repr(chapter), repr(paragraph))
+
+
+def load_chunks(lab):
+    path = lab / "chunker" / "output" / "pg43-chapters-1-5.chunks.jsonl"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, f"{type(exc).__name__}: {exc}"
+    chunks = {}
+    try:
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            if not isinstance(record, dict):
+                return {}, f"non-object JSONL record: {type(record).__name__}"
+            cid = record.get("id")
+            if isinstance(cid, str):
+                chunks.setdefault(cid, []).append(record)
+    except json.JSONDecodeError as exc:
+        return {}, f"JSONDecodeError: {exc}"
+    return chunks, None
+
+
+def run_heldout_checks(ch, heldout, test_set, corpus, lab):
+    if not isinstance(heldout, dict):
+        ch.check(False, "held-out root is a JSON object", f"got {type(heldout).__name__}")
+        return
+    required_top = ("test_set_id", "work_packet", "status", "corpus",
+                    "passage_granularity", "counts", "questions")
+    missing_top = [key for key in required_top if key not in heldout]
+    ch.check(not missing_top, "held-out top-level keys present", f"missing: {missing_top}")
+    ch.check(isinstance(heldout.get("test_set_id"), str),
+             "held-out test_set_id is a string", f"got {heldout.get('test_set_id')!r}")
+    original_corpus = test_set.get("corpus") if isinstance(test_set, dict) else None
+    ch.check(heldout.get("corpus") == original_corpus,
+             "held-out corpus equals original test-set.json corpus",
+             "held-out corpus differs from test-set.json corpus")
+
+    raw_questions = heldout.get("questions")
+    if isinstance(raw_questions, list):
+        questions = [q for q in raw_questions if isinstance(q, dict)]
+        ch.check(len(questions) == len(raw_questions), "every question is a JSON object",
+                 f"{len(raw_questions) - len(questions)} non-object entries")
+    else:
+        ch.check(False, "questions is a JSON array", f"got {type(raw_questions).__name__}")
+        questions = []
+
+    raw_counts = heldout.get("counts")
+    ch.check(isinstance(raw_counts, dict), "counts is a JSON object",
+             f"got {type(raw_counts).__name__}")
+    counts = raw_counts if isinstance(raw_counts, dict) else {}
+    answ = [q for q in questions if q.get("answerable") is True]
+    unansw = [q for q in questions if q.get("answerable") is False]
+    for label, actual, expected in (("total", len(questions), 30),
+                                    ("answerable", len(answ), 30),
+                                    ("unanswerable", len(unansw), 0)):
+        file_count = counts.get(label)
+        ch.check(actual == expected and is_int(file_count) and file_count == expected,
+                 f"counts: {label} {expected} in questions and file",
+                 f"got {actual}, file {file_count}")
+
+    ids = [q.get("id") for q in questions]
+    bad_ids = [q.get("id") for q in questions
+               if not isinstance(q.get("id"), str) or re.fullmatch(r"H\d{2}", q.get("id")) is None]
+    ch.check(not bad_ids, "every question id is an Hdd string", f"invalid: {bad_ids}")
+    unique_ids = {x for x in ids if isinstance(x, str)}
+    ch.check(len(unique_ids) == len(ids), "question ids are unique",
+             f"{len(ids)} ids, {len(unique_ids)} unique string ids")
+    expected_ids = [f"H{i:02d}" for i in range(1, 31)]
+    ch.check(ids == expected_ids, "question ids are H01..H30 in order", f"got {ids}")
+
+    not_true = [q.get("id") for q in questions if q.get("answerable") is not True]
+    ch.check(not not_true, "every question answerable is true", f"not true: {not_true}")
+
+    qtexts = [q.get("question") for q in questions]
+    bad_qtexts = [q.get("id") for q in questions
+                  if not isinstance(q.get("question"), str) or not q.get("question").strip()]
+    ch.check(not bad_qtexts, "every question has a non-empty string question",
+             f"invalid: {bad_qtexts}")
+    bad_notes = [q.get("id") for q in questions
+                 if not isinstance(q.get("reference_answer_note"), str)
+                 or not q.get("reference_answer_note").strip()]
+    ch.check(not bad_notes, "every question has a non-empty string reference_answer_note",
+             f"invalid: {bad_notes}")
+    norm_qtexts = [normalize_question(text) for text in qtexts if isinstance(text, str)]
+    ch.check(len(set(norm_qtexts)) == len(norm_qtexts),
+             "held-out question texts are unique (lowercased, whitespace-collapsed)",
+             f"{len(norm_qtexts)} questions, {len(set(norm_qtexts))} unique normalized texts")
+    original_qtexts = set()
+    if isinstance(test_set, dict) and isinstance(test_set.get("questions"), list):
+        for oq in test_set["questions"]:
+            if isinstance(oq, dict) and isinstance(oq.get("question"), str):
+                original_qtexts.add(normalize_question(oq["question"]))
+    overlaps_q = sorted({text for text in norm_qtexts if text in original_qtexts})
+    ch.check(not overlaps_q,
+             "no held-out question text equals an original test-set question text "
+             "(lowercased, whitespace-collapsed)",
+             f"overlap: {overlaps_q[:5]}")
+
+    bad_kinds = [(q.get("id"), q.get("kind")) for q in questions
+                 if q.get("kind") not in VALID_HELDOUT_KINDS]
+    ch.check(not bad_kinds, "every question kind is character, event, setting, or dialogue",
+             f"invalid: {bad_kinds}")
+
+    chunks, chunks_error = load_chunks(lab)
+    if chunks_error:
+        ch.check(False, "held-out chunk file is readable UTF-8 JSONL",
+                 f"{chunks_error}")
+    lines = corpus.splitlines()
+    for q in questions:
+        qid = q.get("id")
+        gold = q.get("gold_passage")
+        if isinstance(gold, dict):
+            missing_fields = [f for f in HELDOUT_GOLD_FIELDS if f not in gold]
+            bad_types = []
+            if "book" in gold and not (isinstance(gold.get("book"), str) and gold.get("book")):
+                bad_types.append("book")
+            if "gutenberg_id" in gold and not is_int(gold.get("gutenberg_id")):
+                bad_types.append("gutenberg_id")
+            if "chapter" in gold and not is_int(gold.get("chapter")):
+                bad_types.append("chapter")
+            if "chapter_title" in gold and not isinstance(gold.get("chapter_title"), str):
+                bad_types.append("chapter_title")
+            if "paragraph_in_chapter" in gold and not is_int(gold.get("paragraph_in_chapter")):
+                bad_types.append("paragraph_in_chapter")
+            if "file" in gold and not (isinstance(gold.get("file"), str) and gold.get("file")):
+                bad_types.append("file")
+            if "line_start" in gold and not is_int(gold.get("line_start")):
+                bad_types.append("line_start")
+            if "line_end" in gold and not is_int(gold.get("line_end")):
+                bad_types.append("line_end")
+            if "text" in gold and not isinstance(gold.get("text"), str):
+                bad_types.append("text")
+            ch.check(not missing_fields and not bad_types,
+                     f"{qid} gold_passage has all schema fields",
+                     f"missing: {missing_fields}; bad types: {bad_types}")
+        check_passage(ch, corpus, lines, len(lines), qid, "gold", gold)
+        gold_text = gold.get("text") if isinstance(gold, dict) else None
+        word_count = len(gold_text.split()) if isinstance(gold_text, str) else None
+        ch.check(word_count is not None and word_count >= 25,
+                 f"{qid} gold has at least 25 words", f"got {word_count} words")
+
+        chapter = gold.get("chapter") if isinstance(gold, dict) else None
+        paragraph = gold.get("paragraph_in_chapter") if isinstance(gold, dict) else None
+        if is_int(chapter) and is_int(paragraph):
+            expected_chunk_id = f"pg43-chapters-1-5:{chapter:02d}:{paragraph:03d}"
+        else:
+            expected_chunk_id = None
+        actual_chunk_id = q.get("gold_chunk_id")
+        ch.check(expected_chunk_id is not None and actual_chunk_id == expected_chunk_id,
+                 f"{qid} gold_chunk_id matches chapter/paragraph",
+                 f"got {actual_chunk_id!r}, expected {expected_chunk_id!r}")
+
+        gold_sha = (hashlib.sha256(gold_text.encode("utf-8")).hexdigest()
+                    if isinstance(gold_text, str) else None)
+        record_list = chunks.get(actual_chunk_id) if isinstance(actual_chunk_id, str) else None
+        if not record_list:
+            chunk_ok = False
+            chunk_detail = f"chunk id {actual_chunk_id!r} not found"
+        elif len(record_list) != 1:
+            chunk_ok = False
+            chunk_detail = f"{len(record_list)} chunks with id {actual_chunk_id!r}"
+        else:
+            got_sha = record_list[0].get("text_sha256")
+            chunk_ok = isinstance(got_sha, str) and gold_sha is not None and got_sha == gold_sha
+            chunk_detail = f"chunk text_sha256 {got_sha!r}, expected {gold_sha!r}"
+        ch.check(chunk_ok, f"{qid} gold_chunk_id chunk text_sha256 matches gold text",
+                 chunk_detail if not chunk_ok else "")
+
+    heldout_keys = []
+    for q in questions:
+        key = heldout_paragraph_key(q.get("gold_passage"))
+        if key is not None:
+            heldout_keys.append(key)
+    seen_keys = {}
+    for key in heldout_keys:
+        seen_keys[key] = seen_keys.get(key, 0) + 1
+    duplicate_keys = [key for key, count in seen_keys.items() if count > 1]
+    ch.check(not duplicate_keys, "gold paragraphs are pairwise distinct within held-out file",
+             f"duplicates: {duplicate_keys[:5]}")
+
+    original_keys = set()
+    if isinstance(test_set, dict) and isinstance(test_set.get("questions"), list):
+        for oq in test_set["questions"]:
+            if isinstance(oq, dict) and isinstance(oq.get("gold_passage"), dict):
+                key = heldout_paragraph_key(oq["gold_passage"])
+                if key is not None:
+                    original_keys.add(key)
+    overlapping_keys = sorted({key for key in heldout_keys if key in original_keys}, key=repr)
+    ch.check(not overlapping_keys,
+             "no held-out gold paragraph overlaps an original test-set gold paragraph",
+             f"overlaps: {overlapping_keys[:5]}")
+
+    chapter_counts = {c: 0 for c in range(1, 6)}
+    chapter_kinds = {c: set() for c in range(1, 6)}
+    for q in questions:
+        gold = q.get("gold_passage")
+        chapter = gold.get("chapter") if isinstance(gold, dict) else None
+        if is_int(chapter) and chapter in chapter_counts:
+            chapter_counts[chapter] += 1
+            kind = q.get("kind")
+            chapter_kinds[chapter].add(kind if isinstance(kind, str) else repr(kind))
+    for chapter in range(1, 6):
+        ch.check(chapter_counts[chapter] == 6,
+                 f"chapter {chapter} has exactly 6 questions",
+                 f"got {chapter_counts[chapter]}")
+        ch.check(len(chapter_kinds[chapter]) >= 2,
+                 f"chapter {chapter} has at least 2 different kinds",
+                 f"got {sorted(chapter_kinds[chapter])}")
+
+
+def resolve_input_path(arg_text, script):
+    arg = Path(arg_text)
+    if arg.is_absolute() or arg.exists():
+        return arg.resolve()
+    candidate = script.parents[3] / arg
+    return candidate.resolve() if candidate.exists() else arg.resolve()
+
+
 def main(argv):
     ch = Checks()
-    if len(argv) > 3:
+    raw_args = list(argv[1:])
+    heldout_arg = None
+    positional = []
+    arg_error = None
+    i = 0
+    while i < len(raw_args):
+        token = raw_args[i]
+        if token == "--heldout":
+            if i + 1 >= len(raw_args):
+                arg_error = "expected PATH after --heldout"
+                break
+            heldout_arg = raw_args[i + 1]
+            i += 2
+        elif token.startswith("--heldout="):
+            heldout_arg = token[len("--heldout="):]
+            if heldout_arg == "":
+                arg_error = "expected PATH after --heldout"
+                break
+            i += 1
+        else:
+            positional.append(token)
+            i += 1
+    if arg_error:
+        print("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH] "
+              "[--heldout PATH]", file=sys.stderr)
+        ch.check(False, "command-line arguments", arg_error)
+        ch.summary()
+        return 1
+    if len(positional) > 2:
         print("usage: python3 verify_test_set.py [REPO_LAB_DIR] [RAW_PG43_PATH]", file=sys.stderr)
         ch.check(False, "command-line arguments", "expected at most REPO_LAB_DIR and RAW_PG43_PATH")
         ch.summary()
         return 1
     script = Path(__file__).resolve()
-    if len(argv) >= 2:
-        arg = Path(argv[1])
-        if arg.is_absolute() or arg.exists():
-            lab = arg.resolve()
-        else:
-            candidate = script.parents[3] / arg
-            lab = candidate.resolve() if candidate.exists() else arg.resolve()
+    if len(positional) >= 1:
+        lab = resolve_input_path(positional[0], script)
     else:
         lab = script.parents[2]
-    raw_arg = argv[2] if len(argv) == 3 else None
+    raw_arg = positional[1] if len(positional) == 2 else None
+    heldout_path = (resolve_input_path(heldout_arg, script)
+                    if heldout_arg is not None else None)
     try:
         test_set_text = (lab / "tests" / "test-set.json").read_text(encoding="utf-8")
         test_set = json.loads(test_set_text)
@@ -499,6 +767,15 @@ def main(argv):
                 if not isinstance(excerpt_meta, dict):
                     excerpt_meta = {}
                 check_raw(ch, raw_bytes_data, raw_text, corpus_meta, excerpt_meta, corpus, full_text)
+    if heldout_path is not None:
+        ch.prefix = "heldout "
+        try:
+            heldout = json.loads(heldout_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            ch.check(False, f"held-out file {heldout_arg!r} is readable UTF-8 JSON",
+                     f"{type(exc).__name__}: {exc}")
+        else:
+            run_heldout_checks(ch, heldout, test_set, corpus, lab)
     ch.summary()
     return 1 if ch.fails else 0
 

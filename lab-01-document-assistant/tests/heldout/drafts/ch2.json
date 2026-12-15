@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 4,
+    "question": "When Mr. Utterson visits Dr. Lanyon at his house in Cavendish Square, how are the doctor's appearance and manner described?",
+    "kind": "character",
+    "reference_answer_note": "Lanyon is a hearty, healthy, dapper, red-faced gentleman with a shock of prematurely white hair and a boisterous, decided manner; his welcome is somewhat theatrical but rests on genuine feeling, since he and Utterson are old school and college friends.",
+    "uniqueness_check": "Searched 'dapper red-faced' (only CH2 P4), 'Lanyon hearty' (only CH2 P4), and 'Cavendish' (CH2 P3 and P4; P3 only says Lanyon lives there and does not describe him). No other paragraph describes Lanyon's looks or manner, so CH2 P4 alone answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 16,
+    "question": "On what kind of night does Mr. Utterson finally get his chance to see Mr. Hyde while keeping watch by the door in the by-street, and what is the street like at that hour?",
+    "kind": "setting",
+    "reference_answer_note": "It is a fine, dry, frosty night with the streets as clean as a ballroom floor and lamps drawing a regular pattern of light and shadow; by ten o'clock, with the shops closed, the by-street is very solitary and silent, so small sounds carry far and an odd light footstep can be heard approaching.",
+    "uniqueness_check": "Searched 'ballroom' (only CH2 P16), 'fine dry night' (only CH2 P16), and 'ballroom frost' (only CH2 P16). CH2 P17 continues the action once the steps draw near, but it does not describe the night or the street, so only CH2 P16 answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 21,
+    "question": "When Mr. Utterson greets Mr. Hyde at the door and asks to be admitted as a friend of Dr. Jekyll, what does Hyde say about the doctor's whereabouts, and what question does he then put to Utterson?",
+    "kind": "dialogue",
+    "reference_answer_note": "Hyde replies that Utterson will not find Dr. Jekyll because he is from home, and then, without looking up, asks, “How did you know me?”",
+    "uniqueness_check": "Searched 'from home' together with 'How did you know me' (only CH2 P21), and 'from home Hyde' (CH2 P21 and CH2 P42). CH2 P42 later has Utterson asking Poole whether Hyde's entry is right when Jekyll is from home; it is a different speaker and does not contain Hyde's reply or his question. CH2 P28 repeats Hyde's question 'how did you know me?', but it has no reply about Jekyll's being from home. Thus only CH2 P21 answers the full question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 26,
+    "question": "At the doorway meeting in the by-street, what does Mr. Hyde unexpectedly give Mr. Utterson before disappearing into the house, and in what part of London is it?",
+    "kind": "event",
+    "reference_answer_note": "Hyde says Utterson should have his address and gives him a number of a street in Soho.",
+    "uniqueness_check": "Searched 'Soho' (CH2 P26 and CH4 P10) and 'Soho address' (only CH2 P26). CH4 P10 describes the dismal Soho quarter under changing glimpses during the Carew murder case, but it is not about Hyde giving Utterson an address. CH2 P27 has Utterson silently wondering whether Hyde has been thinking of the will, but it does not state the address or Soho. Only CH2 P26 answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 37,
+    "question": "After his first meeting with Mr. Hyde at the door in the by-street, what does Mr. Utterson find disturbing about the man's appearance and manner, and what conclusion does he reach about him?",
+    "kind": "character",
+    "reference_answer_note": "Utterson notes that Hyde is pale and dwarfish, gives an impression of deformity without any nameable malformation, has a displeasing smile, bears himself with a murderous mixture of timidity and boldness, and speaks in a husky, whispering, somewhat broken voice; unable to name the source of his disgust, Utterson concludes the man seems hardly human, “Something troglodytic,” and reads “Satan's signature” on Hyde's face.",
+    "uniqueness_check": "Searched 'dwarfish troglodytic' (only CH2 P37) and 'Satan signature' (CH1 P8 and CH2 P37). CH1 P8 is Enfield's story of Hyde trampling the child and mentions Satan only in the phrase 'really like Satan' about Hyde's carrying off the affair; it does not describe Hyde's appearance or Utterson's conclusions. No other paragraph gives Utterson's full assessment of Hyde's face and manner, so CH2 P37 alone answers the question."
+  },
+  {
+    "chapter": 2,
+    "paragraph_in_chapter": 47,
+    "question": "What does Poole tell Mr. Utterson about how often Mr. Hyde dines at Dr. Jekyll's house and by which part of the house he usually comes and goes?",
+    "kind": "dialogue",
+    "reference_answer_note": "Poole says that Hyde never dines there and that they see very little of him on this side of the house, since he mostly comes and goes by the laboratory.",
+    "uniqueness_check": "Searched 'never dines' (only CH2 P47), 'dines laboratory' (only CH2 P47), and 'laboratory' (CH2 P47, CH5 P1, CH5 P21). The two CH5 paragraphs mention the laboratory or dissecting rooms in later events, not Poole's account of Hyde's dining and movements. CH2 P43 says only that Hyde has a key, and CH2 P45 says the servants have orders to obey him; neither mentions dining or the laboratory. Only CH2 P47 answers the question."
+  }
+]

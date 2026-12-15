@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 3,
+    "question": "How does the by-street that Mr. Utterson and Mr. Enfield walk down in a busy quarter of London appear on Sundays, and why does it catch the eye of a passer-by?",
+    "kind": "setting",
+    "reference_answer_note": "On Sunday the street veiled its more florid charms and lay comparatively empty of passage, yet it \"shone out in contrast to its dingy neighbourhood, like a fire in a forest\" with freshly painted shutters, well-polished brasses and \"general cleanliness and gaiety of note,\" so it instantly pleased the eye of the passenger.",
+    "uniqueness_check": "Searched paras.py search \"by-street Sunday\" -> found only CH1 P3. Searching \"by-street\" alone gave CH1 P3, CH1 P5, CH2 P14, CH2 P16, CH2 P38, none of which describe how the street looks on Sunday; searching \"Sunday\" gave CH1 P2 (the men's Sunday walks), CH1 P3, and CH2 P1 (Utterson's Sunday dinner habit). Only CH1 P3 gives the Sunday appearance of the street and its contrast with the dingy neighbourhood."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 6,
+    "question": "When Mr. Enfield remarks on the strange door to Mr. Utterson, what does he say the door is connected with in his mind?",
+    "kind": "dialogue",
+    "reference_answer_note": "Enfield says the door is connected in his mind \"with a very odd story.\"",
+    "uniqueness_check": "Searched paras.py search \"connected odd story\" and \"connected\" alone -> found only CH1 P6; \"odd story\" alone also gave only CH1 P6. No other paragraph has Enfield linking the door to a story in his mind (P8 tells the story, P10 calls it \"a bad story\", but neither contains the link)."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 16,
+    "question": "What does Mr. Enfield say he has observed for himself about the house with the strange door, and why does the chimney make him think somebody lives there?",
+    "kind": "setting",
+    "reference_answer_note": "Enfield has studied the place: it seems scarcely a house, there is no other door and nobody but the gentleman of his adventure ever goes in or out of that one, there are three first-floor windows on the court and none below (always shut but clean), and the chimney is generally smoking, so somebody must live there.",
+    "uniqueness_check": "Searched paras.py search \"studied the place\" -> found only CH1 P16; \"chimney\" gave CH1 P16 and CH5 P1 (a lamp on a chimney shelf, unrelated); \"three windows\" gave only CH1 P16. No other paragraph reports Enfield's own observations of the house's door, windows and chimney, so only CH1 P16 answers it."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 19,
+    "question": "After walking on in silence, what does Mr. Utterson say is the one point he wants to ask Mr. Enfield about?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson says he wants to ask the name of the man who walked over the child.",
+    "uniqueness_check": "Searched paras.py search \"walked over child\" -> found only CH1 P19; \"name of that man\" also gave only CH1 P19; \"walked over\" alone gave only CH1 P19. P8 describes the trampling and P20 supplies the name (Hyde), but neither contains Utterson's request for the name, so CH1 P19 is the only paragraph that answers the question."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 25,
+    "question": "When Mr. Utterson tells Mr. Enfield that he already knows the name of the other party in the cheque story, what does he say about Enfield's tale and what does he tell Enfield to do if anything in it is not exact?",
+    "kind": "character",
+    "reference_answer_note": "Utterson says that Enfield's tale \"has gone home\" to him, and that if Enfield has been inexact in any point he had better correct it.",
+    "uniqueness_check": "Searched paras.py search \"inexact\" -> found only CH1 P25; \"other party\" gave only CH1 P25; \"know it already\" gave only CH1 P25; \"tale has gone home\" and \"correct it\" gave only CH1 P25. P26 has Enfield reply that he has been \"pedantically exact,\" but it does not contain Utterson's statement about the tale or his warning, so only CH1 P25 answers it."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 26,
+    "question": "After Mr. Utterson asks whether he is certain the man used a key, what does Mr. Enfield insist about the key, and how recently does he say he saw it used?",
+    "kind": "event",
+    "reference_answer_note": "Enfield insists that the fellow had a key and \"has it still,\" adding that he saw him use it \"not a week ago.\"",
+    "uniqueness_check": "Searched paras.py search \"week ago\" -> found only CH1 P26; \"key\" gave CH1 P8, CH1 P23, CH1 P26, CH2 P17, CH2 P21, CH2 P43, CH4 P11. Of those, P8 only says the man whipped out a key to enter, P23 only asks the question, CH2 P43 has a servant say Hyde has a key, and none reports Enfield's insistence that he still has it or his sighting \"not a week ago.\" Only CH1 P26 answers the question."
+  }
+]
