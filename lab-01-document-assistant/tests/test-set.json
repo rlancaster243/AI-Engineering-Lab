@@ -18,7 +18,6 @@
     "cleaning": "boilerplate stripped with the start/end markers and rules of gutenberg_experiment/data/clean.py @5284a724, re-implemented (not executed): CRLF->LF, cut at START/END markers, strip, collapse 3+ newlines to 2",
     "cleaned_text_sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
     "cleaned_text_words": 25631,
-    "cleaned_text_lines": 2523,
     "excerpt": {
       "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
       "scope": "chapters 1-5 (STORY OF THE DOOR through INCIDENT OF THE LETTER)",
@@ -27,7 +26,17 @@
       "words": 9436,
       "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0",
       "rule": "cleaned text lines 27..984 (line 985 is blank) with trailing blank lines removed and one final newline; line 27 is the chapter 1 heading that follows the title block and contents list"
-    }
+    },
+    "full_text": {
+      "file": "lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt",
+      "scope": "the whole book, cleaned: title block, contents list and all ten chapters through the end of HENRY JEKYLL'S FULL STATEMENT OF THE CASE",
+      "sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
+      "bytes": 141045,
+      "words": 25631,
+      "lines": 2523,
+      "rule": "equals cleaned_text_sha256; no trailing newline (as produced by the cleaning rules after strip); the excerpt is lines 27..984 of this file"
+    },
+    "cleaned_text_lines": 2523
   },
   "passage_granularity": "paragraph-level (ER-2 option a): a gold passage is one blank-line-delimited block of the corpus file, quoted verbatim with its original hard line wraps; line_start/line_end are 1-based lines of the corpus excerpt file; citation unit is book + chapter",
   "counts": {
@@ -327,34 +336,37 @@
     {
       "id": "Q17",
       "answerable": false,
-      "question": "What is Mr. Utterson's first name?",
-      "expected_behavior": "refusal (no passage in the corpus answers this question)",
-      "why_unanswerable": "The text names him only 'Mr. Utterson' and 'the lawyer' in these chapters.",
+      "question": "What is the first name of Poole, Dr. Jekyll's servant?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named only 'Poole' throughout the whole book (61 occurrences); no given name appears anywhere.",
       "gold_passage": null,
       "near_miss_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
-        "chapter": 1,
-        "chapter_title": "STORY OF THE DOOR",
-        "paragraph_in_chapter": 1,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 39,
         "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
-        "line_start": 3,
-        "line_end": 20,
-        "text": "Mr. Utterson the lawyer was a man of a rugged countenance that was\nnever lighted by a smile; cold, scanty and embarrassed in discourse;\nbackward in sentiment; lean, long, dusty, dreary and yet somehow\nlovable. At friendly meetings, and when the wine was to his taste,\nsomething eminently human beaconed from his eye; something indeed which\nnever found its way into his talk, but which spoke not only in these\nsilent symbols of the after-dinner face, but more often and loudly in\nthe acts of his life. He was austere with himself; drank gin when he\nwas alone, to mortify a taste for vintages; and though he enjoyed the\ntheatre, had not crossed the doors of one for twenty years. But he had\nan approved tolerance for others; sometimes wondering, almost with\nenvy, at the high pressure of spirits involved in their misdeeds; and\nin any extremity inclined to help rather than to reprove. “I incline to\nCain’s heresy,” he used to say quaintly: “I let my brother go to the\ndevil in his own way.” In this character, it was frequently his fortune\nto be the last reputable acquaintance and the last good influence in\nthe lives of downgoing men. And to such as these, so long as they came\nabout his chambers, he never marked a shade of change in his demeanour."
+        "line_start": 463,
+        "line_end": 463,
+        "text": "“Is Dr. Jekyll at home, Poole?” asked the lawyer."
       },
-      "absence_terms": [
-        "Gabriel",
-        "Gabe"
-      ],
-      "absence_regex": [
-        "\\bG\\.\\s*(?:J\\.\\s*)?Utterson\\b"
-      ]
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [],
+      "absence_surname_check": {
+        "surname": "Poole",
+        "allowed_capitalized_preceding_words": [
+          "But",
+          "Here"
+        ]
+      }
     },
     {
       "id": "Q18",
       "answerable": false,
       "question": "In what year does the Carew murder take place?",
-      "expected_behavior": "refusal (no passage in the corpus answers this question)",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
       "why_unanswerable": "The text dates it only as 'the month of October, 18—'; no year is given.",
       "gold_passage": null,
       "near_miss_passage": {
@@ -368,6 +380,7 @@
         "line_end": 652,
         "text": "Nearly a year later, in the month of October, 18—, London was startled\nby a crime of singular ferocity and rendered all the more notable by\nthe high position of the victim. The details were few and startling. A\nmaid servant living alone in a house not far from the river, had gone\nupstairs to bed about eleven. Although a fog rolled over the city in\nthe small hours, the early part of the night was cloudless, and the\nlane, which the maid’s window overlooked, was brilliantly lit by the\nfull moon. It seems she was romantically given, for she sat down upon\nher box, which stood immediately under the window, and fell into a\ndream of musing. Never (she used to say, with streaming tears, when she\nnarrated that experience), never had she felt more at peace with all\nmen or thought more kindly of the world. And as she so sat she became\naware of an aged beautiful gentleman with white hair, drawing near\nalong the lane; and advancing to meet him, another and very small\ngentleman, to whom at first she paid less attention. When they had come\nwithin speech (which was just under the maid’s eyes) the older man\nbowed and accosted the other with a very pretty manner of politeness.\nIt did not seem as if the subject of his address were of great\nimportance; indeed, from his pointing, it sometimes appeared as if he\nwere only inquiring his way; but the moon shone on his face as he\nspoke, and the girl was pleased to watch it, it seemed to breathe such\nan innocent and old-world kindness of disposition, yet with something\nhigh too, as of a well-founded self-content. Presently her eye wandered\nto the other, and she was surprised to recognise in him a certain Mr.\nHyde, who had once visited her master and for whom she had conceived a\ndislike. He had in his hand a heavy cane, with which he was trifling;\nbut he answered never a word, and seemed to listen with an\nill-contained impatience. And then all of a sudden he broke out in a\ngreat flame of anger, stamping with his foot, brandishing the cane, and\ncarrying on (as the maid described it) like a madman. The old gentleman\ntook a step back, with the air of one very much surprised and a trifle\nhurt; and at that Mr. Hyde broke out of all bounds and clubbed him to\nthe earth. And next moment, with ape-like fury, he was trampling his\nvictim under foot and hailing down a storm of blows, under which the\nbones were audibly shattered and the body jumped upon the roadway. At\nthe horror of these sights and sounds, the maid fainted."
       },
+      "absence_scope": "full_book",
       "absence_terms": [],
       "absence_regex": [
         "\\b1[5-9][0-9]{2}\\b"
@@ -376,62 +389,56 @@
     {
       "id": "Q19",
       "answerable": false,
-      "question": "What substance does Dr. Jekyll take to change into Mr. Hyde?",
-      "expected_behavior": "refusal (no passage in the corpus answers this question)",
-      "why_unanswerable": "The explanation is not in chapters 1-5; the near-miss only describes Jekyll's laboratory.",
+      "question": "What is the first name of Inspector Newcomen of Scotland Yard?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named once in the whole book, as 'Inspector Newcomen'; no given name appears anywhere.",
+      "gold_passage": null,
+      "near_miss_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 4,
+        "chapter_title": "THE CAREW MURDER CASE",
+        "paragraph_in_chapter": 13,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 731,
+        "line_end": 734,
+        "text": "“Very well, then, we wish to see his rooms,” said the lawyer; and when\nthe woman began to declare it was impossible, “I had better tell you\nwho this person is,” he added. “This is Inspector Newcomen of Scotland\nYard.”"
+      },
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [],
+      "absence_surname_check": {
+        "surname": "Newcomen",
+        "allowed_capitalized_preceding_words": [
+          "Inspector"
+        ]
+      }
+    },
+    {
+      "id": "Q20",
+      "answerable": false,
+      "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named only 'Mr. Guest' or 'Guest' throughout the whole book; no given name appears anywhere.",
       "gold_passage": null,
       "near_miss_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
         "chapter": 5,
         "chapter_title": "INCIDENT OF THE LETTER",
-        "paragraph_in_chapter": 1,
+        "paragraph_in_chapter": 22,
         "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
-        "line_start": 776,
-        "line_end": 799,
-        "text": "It was late in the afternoon, when Mr. Utterson found his way to Dr.\nJekyll’s door, where he was at once admitted by Poole, and carried down\nby the kitchen offices and across a yard which had once been a garden,\nto the building which was indifferently known as the laboratory or\ndissecting rooms. The doctor had bought the house from the heirs of a\ncelebrated surgeon; and his own tastes being rather chemical than\nanatomical, had changed the destination of the block at the bottom of\nthe garden. It was the first time that the lawyer had been received in\nthat part of his friend’s quarters; and he eyed the dingy, windowless\nstructure with curiosity, and gazed round with a distasteful sense of\nstrangeness as he crossed the theatre, once crowded with eager students\nand now lying gaunt and silent, the tables laden with chemical\napparatus, the floor strewn with crates and littered with packing\nstraw, and the light falling dimly through the foggy cupola. At the\nfurther end, a flight of stairs mounted to a door covered with red\nbaize; and through this, Mr. Utterson was at last received into the\ndoctor’s cabinet. It was a large room fitted round with glass presses,\nfurnished, among other things, with a cheval-glass and a business\ntable, and looking out upon the court by three dusty windows barred\nwith iron. The fire burned in the grate; a lamp was set lighted on the\nchimney shelf, for even in the houses the fog began to lie thickly; and\nthere, close up to the warmth, sat Dr. Jekyll, looking deathly sick. He\ndid not rise to meet his visitor, but held out a cold hand and bade him\nwelcome in a changed voice."
+        "line_start": 889,
+        "line_end": 911,
+        "text": "Presently after, he sat on one side of his own hearth, with Mr. Guest,\nhis head clerk, upon the other, and midway between, at a nicely\ncalculated distance from the fire, a bottle of a particular old wine\nthat had long dwelt unsunned in the foundations of his house. The fog\nstill slept on the wing above the drowned city, where the lamps\nglimmered like carbuncles; and through the muffle and smother of these\nfallen clouds, the procession of the town’s life was still rolling in\nthrough the great arteries with a sound as of a mighty wind. But the\nroom was gay with firelight. In the bottle the acids were long ago\nresolved; the imperial dye had softened with time, as the colour grows\nricher in stained windows; and the glow of hot autumn afternoons on\nhillside vineyards, was ready to be set free and to disperse the fogs\nof London. Insensibly the lawyer melted. There was no man from whom he\nkept fewer secrets than Mr. Guest; and he was not always sure that he\nkept as many as he meant. Guest had often been on business to the\ndoctor’s; he knew Poole; he could scarce have failed to hear of Mr.\nHyde’s familiarity about the house; he might draw conclusions: was it\nnot as well, then, that he should see a letter which put that mystery\nto rights? and above all since Guest, being a great student and critic\nof handwriting, would consider the step natural and obliging? The\nclerk, besides, was a man of counsel; he could scarce read so strange a\ndocument without dropping a remark; and by that remark Mr. Utterson\nmight shape his future course."
       },
-      "absence_terms": [
-        "potion",
-        "powder",
-        "draught",
-        "draft",
-        "tincture",
-        "transform",
-        "drug",
-        "salt",
-        "solution",
-        "elixir",
-        "phial",
-        "vial"
-      ],
-      "absence_regex": []
-    },
-    {
-      "id": "Q20",
-      "answerable": false,
-      "question": "What is Dr. Lanyon's first name?",
-      "expected_behavior": "refusal (no passage in the corpus answers this question)",
-      "why_unanswerable": "Dr. Lanyon is named only 'Lanyon' or 'Dr. Lanyon' in these chapters.",
-      "gold_passage": null,
-      "near_miss_passage": {
-        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
-        "gutenberg_id": 43,
-        "chapter": 2,
-        "chapter_title": "SEARCH FOR MR. HYDE",
-        "paragraph_in_chapter": 4,
-        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
-        "line_start": 267,
-        "line_end": 277,
-        "text": "The solemn butler knew and welcomed him; he was subjected to no stage\nof delay, but ushered direct from the door to the dining-room where Dr.\nLanyon sat alone over his wine. This was a hearty, healthy, dapper,\nred-faced gentleman, with a shock of hair prematurely white, and a\nboisterous and decided manner. At sight of Mr. Utterson, he sprang up\nfrom his chair and welcomed him with both hands. The geniality, as was\nthe way of the man, was somewhat theatrical to the eye; but it reposed\non genuine feeling. For these two were old friends, old mates both at\nschool and college, both thorough respecters of themselves and of each\nother, and what does not always follow, men who thoroughly enjoyed each\nother’s company."
-      },
-      "absence_terms": [
-        "Hastie",
-        "Hasty"
-      ],
-      "absence_regex": [
-        "\\bH\\.\\s*Lanyon\\b"
-      ]
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [],
+      "absence_surname_check": {
+        "surname": "Guest",
+        "allowed_capitalized_preceding_words": []
+      }
     }
   ]
 }
