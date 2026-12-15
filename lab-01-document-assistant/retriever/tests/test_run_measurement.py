@@ -27,6 +27,7 @@ for _subdir in ("retriever", "store", "embedder", "eval"):
         sys.path.insert(0, _path)
 
 import harness  # noqa: E402  (import after sys.path setup)
+import retriever  # noqa: E402
 import run_measurement  # noqa: E402
 import store  # noqa: E402
 
@@ -232,6 +233,41 @@ def artifact_paths(out_dir, stem="tiny"):
     }
 
 
+def rewrite_query_vectors(workspace, replacements):
+    """Replace recorded query vectors keyed by question text."""
+    new_items = []
+    for qid, question, vector in workspace["query_items"]:
+        if question in replacements:
+            vector = replacements[question]
+        new_items.append((qid, question, vector))
+    _write_query_vectors(workspace["query_vectors_path"], new_items)
+    workspace["query_items"] = new_items
+
+
+def force_misses(workspace, miss_ids):
+    """Point selected answerable questions at a non-gold record's vector."""
+    question_by_id = {
+        qid: question for qid, question, _vector in workspace["query_items"]
+    }
+    block_vector = workspace["records"][-1]["vector"]
+    replacements = {
+        question_by_id[qid]: block_vector for qid in miss_ids
+    }
+    rewrite_query_vectors(workspace, replacements)
+
+
+def build_expected_report(workspace, results):
+    embedder_obj = retriever.RecordedQueryEmbedder(
+        workspace["query_vectors_path"]
+    )
+    retriever_obj = retriever.Retriever.from_store(
+        workspace["store_dir"], embedder_obj, window=1
+    )
+    return run_measurement.build_report(
+        results, retriever_obj, workspace["records"], "tiny"
+    )
+
+
 def driver_args(workspace, out_dir=None):
     opts = _driver_options()
     return [
@@ -314,6 +350,42 @@ class RunMeasurementOfflineTests(unittest.TestCase):
             0,
             msg=f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
         )
+        return proc
+
+    def _produce_artifacts_any_verdict(self):
+        proc = run_driver(
+            driver_args(self.workspace) + ["--offline"],
+            cwd=self.workspace["cwd"],
+        )
+        self.assertIn(
+            proc.returncode,
+            (0, 1),
+            msg=f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+        )
+        self.assertNotIn("Traceback", proc.stdout + proc.stderr)
+        return proc
+
+    def _run_check_offline(self):
+        return run_driver(
+            driver_args(self.workspace) + ["--offline", "--check"],
+            cwd=self.workspace["cwd"],
+        )
+
+    def _assert_check_exit_1_without_writes(self):
+        before = snapshot_tree(self.base)
+        proc = self._run_check_offline()
+        combined = proc.stdout + proc.stderr
+        self.assertEqual(
+            proc.returncode,
+            1,
+            msg=f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+        )
+        self.assertNotIn("Traceback", combined)
+        self.assertTrue(
+            [line for line in combined.splitlines() if line.strip()],
+            msg="offline --check must print a line for each difference",
+        )
+        self.assertEqual(snapshot_tree(self.base), before)
         return proc
 
     def test_offline_mode_writes_four_valid_artifacts(self):
@@ -558,6 +630,190 @@ class RunMeasurementOfflineTests(unittest.TestCase):
         text = can_fail_file.read_text(encoding="utf-8")
         self.assertIn("shuffled", text.splitlines()[0].lower())
         self.assertIn("VERDICT: PASS", text)
+
+    def test_regenerated_report_summary_prints_9_over_16_without_none(self):
+        force_misses(
+            self.workspace, [f"Q{i:02d}" for i in range(5, 12)]
+        )
+        self._produce_artifacts_any_verdict()
+        paths = artifact_paths(self.workspace["out_dir"])
+        results = harness.load_results(str(paths["results"]))
+        self.assertEqual(results["tally"]["hits"], 9)
+        self.assertEqual(results["tally"]["verdict"], "FAIL")
+        self.assertEqual(harness.check_consistent(results), [])
+        report = paths["report"].read_text(encoding="utf-8")
+        self.assertIn("hits: 9/16", report)
+        self.assertNotIn("None", report)
+
+    def test_check_offline_tampered_tally_verdict_exits_1(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        text = paths["tally"].read_text(encoding="utf-8")
+        self.assertIn("VERDICT: PASS", text)
+        paths["tally"].write_text(
+            text.replace("VERDICT: PASS", "VERDICT: FAIL", 1),
+            encoding="utf-8",
+        )
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_report_exits_1(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        text = paths["report"].read_text(encoding="utf-8")
+        self.assertIn("VERDICT: PASS", text)
+        paths["report"].write_text(
+            text.replace("VERDICT: PASS", "VERDICT: FAIL", 1),
+            encoding="utf-8",
+        )
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_tampered_meta_constants_exit_1(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        baseline_results = paths["results"].read_bytes()
+        baseline_report = paths["report"].read_bytes()
+        tampered_meta = {
+            "similarity": "dot",
+            "tie_break": "id descending",
+            "k": 3,
+            "display_k": 19,
+            "window": 0,
+            "test_set_sha256": "0" * 64,
+            "store_records_sha256": "0" * 64,
+        }
+        for key, value in tampered_meta.items():
+            with self.subTest(meta_key=key):
+                results = harness.load_results(str(paths["results"]))
+                self.assertNotEqual(results["meta"][key], value)
+                results["meta"][key] = value
+                self.assertEqual(harness.check_consistent(results), [])
+                paths["results"].write_text(
+                    harness.dump_results(results), encoding="utf-8"
+                )
+                # Keep the committed report identical to the report built
+                # from the tampered results so only the meta check can catch
+                # this change.
+                paths["report"].write_text(
+                    build_expected_report(self.workspace, results),
+                    encoding="utf-8",
+                )
+                try:
+                    self._assert_check_exit_1_without_writes()
+                finally:
+                    paths["results"].write_bytes(baseline_results)
+                    paths["report"].write_bytes(baseline_report)
+
+    def test_check_offline_tampered_meta_query_prefix_exits_1(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        results = harness.load_results(str(paths["results"]))
+        self.assertEqual(results["meta"]["query_prefix"], "none")
+        results["meta"]["query_prefix"] = "query: "
+        self.assertEqual(harness.check_consistent(results), [])
+        paths["results"].write_text(
+            harness.dump_results(results), encoding="utf-8"
+        )
+        # Keep the report consistent with the tampered results so the report
+        # comparison cannot catch the meta change on its own.
+        paths["report"].write_text(
+            build_expected_report(self.workspace, results),
+            encoding="utf-8",
+        )
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_changed_question_text_exits_1(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        results = harness.load_results(str(paths["results"]))
+        entry = results["questions"][0]
+        entry["question"] = entry["question"] + " (changed)"
+        self.assertEqual(harness.check_consistent(results), [])
+        paths["results"].write_text(
+            harness.dump_results(results), encoding="utf-8"
+        )
+        # Regenerate the report from the committed results so the report
+        # comparison itself cannot hide the changed question text.
+        paths["report"].write_text(
+            build_expected_report(self.workspace, results),
+            encoding="utf-8",
+        )
+        self._assert_check_exit_1_without_writes()
+
+    def test_check_offline_missing_committed_artifact_exits_4(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        saved = {
+            name: path.read_bytes() for name, path in paths.items()
+        }
+        for name in ("tally", "report", "results", "query_vectors"):
+            with self.subTest(artifact=name):
+                paths[name].unlink()
+                try:
+                    before = snapshot_tree(self.base)
+                    proc = self._run_check_offline()
+                    combined = proc.stdout + proc.stderr
+                    self.assertEqual(
+                        proc.returncode,
+                        4,
+                        msg=f"missing {name}: stdout={proc.stdout!r} "
+                        f"stderr={proc.stderr!r}",
+                    )
+                    self.assertNotIn("Traceback", combined)
+                    self.assertTrue(
+                        combined.strip(),
+                        msg=f"missing {name} must produce an error message",
+                    )
+                    self.assertEqual(snapshot_tree(self.base), before)
+                finally:
+                    paths[name].write_bytes(saved[name])
+
+    def test_check_offline_reports_each_mismatch_on_its_own_line(self):
+        self._produce_artifacts()
+        paths = artifact_paths(self.workspace["out_dir"])
+        tally_text = paths["tally"].read_text(encoding="utf-8")
+        self.assertIn("VERDICT: PASS", tally_text)
+        paths["tally"].write_text(
+            tally_text.replace("VERDICT: PASS", "VERDICT: FAIL", 1),
+            encoding="utf-8",
+        )
+        report_text = paths["report"].read_text(encoding="utf-8")
+        self.assertIn("Q01", report_text)
+        paths["report"].write_text(
+            report_text.replace("Q01", "Q01-tampered", 1),
+            encoding="utf-8",
+        )
+        proc = self._assert_check_exit_1_without_writes()
+        lines = [
+            line
+            for line in (proc.stdout + proc.stderr).splitlines()
+            if line.strip()
+        ]
+        self.assertGreaterEqual(
+            len(lines),
+            2,
+            msg="each mismatch must be printed on its own line; got "
+            f"{lines!r}",
+        )
+
+    def test_check_offline_failing_verdict_still_exits_0(self):
+        force_misses(
+            self.workspace, [f"Q{i:02d}" for i in range(5, 12)]
+        )
+        self._produce_artifacts_any_verdict()
+        paths = artifact_paths(self.workspace["out_dir"])
+        results = harness.load_results(str(paths["results"]))
+        self.assertEqual(results["tally"]["hits"], 9)
+        self.assertEqual(results["tally"]["verdict"], "FAIL")
+        before = snapshot_tree(self.base)
+        proc = self._run_check_offline()
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"a FAIL verdict must not fail the check: "
+            f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+        )
+        self.assertNotIn("Traceback", proc.stdout + proc.stderr)
+        self.assertEqual(snapshot_tree(self.base), before)
 
     def test_usage_errors_exit_2(self):
         workspace = self.workspace

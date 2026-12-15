@@ -1,9 +1,11 @@
 """Checks for the committed WP-4 artifacts.
 
-These tests are expected to FAIL until the integrator generates and commits the
-artifacts under retriever/output/; every such failure names the missing
-artifact. The independent oracle at the end re-applies the protocol hit
-definition without calling the harness code.
+The WP-4 artifacts are committed under retriever/output/; these tests verify
+that the WP-3 store and chunker output pins are unchanged, that the committed
+results/tally/query vectors are consistent and pass the offline check, that the
+can-fail record says VERDICT: FAIL, and that an independent oracle (which does
+not call the harness code) reproduces the per-question hits and the verdict.
+Missing artifacts are named in the failure message.
 
 Standard library only. No network. The real model is never run here.
 """

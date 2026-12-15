@@ -185,6 +185,20 @@ class RetrieverRankingTests(unittest.TestCase):
         hit = ret.retrieve("q", 1)[0]
         self.assertEqual(hit["score"], float(f"{expected:.9g}"))
 
+    def test_score_below_0_1_rounds_to_9_significant_digits(self):
+        # cosine 1/sqrt(1+144) = 0.0830454798537... is below 0.1.
+        # float(f"{x:.9g}") is 0.0830454799; round(x, 9) would be 0.08304548.
+        records = [make_record("r:01:001", [1.0, 12.0])]
+        embedder = FakeEmbedder(dim=2, fixed={"q": [1.0, 0.0]})
+        ret = retriever.Retriever(records, embedder)
+        raw = 1.0 / math.sqrt(1.0 + 144.0)
+        expected = float(f"{raw:.9g}")
+        self.assertLess(raw, 0.1)
+        self.assertNotEqual(expected, round(raw, 9))
+        hit = ret.retrieve("q", 1)[0]
+        self.assertEqual(hit["score"], expected)
+        self.assertEqual(hit["score"], 0.0830454799)
+
     def test_retrieve_k_is_a_prefix_of_larger_k(self):
         records = [
             make_record(
@@ -417,6 +431,50 @@ class RetrieverWindowTests(unittest.TestCase):
         window = ret.window_for("s1:01:002")
         self.assertEqual(self._ids(window["before"]), ["s1:01:001"])
         self.assertEqual(self._ids(window["after"]), ["s1:01:003"])
+
+    def test_window_uses_ordinal_distance_not_list_position(self):
+        # Ordinals 1, 3, 4, 10 leave gaps; the window is defined by ordinal
+        # distance <= n, not by taking the n neighbouring list positions.
+        records = [
+            make_record(
+                "gap:01:010", [0.0, 1.0], text="ten",
+                section_number=1, section_title="Gap", ordinal=10,
+                line_start=30, line_end=30,
+            ),
+            make_record(
+                "gap:01:001", [1.0, 0.0], text="one",
+                section_number=1, section_title="Gap", ordinal=1,
+                line_start=1, line_end=1,
+            ),
+            make_record(
+                "gap:01:004", [-1.0, 0.0], text="four",
+                section_number=1, section_title="Gap", ordinal=4,
+                line_start=10, line_end=10,
+            ),
+            make_record(
+                "gap:01:003", [1.0, 1.0], text="three",
+                section_number=1, section_title="Gap", ordinal=3,
+                line_start=5, line_end=5,
+            ),
+        ]
+        ret = retriever.Retriever(records, self.embedder, window=1)
+        one = ret.window_for("gap:01:003", 1)
+        # Ordinal 1 is two ordinals before 3, so it is not in an n=1 window
+        # even though it is the immediately preceding list entry.
+        self.assertEqual(one["before"], [])
+        self.assertEqual(self._ids(one["after"]), ["gap:01:004"])
+
+        two = ret.window_for("gap:01:003", 2)
+        self.assertEqual(self._ids(two["before"]), ["gap:01:001"])
+        self.assertEqual(self._ids(two["after"]), ["gap:01:004"])
+
+        gap_after = ret.window_for("gap:01:004", 1)
+        self.assertEqual(self._ids(gap_after["before"]), ["gap:01:003"])
+        self.assertEqual(gap_after["after"], [])
+
+        isolated = ret.window_for("gap:01:010", 1)
+        self.assertEqual(isolated["before"], [])
+        self.assertEqual(isolated["after"], [])
 
     def test_unknown_id_raises(self):
         with self.assertRaises(retriever.RetrieverError):
