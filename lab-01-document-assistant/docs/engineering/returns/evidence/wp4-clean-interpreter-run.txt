@@ -1,0 +1,21 @@
+# Clean-interpreter run (a venv with NO packages installed, as in the CI no-model job), 2026-12-15 13:46 CST, run at head 929a1f9 (the evidence files are committed in the next commit)
+importable: {'onnxruntime': False, 'tokenizers': False, 'numpy': False}
+----------------------------------------------------------------------
+Ran 21 tests in 0.040s
+
+OK
+----------------------------------------------------------------------
+Ran 169 tests in 1.725s
+
+OK (skipped=1)
+----------------------------------------------------------------------
+Ran 53 tests in 0.402s
+
+OK
+----------------------------------------------------------------------
+Ran 85 tests in 4.723s
+
+OK (skipped=1)
+OK: committed artifacts are consistent
+offline check exit=0
+can-fail exit=0

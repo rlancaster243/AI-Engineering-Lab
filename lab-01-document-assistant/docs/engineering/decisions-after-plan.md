@@ -20,3 +20,10 @@ Other recorded decisions that already apply (not new): corpus = Project Gutenber
 
 Correction recorded with them: 16 gold passages (Q1 to Q16), not 20, each equal exactly one chunk; Q17 to Q20 have no gold passage (4 near-miss passages instead). See DEV-13.
 
+
+## Third batch: relayed by Mesh as Russell's answers, 1:01 PM CT Dec 15 2026 (the answer card text was not seen by the implementer)
+| Decision | Supersedes in the plan text | Where recorded |
+|---|---|---|
+| DEV-14 resolved: keep jina-embeddings-v2-small-en; embedders are compared later in XP-3 after the gold set is bigger | WP-4 field 7 "XP-3 run here" | DEV-19, DEV-21 |
+| EI-1 resolved: the readability pass line is the ER-3 bar alone (at least 12 of 16 answerable questions hit); no subgroup gate or readout | none (EI-1 was an open entry item of this repo) | DEV-19; `wp4-measurement-protocol.md`; `wp4-entry-and-carry-forward.md` |
+| Open items for later work packets: CF-3 to CF-7 | none | `wp4-entry-and-carry-forward.md` |
