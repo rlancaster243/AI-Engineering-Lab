@@ -11,8 +11,10 @@ import hashlib, json, re, sys
 from pathlib import Path
 HEADINGS = ["STORY OF THE DOOR", "SEARCH FOR MR. HYDE", "DR. JEKYLL WAS QUITE AT EASE",
             "THE CAREW MURDER CASE", "INCIDENT OF THE LETTER"]
-START_RE = re.compile(r"\*\*\*\s*START OF (?:THE )?PROJECT GUTENBERG EBOOK.*?\*\*\*", re.I | re.S)
-END_RE = re.compile(r"\*\*\*\s*END OF (?:THE )?PROJECT GUTENBERG EBOOK.*?\*\*\*", re.I | re.S)
+START_RE = re.compile(r"\*\*\*\s*START OF (?:THE |THIS )?PROJECT GUTENBERG EBOOK.*?\*\*\*", re.I | re.S)
+END_RE = re.compile(r"\*\*\*\s*END OF (?:THE |THIS )?PROJECT GUTENBERG EBOOK.*?\*\*\*", re.I | re.S)
+def is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
 class Checks:
     def __init__(self):
         self.fails = 0
@@ -50,7 +52,7 @@ def check_passage(ch, corpus, lines, total, qid, kind, p):
         return
     errs = []
     ls, le, txt = p.get("line_start"), p.get("line_end"), p.get("text")
-    if not (isinstance(ls, int) and isinstance(le, int) and 1 <= ls <= le <= total):
+    if not (is_int(ls) and is_int(le) and 1 <= ls <= le <= total):
         ch.check(False, f"{qid} {kind}", f"invalid line range {ls}..{le}")
         return
     if txt != "\n".join(lines[ls - 1:le]):
@@ -66,11 +68,13 @@ def check_passage(ch, corpus, lines, total, qid, kind, p):
         errs.append("no preceding chapter heading")
     else:
         exp_num, exp_title = HEADINGS.index(lines[hi]) + 1, lines[hi]
-        if p.get("chapter") != exp_num or p.get("chapter_title") != exp_title:
+        chap, ptitle = p.get("chapter"), p.get("chapter_title")
+        if not is_int(chap) or chap != exp_num or ptitle != exp_title:
             errs.append(f"chapter/title mismatch (expected {exp_num} {exp_title!r})")
         paras = chapter_paragraphs(lines, hi, total)
         pnum = next((n for n, (s, e) in enumerate(paras, 1) if s <= ls <= e), None)
-        if p.get("paragraph_in_chapter") != pnum:
+        pfield = p.get("paragraph_in_chapter")
+        if not is_int(pfield) or pfield != pnum:
             errs.append(f"paragraph_in_chapter mismatch (expected {pnum})")
     name = f"{qid} {kind} lines {ls}-{le}: verbatim, one paragraph, unique, chapter, paragraph"
     ch.check(not errs, name, "; ".join(errs))
@@ -89,11 +93,23 @@ def main(argv):
     else:
         lab = script.parents[2]
     raw_arg = argv[2] if len(argv) == 3 else None
-    test_set = json.loads((lab / "tests" / "test-set.json").read_text(encoding="utf-8"))
-    corpus_bytes = (lab / "tests" / "corpus" / "pg43-chapters-1-5.txt").read_bytes()
-    corpus = corpus_bytes.decode("utf-8")
+    ch = Checks()
+    try:
+        test_set_text = (lab / "tests" / "test-set.json").read_text(encoding="utf-8")
+        test_set = json.loads(test_set_text)
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        ch.check(False, "test-set.json is readable UTF-8 JSON", f"{type(exc).__name__}: {exc}")
+        print(f"FAILS: {ch.fails}")
+        return 1
+    try:
+        corpus_bytes = (lab / "tests" / "corpus" / "pg43-chapters-1-5.txt").read_bytes()
+        corpus = corpus_bytes.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        ch.check(False, "corpus file is readable UTF-8 text", f"{type(exc).__name__}: {exc}")
+        print(f"FAILS: {ch.fails}")
+        return 1
     lines = corpus.splitlines()
-    total, ch = len(lines), Checks()
+    total = len(lines)
     if not isinstance(test_set, dict):
         ch.check(False, "test-set.json root is a JSON object", f"got {type(test_set).__name__}")
         print(f"FAILS: {ch.fails}")
@@ -117,7 +133,8 @@ def main(argv):
     ch.check(sha == exp_sha, "corpus sha256 equals corpus.excerpt.sha256", f"got {sha}, expected {exp_sha}")
     words = len(corpus.split())
     exp_words = excerpt_meta.get("words")
-    ch.check(words == exp_words, "corpus word count equals corpus.excerpt.words", f"got {words}, expected {exp_words}")
+    ch.check(is_int(exp_words) and words == exp_words,
+             "corpus word count equals corpus.excerpt.words", f"got {words}, expected {exp_words}")
     raw_questions = test_set.get("questions")
     if isinstance(raw_questions, list):
         questions = [q for q in raw_questions if isinstance(q, dict)]
@@ -136,9 +153,10 @@ def main(argv):
     ch.check(not bad_bool, "every question answerable is true or false", f"invalid: {bad_bool}")
     for label, actual, expected in (("total", len(questions), 20), ("answerable", len(answ), 16),
                                     ("unanswerable", len(unansw), 4)):
-        ch.check(actual == expected and counts.get(label) == expected,
+        file_count = counts.get(label)
+        ch.check(actual == expected and is_int(file_count) and file_count == expected,
                  f"counts: {label} {expected} in questions and file",
-                 f"got {actual}, file {counts.get(label)}")
+                 f"got {actual}, file {file_count}")
     ids = [q.get("id") for q in questions]
     bad_ids = [q.get("id") for q in questions
                if not isinstance(q.get("id"), str) or re.fullmatch(r"Q\d{2}", q.get("id")) is None]
@@ -146,6 +164,12 @@ def main(argv):
     unique_ids = {x for x in ids if isinstance(x, str)}
     ch.check(len(unique_ids) == len(ids),
              "question ids are unique", f"{len(ids)} ids, {len(unique_ids)} unique string ids")
+    expected_ids = [f"Q{i:02d}" for i in range(1, 21)]
+    ch.check(ids == expected_ids, "question ids are Q01..Q20 in order", f"got {ids}")
+    bad_flags = [q.get("id") for i, q in enumerate(questions, 1)
+                 if q.get("answerable") is not (i <= 16)]
+    ch.check(not bad_flags, "answerable flags: Q01..Q16 true, Q17..Q20 false",
+             f"invalid: {bad_flags}")
     qtexts = [q.get("question") for q in questions]
     bad_qtexts = [i for i, q in enumerate(questions, 1)
                   if not isinstance(q.get("question"), str) or not q.get("question").strip()]
@@ -168,10 +192,16 @@ def main(argv):
             if q.get(kind) is not None:
                 check_passage(ch, corpus, lines, total, qid, kind, q[kind])
         if q.get("answerable") is False:
-            raw_terms = q.get("absence_terms", [])
-            raw_regexes = q.get("absence_regex", [])
-            terms = raw_terms if isinstance(raw_terms, list) else []
-            regexes = raw_regexes if isinstance(raw_regexes, list) else []
+            raw_terms = q.get("absence_terms")
+            raw_regexes = q.get("absence_regex")
+            terms_ok = isinstance(raw_terms, list)
+            regexes_ok = isinstance(raw_regexes, list)
+            ch.check(terms_ok, f"{qid} absence_terms is a JSON array",
+                     f"got {type(raw_terms).__name__}: {raw_terms!r}")
+            ch.check(regexes_ok, f"{qid} absence_regex is a JSON array",
+                     f"got {type(raw_regexes).__name__}: {raw_regexes!r}")
+            terms = raw_terms if terms_ok else []
+            regexes = raw_regexes if regexes_ok else []
             has_absence = (any(isinstance(t, str) and t != "" for t in terms) or
                            any(isinstance(r, str) and r != "" for r in regexes))
             ch.check(has_absence, f"{qid} has at least one non-empty absence term or regex",
@@ -190,40 +220,49 @@ def main(argv):
                                  f"got {type(rx).__name__}")
                         continue
                     try:
-                        n = len(re.findall(rx, corpus))
+                        n = len(re.findall(rx, corpus, re.I))
                     except re.error as exc:
-                        ch.check(False, f"{qid} absence regex {rx!r}: valid and 0 matches",
+                        ch.check(False, f"{qid} absence regex {rx!r}: valid and 0 case-insensitive matches",
                                  f"invalid regex: {exc}")
                         continue
-                    ch.check(n == 0, f"{qid} absence regex {rx!r}: 0 matches", f"found {n}")
+                    ch.check(n == 0, f"{qid} absence regex {rx!r}: 0 case-insensitive matches", f"found {n}")
     if raw_arg:
-        raw_bytes_data = Path(raw_arg).read_bytes()
-        raw_sha = hashlib.sha256(raw_bytes_data).hexdigest()
-        exp_raw_sha = corpus_meta.get("raw_sha256")
-        ch.check(raw_sha == exp_raw_sha, "raw file sha256 equals corpus.raw_sha256",
-                 f"got {raw_sha}, expected {exp_raw_sha}")
-        exp_raw_bytes = corpus_meta.get("raw_bytes")
-        ch.check(len(raw_bytes_data) == exp_raw_bytes, "raw file byte count equals corpus.raw_bytes",
-                 f"got {len(raw_bytes_data)}, expected {exp_raw_bytes}")
-        cleaned = clean_raw(raw_bytes_data.decode("utf-8"))
-        csha = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
-        exp_csha = corpus_meta.get("cleaned_text_sha256")
-        ch.check(csha == exp_csha, "raw cleaned sha256 equals corpus.cleaned_text_sha256",
-                 f"got {csha}, expected {exp_csha}")
-        clines = cleaned.split("\n")
-        exp_clines = corpus_meta.get("cleaned_text_lines")
-        ch.check(len(clines) == exp_clines, "cleaned text line count equals corpus.cleaned_text_lines",
-                 f"got {len(clines)}, expected {exp_clines}")
-        clwords = len(cleaned.split())
-        exp_clwords = corpus_meta.get("cleaned_text_words")
-        ch.check(clwords == exp_clwords, "cleaned text word count equals corpus.cleaned_text_words",
-                 f"got {clwords}, expected {exp_clwords}")
-        s, e = excerpt_meta.get("cleaned_text_line_start"), excerpt_meta.get("cleaned_text_line_end")
-        if isinstance(s, int) and isinstance(e, int) and 1 <= s <= e <= len(clines):
-            ok_excerpt = corpus == "\n".join(clines[s - 1:e]) + "\n"
+        try:
+            raw_bytes_data = Path(raw_arg).read_bytes()
+            raw_text = raw_bytes_data.decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            ch.check(False, f"raw file {raw_arg!r} is readable UTF-8",
+                     f"{type(exc).__name__}: {exc}")
         else:
-            ok_excerpt = False
-        ch.check(ok_excerpt, f"excerpt equals cleaned lines {s}-{e} plus final newline")
+            raw_sha = hashlib.sha256(raw_bytes_data).hexdigest()
+            exp_raw_sha = corpus_meta.get("raw_sha256")
+            ch.check(raw_sha == exp_raw_sha, "raw file sha256 equals corpus.raw_sha256",
+                     f"got {raw_sha}, expected {exp_raw_sha}")
+            exp_raw_bytes = corpus_meta.get("raw_bytes")
+            ch.check(is_int(exp_raw_bytes) and len(raw_bytes_data) == exp_raw_bytes,
+                     "raw file byte count equals corpus.raw_bytes",
+                     f"got {len(raw_bytes_data)}, expected {exp_raw_bytes}")
+            cleaned = clean_raw(raw_text)
+            csha = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+            exp_csha = corpus_meta.get("cleaned_text_sha256")
+            ch.check(csha == exp_csha, "raw cleaned sha256 equals corpus.cleaned_text_sha256",
+                     f"got {csha}, expected {exp_csha}")
+            clines = cleaned.split("\n")
+            exp_clines = corpus_meta.get("cleaned_text_lines")
+            ch.check(is_int(exp_clines) and len(clines) == exp_clines,
+                     "cleaned text line count equals corpus.cleaned_text_lines",
+                     f"got {len(clines)}, expected {exp_clines}")
+            clwords = len(cleaned.split())
+            exp_clwords = corpus_meta.get("cleaned_text_words")
+            ch.check(is_int(exp_clwords) and clwords == exp_clwords,
+                     "cleaned text word count equals corpus.cleaned_text_words",
+                     f"got {clwords}, expected {exp_clwords}")
+            s, e = excerpt_meta.get("cleaned_text_line_start"), excerpt_meta.get("cleaned_text_line_end")
+            if is_int(s) and is_int(e) and 1 <= s <= e <= len(clines):
+                ok_excerpt = corpus == "\n".join(clines[s - 1:e]) + "\n"
+            else:
+                ok_excerpt = False
+            ch.check(ok_excerpt, f"excerpt equals cleaned lines {s}-{e} plus final newline")
     print(f"FAILS: {ch.fails}")
     return 1 if ch.fails else 0
 if __name__ == "__main__":
