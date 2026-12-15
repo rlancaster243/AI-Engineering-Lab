@@ -1,8 +1,8 @@
-# Ingest run and rebuild comparison (Mesh computer, real model, venv python), 2026-12-15 11:01 CST, head c191748
+# Ingest run and rebuild comparison (Mesh computer, real model, venv python), 2026-12-15 11:19 CST, head 9e116a1
 SUMMARY: files=1 chunks=151 stored=151 max_tokens=1042 dropped=0 errors=0
-run 1: 6.3 s wall
+run 1: 5.9 s wall
 SUMMARY: files=1 chunks=151 stored=151 max_tokens=1042 dropped=0 errors=0
-run 2: 6.2 s wall
+run 2: 6.0 s wall
 runs 1 and 2: records.jsonl and manifest.json byte-identical
 run 1 equals the committed store directory
 eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  records.jsonl

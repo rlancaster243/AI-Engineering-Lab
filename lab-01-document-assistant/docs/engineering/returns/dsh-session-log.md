@@ -115,7 +115,7 @@ Cumulative with the tables above: 45 sessions, INFERRED USD $3.3648. USD is UNKN
 
 
 ## WP-3 (embedder + store), branch deepseek/lab01-wp3
-Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. The lock file `~/.dsh/profiles/headless/cordis.patch.yml` was checked at the start (sha256 `0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d`, mode 444). Worker sessions ran in their own worktrees; the only /workspace paths in their tool arguments are their own worktree and the read-only model directory and Python of `/workspace/ai-eng-lab-models/` (checked by script: no other /workspace path). Review sessions run from isolated /tmp directories; the review passes after the last committed edit of this file are in the PR body and the final report.
+Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. The lock file `~/.dsh/profiles/headless/cordis.patch.yml` was checked at the start (sha256 `0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d`, mode 444). Worker sessions ran in their own worktrees; the only /workspace paths in their tool arguments are their own worktree and the read-only model directory and Python of `/workspace/ai-eng-lab-models/` (checked by script: no other /workspace path). Review sessions run from isolated /tmp directories; review passes after review pass 1 are in the PR body and the final report.
 
 | session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | web helper calls |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -124,6 +124,11 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | ai-eng-lab-wp3-w03 (store scanner) | 51028168 | deepseek-flash / high | 13 | 239 | 42,503 | 868,352 | 69,564 | $0.1014 | 22 | 0 |
 | ai-eng-lab-wp3-w04 (tests) | 0fb43f81 | deepseek-flash / high | 24 | 440 | 57,589 | 2,851,840 | 122,731 | $0.1817 | 41 | 0 |
 | ai-eng-lab-wp3-w04 (fix round 1) | d5aaf809 | deepseek-flash / high | 18 | 90 | 55,334 | 871,424 | 17,195 | $0.0425 | 29 | 0 |
-| WP-3 DELTA so far (5 sessions: 4 workers and one fix round) | | | 85 | | 207,720 | 6,140,672 | 319,498 | $0.4826 | | |
+| tmp:lab01-wp3-review-1 | 0120ed03 | deepseek-flash / high | 50 | 420 | 227,861 | 9,318,656 | 94,217 | $0.2373 | 94 | 0 |
+| ai-eng-lab-wp3-w02 (fix round 2, ABORTED) | f38aa6e3 | deepseek-flash / high | 6 | 18 | 15,434 | 60,416 | 2,172 | $0.0076 | 10 | 0 |
+| ai-eng-lab-wp3-w04 (fix round 2, ABORTED) | 8ad1b450 | deepseek-flash / high | 4 | 18 | 8,862 | 37,888 | 1,181 | $0.0043 | 9 | 0 |
+| ai-eng-lab-wp3-w02 (fix round 2) | 71b5670a | deepseek-flash / high | 20 | 115 | 52,269 | 1,130,752 | 30,534 | $0.0591 | 37 | 0 |
+| ai-eng-lab-wp3-w04 (fix round 2) | 006636c4 | deepseek-flash / high | 30 | 268 | 82,217 | 3,042,816 | 65,423 | $0.1214 | 48 | 0 |
+| WP-3 DELTA so far (10 sessions: 4 workers, fix round 1, review pass 1, fix round 2 with two aborted starts) | | | 195 | | 594,363 | 19,731,200 | 513,025 | $0.9123 | | |
 
-Cumulative before WP-3: 46 sessions, INFERRED USD $3.5004 (WP-1 $2.6204 through its table, WP-2 $0.8800 including WP-2 review pass 4, which is in the PR #2 body and not in the WP-2 table above). Cumulative with this table: 51 sessions, INFERRED USD $3.9830. USD is UNKNOWN (no billing record was read).
+Cumulative before WP-3: 46 sessions, INFERRED USD $3.5004 (WP-1 $2.6204 through its table, WP-2 $0.8800 including WP-2 review pass 4, which is in the PR #2 body and not in the WP-2 table above). Cumulative with this table: 56 sessions, INFERRED USD $4.4127. The two ABORTED rows are fix-round-2 sessions the integrator started by mistake before the contract section they refer to was committed (a chained shell command continued after a failed step); both were killed about 16 seconds in, changed no file, and are counted here because they were billed work. Review pass 1 (head 97746e7): NOT CLEAN, 1 MAJOR, 7 MINOR, 3 NIT, all fixed in fix round 2 (see RT-3). USD is UNKNOWN (no billing record was read).

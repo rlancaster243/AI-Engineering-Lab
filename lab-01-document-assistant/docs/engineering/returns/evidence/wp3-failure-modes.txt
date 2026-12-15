@@ -1,4 +1,4 @@
-# WP-3 failure-mode runs (integrator, 2026-12-15 10:54 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
+# WP-3 failure-mode runs (integrator, 2026-12-15 11:19 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
 
 ## 1. ES-3: model directory missing -> exit 3, no store written
 exit=3
@@ -35,3 +35,24 @@ directory entries next to the store: big.txt last.out out3 small.txt
 exit=2
 usage: python3 lab-01-document-assistant/store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE [FILE ...]
 error: --out is required
+
+## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (added after review pass 1, 2026-12-15 11:19 CST)
+-- out = an existing directory with unrelated files:
+ERROR: store not written: refusing to replace non-store directory: /tmp/wp3-fm6/victim
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+exit=5
+victim still has: ./sub/data.bin ./thesis.txt 
+-- out = an existing regular file:
+ERROR: store not written: refusing to replace non-directory: /tmp/wp3-fm6/afile
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+exit=5
+afile still: keep
+-- out = '.' (current directory):
+ERROR: store not written: invalid store directory: '.'
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+exit=5
+victim still has: ./sub/data.bin ./thesis.txt 
+-- out = a path whose parent does not exist:
+ERROR: store not written: store parent directory does not exist or is not a directory: /tmp/wp3-fm6/no/such
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+exit=5
