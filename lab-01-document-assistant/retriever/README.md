@@ -55,11 +55,19 @@ is a usage error (exit 2).
    the committed `<stem>.tally.txt` equals `harness.render_tally` of the
    committed results; and the committed `<stem>.report.md` equals the report
    built from the committed results and the store (the same `build_report`
-   used by regeneration). Exit 0 when everything matches, 1 for any difference
-   (one printed line per mismatch), 4 for errors (including a missing or
-   invalid committed artifact such as tally.txt, report.md, results.json or
-   the query-vector file). The verdict itself (PASS or FAIL) never makes
-   `--check` fail.
+   used by regeneration). It also verifies against the test set and the store
+   manifest rather than against the committed results themselves: for every
+   question the committed `gold` block (`text_sha256`, `chapter`,
+   `paragraph_in_chapter`, `line_start`, `line_end`; `null` for unanswerable
+   questions) equals the block built from the test-set `gold_passage`;
+   `results["bar"]` equals `{"hits": 12, "of": 16}`; `meta.test_set_id`
+   equals the test-set id; and `meta.embedder_model_id` and
+   `meta.embedder_revision` equal the store manifest's `embedder.model_id`
+   and `embedder.revision`. Exit 0 when everything matches, 1 for any
+   difference (one printed line per mismatch), 4 for errors (including a
+   missing or invalid committed artifact such as tally.txt, report.md,
+   results.json or the query-vector file). The verdict itself (PASS or FAIL)
+   never makes `--check` fail.
 4. `--model-dir DIR --check` (real-model check): never writes. (a) the
    embedder constructor verifies the model pins and file hashes; (b) every
    store chunk text is re-embedded and its cosine with the stored vector is
