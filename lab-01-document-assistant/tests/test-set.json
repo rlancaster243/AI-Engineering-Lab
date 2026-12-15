@@ -338,7 +338,7 @@
       "answerable": false,
       "question": "What is the first name of Poole, Dr. Jekyll's servant?",
       "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
-      "why_unanswerable": "He is named only 'Poole' throughout the whole book (61 occurrences); no given name appears anywhere.",
+      "why_unanswerable": "He is named only 'Poole' throughout the whole book (61 occurrences); no given name for him appears anywhere in the book.",
       "gold_passage": null,
       "near_miss_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
@@ -353,7 +353,10 @@
       },
       "absence_scope": "full_book",
       "absence_terms": [],
-      "absence_regex": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Poole\\b",
+        "\\b[A-Za-z]+-Poole\\b"
+      ],
       "absence_surname_check": {
         "surname": "Poole",
         "allowed_capitalized_preceding_words": [
@@ -391,7 +394,7 @@
       "answerable": false,
       "question": "What is the first name of Inspector Newcomen of Scotland Yard?",
       "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
-      "why_unanswerable": "He is named once in the whole book, as 'Inspector Newcomen'; no given name appears anywhere.",
+      "why_unanswerable": "He is named once in the whole book, as 'Inspector Newcomen'; no given name for him appears anywhere in the book.",
       "gold_passage": null,
       "near_miss_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
@@ -406,7 +409,10 @@
       },
       "absence_scope": "full_book",
       "absence_terms": [],
-      "absence_regex": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Newcomen\\b",
+        "\\b[A-Za-z]+-Newcomen\\b"
+      ],
       "absence_surname_check": {
         "surname": "Newcomen",
         "allowed_capitalized_preceding_words": [
@@ -419,7 +425,7 @@
       "answerable": false,
       "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?",
       "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
-      "why_unanswerable": "He is named only 'Mr. Guest' or 'Guest' throughout the whole book; no given name appears anywhere.",
+      "why_unanswerable": "He is named only 'Mr. Guest' or 'Guest' throughout the whole book; no given name for him appears anywhere in the book.",
       "gold_passage": null,
       "near_miss_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
@@ -434,7 +440,10 @@
       },
       "absence_scope": "full_book",
       "absence_terms": [],
-      "absence_regex": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Guest\\b",
+        "\\b[A-Za-z]+-Guest\\b"
+      ],
       "absence_surname_check": {
         "surname": "Guest",
         "allowed_capitalized_preceding_words": []
