@@ -626,7 +626,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point; returns the process exit code."""
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.window < 0:
+        parser.error("--window must be a non-negative integer")
 
     try:
         _manifest, records = read_store(args.store)
