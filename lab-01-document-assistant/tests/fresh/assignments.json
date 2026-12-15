@@ -1,0 +1,83 @@
+{
+  "canary_token": "CANARY-48af61d136914e6e40278f95",
+  "sessions": [
+    {
+      "label": "w01",
+      "role": "writer",
+      "chapter": 1,
+      "para_lo": 1,
+      "para_hi": 28,
+      "n": 6
+    },
+    {
+      "label": "w02",
+      "role": "writer",
+      "chapter": 2,
+      "para_lo": 1,
+      "para_hi": 25,
+      "n": 5
+    },
+    {
+      "label": "w03",
+      "role": "writer",
+      "chapter": 2,
+      "para_lo": 26,
+      "para_hi": 50,
+      "n": 4
+    },
+    {
+      "label": "w04",
+      "role": "writer",
+      "chapter": 4,
+      "para_lo": 1,
+      "para_hi": 18,
+      "n": 6
+    },
+    {
+      "label": "w05",
+      "role": "writer",
+      "chapter": 5,
+      "para_lo": 1,
+      "para_hi": 19,
+      "n": 4
+    },
+    {
+      "label": "w06",
+      "role": "writer",
+      "chapter": 5,
+      "para_lo": 20,
+      "para_hi": 38,
+      "n": 5
+    },
+    {
+      "label": "a01",
+      "role": "auditor",
+      "audits": "w01"
+    },
+    {
+      "label": "a02",
+      "role": "auditor",
+      "audits": "w02"
+    },
+    {
+      "label": "a03",
+      "role": "auditor",
+      "audits": "w03"
+    },
+    {
+      "label": "a04",
+      "role": "auditor",
+      "audits": "w04"
+    },
+    {
+      "label": "a05",
+      "role": "auditor",
+      "audits": "w05"
+    },
+    {
+      "label": "a06",
+      "role": "auditor",
+      "audits": "w06"
+    }
+  ]
+}
