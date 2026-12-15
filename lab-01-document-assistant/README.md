@@ -1,6 +1,6 @@
 # Lab 01 — Document Assistant (RAG)
 
-Status: **WP-1 only** (ground-truth test set). Draft, not frozen. No code, no chunker, no model calls.
+Status: **WP-1 only** (ground-truth test set). Draft, not frozen. No lab-system code, no chunker, no model calls; one read-only test-set check script is in `tests/harness/` (DEV-3).
 Work stops at the WP-1 checkpoint for Russell's read. Merging is Russell's.
 
 - `docs/engineering/` — the Lab 01 plan records (rev r1), copied verbatim from Muse's approved plan

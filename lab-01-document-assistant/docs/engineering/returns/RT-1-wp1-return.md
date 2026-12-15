@@ -25,7 +25,7 @@ Corpus identity changed after the brief (DEV-1); the work was split into a swarm
 - Catalog repo checked out at `5284a72478394b3eab9bf4b75eaa34336592e2cd` (also the tip of main when read). Gutenberg #43 is in it ("The Strange Case of Dr. Jekyll and Mr. Hyde").
 - One download of `https://www.gutenberg.org/cache/epub/43/pg43.txt`: HTTP 200, 163,495 bytes, sha256 `b43448a8…eb990`.
 - Cleaned-text sha256 `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a` (25,631 words). Excerpt = chapters 1-5, sha256 `7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0`, 9,436 words.
-- In-repo harness (w01), run by the integrator on the integrated tree: `evidence/harness-output.txt` = 58 PASS, FAILS: 0; with the raw download as second argument, `evidence/harness-output-with-raw.txt` = 64 PASS, FAILS: 0 (adds raw/cleaned hash, byte, word, line checks and excerpt = cleaned lines 27-984).
+- In-repo harness (w01), run by the integrator on the integrated tree: `evidence/harness-output.txt` = 68 PASS, FAILS: 0; with the raw download as second argument, `evidence/harness-output-with-raw.txt` = 74 PASS, FAILS: 0 (adds raw/cleaned hash, byte, word, line checks and excerpt = cleaned lines 27-984). These are the final, hardened script (second w01 round). The w01 README's own "64 PASS" raw-run note describes the earlier script version.
 - A second, separate cross-check script (integrator's, kept on the box at `/workspace/swarm/wt/deepseek/ai-eng-lab-wp1-tools/verify_gold.py`, sha256 `6a07d26b371aea88f87e5c65f2f1684c47e4c4846e4de8d3f58eb8717773f8ab`, not committed): 170 PASS, 0 FAIL, output in `evidence/verify-output.txt`. Both scripts agree: all 16 gold passages and 4 near-miss passages equal their excerpt lines verbatim, occur once in the excerpt and once in the full cleaned book, are one blank-line-delimited paragraph, and carry the right chapter and paragraph number; every absence check found 0 matches.
 
 ## Counts
@@ -34,7 +34,7 @@ Total 20. Answerable 16 (gold passage each). Unanswerable 4 (Q17 Utterson's firs
 ## Swarm review results (dsh; sessions in the log below)
 - Integrator head, review 1 (an earlier head, before the swarm): NOT CLEAN, 1 MAJOR (Q13 had a second valid answer in chapter 5) and 5 MINOR/NIT. Fixed by rewording Q12/Q13 and correcting this record.
 - Worker branches, first review: w01 CLEAN (5 MINOR, 2 NIT), w02 CLEAN (7 MINOR, 1 NIT), w03 CLEAN (2 MINOR, 1 NIT), w04 CLEAN (3 NIT), w05 CLEAN (1 MINOR, 2 NIT), w06 NOT CLEAN (1 MAJOR: the audit misread a1-record.md line 15).
-- w01 and w06 were fixed by their own dsh sessions on their own paths; re-review of both: CLEAN. Open at that point: w01 3 MINOR + 2 NIT (ID sequence not asserted, absence field types not validated, unreadable input gives a traceback, README example command wrong from inside the lab folder, bool/float accepted as int); w06 4 NIT.
+- w01 and w06 were fixed by their own dsh sessions on their own paths; re-review of both: CLEAN. A review of the integrated head (review-3) was CLEAN with 5 MINOR + 2 NIT; w01 was fixed again for the harness items (second round, merged), the integrator fixed the README status line and the audit-snapshot note. Open at that point: w01 3 MINOR + 2 NIT (ID sequence not asserted, absence field types not validated, unreadable input gives a traceback, README example command wrong from inside the lab folder, bool/float accepted as int); w06 4 NIT.
 - w02-w05 MINOR/NIT items were not fixed (quote-line and search-list inaccuracies inside the audit prose; conclusions unchanged). They are listed in the PR body.
 - Integrator applied audit suggestions to the test set: Q01 and Q10 wording, wider absence checks on Q17, Q19, Q20, two reference notes; and corrected `a1-record.md` (two location code paths, full chunk text reaches the prompt, no chapter key).
 - The integrated head's final review result is in the PR body.
@@ -59,7 +59,7 @@ Nothing here is independently verified. The data checks are self-checks of verba
 - CI: the repo has no CI and no workflow was created or edited. No check has run, so no check is green.
 
 ## Issues for the owner (escalation candidates; no default chosen, nothing recorded as answered)
-1. WP-1 field 7 says "20/20 questions with a gold passage"; the plan summary says "20 questions + gold passages incl. unanswerable". An unanswerable question has no gold passage. This return counts 16 + 4.
+1. WP-1 field 7 says "20/20 questions with a gold passage"; the plan's cover message (`lab01-plan-from-muse.txt` line 26, not one of the seven plan records) says "20 questions + gold passages incl. unanswerable". An unanswerable question has no gold passage. This return counts 16 + 4.
 2. PO-1 says "15 of 20" while 4 of the 20 questions cannot be hits. Whether the denominator is 16 or 20 (or the set grows to 24) is open for WP-4.
 3. The plan's corpus statements still name BRAIN (DEV-1). The plan's A-1 question (refund policy) fits no Gutenberg text.
 4. DEV-1 rests on a relayed message, not a record revision. DEV-3 (harness script versus "no code") also needs Russell's reading.

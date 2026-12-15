@@ -23,7 +23,7 @@ Files
   each has a near-miss passage and absence checks). Gold text is verbatim, with the original hard line wraps.
 - `a1-record.md` — test A-1, recorded as NOT RUN with the reason.
 - `harness/` — `verify_test_set.py`, a stdlib-only, read-only data check of the test set against the corpus (worker w01), with its README.
-- `audit/` — five worker audit reports (ambiguity of each answerable question by chapter, unanswerability of Q17-Q20, and the A-1 record's code claims). They are findings, not part of the test set.
+- `audit/` — five worker audit reports (ambiguity of each answerable question by chapter, unanswerability of Q17-Q20, and the A-1 record's code claims). They are findings, not part of the test set. Each is a snapshot taken against the test set and `a1-record.md` as they stood when the worker ran (before the integrator applied the audit suggestions); quotes and 'defect' rows may no longer match the current files.
 
 Citation unit: book + chapter. A gold passage is one blank-line-delimited paragraph of the excerpt, given as
 chapter number, chapter title, paragraph number in the chapter, and 1-based line range in the excerpt file.
