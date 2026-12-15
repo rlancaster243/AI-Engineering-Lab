@@ -1,0 +1,90 @@
+# dsh session log — WP-1 (Lab 01)
+
+Source: session files under `~/.dsh/sessions`, decoded with the zstd decoder on the box. Dates are 2026-12-15 CT.
+Every session ran on the shared box, from `dsh headless --approval-policy never`, with no `--patch` and no `--from-default-profile`. The model and effort columns are read from each session's own request header.
+Tokens: "miss" is the session's summed `inputTokens` (assumed to be the cache-miss input), "hit" is `cacheReadTokens`, "out" is `outputTokens`. USD is **UNKNOWN** (no billing record was read). The "INFERRED USD" column is an estimate at the peak rate: $0.30 per 1M miss, $0.006 per 1M hit, $1.20 per 1M out.
+Web-search helper calls (deepseek-v4-flash): none in any session below (column "web helper calls" counts web_search / web_fetch tool calls).
+Review sessions ran from isolated `/tmp/lab01-wp1-*` directories; no tool call in any of them referenced a `/workspace` path. Worker and fix sessions ran in their own worktrees; their only `/workspace` references are paths inside their own worktree (and the `.inputs/` staging folder of that worktree).
+
+Session roles
+- `tmp:lab01-wp1-review-1`: integrator review of an early head (805c44b, pre-swarm, BRAIN-free); NOT CLEAN, 1 MAJOR, fixed.
+- `tmp:lab01-wp1-review-2`: integrator review that was aborted when the run was interrupted; no verdict was produced and it is not counted as a pass.
+- `ai-eng-lab-wp1-w01`..`w06`: the worker sessions, in order of start; w01 and w06 have additional fix sessions (w01 three, w06 one).
+- `tmp:lab01-wp1-wreview-wNN`, `wreview2-wNN`: per-worker-branch reviews and re-reviews.
+- `tmp:lab01-wp1-review-3`, `review-4`: reviews of the integrated head. review-3 CLEAN (MINOR/NIT). review-4 NOT CLEAN on 1 MAJOR (the RT-1 session-log placeholder; this file is the fix) plus MINOR/NIT.
+- A final review of the last head runs after this file is committed; it is listed in the PR body and the final report, not here.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp1-review-1 | dded84d3 | deepseek-flash / high | 30 | 291 | 75,559 | 2,111,104 | 66,795 | $0.1155 | 43 | 0 | 0 |
+| tmp:lab01-wp1-review-2 | d0749f52 | deepseek-flash / high | 17 | 216 | 94,514 | 1,181,440 | 44,842 | $0.0893 | 40 | 0 | 0 |
+| tmp:lab01-wp1-review-3 | a84a1351 | deepseek-flash / high | 32 | 256 | 110,572 | 2,884,608 | 55,351 | $0.1169 | 39 | 0 | 0 |
+| tmp:lab01-wp1-review-4 | 0ffabb47 | deepseek-flash / high | 20 | 329 | 113,309 | 2,007,296 | 79,604 | $0.1416 | 59 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w01 | b1c8caef | deepseek-flash / high | 16 | 192 | 27,933 | 662,144 | 39,527 | $0.0598 | 25 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w02 | 65ff00b5 | deepseek-flash / high | 11 | 265 | 42,657 | 497,024 | 62,906 | $0.0913 | 21 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w03 | 89732778 | deepseek-flash / high | 33 | 270 | 49,486 | 1,612,672 | 56,511 | $0.0923 | 32 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w04 | d21ed8ed | deepseek-flash / high | 9 | 150 | 50,723 | 342,400 | 34,096 | $0.0582 | 15 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w05 | e8d833b2 | deepseek-flash / high | 10 | 197 | 42,385 | 434,560 | 45,798 | $0.0703 | 16 | 0 | 0 |
+| tmp:lab01-wp1-wreview-w06 | b6ffdb10 | deepseek-flash / high | 6 | 127 | 26,850 | 80,128 | 27,773 | $0.0419 | 12 | 0 | 0 |
+| tmp:lab01-wp1-wreview2-w01 | fd2f3275 | deepseek-flash / high | 15 | 156 | 37,029 | 684,800 | 35,497 | $0.0578 | 24 | 0 | 0 |
+| tmp:lab01-wp1-wreview2-w06 | be37ddae | deepseek-flash / high | 7 | 136 | 28,088 | 201,216 | 35,596 | $0.0523 | 13 | 0 | 0 |
+| ai-eng-lab-wp1-w01 | 2eeeedc3 | deepseek-flash / high | 26 | 150 | 29,500 | 1,189,888 | 39,033 | $0.0628 | 35 | 7 | 0 |
+| ai-eng-lab-wp1-w01 | 4e194288 | deepseek-flash / high | 14 | 102 | 13,886 | 370,048 | 28,132 | $0.0401 | 27 | 6 | 0 |
+| ai-eng-lab-wp1-w01 | db7ddc87 | deepseek-flash / high | 12 | 51 | 17,950 | 257,664 | 12,799 | $0.0223 | 20 | 5 | 0 |
+| ai-eng-lab-wp1-w01 | f0d464df | deepseek-flash / high | 17 | 105 | 31,431 | 563,328 | 26,415 | $0.0445 | 26 | 1 | 0 |
+| ai-eng-lab-wp1-w02 | df5698b9 | deepseek-flash / high | 15 | 107 | 29,254 | 528,256 | 25,204 | $0.0422 | 23 | 1 | 0 |
+| ai-eng-lab-wp1-w03 | 2a365987 | deepseek-flash / high | 22 | 150 | 35,668 | 781,184 | 33,175 | $0.0552 | 39 | 0 | 0 |
+| ai-eng-lab-wp1-w04 | 57b8cc96 | deepseek-flash / high | 14 | 115 | 40,042 | 631,936 | 27,433 | $0.0487 | 25 | 0 | 0 |
+| ai-eng-lab-wp1-w05 | c53b6e9a | deepseek-flash / high | 14 | 162 | 45,831 | 801,280 | 35,313 | $0.0609 | 30 | 0 | 0 |
+| ai-eng-lab-wp1-w06 | 5d160af8 | deepseek-flash / high | 10 | 45 | 26,838 | 242,688 | 11,158 | $0.0229 | 22 | 17 | 0 |
+| ai-eng-lab-wp1-w06 | cdda91c6 | deepseek-flash / high | 15 | 105 | 24,982 | 412,800 | 23,538 | $0.0382 | 22 | 3 | 0 |
+| TOTAL (22 sessions) | | | 365 | | 994,487 | 18,478,464 | 846,496 | $1.4250 | | | |
+
+
+## Review verdicts (session id prefix -> verdict)
+| Review | Target | Verdict | Findings |
+|---|---|---|---|
+| review-1 dded84d3 | integrator head 805c44b (pre-swarm) | NOT CLEAN | 1 MAJOR (Q13 second valid answer), 3 MINOR, 2 NIT; fixed |
+| review-2 d0749f52 | integrator head | aborted, no verdict | - |
+| wreview-w01 b1c8caef | w01 branch | CLEAN | 5 MINOR, 2 NIT |
+| wreview-w02 65ff00b5 | w02 branch | CLEAN | 7 MINOR, 1 NIT (inaccurate quotes and search lists in audit prose; not fixed) |
+| wreview-w03 89732778 | w03 branch | CLEAN | 2 MINOR, 1 NIT (not fixed) |
+| wreview-w04 d21ed8ed | w04 branch | CLEAN | 3 NIT (not fixed) |
+| wreview-w05 e8d833b2 | w05 branch | CLEAN | 1 MINOR, 2 NIT (not fixed) |
+| wreview-w06 b6ffdb10 | w06 branch | NOT CLEAN | 1 MAJOR (audit misread a1-record line 15), fixed by w06 |
+| wreview2-w01 fd2f3275 | w01 after fix | CLEAN | 3 MINOR, 3 NIT; fixed in later rounds |
+| wreview2-w06 be37ddae | w06 after fix | CLEAN | 4 NIT (not fixed) |
+| review-3 (integrated head 7bf142d) | integrated | CLEAN | 5 MINOR, 2 NIT; mostly fixed |
+| review-4 (integrated head b15609b) | integrated | NOT CLEAN | 1 MAJOR (this log was a placeholder), 5 MINOR, 1 NIT; fixed |
+| review-5 (integrated head 24e52f0) | integrated | CLEAN | 3 MINOR, 3 NIT; doc fixes applied |
+
+
+## Rework round 1 (after the gate verdict REWORK on PR #1 @ 27cf4f2)
+Same source, method and caveats as above. Sessions below were started after the first push, except review-5 (head 24e52f0) and review-6 (the pushed head 27cf4f2, CLEAN), which were missing from the table above (review-5 only had a verdict row, no session row). Worker sessions ran in their own worktrees (w01 continued its branch; w07, w08, w09 are new); w01's tool arguments name /workspace paths only inside its own worktree, plus one placeholder string ('ai-wt-tmp-placeholder', not a real path, apparently from README text); w07-w09 referenced none.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp1-review-6 | ab66b202 | deepseek-flash / high | 43 | 383 | 124,102 | 5,218,944 | 92,872 | $0.1800 | 58 | 0 | 0 |
+| ai-eng-lab-wp1-w01 | f52aff41 | deepseek-flash / high | 18 | 116 | 23,193 | 699,520 | 31,650 | $0.0491 | 21 | 8 | 0 |
+| ai-eng-lab-wp1-w07 | d0d037c3 | deepseek-flash / high | 16 | 127 | 25,385 | 544,384 | 29,640 | $0.0464 | 26 | 0 | 0 |
+| ai-eng-lab-wp1-w08 | 91d3ed8c | deepseek-flash / high | 14 | 97 | 19,853 | 400,896 | 22,758 | $0.0357 | 24 | 0 | 0 |
+| ai-eng-lab-wp1-w09 | 37f9e747 | deepseek-flash / high | 14 | 101 | 29,323 | 500,736 | 24,311 | $0.0410 | 22 | 0 | 0 |
+| tmp:lab01-wp1-review-7 | e4aa2e87 | deepseek-flash / high | 50 | 260 | 124,492 | 4,627,968 | 57,367 | $0.1340 | 58 | 0 | 0 |
+| tmp:lab01-wp1-review-5 (late addition) | 24d2e6f4 | deepseek-flash / high | 16 | 248 | 102,499 | 1,277,312 | 62,779 | $0.1137 | 43 | 0 | 0 |
+| ai-eng-lab-wp1-w01 (fix round) | 1c5ee7c2 | deepseek-flash / high | 10 | 54 | 18,072 | 233,216 | 14,577 | $0.0243 | 17 | 10 | 0 |
+| tmp:lab01-wp1-review-8 | 5fe16082 | deepseek-flash / high | 51 | 380 | 128,608 | 6,484,224 | 86,357 | $0.1811 | 105 | 0 | 0 |
+| tmp:lab01-wp1-review-9 | 1b776c32 | deepseek-flash / high | 53 | 416 | 137,911 | 7,041,408 | 101,530 | $0.2055 | 94 | 0 | 0 |
+| DELTA (10 sessions) | | | 285 | | 733,438 | 27,028,608 | 523,841 | $1.0109 | | | |
+
+Cumulative with the first table: 32 sessions, INFERRED USD $2.4359. USD is still UNKNOWN (no billing record was read).
+
+Rework review verdicts
+| Review | Target | Verdict | Findings |
+|---|---|---|---|
+| review-6 ab66b202 | pushed head 27cf4f2 | CLEAN | no BLOCKER or MAJOR (the gate nevertheless issued REWORK: it found Q17, Q19, Q20 answered later in the book, which this review, limited to chapters 1-5 for the absence checks, did not catch) |
+| review-7 e4aa2e87 | rework head 559c24d | aborted, no report | the run was cut off by the integrator's own tool call being aborted; no final report exists and it is not counted as a pass. The session file shows it was heading to a MAJOR on this log lacking the rework sessions, which is what this section fixes. |
+| review-8 5fe16082 | rework head 39e1599 (with ci.yml) | CLEAN | 4 MINOR, 3 NIT, all fixed afterwards: this log (review-5 row, totals), RT-1 line on verdicts, harness raw-mode traceback on a non-object root and default-mode metadata checks (w01 fix round), backstop regexes for Q17/Q19/Q20, why_unanswerable wording, line-count note in the Q17 audit |
+| review-9 1b776c32 | rework head 983e201 (after the fix round) | CLEAN | 1 MINOR, 3 NIT, all wording: RT-1 summary of the audits, 'only date form' in RT-1, 'no given name anywhere' in the Q19 and Q20 audits (fixed); the surname check only inspects the word before the surname (a documented limit, kept) |
+| w01, w07, w08, w09 | worker branches | no separate per-worker review | covered by the review of the integrated head; the worker audits report 0 BLOCKER and 0 MAJOR themselves |
+
+The reviews of the final head are listed in the PR body and the final report, not here (this file is committed before they run); review-8 and review-9 above are reviews of earlier heads.

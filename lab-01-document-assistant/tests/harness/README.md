@@ -1,0 +1,120 @@
+# WP-1 test-set harness
+
+`verify_test_set.py` is a Python 3 standard-library-only, read-only data check for
+`tests/test-set.json`, the corpus excerpt `tests/corpus/pg43-chapters-1-5.txt`, and the
+full cleaned book `tests/corpus/pg43-cleaned-full.txt`. It uses only the standard
+library, makes no network or pip calls, and never writes a file.
+
+## Usage
+
+From the repository root (the directory that contains `lab-01-document-assistant/`):
+
+```sh
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant
+```
+
+The single argument is the lab directory. The same default mode also works without an
+argument from the repository root, or from inside the lab folder:
+
+```sh
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py
+python3 tests/harness/verify_test_set.py
+```
+
+Raw mode (full-book checks plus raw/cleaned-corpus checks) needs a local copy of the
+upstream Project Gutenberg #43 file from
+<https://www.gutenberg.org/cache/epub/43/pg43.txt>; that raw file is not stored in this
+repository. Pass the lab folder and the path to the downloaded raw file:
+
+```sh
+python3 lab-01-document-assistant/tests/harness/verify_test_set.py \
+  lab-01-document-assistant /path/to/pg43.txt
+```
+
+From inside the `lab-01-document-assistant` folder:
+
+```sh
+python3 tests/harness/verify_test_set.py . /path/to/pg43.txt
+```
+
+- `REPO_LAB_DIR` defaults to the `lab-01-document-assistant` folder two levels above the
+  script's `tests/harness` folder. A relative `REPO_LAB_DIR` is resolved against the
+  current working directory; if that path does not exist, the script tries the
+  repository root (three levels above the harness folder). Absolute paths also work.
+- `RAW_PG43_PATH` is optional and, if relative, is resolved against the current working
+  directory. When given, the script re-applies the cleaning rules (CRLF to LF; cut after
+  the first START marker line; cut before the first END marker line; strip; collapse 3+
+  newlines to 2; START/END markers with optional `THE ` or `THIS ` are accepted), then
+  checks the raw file's sha256 and byte count against `corpus.raw_sha256` and
+  `corpus.raw_bytes`, the cleaned-text sha256 against `corpus.cleaned_text_sha256`, the
+  cleaned line and word counts against `corpus.cleaned_text_lines` and
+  `corpus.cleaned_text_words`, that the excerpt equals cleaned lines
+  `cleaned_text_line_start..cleaned_text_line_end` plus a final newline, and that the
+  re-derived cleaned text equals the committed `tests/corpus/pg43-cleaned-full.txt`.
+  If `test-set.json` has a non-object JSON root or a non-object `corpus` field, raw-mode
+  checks are skipped with a `FAIL` line instead of raising an error.
+
+## Checks
+
+The script performs these checks and prints one `PASS`/`FAIL` line for each:
+
+- Excerpt chapter headings are the 5 expected headings, ordered, alone, and
+  blank-surrounded.
+- `test-set.json` is a JSON object and its corpus metadata (`corpus`, `corpus.excerpt`,
+  `corpus.full_text`) are JSON objects; excerpt sha256 and word count match
+  `corpus.excerpt.sha256` and `corpus.excerpt.words`.
+- `corpus.raw_bytes` is a positive JSON integer; `corpus.cleaned_text_lines` and
+  `corpus.cleaned_text_words` are JSON integers (not booleans, strings, or floats)
+  equal to `corpus.full_text.lines` and `corpus.full_text.words` and to the actual
+  line and word counts of the committed `tests/corpus/pg43-cleaned-full.txt`.
+- The full cleaned book file exists and is readable UTF-8; its sha256 equals both
+  `corpus.cleaned_text_sha256` and `corpus.full_text.sha256`; its byte, word, and line
+  counts equal `corpus.full_text.bytes`, `corpus.full_text.words`, and
+  `corpus.full_text.lines`; and the excerpt equals full-book lines
+  `corpus.excerpt.cleaned_text_line_start..corpus.excerpt.cleaned_text_line_end`
+  plus one final newline (so the excerpt is a slice of the full book).
+- Questions/counts/ids/answerable flags: every question is a JSON object with a boolean
+  `answerable` field; counts are 20 total, 16 answerable, 4 unanswerable and agree with
+  the file; every id is a `Qdd` string, unique, and exactly `Q01..Q20` in order; the
+  `answerable` flags are true for Q01..Q16 and false for Q17..Q20; every question
+  string is non-empty and question strings are unique.
+- Structural fields: answerable questions have a `gold_passage` object; unanswerable
+  questions have `gold_passage: null` and a `near_miss_passage` object.
+- Every gold or near-miss passage is a JSON object whose text equals its excerpt lines
+  joined with `\n`, is one blank-line-delimited paragraph, occurs exactly once in the
+  excerpt, and matches the nearest preceding chapter heading and its 1-based paragraph
+  number.
+- Every answerable question's `gold_passage` text also occurs exactly once in the full
+  cleaned book.
+- Every unanswerable question has `absence_scope` equal to `"full_book"`, its
+  `near_miss_passage` verifies with the same passage checks as above, and it has at
+  least one non-empty absence check among `absence_terms` (list of strings),
+  `absence_regex` (list of strings), and `absence_surname_check` (JSON object with a
+  non-empty string `surname` and a list-of-strings
+  `allowed_capitalized_preceding_words`).
+- Absence checks are evaluated against the full cleaned book: `absence_terms` must have
+  zero case-insensitive whole-word matches, `absence_regex` must be valid and have zero
+  case-insensitive matches, and every whole-word occurrence of a surname must occur at
+  least once in the full book (not vacuous) and must not be immediately preceded by a
+  whitespace-delimited bare capitalized word (`^[A-Z][a-z]+$`) unless that word is in
+  `allowed_capitalized_preceding_words`.
+- Integer fields (`chapter`, `paragraph_in_chapter`, line numbers, counts, recorded
+  word/line/byte counts, `corpus.raw_bytes`, `corpus.cleaned_text_lines`, and
+  `corpus.cleaned_text_words`) must be JSON integers, not booleans, strings, or floats;
+  `corpus.raw_bytes` must be positive. Malformed values and unreadable, missing, or
+  invalid UTF-8/JSON input files produce `FAIL` lines with exit code 1 rather than
+  tracebacks.
+
+## Output and exit status
+
+Each check prints one line beginning with `PASS` or `FAIL` (a `FAIL` line includes a
+detail message). After all checks, the script prints a final summary line of the form:
+
+```text
+SUMMARY: <p> PASS, <f> FAIL
+```
+
+where `<p>` and `<f>` are the counts for that run. The script exits 0 only when every
+check passes; it exits 1 if any check fails, including unreadable or invalid input files,
+malformed data, or invalid command-line usage. The number of PASS lines depends on the
+number of questions and checks and is not fixed in this README.

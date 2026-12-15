@@ -1,0 +1,453 @@
+{
+  "test_set_id": "lab01-ts-2",
+  "work_packet": "WP-1",
+  "status": "DRAFT, not frozen; frozen only when the user confirms at the WP-1 checkpoint",
+  "corpus": {
+    "corpus_id": "lab01-small-corpus",
+    "gutenberg_id": 43,
+    "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+    "author": "Robert Louis Stevenson",
+    "source_url": "https://www.gutenberg.org/cache/epub/43/pg43.txt",
+    "raw_sha256": "b43448a88391591f9cf82b25553df00faf47a2752a873185fcdd1156eebdb990",
+    "raw_bytes": 163495,
+    "catalog": {
+      "repo": "rlancaster243/gutenberg-ngram-vs-transformer",
+      "path": "data/book_catalog.json",
+      "commit": "5284a72478394b3eab9bf4b75eaa34336592e2cd"
+    },
+    "cleaning": "boilerplate stripped with the start/end markers and rules of gutenberg_experiment/data/clean.py @5284a724, re-implemented (not executed): CRLF->LF, cut at START/END markers, strip, collapse 3+ newlines to 2",
+    "cleaned_text_sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
+    "cleaned_text_words": 25631,
+    "excerpt": {
+      "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+      "scope": "chapters 1-5 (STORY OF THE DOOR through INCIDENT OF THE LETTER)",
+      "cleaned_text_line_start": 27,
+      "cleaned_text_line_end": 984,
+      "words": 9436,
+      "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0",
+      "rule": "cleaned text lines 27..984 (line 985 is blank) with trailing blank lines removed and one final newline; line 27 is the chapter 1 heading that follows the title block and contents list"
+    },
+    "full_text": {
+      "file": "lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt",
+      "scope": "the whole book, cleaned: title block, contents list and all ten chapters through the end of HENRY JEKYLL'S FULL STATEMENT OF THE CASE",
+      "sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
+      "bytes": 141045,
+      "words": 25631,
+      "lines": 2523,
+      "rule": "equals cleaned_text_sha256; no trailing newline (as produced by the cleaning rules after strip); the excerpt is lines 27..984 of this file"
+    },
+    "cleaned_text_lines": 2523
+  },
+  "passage_granularity": "paragraph-level (ER-2 option a): a gold passage is one blank-line-delimited block of the corpus file, quoted verbatim with its original hard line wraps; line_start/line_end are 1-based lines of the corpus excerpt file; citation unit is book + chapter",
+  "counts": {
+    "total": 20,
+    "answerable": 16,
+    "unanswerable": 4
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "answerable": true,
+      "question": "What saying does Mr. Utterson use to describe his tolerance for others' misdeeds?",
+      "kind": "character",
+      "reference_answer_note": "He says 'I incline to Cain's heresy' and 'I let my brother go to the devil in his own way'.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 1,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 3,
+        "line_end": 20,
+        "text": "Mr. Utterson the lawyer was a man of a rugged countenance that was\nnever lighted by a smile; cold, scanty and embarrassed in discourse;\nbackward in sentiment; lean, long, dusty, dreary and yet somehow\nlovable. At friendly meetings, and when the wine was to his taste,\nsomething eminently human beaconed from his eye; something indeed which\nnever found its way into his talk, but which spoke not only in these\nsilent symbols of the after-dinner face, but more often and loudly in\nthe acts of his life. He was austere with himself; drank gin when he\nwas alone, to mortify a taste for vintages; and though he enjoyed the\ntheatre, had not crossed the doors of one for twenty years. But he had\nan approved tolerance for others; sometimes wondering, almost with\nenvy, at the high pressure of spirits involved in their misdeeds; and\nin any extremity inclined to help rather than to reprove. “I incline to\nCain’s heresy,” he used to say quaintly: “I let my brother go to the\ndevil in his own way.” In this character, it was frequently his fortune\nto be the last reputable acquaintance and the last good influence in\nthe lives of downgoing men. And to such as these, so long as they came\nabout his chambers, he never marked a shade of change in his demeanour."
+      }
+    },
+    {
+      "id": "Q02",
+      "answerable": true,
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "kind": "character",
+      "reference_answer_note": "Mr. Richard Enfield, a well-known man about town.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 2,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 22,
+        "line_end": 38,
+        "text": "No doubt the feat was easy to Mr. Utterson; for he was undemonstrative\nat the best, and even his friendship seemed to be founded in a similar\ncatholicity of good-nature. It is the mark of a modest man to accept\nhis friendly circle ready-made from the hands of opportunity; and that\nwas the lawyer’s way. His friends were those of his own blood or those\nwhom he had known the longest; his affections, like ivy, were the\ngrowth of time, they implied no aptness in the object. Hence, no doubt\nthe bond that united him to Mr. Richard Enfield, his distant kinsman,\nthe well-known man about town. It was a nut to crack for many, what\nthese two could see in each other, or what subject they could find in\ncommon. It was reported by those who encountered them in their Sunday\nwalks, that they said nothing, looked singularly dull and would hail\nwith obvious relief the appearance of a friend. For all that, the two\nmen put the greatest store by these excursions, counted them the chief\njewel of each week, and not only set aside occasions of pleasure, but\neven resisted the calls of business, that they might enjoy them\nuninterrupted."
+      }
+    },
+    {
+      "id": "Q03",
+      "answerable": true,
+      "question": "What does the door of the sinister building in the by-street lack, and what condition is it in?",
+      "kind": "setting",
+      "reference_answer_note": "It has neither bell nor knocker and is blistered and distained.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 4,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 53,
+        "line_end": 64,
+        "text": "Two doors from one corner, on the left hand going east the line was\nbroken by the entry of a court; and just at that point a certain\nsinister block of building thrust forward its gable on the street. It\nwas two storeys high; showed no window, nothing but a door on the lower\nstorey and a blind forehead of discoloured wall on the upper; and bore\nin every feature, the marks of prolonged and sordid negligence. The\ndoor, which was equipped with neither bell nor knocker, was blistered\nand distained. Tramps slouched into the recess and struck matches on\nthe panels; children kept shop upon the steps; the schoolboy had tried\nhis knife on the mouldings; and for close on a generation, no one had\nappeared to drive away these random visitors or to repair their\nravages."
+      }
+    },
+    {
+      "id": "Q04",
+      "answerable": true,
+      "question": "In Mr. Enfield's story, how much was the man made to pay for trampling the child, and how did he pay it?",
+      "kind": "event",
+      "reference_answer_note": "A hundred pounds: about ten pounds in gold plus a cheque on Coutts's drawn payable to bearer and signed with a well-known name.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 8,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 77,
+        "line_end": 139,
+        "text": "“Well, it was this way,” returned Mr. Enfield: “I was coming home from\nsome place at the end of the world, about three o’clock of a black\nwinter morning, and my way lay through a part of town where there was\nliterally nothing to be seen but lamps. Street after street and all the\nfolks asleep—street after street, all lighted up as if for a procession\nand all as empty as a church—till at last I got into that state of mind\nwhen a man listens and listens and begins to long for the sight of a\npoliceman. All at once, I saw two figures: one a little man who was\nstumping along eastward at a good walk, and the other a girl of maybe\neight or ten who was running as hard as she was able down a cross\nstreet. Well, sir, the two ran into one another naturally enough at the\ncorner; and then came the horrible part of the thing; for the man\ntrampled calmly over the child’s body and left her screaming on the\nground. It sounds nothing to hear, but it was hellish to see. It wasn’t\nlike a man; it was like some damned Juggernaut. I gave a few halloa,\ntook to my heels, collared my gentleman, and brought him back to where\nthere was already quite a group about the screaming child. He was\nperfectly cool and made no resistance, but gave me one look, so ugly\nthat it brought out the sweat on me like running. The people who had\nturned out were the girl’s own family; and pretty soon, the doctor, for\nwhom she had been sent, put in his appearance. Well, the child was not\nmuch the worse, more frightened, according to the Sawbones; and there\nyou might have supposed would be an end to it. But there was one\ncurious circumstance. I had taken a loathing to my gentleman at first\nsight. So had the child’s family, which was only natural. But the\ndoctor’s case was what struck me. He was the usual cut and dry\napothecary, of no particular age and colour, with a strong Edinburgh\naccent and about as emotional as a bagpipe. Well, sir, he was like the\nrest of us; every time he looked at my prisoner, I saw that Sawbones\nturn sick and white with the desire to kill him. I knew what was in his\nmind, just as he knew what was in mine; and killing being out of the\nquestion, we did the next best. We told the man we could and would make\nsuch a scandal out of this as should make his name stink from one end\nof London to the other. If he had any friends or any credit, we\nundertook that he should lose them. And all the time, as we were\npitching it in red hot, we were keeping the women off him as best we\ncould for they were as wild as harpies. I never saw a circle of such\nhateful faces; and there was the man in the middle, with a kind of\nblack sneering coolness—frightened too, I could see that—but carrying\nit off, sir, really like Satan. ‘If you choose to make capital out of\nthis accident,’ said he, ‘I am naturally helpless. No gentleman but\nwishes to avoid a scene,’ says he. ‘Name your figure.’ Well, we screwed\nhim up to a hundred pounds for the child’s family; he would have\nclearly liked to stick out; but there was something about the lot of us\nthat meant mischief, and at last he struck. The next thing was to get\nthe money; and where do you think he carried us but to that place with\nthe door?—whipped out a key, went in, and presently came back with the\nmatter of ten pounds in gold and a cheque for the balance on Coutts’s,\ndrawn payable to bearer and signed with a name that I can’t mention,\nthough it’s one of the points of my story, but it was a name at least\nvery well known and often printed. The figure was stiff; but the\nsignature was good for more than that if it was only genuine. I took\nthe liberty of pointing out to my gentleman that the whole business\nlooked apocryphal, and that a man does not, in real life, walk into a\ncellar door at four in the morning and come out with another man’s\ncheque for close upon a hundred pounds. But he was quite easy and\nsneering. ‘Set your mind at rest,’ says he, ‘I will stay with you till\nthe banks open and cash the cheque myself.’ So we all set off, the\ndoctor, and the child’s father, and our friend and myself, and passed\nthe rest of the night in my chambers; and next day, when we had\nbreakfasted, went in a body to the bank. I gave in the cheque myself,\nand said I had every reason to believe it was a forgery. Not a bit of\nit. The cheque was genuine.”"
+      }
+    },
+    {
+      "id": "Q05",
+      "answerable": true,
+      "question": "What does Mr. Enfield call the place with the door, and why?",
+      "kind": "event",
+      "reference_answer_note": "'Black Mail House', because he supposes the cheque-drawer is being blackmailed over youthful misdeeds.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 10,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 143,
+        "line_end": 151,
+        "text": "“I see you feel as I do,” said Mr. Enfield. “Yes, it’s a bad story. For\nmy man was a fellow that nobody could have to do with, a really\ndamnable man; and the person that drew the cheque is the very pink of\nthe proprieties, celebrated too, and (what makes it worse) one of your\nfellows who do what they call good. Blackmail, I suppose; an honest man\npaying through the nose for some of the capers of his youth. Black Mail\nHouse is what I call the place with the door, in consequence. Though\neven that, you know, is far from explaining all,” he added, and with\nthe words fell into a vein of musing."
+      }
+    },
+    {
+      "id": "Q06",
+      "answerable": true,
+      "question": "What rule does Mr. Enfield follow about asking questions?",
+      "kind": "character",
+      "reference_answer_note": "'The more it looks like Queer Street, the less I ask.'",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 14,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 161,
+        "line_end": 168,
+        "text": "“No, sir; I had a delicacy,” was the reply. “I feel very strongly about\nputting questions; it partakes too much of the style of the day of\njudgment. You start a question, and it’s like starting a stone. You sit\nquietly on the top of a hill; and away the stone goes, starting others;\nand presently some bland old bird (the last you would have thought of)\nis knocked on the head in his own back garden and the family have to\nchange their name. No sir, I make it a rule of mine: the more it looks\nlike Queer Street, the less I ask.”"
+      }
+    },
+    {
+      "id": "Q07",
+      "answerable": true,
+      "question": "How does Mr. Enfield describe Mr. Hyde's appearance?",
+      "kind": "character",
+      "reference_answer_note": "Displeasing, detestable, with a strong feeling of deformity he cannot specify; he cannot describe him.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 1,
+        "chapter_title": "STORY OF THE DOOR",
+        "paragraph_in_chapter": 22,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 195,
+        "line_end": 202,
+        "text": "“He is not easy to describe. There is something wrong with his\nappearance; something displeasing, something down-right detestable. I\nnever saw a man I so disliked, and yet I scarce know why. He must be\ndeformed somewhere; he gives a strong feeling of deformity, although I\ncouldn’t specify the point. He’s an extraordinary looking man, and yet\nI really can name nothing out of the way. No, sir; I can make no hand\nof it; I can’t describe him. And it’s not want of memory; for I declare\nI can see him this moment.”"
+      }
+    },
+    {
+      "id": "Q08",
+      "answerable": true,
+      "question": "What does Dr. Jekyll's will provide about Edward Hyde?",
+      "kind": "event",
+      "reference_answer_note": "All Jekyll's possessions pass to Hyde on his death, and also if Jekyll disappears or is absent unexplained for more than three calendar months, apart from small sums to the household.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 1,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 229,
+        "line_end": 257,
+        "text": "That evening Mr. Utterson came home to his bachelor house in sombre\nspirits and sat down to dinner without relish. It was his custom of a\nSunday, when this meal was over, to sit close by the fire, a volume of\nsome dry divinity on his reading desk, until the clock of the\nneighbouring church rang out the hour of twelve, when he would go\nsoberly and gratefully to bed. On this night however, as soon as the\ncloth was taken away, he took up a candle and went into his business\nroom. There he opened his safe, took from the most private part of it a\ndocument endorsed on the envelope as Dr. Jekyll’s Will and sat down\nwith a clouded brow to study its contents. The will was holograph, for\nMr. Utterson though he took charge of it now that it was made, had\nrefused to lend the least assistance in the making of it; it provided\nnot only that, in case of the decease of Henry Jekyll, M.D., D.C.L.,\nL.L.D., F.R.S., etc., all his possessions were to pass into the hands\nof his “friend and benefactor Edward Hyde,” but that in case of Dr.\nJekyll’s “disappearance or unexplained absence for any period exceeding\nthree calendar months,” the said Edward Hyde should step into the said\nHenry Jekyll’s shoes without further delay and free from any burthen or\nobligation beyond the payment of a few small sums to the members of the\ndoctor’s household. This document had long been the lawyer’s eyesore.\nIt offended him both as a lawyer and as a lover of the sane and\ncustomary sides of life, to whom the fanciful was the immodest. And\nhitherto it was his ignorance of Mr. Hyde that had swelled his\nindignation; now, by a sudden turn, it was his knowledge. It was\nalready bad enough when the name was but a name of which he could learn\nno more. It was worse when it began to be clothed upon with detestable\nattributes; and out of the shifting, insubstantial mists that had so\nlong baffled his eye, there leaped up the sudden, definite presentment\nof a fiend."
+      }
+    },
+    {
+      "id": "Q09",
+      "answerable": true,
+      "question": "Why does Dr. Lanyon say he has seen so little of Henry Jekyll?",
+      "kind": "event",
+      "reference_answer_note": "For more than ten years Jekyll has become too fanciful and 'wrong in mind'; Lanyon calls it unscientific balderdash.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 9,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 290,
+        "line_end": 295,
+        "text": "“We had,” was the reply. “But it is more than ten years since Henry\nJekyll became too fanciful for me. He began to go wrong, wrong in mind;\nand though of course I continue to take an interest in him for old\nsake’s sake, as they say, I see and I have seen devilish little of the\nman. Such unscientific balderdash,” added the doctor, flushing suddenly\npurple, “would have estranged Damon and Pythias.”"
+      }
+    },
+    {
+      "id": "Q10",
+      "answerable": true,
+      "question": "After resolving to see Mr. Hyde's face, what does Mr. Utterson begin to do, and where?",
+      "kind": "event",
+      "reference_answer_note": "He haunts the door in the by-street of shops at all hours.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 14,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 347,
+        "line_end": 351,
+        "text": "From that time forward, Mr. Utterson began to haunt the door in the\nby-street of shops. In the morning before office hours, at noon when\nbusiness was plenty and time scarce, at night under the face of the\nfogged city moon, by all lights and at all hours of solitude or\nconcourse, the lawyer was to be found on his chosen post."
+      }
+    },
+    {
+      "id": "Q11",
+      "answerable": true,
+      "question": "How does the narrator describe Mr. Hyde when Utterson first sees him approaching the door?",
+      "kind": "character",
+      "reference_answer_note": "Small and very plainly dressed, he went strongly against the watcher's inclination, crossed the road to save time and drew a key from his pocket.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 17,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 372,
+        "line_end": 378,
+        "text": "The steps drew swiftly nearer, and swelled out suddenly louder as they\nturned the end of the street. The lawyer, looking forth from the entry,\ncould soon see what manner of man he had to deal with. He was small and\nvery plainly dressed and the look of him, even at that distance, went\nsomehow strongly against the watcher’s inclination. But he made\nstraight for the door, crossing the roadway to save time; and as he\ncame, he drew a key from his pocket like one approaching home."
+      }
+    },
+    {
+      "id": "Q12",
+      "answerable": true,
+      "question": "What disparaging label does Dr. Jekyll repeatedly apply to Dr. Lanyon in chapter 3?",
+      "kind": "dialogue",
+      "reference_answer_note": "A hide-bound (and ignorant, blatant) pedant, over what Lanyon called Jekyll's scientific heresies; Jekyll also calls him a good, excellent fellow.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 3,
+        "chapter_title": "DR. JEKYLL WAS QUITE AT EASE",
+        "paragraph_in_chapter": 3,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 550,
+        "line_end": 557,
+        "text": "A close observer might have gathered that the topic was distasteful;\nbut the doctor carried it off gaily. “My poor Utterson,” said he, “you\nare unfortunate in such a client. I never saw a man so distressed as\nyou were by my will; unless it were that hide-bound pedant, Lanyon, at\nwhat he called my scientific heresies. O, I know he’s a good fellow—you\nneedn’t frown—an excellent fellow, and I always mean to see more of\nhim; but a hide-bound pedant for all that; an ignorant, blatant pedant.\nI was never more disappointed in any man than Lanyon.”"
+      }
+    },
+    {
+      "id": "Q13",
+      "answerable": true,
+      "question": "What does Dr. Jekyll say he can do about Mr. Hyde the moment he chooses?",
+      "kind": "dialogue",
+      "reference_answer_note": "He can be rid of Mr. Hyde (he gives Utterson his hand on it).",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 3,
+        "chapter_title": "DR. JEKYLL WAS QUITE AT EASE",
+        "paragraph_in_chapter": 11,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 583,
+        "line_end": 591,
+        "text": "“My good Utterson,” said the doctor, “this is very good of you, this is\ndownright good of you, and I cannot find words to thank you in. I\nbelieve you fully; I would trust you before any man alive, ay, before\nmyself, if I could make the choice; but indeed it isn’t what you fancy;\nit is not as bad as that; and just to put your good heart at rest, I\nwill tell you one thing: the moment I choose, I can be rid of Mr. Hyde.\nI give you my hand upon that; and I thank you again and again; and I\nwill just add one little word, Utterson, that I’m sure you’ll take in\ngood part: this is a private matter, and I beg of you to let it sleep.”"
+      }
+    },
+    {
+      "id": "Q14",
+      "answerable": true,
+      "question": "Whose stick did the murderer use, according to Mr. Utterson's recognition in chapter 4?",
+      "kind": "event",
+      "reference_answer_note": "A stick Utterson himself had presented many years before to Henry Jekyll.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 4,
+        "chapter_title": "THE CAREW MURDER CASE",
+        "paragraph_in_chapter": 6,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 682,
+        "line_end": 685,
+        "text": "Mr. Utterson had already quailed at the name of Hyde; but when the\nstick was laid before him, he could doubt no longer; broken and\nbattered as it was, he recognised it for one that he had himself\npresented many years before to Henry Jekyll."
+      }
+    },
+    {
+      "id": "Q15",
+      "answerable": true,
+      "question": "What does the old woman at Mr. Hyde's address say about his habits?",
+      "kind": "event",
+      "reference_answer_note": "He was in very late the night before and left in under an hour; his habits are irregular and he is often absent (nearly two months until yesterday).",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 4,
+        "chapter_title": "THE CAREW MURDER CASE",
+        "paragraph_in_chapter": 12,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 723,
+        "line_end": 729,
+        "text": "An ivory-faced and silvery-haired old woman opened the door. She had an\nevil face, smoothed by hypocrisy: but her manners were excellent. Yes,\nshe said, this was Mr. Hyde’s, but he was not at home; he had been in\nthat night very late, but he had gone away again in less than an hour;\nthere was nothing strange in that; his habits were very irregular, and\nhe was often absent; for instance, it was nearly two months since she\nhad seen him till yesterday."
+      }
+    },
+    {
+      "id": "Q16",
+      "answerable": true,
+      "question": "What does the letter signed Edward Hyde say?",
+      "kind": "event",
+      "reference_answer_note": "Hyde, writing to his benefactor Jekyll whom he has unworthily repaid, says Jekyll need not worry for his safety because Hyde has means of escape he relies on.",
+      "gold_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 5,
+        "chapter_title": "INCIDENT OF THE LETTER",
+        "paragraph_in_chapter": 11,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 839,
+        "line_end": 845,
+        "text": "The letter was written in an odd, upright hand and signed “Edward\nHyde”: and it signified, briefly enough, that the writer’s benefactor,\nDr. Jekyll, whom he had long so unworthily repaid for a thousand\ngenerosities, need labour under no alarm for his safety, as he had\nmeans of escape on which he placed a sure dependence. The lawyer liked\nthis letter well enough; it put a better colour on the intimacy than he\nhad looked for; and he blamed himself for some of his past suspicions."
+      }
+    },
+    {
+      "id": "Q17",
+      "answerable": false,
+      "question": "What is the first name of Poole, Dr. Jekyll's servant?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named only 'Poole' throughout the whole book (61 occurrences); no given name for him appears anywhere in the book.",
+      "gold_passage": null,
+      "near_miss_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 2,
+        "chapter_title": "SEARCH FOR MR. HYDE",
+        "paragraph_in_chapter": 39,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 463,
+        "line_end": 463,
+        "text": "“Is Dr. Jekyll at home, Poole?” asked the lawyer."
+      },
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Poole\\b",
+        "\\b[A-Za-z]+-Poole\\b"
+      ],
+      "absence_surname_check": {
+        "surname": "Poole",
+        "allowed_capitalized_preceding_words": [
+          "But",
+          "Here"
+        ]
+      }
+    },
+    {
+      "id": "Q18",
+      "answerable": false,
+      "question": "In what year does the Carew murder take place?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "The text dates it only as 'the month of October, 18—'; no year is given.",
+      "gold_passage": null,
+      "near_miss_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 4,
+        "chapter_title": "THE CAREW MURDER CASE",
+        "paragraph_in_chapter": 1,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 617,
+        "line_end": 652,
+        "text": "Nearly a year later, in the month of October, 18—, London was startled\nby a crime of singular ferocity and rendered all the more notable by\nthe high position of the victim. The details were few and startling. A\nmaid servant living alone in a house not far from the river, had gone\nupstairs to bed about eleven. Although a fog rolled over the city in\nthe small hours, the early part of the night was cloudless, and the\nlane, which the maid’s window overlooked, was brilliantly lit by the\nfull moon. It seems she was romantically given, for she sat down upon\nher box, which stood immediately under the window, and fell into a\ndream of musing. Never (she used to say, with streaming tears, when she\nnarrated that experience), never had she felt more at peace with all\nmen or thought more kindly of the world. And as she so sat she became\naware of an aged beautiful gentleman with white hair, drawing near\nalong the lane; and advancing to meet him, another and very small\ngentleman, to whom at first she paid less attention. When they had come\nwithin speech (which was just under the maid’s eyes) the older man\nbowed and accosted the other with a very pretty manner of politeness.\nIt did not seem as if the subject of his address were of great\nimportance; indeed, from his pointing, it sometimes appeared as if he\nwere only inquiring his way; but the moon shone on his face as he\nspoke, and the girl was pleased to watch it, it seemed to breathe such\nan innocent and old-world kindness of disposition, yet with something\nhigh too, as of a well-founded self-content. Presently her eye wandered\nto the other, and she was surprised to recognise in him a certain Mr.\nHyde, who had once visited her master and for whom she had conceived a\ndislike. He had in his hand a heavy cane, with which he was trifling;\nbut he answered never a word, and seemed to listen with an\nill-contained impatience. And then all of a sudden he broke out in a\ngreat flame of anger, stamping with his foot, brandishing the cane, and\ncarrying on (as the maid described it) like a madman. The old gentleman\ntook a step back, with the air of one very much surprised and a trifle\nhurt; and at that Mr. Hyde broke out of all bounds and clubbed him to\nthe earth. And next moment, with ape-like fury, he was trampling his\nvictim under foot and hailing down a storm of blows, under which the\nbones were audibly shattered and the body jumped upon the roadway. At\nthe horror of these sights and sounds, the maid fainted."
+      },
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [
+        "\\b1[5-9][0-9]{2}\\b"
+      ]
+    },
+    {
+      "id": "Q19",
+      "answerable": false,
+      "question": "What is the first name of Inspector Newcomen of Scotland Yard?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named once in the whole book, as 'Inspector Newcomen'; no given name for him appears anywhere in the book.",
+      "gold_passage": null,
+      "near_miss_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 4,
+        "chapter_title": "THE CAREW MURDER CASE",
+        "paragraph_in_chapter": 13,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 731,
+        "line_end": 734,
+        "text": "“Very well, then, we wish to see his rooms,” said the lawyer; and when\nthe woman began to declare it was impossible, “I had better tell you\nwho this person is,” he added. “This is Inspector Newcomen of Scotland\nYard.”"
+      },
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Newcomen\\b",
+        "\\b[A-Za-z]+-Newcomen\\b"
+      ],
+      "absence_surname_check": {
+        "surname": "Newcomen",
+        "allowed_capitalized_preceding_words": [
+          "Inspector"
+        ]
+      }
+    },
+    {
+      "id": "Q20",
+      "answerable": false,
+      "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?",
+      "expected_behavior": "refusal (no passage anywhere in the full book answers this question)",
+      "why_unanswerable": "He is named only 'Mr. Guest' or 'Guest' throughout the whole book; no given name for him appears anywhere in the book.",
+      "gold_passage": null,
+      "near_miss_passage": {
+        "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+        "gutenberg_id": 43,
+        "chapter": 5,
+        "chapter_title": "INCIDENT OF THE LETTER",
+        "paragraph_in_chapter": 22,
+        "file": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+        "line_start": 889,
+        "line_end": 911,
+        "text": "Presently after, he sat on one side of his own hearth, with Mr. Guest,\nhis head clerk, upon the other, and midway between, at a nicely\ncalculated distance from the fire, a bottle of a particular old wine\nthat had long dwelt unsunned in the foundations of his house. The fog\nstill slept on the wing above the drowned city, where the lamps\nglimmered like carbuncles; and through the muffle and smother of these\nfallen clouds, the procession of the town’s life was still rolling in\nthrough the great arteries with a sound as of a mighty wind. But the\nroom was gay with firelight. In the bottle the acids were long ago\nresolved; the imperial dye had softened with time, as the colour grows\nricher in stained windows; and the glow of hot autumn afternoons on\nhillside vineyards, was ready to be set free and to disperse the fogs\nof London. Insensibly the lawyer melted. There was no man from whom he\nkept fewer secrets than Mr. Guest; and he was not always sure that he\nkept as many as he meant. Guest had often been on business to the\ndoctor’s; he knew Poole; he could scarce have failed to hear of Mr.\nHyde’s familiarity about the house; he might draw conclusions: was it\nnot as well, then, that he should see a letter which put that mystery\nto rights? and above all since Guest, being a great student and critic\nof handwriting, would consider the step natural and obliging? The\nclerk, besides, was a man of counsel; he could scarce read so strange a\ndocument without dropping a remark; and by that remark Mr. Utterson\nmight shape his future course."
+      },
+      "absence_scope": "full_book",
+      "absence_terms": [],
+      "absence_regex": [
+        "\\b[A-Z]\\.\\s*Guest\\b",
+        "\\b[A-Za-z]+-Guest\\b"
+      ],
+      "absence_surname_check": {
+        "surname": "Guest",
+        "allowed_capitalized_preceding_words": []
+      }
+    }
+  ]
+}

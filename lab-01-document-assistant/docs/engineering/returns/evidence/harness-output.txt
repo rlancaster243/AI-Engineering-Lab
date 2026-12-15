@@ -1,0 +1,103 @@
+PASS chapter headings: 5 expected headings, ordered, alone, blank-surrounded
+PASS corpus sha256 equals corpus.excerpt.sha256
+PASS corpus word count equals corpus.excerpt.words
+PASS corpus.raw_bytes is a positive integer
+PASS corpus.cleaned_text_lines is an integer
+PASS corpus.cleaned_text_words is an integer
+PASS full cleaned book file exists and is readable UTF-8
+PASS full book sha256 equals corpus.cleaned_text_sha256 and corpus.full_text.sha256
+PASS full book byte count equals corpus.full_text.bytes
+PASS full book word count equals corpus.full_text.words
+PASS full book line count equals corpus.full_text.lines
+PASS excerpt equals full cleaned book lines 27-984 plus final newline
+PASS corpus.cleaned_text_lines equals corpus.full_text.lines and full book line count
+PASS corpus.cleaned_text_words equals corpus.full_text.words and full book word count
+PASS every question is a JSON object
+PASS every question answerable is true or false
+PASS counts: total 20 in questions and file
+PASS counts: answerable 16 in questions and file
+PASS counts: unanswerable 4 in questions and file
+PASS every question id is a Qdd string
+PASS question ids are unique
+PASS question ids are Q01..Q20 in order
+PASS answerable flags: Q01..Q16 true, Q17..Q20 false
+PASS every question has a non-empty string question
+PASS question strings are unique
+PASS every answerable question has a gold_passage object
+PASS every unanswerable question has gold_passage null
+PASS every unanswerable question has a near_miss_passage object
+PASS Q01 gold_passage lines 3-20: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q01 gold_passage text occurs exactly once in full book
+PASS Q02 gold_passage lines 22-38: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q02 gold_passage text occurs exactly once in full book
+PASS Q03 gold_passage lines 53-64: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q03 gold_passage text occurs exactly once in full book
+PASS Q04 gold_passage lines 77-139: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q04 gold_passage text occurs exactly once in full book
+PASS Q05 gold_passage lines 143-151: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q05 gold_passage text occurs exactly once in full book
+PASS Q06 gold_passage lines 161-168: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q06 gold_passage text occurs exactly once in full book
+PASS Q07 gold_passage lines 195-202: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q07 gold_passage text occurs exactly once in full book
+PASS Q08 gold_passage lines 229-257: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q08 gold_passage text occurs exactly once in full book
+PASS Q09 gold_passage lines 290-295: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q09 gold_passage text occurs exactly once in full book
+PASS Q10 gold_passage lines 347-351: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q10 gold_passage text occurs exactly once in full book
+PASS Q11 gold_passage lines 372-378: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q11 gold_passage text occurs exactly once in full book
+PASS Q12 gold_passage lines 550-557: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q12 gold_passage text occurs exactly once in full book
+PASS Q13 gold_passage lines 583-591: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q13 gold_passage text occurs exactly once in full book
+PASS Q14 gold_passage lines 682-685: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q14 gold_passage text occurs exactly once in full book
+PASS Q15 gold_passage lines 723-729: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q15 gold_passage text occurs exactly once in full book
+PASS Q16 gold_passage lines 839-845: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q16 gold_passage text occurs exactly once in full book
+PASS Q17 near_miss_passage lines 463-463: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q17 absence_scope is "full_book"
+PASS Q17 absence_terms is a JSON array
+PASS Q17 absence_regex is a JSON array
+PASS Q17 absence_surname_check is a JSON object
+PASS Q17 absence_surname_check.surname is a non-empty string
+PASS Q17 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
+PASS Q17 has at least one non-empty absence term, regex, or surname check
+PASS Q17 absence regex '\\b[A-Z]\\.\\s*Poole\\b': 0 case-insensitive matches in full book
+PASS Q17 absence regex '\\b[A-Za-z]+-Poole\\b': 0 case-insensitive matches in full book
+PASS Q17 absence surname 'Poole' occurs at least once in full book
+PASS Q17 absence surname 'Poole': no disallowed bare capitalized preceding word in full book
+PASS Q18 near_miss_passage lines 617-652: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q18 absence_scope is "full_book"
+PASS Q18 absence_terms is a JSON array
+PASS Q18 absence_regex is a JSON array
+PASS Q18 has at least one non-empty absence term, regex, or surname check
+PASS Q18 absence regex '\\b1[5-9][0-9]{2}\\b': 0 case-insensitive matches in full book
+PASS Q19 near_miss_passage lines 731-734: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q19 absence_scope is "full_book"
+PASS Q19 absence_terms is a JSON array
+PASS Q19 absence_regex is a JSON array
+PASS Q19 absence_surname_check is a JSON object
+PASS Q19 absence_surname_check.surname is a non-empty string
+PASS Q19 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
+PASS Q19 has at least one non-empty absence term, regex, or surname check
+PASS Q19 absence regex '\\b[A-Z]\\.\\s*Newcomen\\b': 0 case-insensitive matches in full book
+PASS Q19 absence regex '\\b[A-Za-z]+-Newcomen\\b': 0 case-insensitive matches in full book
+PASS Q19 absence surname 'Newcomen' occurs at least once in full book
+PASS Q19 absence surname 'Newcomen': no disallowed bare capitalized preceding word in full book
+PASS Q20 near_miss_passage lines 889-911: verbatim, one paragraph, unique, chapter, paragraph
+PASS Q20 absence_scope is "full_book"
+PASS Q20 absence_terms is a JSON array
+PASS Q20 absence_regex is a JSON array
+PASS Q20 absence_surname_check is a JSON object
+PASS Q20 absence_surname_check.surname is a non-empty string
+PASS Q20 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
+PASS Q20 has at least one non-empty absence term, regex, or surname check
+PASS Q20 absence regex '\\b[A-Z]\\.\\s*Guest\\b': 0 case-insensitive matches in full book
+PASS Q20 absence regex '\\b[A-Za-z]+-Guest\\b': 0 case-insensitive matches in full book
+PASS Q20 absence surname 'Guest' occurs at least once in full book
+PASS Q20 absence surname 'Guest': no disallowed bare capitalized preceding word in full book
+SUMMARY: 102 PASS, 0 FAIL
