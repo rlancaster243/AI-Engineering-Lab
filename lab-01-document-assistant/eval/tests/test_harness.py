@@ -7,6 +7,7 @@ import ast
 import copy
 import hashlib
 import json
+import math
 import random
 import subprocess
 import sys
@@ -310,6 +311,22 @@ class HarnessEvaluateTests(unittest.TestCase):
             {f"Q{i:02d}" for i in range(1, 17)},
         )
 
+    def test_unanswerable_question_with_non_null_gold_passage_raises(self):
+        test_set, gold_texts = make_test_set()
+        rankings = build_rankings(test_set, gold_texts)
+        hashes = corpus_hashes_for(gold_texts)
+        target = next(
+            question
+            for question in test_set["questions"]
+            if not question["answerable"]
+        )
+        target["gold_passage"] = make_gold(
+            gold_texts["Q01"], 1
+        )
+        with self.assertRaises(harness.HarnessError) as ctx:
+            harness.evaluate(test_set, StubRetriever(rankings), hashes)
+        self.assertIn(target["id"], str(ctx.exception))
+
     def test_mrr_formula_on_hand_computed_case(self):
         ranks = {f"Q{i:02d}": i for i in range(1, 17)}
         _, _, _, _, results = evaluate_case(gold_ranks=ranks)
@@ -339,6 +356,29 @@ class HarnessEvaluateTests(unittest.TestCase):
                 self.assertIsNone(entry["gold_rank"])
                 self.assertEqual(entry["gold_rank_display"], i)
                 self.assertEqual(entry["rr"], 0.0)
+
+    def test_mrr_rounding_uses_9_significant_digits_not_decimal_places(self):
+        # Only Q01 has the gold chunk in top-k, at rank 3. The mean RR is
+        # (1/3)/16 = 0.020833333333..., below 0.1: float(f"{x:.9g}") is
+        # 0.0208333333 while round(x, 9) would be 0.020833333.
+        gold_ranks = {"Q01": 3}
+        gold_ranks.update({f"Q{i:02d}": 5 for i in range(2, 17)})
+        _, _, _, _, results = evaluate_case(gold_ranks=gold_ranks)
+        raw = (1.0 / 3.0) / 16.0
+        expected = float(f"{raw:.9g}")
+        self.assertLess(raw, 0.1)
+        self.assertNotEqual(expected, round(raw, 9))
+        tally = results["tally"]
+        self.assertEqual(tally["hits"], 1)
+        self.assertEqual(tally["mrr_at_k"], expected)
+        self.assertEqual(tally["mrr_at_k"], 0.0208333333)
+        informational_raw = ((1.0 / 3.0) + 15.0 * (1.0 / 5.0)) / 16.0
+        self.assertEqual(
+            tally["mrr_within_display_k_informational"],
+            float(f"{informational_raw:.9g}"),
+        )
+        self.assertEqual(harness.check_consistent(results), [])
+        self.assertEqual(harness.retally(results)["tally"], tally)
 
     def test_bar_boundary_11_fails_and_12_passes(self):
         for hits in (11, 12):
@@ -672,6 +712,30 @@ class CompareResultsTests(unittest.TestCase):
             harness.compare_results(committed, fresh, score_tol=1e-3), []
         )
 
+    def test_score_difference_at_exactly_score_tol_is_not_a_difference(self):
+        committed, fresh = self._pair()
+        score_tol = 1e-4
+        committed["questions"][0]["ranking"][0]["score"] = 0.0
+        fresh["questions"][0]["ranking"][0]["score"] = score_tol
+        difference = abs(
+            fresh["questions"][0]["ranking"][0]["score"]
+            - committed["questions"][0]["ranking"][0]["score"]
+        )
+        self.assertEqual(difference, score_tol)
+        self.assertEqual(
+            harness.compare_results(
+                committed, fresh, score_tol=score_tol
+            ),
+            [],
+        )
+        self.assertEqual(harness.compare_results(committed, fresh), [])
+        fresh["questions"][0]["ranking"][0]["score"] = math.nextafter(
+            score_tol, math.inf
+        )
+        self.assertTrue(
+            harness.compare_results(committed, fresh, score_tol=score_tol)
+        )
+
     def test_score_change_beyond_first_k_is_not_compared(self):
         committed, fresh = self._pair()
         fresh["questions"][0]["ranking"][4]["score"] += 0.5
@@ -922,6 +986,102 @@ class HarnessIndependenceTests(unittest.TestCase):
                     root,
                     {"lab-01-document-assistant"},
                 )
+
+    def test_harness_has_no_dynamic_imports_of_repo_modules(self):
+        tree = ast.parse(HARNESS_PATH.read_text(encoding="utf-8"))
+        forbidden = {"retriever", "store", "embedder", "chunker"}
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            is_dynamic_import = (
+                isinstance(func, ast.Name) and func.id == "__import__"
+            ) or (
+                isinstance(func, ast.Attribute)
+                and func.attr == "import_module"
+            )
+            if not is_dynamic_import:
+                continue
+            for arg in node.args[:1]:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    root = arg.value.split(".")[0]
+                    self.assertNotIn(
+                        root,
+                        forbidden,
+                        msg=f"harness dynamically imports forbidden module "
+                        f"{arg.value!r} via {ast.dump(func)}",
+                    )
+
+    def test_harness_runtime_import_audit_blocks_repo_modules(self):
+        forbidden = ("retriever", "store", "embedder", "chunker")
+        search_paths = [
+            str(_LAB_DIR / "eval"),
+            str(_LAB_DIR / "retriever"),
+            str(_LAB_DIR / "store"),
+            str(_LAB_DIR / "embedder"),
+            str(_LAB_DIR / "chunker"),
+        ]
+        script = f"""
+import json
+import sys
+
+for path in {search_paths!r}:
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+forbidden = set({list(forbidden)!r})
+attempts = []
+
+class AuditFinder:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split(".")[0] in forbidden:
+            attempts.append(fullname)
+        return None
+
+sys.meta_path.insert(0, AuditFinder())
+before = sorted(
+    name for name in sys.modules if name.split(".")[0] in forbidden
+)
+import harness
+after = sorted(
+    name for name in sys.modules if name.split(".")[0] in forbidden
+)
+print(json.dumps({{"attempts": attempts, "before": before, "after": after}}))
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [sys.executable, "-B", "-c", script],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                cwd=tmp,
+            )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"runtime import audit subprocess failed: "
+            f"stdout={proc.stdout!r} stderr={proc.stderr!r}",
+        )
+        output = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(
+            output["attempts"],
+            [],
+            msg="harness attempted to import a forbidden repo module "
+            "(including via importlib): "
+            f"{output['attempts']!r}",
+        )
+        self.assertEqual(
+            output["before"],
+            [],
+            msg="forbidden module already loaded before importing harness: "
+            f"{output['before']!r}",
+        )
+        self.assertEqual(
+            output["after"],
+            [],
+            msg="forbidden repo module appears in sys.modules after importing "
+            f"harness: {output['after']!r}",
+        )
 
 
 if __name__ == "__main__":
