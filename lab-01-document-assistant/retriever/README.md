@@ -191,20 +191,43 @@ Modes (exactly one of `--model-dir DIR` and `--offline`, else exit 2):
    summary line; exits 0/1 (3 model unavailable, 4 missing input/artifact).
 
 Artifacts in `--out`: `wp4b.results.json` (`harness.dump_results`; top-level
-`format`, `meta` with the WM-1 rule text copied from the preregistration, `k`,
-`display_k`, store hashes, both test-set ids and sha256s, embedder
-id/revision, prereg sha256; `seen: {baseline, window}`;
-`heldout: {baseline, window}`), `wp4b.tally.txt`, `wp4b.report.md` (verdict
-line and baseline line; seen table and totals; held-out table, totals and
-informational line; the pre-registered prediction rows with HELD or DID NOT
-HOLD; how to regenerate; rule text) and `wp4b.heldout-query-vectors.jsonl`.
+`format`, `meta` with `rule_text` = the three WM-1 bullets ("Window size:",
+"How the ranks merge:", "Final ranking:") copied verbatim from the
+preregistration and joined with newlines, `k`, `display_k`, store hashes,
+both test-set ids and sha256s, embedder id/revision, prereg sha256;
+`seen: {baseline, window}`; `heldout: {baseline, window}`),
+`wp4b.tally.txt`, `wp4b.report.md` (verdict line and baseline line; seen table
+and totals; held-out table, totals and informational line; the pre-registered
+prediction rows with HELD or DID NOT HOLD; the fixed "How to regenerate"
+commands; the three-bullet rule text) and `wp4b.heldout-query-vectors.jsonl`.
 Tally and report are deterministic functions of `results.json`, so an offline
 regeneration is byte-identical. Override flags used by tests: `--store`,
 `--test-set`, `--heldout`, `--seen-vectors`, `--seen-results`, `--vectors`,
 `--prereg`, `--out`.
 
+Artifact writes are all-or-nothing: the results, tally, report and held-out
+vectors file content are rendered and validated in memory first; each file is
+then written to `<name>.tmp` in the output directory and renamed into place
+with `wp4b.results.json` renamed last. On any exception the driver removes
+every `.tmp` and every file it renamed that did not exist before, prints the
+error and exits 3, so a failure never leaves a partial set and the once-guard
+(which keys on `wp4b.results.json`) still allows a re-run. A successful run
+leaves exactly the four artifacts above.
+
+The report's "How to regenerate" section prints fixed commands independent of
+the output directory used: (a) the scored run
+`python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --model-dir DIR --out NEWDIR`
+(NEWDIR must not contain `wp4b.results.json`; the committed directory refuses
+by design), (b) the model-free regeneration
+`python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --offline --out NEWDIR --vectors lab-01-document-assistant/retriever/output/wp4b/wp4b.heldout-query-vectors.jsonl`
+followed by `diff -r NEWDIR lab-01-document-assistant/retriever/output/wp4b`
+(empty diff), (c) the check
+`python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --offline --check`
+and (d) the real-model check
+`python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --model-dir DIR --check`.
+
 Exit codes: 0 seen window verdict PASS or check OK, 1 seen window verdict FAIL
 (artifacts are still written) or check differences, 2 usage error, 3 data
-error (including a seen-vector cosine mismatch, gold mapping or model/runtime
-error), 4 missing input or committed artifact, 5 refusal (scored run already
-committed).
+error (including a seen-vector cosine mismatch, gold mapping, model/runtime
+error or an artifact write failure), 4 missing input or committed artifact,
+5 refusal (scored run already committed).
