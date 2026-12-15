@@ -92,7 +92,7 @@ Rework review verdicts
 The reviews of the final head are listed in the PR body and the final report, not here (this file is committed before they run); review-8 and review-9 above are reviews of earlier heads.
 
 ## WP-2 (the chunker), branch deepseek/lab01-wp2
-Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. Worker sessions ran in their own worktrees; their tool arguments name /workspace only as their own worktree. Review pass 1 is the row tmp:lab01-wp2-review-1 (isolated /tmp copy). Review passes after pass 2 are listed in the PR body and the final report, not here, because this file is committed before they run. Review pass 1 verdict: CLEAN, 3 MINOR and 4 NIT, all fixed in fix round 2. Review pass 2 (head 2a321d3): CLEAN, 1 MINOR and 1 NIT, fixed in fix round 3.
+Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. Worker sessions ran in their own worktrees; their tool arguments name /workspace only as their own worktree. Review pass 1 is the row tmp:lab01-wp2-review-1 (isolated /tmp copy). Review passes after pass 3 are listed in the PR body and the final report, not here, because this file is committed before they run. Review pass 1 verdict: CLEAN, 3 MINOR and 4 NIT, all fixed in fix round 2. Review pass 2 (head 2a321d3): CLEAN, 1 MINOR and 1 NIT, fixed in fix round 3. Review pass 3 (head d2319d4): CLEAN, 3 MINOR and 2 NIT: the DEV-9 and decisions-after-plan wording about PO-1, this log's sentence, two RT-2 headings/paths (all fixed in documentation) and the lone-surrogate limit (recorded in RT-2, not fixed).
 
 | session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -107,7 +107,8 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | ai-eng-lab-wp2-w03 (fix round 2) | db0cf2f5 | deepseek-flash / high | 6 | 17 | 15,992 | 105,856 | 4,576 | $0.0109 | 15 | 3 | 0 |
 | tmp:lab01-wp2-review-2 | 6eb30356 | deepseek-flash / high | 23 | 267 | 99,925 | 1,967,616 | 66,590 | $0.1217 | 46 | 0 | 0 |
 | ai-eng-lab-wp2-w03 (fix round 3) | 91d0c983 | deepseek-flash / high | 7 | 17 | 15,492 | 108,032 | 3,751 | $0.0098 | 12 | 0 | 0 |
-| WP-2 DELTA so far (11 sessions, through review pass 2 and fix round 3) | | | 127 | | 425,524 | 7,667,200 | 340,915 | $0.5828 | | | |
+| tmp:lab01-wp2-review-3 | 057c269d | deepseek-flash / high | 37 | 336 | 123,788 | 4,289,408 | 82,287 | $0.1616 | 60 | 0 | 0 |
+| WP-2 DELTA so far (12 sessions, through review pass 3) | | | 164 | | 549,312 | 11,956,608 | 423,202 | $0.7444 | | | |
 
-Cumulative with the tables above: 44 sessions, INFERRED USD $3.2032. USD is UNKNOWN (no billing record was read).
+Cumulative with the tables above: 45 sessions, INFERRED USD $3.3648. USD is UNKNOWN (no billing record was read).
 

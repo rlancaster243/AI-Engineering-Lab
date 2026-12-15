@@ -52,7 +52,7 @@ Nothing here is independently verified. The checks are self-checks of structure 
 1. Short paragraphs. With the ER-2 paragraph unit, many chunks are single dialogue lines. Options for Russell (each changes WP-2 or WP-4): (a) keep paragraph chunks and accept that embedding quality is measured at WP-4; (b) add a merge parameter that joins adjacent whole paragraphs of a section up to N words (never splitting a paragraph), which also answers PDQ-4 but breaks the 1:1 map between chunks and the test set's gold passages; (c) both, as the XP-2 comparison. No size was chosen here.
 2. PDQ-4 (chunk-size values for XP-2, owner the user, "by WP-2 start") is still unanswered.
 3. DEV-10: line range instead of page.
-4. Review pass 3 (see the PR body) noted that the public APIs raise UnicodeEncodeError on a text with a lone surrogate (reachable only through JSON escapes such as "\\ud800"; not from strict-UTF-8 source files). Not fixed, not on the WP-2 path: a known limit for the owner.
+4. Review pass 3 (session 057c269d, head d2319d4: CLEAN) noted that the public APIs raise UnicodeEncodeError on a text with a lone surrogate (reachable only through JSON escapes such as \ud800; not from strict-UTF-8 source files). Not fixed, not on the WP-2 path: a known limit for the owner.
 5. The review-10 nits that were not in files WP-2 changed (the Q17/Q20 audit line range 1668-2522 and clean_raw's lone-CR handling) are still open; the USD rounding in the session log was fixed.
 
 ## Local log LD-2
