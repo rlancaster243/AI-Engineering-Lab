@@ -28,7 +28,9 @@ Each record keeps every key of the chunker record unchanged:
 
 - `tokens`: integer token count for the chunk text, `1 <= tokens <= max_tokens`.
 - `vector`: list of exactly `vector_dim` finite floats, L2 norm 1 within 1e-4
-  after the JSON round trip. Bool, NaN and infinity are not valid vector values.
+  after the JSON round trip. Every component must be exactly a Python `float`
+  (`type(x) is float`); bools, integers, NaN and infinity are not valid vector
+  values.
 
 ### Manifest format
 
@@ -47,14 +49,32 @@ Each record keeps every key of the chunker record unchanged:
 | `failed_inputs` | list of `{"path", "reason"}` objects for inputs that could not be read, in input order |
 
 There are no timestamps, host names or absolute paths in the manifest.
-`write_store` validates every record before writing anything, writes into a
-fresh sibling temporary directory `.<name>.tmp-<pid>` (`records.jsonl` first,
-`manifest.json` last), moves an existing store aside, renames the new directory
-into place and removes the old one. On failure the temporary directory is
-removed and any previous store is left untouched. `read_store` raises
-`StoreError` if either file is missing, JSON is invalid, `format` is wrong,
-`write_complete` is not true, `record_count` or `records_sha256` disagrees with
-`records.jsonl`, or a line is not a JSON object.
+`write_store` validates every record before writing anything. It refuses with
+`StoreError`, before writing or renaming anything, when:
+
+- the record list is empty, or any record is invalid;
+- two records have the same `id`, or the same (`source_id`,
+  `section.number`, `ordinal`);
+- `out_dir` is empty or whitespace, `.` or `..` (or ends in a path component
+  `.` or `..`), or a filesystem root;
+- the parent directory of `out_dir` does not exist;
+- `out_dir` already exists as a file, a symlink, or a directory that is
+  neither empty nor a complete store (a directory containing `manifest.json`
+  whose `format` is `"lab01-store/1"`).
+
+An existing empty directory or an existing complete store may be replaced; a
+non-store directory and everything in it is never touched. `write_store`
+writes the new store into a fresh sibling temporary directory
+`.<name>.tmp-<pid>` (`records.jsonl` first, `manifest.json` last), renames the
+old store aside, renames the new directory into place and removes the old one.
+This is not atomic against concurrent readers: a reader may fail transiently
+between the two renames. What is guaranteed: a directory without
+`manifest.json` is never presented as a store, and when a write fails the
+temporary directory is removed and any existing store is left untouched.
+`read_store` raises `StoreError` if either file is missing, is not valid UTF-8
+or JSON, `format` is wrong, `write_complete` is not true, `record_count` or
+`records_sha256` disagrees with `records.jsonl`, or a line is not a JSON
+object.
 
 ## How to run ingest on the Mesh computer
 
@@ -80,8 +100,10 @@ python3 store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE...
 - `--source-id ID` overrides the default file-stem source id and is valid only
   with exactly one `FILE`.
 - Duplicate source ids are a usage error.
-- The default source id is the file stem; the record `source` is the input path
-  with backslashes normalized to `/`.
+- The default source id is the file stem. Input paths are stored exactly as
+  given on the command line: the record `source` and `failed_inputs[].path`
+  keep the given path unchanged (so the same relative paths give byte-identical
+  files).
 - `ingest.py` adds `../chunker` and `../embedder` relative to its own location
   to `sys.path`. The stock `python3` can run store reads and chunking, but the
   real `LocalOnnxEmbedder` needs the venv Python where `onnxruntime`,
@@ -92,7 +114,10 @@ on all chunks -> `embedder.embed` for each chunk in order -> `write_store`.
 Unreadable files or bad UTF-8 are logged as `ERROR <path>: <reason>`, recorded
 in `failed_inputs`, and skipped (the exit code becomes 1 while the other files
 are stored). `SKIP` and `DROP` diagnostic lines use the same format as
-`chunker.py`. Each run ends with:
+`chunker.py`. If `write_store` raises `StoreError` or `OSError`, ingest logs
+`ERROR: store not written: <reason>`, writes nothing, leaves any existing
+store untouched, and returns exit code 5 (the SUMMARY line then has
+`stored=0`). Each run ends with:
 
 ```
 SUMMARY: files=<n> chunks=<n> stored=<n> max_tokens=<n> dropped=<n> errors=<n>
@@ -115,9 +140,10 @@ the previous store whole; there is no incremental patch.
 | `2` | usage error (bad or missing options, missing `--model-dir` or `--out`, no FILE, `--source-id` with more than one FILE, or duplicate source ids) |
 | `3` | model unavailable (ES-3: `LocalOnnxEmbedder` raised `ModelUnavailableError`); no store is written and any existing store is left untouched |
 | `4` | a chunk exceeds the embedder's token limit (`TokenLimitError`); no store is written and any existing store is left untouched |
+| `5` | the store could not be written (`StoreError` or `OSError` from `write_store`, including the refusal rules above); nothing is written and any existing store is left untouched |
 
-Exit code 4 is a loud failure: nothing is ever truncated, shortened or split to
-fit the token limit.
+Exit codes are 0, 1, 2, 3, 4 and 5. Exit code 4 is a loud failure: nothing is
+ever truncated, shortened or split to fit the token limit.
 
 ## What this folder does NOT do
 

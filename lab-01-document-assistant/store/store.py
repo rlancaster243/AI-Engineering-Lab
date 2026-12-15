@@ -166,23 +166,17 @@ def validate_record(record: dict, dim: int, max_tokens: int) -> list[str]:
             floats: list[float] = []
             values_ok = True
             for value in vector:
-                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                if type(value) is not float:
                     problems.append(
-                        "vector entries must be finite numbers (not bool)"
+                        "vector entries must be floats (not bool or int)"
                     )
                     values_ok = False
                     break
-                try:
-                    number = float(value)
-                except (OverflowError, ValueError):
-                    problems.append("vector entries must be finite numbers")
+                if not math.isfinite(value):
+                    problems.append("vector entries must be finite floats")
                     values_ok = False
                     break
-                if not math.isfinite(number):
-                    problems.append("vector entries must be finite numbers")
-                    values_ok = False
-                    break
-                floats.append(number)
+                floats.append(value)
             if values_ok and len(vector) > 0:
                 norm = math.hypot(*floats)
                 if not math.isfinite(norm) or abs(norm - 1.0) > 1e-4:
@@ -224,18 +218,102 @@ def _remove_path(path: str) -> None:
         os.unlink(path)
 
 
+def _is_complete_store(directory: str) -> bool:
+    """True when directory has manifest.json whose format is our store format."""
+    manifest_path = os.path.join(directory, "manifest.json")
+    try:
+        if not os.path.isfile(manifest_path):
+            return False
+        with open(manifest_path, "rb") as handle:
+            manifest_bytes = handle.read()
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return False
+    return isinstance(manifest, dict) and manifest.get("format") == STORE_FORMAT
+
+
+def _validate_out_dir(out_dir: Any) -> tuple[str, str, str]:
+    """Check out_dir may be written without destroying anything else."""
+    try:
+        raw = os.fspath(out_dir)
+    except TypeError as exc:
+        raise StoreError(f"invalid store directory: {out_dir!r}") from exc
+    if isinstance(raw, bytes):
+        try:
+            raw = os.fsdecode(raw)
+        except UnicodeDecodeError as exc:
+            raise StoreError(f"invalid store directory: {out_dir!r}") from exc
+    if not isinstance(raw, str):
+        raise StoreError(f"invalid store directory: {out_dir!r}")
+    if raw.strip() == "":
+        raise StoreError("store directory must not be empty or whitespace")
+
+    if os.altsep:
+        components = raw.replace(os.altsep, os.sep).split(os.sep)
+    else:
+        components = raw.split(os.sep)
+    while components and components[-1] == "":
+        components.pop()
+    if components and components[-1] in (".", ".."):
+        raise StoreError(f"invalid store directory: {out_dir!r}")
+
+    out_path = os.path.abspath(raw)
+    parent = os.path.dirname(out_path)
+    name = os.path.basename(out_path)
+    if not name or parent == out_path:
+        raise StoreError(f"invalid store directory: {out_dir!r}")
+    if not os.path.isdir(parent):
+        raise StoreError(
+            f"store parent directory does not exist or is not a directory: "
+            f"{parent}"
+        )
+
+    if os.path.lexists(out_path):
+        if os.path.islink(out_path):
+            raise StoreError(f"refusing to replace symlink: {out_path}")
+        if not os.path.isdir(out_path):
+            raise StoreError(
+                f"refusing to replace non-directory: {out_path}"
+            )
+        try:
+            entries = os.listdir(out_path)
+        except OSError as exc:
+            raise StoreError(
+                f"cannot inspect store directory {out_path}: {exc}"
+            ) from exc
+        if entries and not _is_complete_store(out_path):
+            raise StoreError(
+                f"refusing to replace non-store directory: {out_path}"
+            )
+    return out_path, parent, name
+
+
 def write_store(
     out_dir: str,
     records: Iterable[dict],
     embedder_info: dict,
     failed_inputs: Iterable[Any] = (),
 ) -> dict:
-    """Validate records, write a complete store atomically, return manifest."""
-    out_path = os.path.abspath(os.fspath(out_dir))
-    parent = os.path.dirname(out_path)
-    name = os.path.basename(out_path)
-    if not name or parent == out_path:
-        raise StoreError(f"invalid store directory: {out_dir!r}")
+    """Validate records, write a complete new store and return its manifest.
+
+    Refuses with StoreError before writing or renaming anything when out_dir
+    is empty or whitespace, '.', '..' (or ends in such a component), a
+    filesystem root, whose parent does not exist, or when it exists as a
+    file, symlink, or a directory that is neither empty nor a complete store
+    (contains manifest.json with format "lab01-store/1"). It also refuses an
+    empty record list, invalid records, and duplicate record ids or
+    (source_id, section.number, ordinal) keys. An existing empty directory or
+    complete store may be replaced.
+
+    The new store is written in a fresh sibling temporary directory
+    (.<name>.tmp-<pid>) with records.jsonl first and manifest.json last, then
+    installed by renaming the old store aside and the new directory into
+    place. This is not atomic against concurrent readers: a reader may fail
+    transiently between the two renames. Guaranteed: a directory without
+    manifest.json is never presented as a store, and an existing store is
+    left untouched when a write fails.
+    """
+    out_path, parent, name = _validate_out_dir(out_dir)
 
     records_list = list(records)
     if not records_list:
@@ -260,6 +338,25 @@ def write_store(
             )
     if bad_records:
         raise StoreError("invalid record(s): " + " | ".join(bad_records))
+
+    seen_ids: set[str] = set()
+    seen_keys: set[tuple[str, int, int]] = set()
+    for record in records_list:
+        record_id = record["id"]
+        if record_id in seen_ids:
+            raise StoreError(f"duplicate record id: {record_id!r}")
+        seen_ids.add(record_id)
+        key = (
+            record["source_id"],
+            record["section"]["number"],
+            record["ordinal"],
+        )
+        if key in seen_keys:
+            raise StoreError(
+                "duplicate record (source_id, section.number, ordinal): "
+                f"{key!r}"
+            )
+        seen_keys.add(key)
 
     normalized_failed = _normalize_failed_inputs(failed_inputs)
 
@@ -351,10 +448,14 @@ def read_store(store_dir: str) -> tuple[dict, list[dict]]:
         raise StoreError(f"missing records.jsonl: {records_path}")
 
     try:
-        with open(manifest_path, "r", encoding="utf-8", newline="") as handle:
-            manifest_text = handle.read()
+        with open(manifest_path, "rb") as handle:
+            manifest_bytes = handle.read()
     except OSError as exc:
         raise StoreError(f"cannot read manifest.json: {exc}") from exc
+    try:
+        manifest_text = manifest_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise StoreError(f"manifest.json is not valid UTF-8: {exc}") from exc
     try:
         manifest = json.loads(manifest_text)
     except (json.JSONDecodeError, ValueError) as exc:
