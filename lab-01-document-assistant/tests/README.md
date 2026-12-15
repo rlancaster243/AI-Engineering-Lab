@@ -1,0 +1,30 @@
+# WP-1 test set
+
+Corpus: Project Gutenberg #43, *The Strange Case of Dr. Jekyll and Mr. Hyde* (Robert Louis Stevenson), chapters 1-5,
+9,436 words (about 19 pages at 500 words a page). Public domain in the U.S. Pinned catalog:
+`rlancaster243/gutenberg-ngram-vs-transformer` @ `5284a72478394b3eab9bf4b75eaa34336592e2cd`, `data/book_catalog.json`.
+
+| Field | Value |
+|---|---|
+| Source URL | https://www.gutenberg.org/cache/epub/43/pg43.txt (one file, fetched once) |
+| Raw sha256 | `b43448a88391591f9cf82b25553df00faf47a2752a873185fcdd1156eebdb990` |
+| Cleaned-text sha256 | `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a` |
+| Excerpt | cleaned-text lines 27-984 = chapters 1-5 (STORY OF THE DOOR ... INCIDENT OF THE LETTER) |
+| Excerpt sha256 | `7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0` |
+
+Cleaning: the start/end markers and rules of `gutenberg_experiment/data/clean.py` at the pinned commit, re-implemented
+in a throwaway script (that repo's code was not run): CRLF to LF, cut at the START and END markers, strip, collapse runs of
+3 or more newlines to 2. The title block and contents list remain at the top of the cleaned text; the excerpt starts
+at the chapter 1 heading.
+
+Files
+- `corpus/pg43-chapters-1-5.txt` — the excerpt, the content authority. Never edited by the build.
+- `test-set.json` — 20 questions: 16 answerable (each with one gold passage) and 4 unanswerable (no gold passage;
+  each has a near-miss passage and absence checks). Gold text is verbatim, with the original hard line wraps.
+- `a1-record.md` — test A-1, recorded as NOT RUN with the reason.
+
+Citation unit: book + chapter. A gold passage is one blank-line-delimited paragraph of the excerpt, given as
+chapter number, chapter title, paragraph number in the chapter, and 1-based line range in the excerpt file.
+To check one by hand: `sed -n '<line_start>,<line_end>p' tests/corpus/pg43-chapters-1-5.txt` and compare with `text`.
+
+Defects are fixed in the test set, never by adjusting scores later. The test set is DRAFT until Russell confirms it.
