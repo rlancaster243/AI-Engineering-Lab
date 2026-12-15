@@ -39,7 +39,7 @@
     {
       "id": "Q01",
       "answerable": true,
-      "question": "What phrase does Mr. Utterson use to describe his tolerance for his friends' misdeeds?",
+      "question": "What saying does Mr. Utterson use to describe his tolerance for others' misdeeds?",
       "kind": "character",
       "reference_answer_note": "He says 'I incline to Cain's heresy' and 'I let my brother go to the devil in his own way'.",
       "gold_passage": {
@@ -201,7 +201,7 @@
     {
       "id": "Q10",
       "answerable": true,
-      "question": "From that time forward, what does Mr. Utterson begin to do, and where?",
+      "question": "After resolving to see Mr. Hyde's face, what does Mr. Utterson begin to do, and where?",
       "kind": "event",
       "reference_answer_note": "He haunts the door in the by-street of shops at all hours.",
       "gold_passage": {
@@ -239,7 +239,7 @@
       "answerable": true,
       "question": "What disparaging label does Dr. Jekyll repeatedly apply to Dr. Lanyon in chapter 3?",
       "kind": "dialogue",
-      "reference_answer_note": "A hide-bound (and ignorant, blatant) pedant, over what Lanyon called his scientific heresies; Jekyll also calls him a good, excellent fellow.",
+      "reference_answer_note": "A hide-bound (and ignorant, blatant) pedant, over what Lanyon called Jekyll's scientific heresies; Jekyll also calls him a good, excellent fellow.",
       "gold_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
@@ -311,7 +311,7 @@
       "answerable": true,
       "question": "What does the letter signed Edward Hyde say?",
       "kind": "event",
-      "reference_answer_note": "That Dr. Jekyll need not worry for his safety because Hyde has means of escape he relies on.",
+      "reference_answer_note": "Hyde, writing to his benefactor Jekyll whom he has unworthily repaid, says Jekyll need not worry for his safety because Hyde has means of escape he relies on.",
       "gold_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
@@ -343,9 +343,12 @@
         "text": "Mr. Utterson the lawyer was a man of a rugged countenance that was\nnever lighted by a smile; cold, scanty and embarrassed in discourse;\nbackward in sentiment; lean, long, dusty, dreary and yet somehow\nlovable. At friendly meetings, and when the wine was to his taste,\nsomething eminently human beaconed from his eye; something indeed which\nnever found its way into his talk, but which spoke not only in these\nsilent symbols of the after-dinner face, but more often and loudly in\nthe acts of his life. He was austere with himself; drank gin when he\nwas alone, to mortify a taste for vintages; and though he enjoyed the\ntheatre, had not crossed the doors of one for twenty years. But he had\nan approved tolerance for others; sometimes wondering, almost with\nenvy, at the high pressure of spirits involved in their misdeeds; and\nin any extremity inclined to help rather than to reprove. “I incline to\nCain’s heresy,” he used to say quaintly: “I let my brother go to the\ndevil in his own way.” In this character, it was frequently his fortune\nto be the last reputable acquaintance and the last good influence in\nthe lives of downgoing men. And to such as these, so long as they came\nabout his chambers, he never marked a shade of change in his demeanour."
       },
       "absence_terms": [
-        "Gabriel"
+        "Gabriel",
+        "Gabe"
       ],
-      "absence_regex": []
+      "absence_regex": [
+        "\\bG\\.\\s*(?:J\\.\\s*)?Utterson\\b"
+      ]
     },
     {
       "id": "Q18",
@@ -392,8 +395,15 @@
         "potion",
         "powder",
         "draught",
+        "draft",
         "tincture",
-        "transform"
+        "transform",
+        "drug",
+        "salt",
+        "solution",
+        "elixir",
+        "phial",
+        "vial"
       ],
       "absence_regex": []
     },
@@ -416,9 +426,12 @@
         "text": "The solemn butler knew and welcomed him; he was subjected to no stage\nof delay, but ushered direct from the door to the dining-room where Dr.\nLanyon sat alone over his wine. This was a hearty, healthy, dapper,\nred-faced gentleman, with a shock of hair prematurely white, and a\nboisterous and decided manner. At sight of Mr. Utterson, he sprang up\nfrom his chair and welcomed him with both hands. The geniality, as was\nthe way of the man, was somewhat theatrical to the eye; but it reposed\non genuine feeling. For these two were old friends, old mates both at\nschool and college, both thorough respecters of themselves and of each\nother, and what does not always follow, men who thoroughly enjoyed each\nother’s company."
       },
       "absence_terms": [
-        "Hastie"
+        "Hastie",
+        "Hasty"
       ],
-      "absence_regex": []
+      "absence_regex": [
+        "\\bH\\.\\s*Lanyon\\b"
+      ]
     }
   ]
 }

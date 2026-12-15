@@ -124,6 +124,8 @@ PASS Q17 near-miss chapter = 1 STORY OF THE DOOR
 PASS Q17 near-miss paragraph_in_chapter = 1
 PASS Q17 near-miss book/id match corpus
 PASS Q17 absence term 'Gabriel' occurs 0x in the excerpt corpus
+PASS Q17 absence term 'Gabe' occurs 0x in the excerpt corpus
+PASS Q17 absence regex \bG\.\s*(?:J\.\s*)?Utterson\b matches 0x in the excerpt corpus
 PASS Q18 unanswerable has no gold passage
 PASS Q18 near-miss text == excerpt lines 617-652 verbatim
 PASS Q18 near-miss text occurs exactly once in excerpt
@@ -144,8 +146,15 @@ PASS Q19 near-miss book/id match corpus
 PASS Q19 absence term 'potion' occurs 0x in the excerpt corpus
 PASS Q19 absence term 'powder' occurs 0x in the excerpt corpus
 PASS Q19 absence term 'draught' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'draft' occurs 0x in the excerpt corpus
 PASS Q19 absence term 'tincture' occurs 0x in the excerpt corpus
 PASS Q19 absence term 'transform' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'drug' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'salt' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'solution' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'elixir' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'phial' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'vial' occurs 0x in the excerpt corpus
 PASS Q20 unanswerable has no gold passage
 PASS Q20 near-miss text == excerpt lines 267-277 verbatim
 PASS Q20 near-miss text occurs exactly once in excerpt
@@ -155,6 +164,8 @@ PASS Q20 near-miss chapter = 2 SEARCH FOR MR. HYDE
 PASS Q20 near-miss paragraph_in_chapter = 4
 PASS Q20 near-miss book/id match corpus
 PASS Q20 absence term 'Hastie' occurs 0x in the excerpt corpus
+PASS Q20 absence term 'Hasty' occurs 0x in the excerpt corpus
+PASS Q20 absence regex \bH\.\s*Lanyon\b matches 0x in the excerpt corpus
 PASS counts: 20 = 16 answerable + 4 unanswerable
 PASS 20 unique ids and questions
 FAILS: 0

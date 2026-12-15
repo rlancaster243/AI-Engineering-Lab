@@ -12,11 +12,12 @@
 ## Static code read (OBSERVED in code; not an A-1 result)
 Read of `rag_app/rag_chain.py` and `rag_app/retrieval.py` at the commit above. Nothing was executed.
 - The prompt asks the model to cite as `[source: filename, type, location]`.
-- `location` is built from metadata: `Page N` if a `page` key exists, else `Cell N`, else `Title: ...` (sources list), else `N/A`.
-  There is no chapter or section key. For a plain-text corpus like the Gutenberg excerpt, location would likely be `N/A`.
-- `format_sources` returns each retrieved chunk's first 200 characters as a `snippet`, so the sources list shows chunk openings, not the exact supporting passage.
+- Two code paths build a location from chunk metadata. The prompt context (`format_documents`, `rag_chain.py:50-55`) uses `Page N` if a `page` key exists, else `Cell N`, else `N/A`.
+  The returned sources list (`format_sources`, `retrieval.py:55-62`) uses `Page N`, else `Cell N`, else `Title: ...`, else `N/A`.
+  Neither reads a chapter or section key. What metadata a plain-text chunk carries is set at ingest, which was not read; a chunk with none of those keys gets `N/A`.
+- `format_sources` returns each retrieved chunk's first 200 characters as a `snippet` (with `...` appended when longer), so the sources list shows chunk openings, not the exact supporting passage. The prompt context itself receives the full chunk text (`rag_chain.py:59-60`).
 - This is a code reading only. What the model actually writes was not observed.
 
 ## Plan note
 The plan's A-1 question is the refund-policy question. That question belongs to a different corpus and is unanswerable over this one.
-If A-1 is run later, ask an answerable question from `test-set.json` (for example Q05, "Black Mail House") and check whether the answer cites chapter and the exact paragraph.
+If A-1 is run later, ask an answerable question from `test-set.json` (for example Q05, "Black Mail House") and check whether the answer names the passage it relies on. The system has no chapter key, so a chapter in the answer could only come from the passage text itself.

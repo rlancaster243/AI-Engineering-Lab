@@ -21,3 +21,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 
 ## DEV-2 — layout
 - The plan says the plan records live "in the Lab 01 folder under docs/engineering/" and the WP-1 write set is `lab-01-document-assistant/tests/`. Both sit under `lab-01-document-assistant/` in this repo, so the path is `lab-01-document-assistant/docs/engineering/`, not a repo-root `docs/engineering/`. Class B; default taken: follow the plan's Lab 01 folder. Moving it is a pure rename.
+
+## DEV-3 — harness script and audits added; swarm
+- WP-1 field 3 excludes "no code; no chunker; no model calls". Mesh's brief (DM t1752u relay, 7:54 AM CT) allowed a harness worker to write the verification script and docs, so `tests/harness/verify_test_set.py` (a read-only data check, stdlib only, no model calls) is in the repo. It is not lab-system code. Russell has not confirmed this reading of the exclusion.
+- The work was split across six dsh workers plus the integrator under `lab01-wp1-partition.md`. Worker audits are in `tests/audit/` and are findings only.

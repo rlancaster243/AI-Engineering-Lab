@@ -28,4 +28,4 @@ The partition has no worker for the corpus download or the plan records: both ar
 w01, w02, w03, w04, w05, w06, merged into `deepseek/lab01-wp1` by the single integrator with `git merge --no-ff`. A conflict means the partition was wrong: fix the partition in a new commit and redo that worker's change on its own paths.
 
 ## Deviation from "partition is the first commit"
-Two w00 commits (805c44b, b23a879) were made before the swarm instruction and are unpushed; this partition is the first commit of the swarm phase. They were not rewritten.
+Two w00 commits were made before the swarm instruction; this partition is the first commit of the swarm phase. Before anything was pushed, the branch was rebased onto `origin/main` (2ca29f0, README.md only) at Mesh's word, so those commit ids changed. No pushed history was rewritten.
