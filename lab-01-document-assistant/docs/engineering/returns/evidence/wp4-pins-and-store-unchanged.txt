@@ -1,0 +1,16 @@
+# WP-3 store, chunks and test set are unchanged by WP-4, 2026-12-15 13:17 CST, head fc2e087
+eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  records.jsonl
+8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62  manifest.json
+a9cfd3edda52573457890a60d50c6603aab7bf1421ad453ca22b1ce92538f9a6  lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl
+5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4  lab-01-document-assistant/tests/test-set.json
+files changed under chunker/ embedder/ store/ tests/ since main 739e62d:
+(end of list)
+runtime pins:
+lab-01-document-assistant/embedder/requirements.txt:onnxruntime==1.32.0
+lab-01-document-assistant/embedder/requirements.txt:tokenizers==0.23.3
+lab-01-document-assistant/embedder/requirements.txt:numpy==2.5.5
+lab-01-document-assistant/embedder/requirements-lock.txt:numpy==2.5.5
+lab-01-document-assistant/embedder/requirements-lock.txt:onnxruntime==1.32.0
+lab-01-document-assistant/embedder/requirements-lock.txt:tokenizers==0.23.3
+{'onnxruntime': '1.32.0', 'tokenizers': '0.23.3', 'numpy': '2.5.5', 'python_tested': '3.13.5'}
+dsh lock: 0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d mode 444
