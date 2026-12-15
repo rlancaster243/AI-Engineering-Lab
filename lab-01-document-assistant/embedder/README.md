@@ -1,8 +1,9 @@
 # WP-3 embedder
 
 `embedder.py` embeds text with a small local sentence-embedding model and
-checks token limits without ever truncating. `fetch_model.py` is a manual
-one-time downloader for the model weights. The binding specification is
+checks token limits without ever truncating. `fetch_model.py` downloads and
+verifies the pinned model weights; it can be run manually or by the conditional
+`real-model-check` CI job. The binding specification is
 `docs/engineering/lab01-wp3-contract.md`; the model choice is recorded in
 `docs/engineering/wp3-embedder-choice.md`.
 
@@ -15,7 +16,7 @@ L2 normalisation. It was chosen because the largest corpus chunk is 1,042
 tokens and must be embedded whole: most small English embedding models stop at
 256 or 512 tokens, while this one accepts the whole chunk with a wide margin.
 It runs with `onnxruntime`, `tokenizers` and `numpy` only (no PyTorch, no GPU,
-no network after the one-time download).
+no network after the weights are downloaded).
 
 The model files live outside the repository, in a directory supplied as
 `--model-dir` (for example `/workspace/ai-eng-lab-models/jina-v2-small-en`):
@@ -31,10 +32,11 @@ not hardcode hashes. The pinned runtime versions live in
 `embedder/requirements.txt` and are mirrored in the manifest's `runtime`
 block.
 
-## Fetch the weights once
+## Fetch the weights
 
-Run this manually on the machine that will run ingest (it is the only code in
-this folder that touches the network and no test calls it):
+This is the only code in this folder that touches the network and no test calls
+it. Run it manually on the machine that will run ingest, or let the conditional
+`real-model-check` CI job run it:
 
 ```
 python3 lab-01-document-assistant/embedder/fetch_model.py /workspace/ai-eng-lab-models/jina-v2-small-en
@@ -107,13 +109,25 @@ entry uses the placeholder id `<text>`); it is never shortened, split, or
 silently dropped. `check_token_limits` reports every over-limit chunk before
 any embedding happens.
 
-## CI installs nothing
+## CI
 
-CI runs on a stock `python3` with no `onnxruntime`, `tokenizers` or `numpy`,
-installs no packages, downloads no model and uses no network or secrets.
-Importing `embedder` (and `fetch_model`) requires only the standard library.
-Model-dependent tests only run when a model directory and the runtime are
-provided explicitly; otherwise they skip with a reason.
+The no-model CI jobs run on a stock `python3` with no `onnxruntime`,
+`tokenizers` or `numpy`: they install no packages, download no model and use no
+secrets (no network beyond the GitHub actions themselves). Importing `embedder`
+(and `fetch_model`) requires only the standard library. Model-dependent tests in
+those jobs skip with a reason because no model directory or runtime is provided.
+
+The separate `real-model-check` CI job is conditional: it runs only when the
+model pins, the store manifest, the requirements or lockfile, or the workflow
+itself changes (and on a run with no usable base commit). It has no secrets and
+runs with read-only repository permissions. When it runs, it installs the pinned
+runtime from `embedder/requirements-lock.txt`, caches `model-cache` under a key
+derived from the two weight sha256 values, and runs `fetch_model.py model-cache`
+to download the two pinned public weight files (`model.onnx` and
+`tokenizer.json`). Each file is verified by size and sha256 and skipped when
+already cached with the right size and hash; the hashes are verified again
+before use. It then runs the real-model check and the live model unit tests. No
+model files are committed to the repository.
 
 ## What this folder does NOT do
 
@@ -122,9 +136,11 @@ provided explicitly; otherwise they skip with a reason.
 - No chunking or re-chunking (WP-2 owns the chunker and its records).
 - No store writing, ingestion, or token-limit logging policy (the `store/`
   folder and `ingest.py` own those).
-- No network at import time or during embedding; only the manual
-  `fetch_model.py` downloads, and it never runs automatically.
-- No model download in tests or CI, no model files committed to the repo, no
-  hashes hardcoded outside `model-manifest.json`.
+- No network at import time or during embedding; `fetch_model.py` is the only
+  downloader, run manually or by the conditional `real-model-check` CI job when
+  its trigger paths change, and no test calls it.
+- No model download in tests or the no-model CI jobs, and no model files
+  committed to the repo (the real-model CI job caches its two verified downloads
+  under `model-cache`); no hashes hardcoded outside `model-manifest.json`.
 - No truncation, paragraph splitting, smaller-model fallback, batching, GPU
   execution, hosted API, or reading/writing of environment secrets.
