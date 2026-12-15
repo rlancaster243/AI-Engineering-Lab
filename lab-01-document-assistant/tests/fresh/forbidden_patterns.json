@@ -1,0 +1,53 @@
+{
+  "comment": "Shared by export_toolcalls.py and isolation_audit.py. A hit in anything a writer or auditor session did or was shown is an isolation failure to be explained. Patterns are case-insensitive regular expressions.",
+  "allowed_tools": [
+    "bash",
+    "read",
+    "write",
+    "edit",
+    "glob",
+    "grep",
+    "todo_write",
+    "job_output",
+    "job_list"
+  ],
+  "allowed_absolute_prefixes": [
+    "/dev/null",
+    "/dev/stdout",
+    "/dev/stderr",
+    "/usr/bin/",
+    "/bin/",
+    "/usr/local/bin/",
+    "/usr/lib/python",
+    "/usr/share/"
+  ],
+  "patterns": [
+    "retriever",
+    "retrieval",
+    "results?\\.json",
+    "tally",
+    "query-vector",
+    "/store/",
+    "chunker",
+    "test-set",
+    "test_set",
+    "/output/",
+    "eval/",
+    "\\.git(/|\\b)",
+    "workstream",
+    "/workspace",
+    "/home/",
+    "/cursor",
+    "swarm",
+    "lab-01",
+    "ai-eng",
+    "wp4",
+    "heldout",
+    "held-out",
+    "ci\\.yml",
+    "baseline",
+    "bm25",
+    "embedd?er",
+    "/tmp/lab01-wp4[ab]"
+  ]
+}
