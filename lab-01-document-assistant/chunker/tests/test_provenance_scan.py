@@ -290,6 +290,25 @@ class RecordDefectTests(ScannerTestCase):
         problems = self.assert_single_problem(chunk, 1, "text")
         self.assertIn("empty", problems[0][1].lower())
 
+    def test_whitespace_only_required_strings(self):
+        cases = (
+            ("source_id", lambda c: c.__setitem__("source_id", "   "), "source_id"),
+            ("source", lambda c: c.__setitem__("source", " \t "), "source"),
+            ("title", lambda c: c["section"].__setitem__("title", "   "), "title"),
+            ("text", lambda c: c.__setitem__("text", "  \n\t "), "text"),
+        )
+        for label, mutate, fragment in cases:
+            with self.subTest(field=label):
+                chunk = make_chunk()
+                mutate(chunk)
+                if label == "text":
+                    chunk["text_sha256"] = hashlib.sha256(
+                        chunk["text"].encode("utf-8")
+                    ).hexdigest()
+                    chunk["word_count"] = len(chunk["text"].split())
+                problems = self.assert_single_problem(chunk, 1, fragment)
+                self.assertIn("empty", problems[0][1].lower())
+
     def test_section_number_zero(self):
         problems = self.assert_single_problem(
             make_chunk(number=0), 1, "section.number"
