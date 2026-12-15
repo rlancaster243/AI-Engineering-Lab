@@ -35,7 +35,8 @@ block.
 ## Fetch the weights
 
 This is the only code in this folder that touches the network; no test touches
-the network (tests call its functions only with `urlopen` patched). Run it manually on the machine that will run ingest, or let the conditional
+the network (tests call `fetch_model.main` only with `urlopen` patched; the hash
+helpers are called directly and do no network I/O). Run it manually on the machine that will run ingest, or let the conditional
 `real-model-check` CI job run it:
 
 ```

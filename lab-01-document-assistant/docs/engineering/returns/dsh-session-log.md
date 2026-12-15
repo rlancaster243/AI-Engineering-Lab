@@ -190,4 +190,4 @@ Same method as the WP-1 to WP-4 tables above: session files under `~/.dsh/sessio
 | ai-eng-lab-wp4b-w16 | b3dcc5fb | deepseek-flash / high | 7 | 77 | 48,837 | 240,512 | 16,677 | $0.0361 | 20 | 19 | 0 |
 | WP-4b DELTA (21 sessions logged up to the last commit of this file; the later review sessions are in the PR body) | | | 436 | | 1,155,459 | 42,748,032 | 986,345 | $1.7867 | | | |
 
-Cumulative before WP-4b: 76 sessions, INFERRED USD $7.1242. Cumulative with this table: 97 sessions, INFERRED USD $8.9109.
+Cumulative before WP-4b: 76 sessions, INFERRED USD $7.1242 (= 75 sessions and $6.9487 in the tables above, plus WP-4 review pass 4, one session of $0.1755 that is in the PR #4 body and not in the WP-4 table). Cumulative with this table: 97 sessions, INFERRED USD $8.9109.
