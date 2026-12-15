@@ -1,4 +1,4 @@
-# Live-model run: venv python with onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5, LAB01_MODEL_DIR set, 2026-12-15 11:19 CST, head 9e116a1
+# Live-model run: venv python with onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5, LAB01_MODEL_DIR set, 2026-12-15 11:35 CST, head a89cb2e
 test_exactly_at_limit_passes_and_limit_plus_one_fails (test_embedder.CheckTokenLimitsTests.test_exactly_at_limit_passes_and_limit_plus_one_fails) ... ok
 test_lists_all_offenders_in_attributes_and_message (test_embedder.CheckTokenLimitsTests.test_lists_all_offenders_in_attributes_and_message) ... ok
 test_never_shortens_or_truncates_counts_or_chunk_text (test_embedder.CheckTokenLimitsTests.test_never_shortens_or_truncates_counts_or_chunk_text) ... ok
@@ -22,7 +22,7 @@ test_load_manifest_rejects_missing_file (test_embedder.ManifestTests.test_load_m
 test_embedder_source_explicitly_calls_no_truncation_and_no_padding (test_embedder.SourceNoTruncationTests.test_embedder_source_explicitly_calls_no_truncation_and_no_padding) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.045s
+Ran 21 tests in 0.039s
 
 OK
 test_every_record_text_sha256_is_correct (test_committed_store.CommittedStoreTests.test_every_record_text_sha256_is_correct) ... ok
@@ -37,12 +37,14 @@ test_duplicate_source_ids_is_usage_error_2 (test_ingest.CliTests.test_duplicate_
 test_missing_model_dir_option_is_usage_error_2 (test_ingest.CliTests.test_missing_model_dir_option_is_usage_error_2) ... ok
 test_missing_model_directory_exits_3_and_writes_nothing (test_ingest.CliTests.test_missing_model_directory_exits_3_and_writes_nothing) ... ok
 test_no_input_file_is_usage_error_2 (test_ingest.CliTests.test_no_input_file_is_usage_error_2) ... ok
+test_non_utf8_input_file_name_exits_5_with_summary_via_cli (test_ingest.CliTests.test_non_utf8_input_file_name_exits_5_with_summary_via_cli) ... ok
 test_source_id_with_two_files_is_usage_error_2 (test_ingest.CliTests.test_source_id_with_two_files_is_usage_error_2) ... ok
 test_store_write_failure_missing_parent_exits_5_via_cli_subprocess (test_ingest.CliTests.test_store_write_failure_missing_parent_exits_5_via_cli_subprocess) ... ok
 test_store_write_failure_unwritable_parent_exits_5_and_keeps_existing_store (test_ingest.CliTests.test_store_write_failure_unwritable_parent_exits_5_and_keeps_existing_store) ... ok
 test_wrong_hash_model_files_exit_3_and_write_nothing (test_ingest.CliTests.test_wrong_hash_model_files_exit_3_and_write_nothing) ... ok
 test_model_unavailable_gives_code_3_and_keeps_existing_store (test_ingest.IngestFailureTests.test_model_unavailable_gives_code_3_and_keeps_existing_store) ... ok
 test_no_chunk_at_all_gives_code_1_and_writes_no_store (test_ingest.IngestFailureTests.test_no_chunk_at_all_gives_code_1_and_writes_no_store) ... ok
+test_non_utf8_input_file_name_gives_code_5_with_summary (test_ingest.IngestFailureTests.test_non_utf8_input_file_name_gives_code_5_with_summary) ... ok
 test_over_limit_chunk_gives_code_4_writes_nothing_and_keeps_existing_store (test_ingest.IngestFailureTests.test_over_limit_chunk_gives_code_4_writes_nothing_and_keeps_existing_store) ... ok
 test_store_write_failure_missing_parent_gives_code_5_writes_nothing (test_ingest.IngestFailureTests.test_store_write_failure_missing_parent_gives_code_5_writes_nothing) ... ok
 test_store_write_failure_unwritable_parent_keeps_existing_store_code_5 (test_ingest.IngestFailureTests.test_store_write_failure_unwritable_parent_keeps_existing_store_code_5) ... ok
@@ -75,6 +77,7 @@ test_rejects_bool_where_int_is_required (test_store.ValidateRecordTests.test_rej
 test_rejects_each_missing_record_key (test_store.ValidateRecordTests.test_rejects_each_missing_record_key) ... ok
 test_rejects_empty_and_whitespace_strings (test_store.ValidateRecordTests.test_rejects_empty_and_whitespace_strings) ... ok
 test_rejects_invalid_section_number_ordinal_and_line_ranges (test_store.ValidateRecordTests.test_rejects_invalid_section_number_ordinal_and_line_ranges) ... ok
+test_rejects_lone_surrogate_text_without_raising (test_store.ValidateRecordTests.test_rejects_lone_surrogate_text_without_raising) ... ok
 test_rejects_missing_section_keys (test_store.ValidateRecordTests.test_rejects_missing_section_keys) ... ok
 test_rejects_non_dict_records (test_store.ValidateRecordTests.test_rejects_non_dict_records) ... ok
 test_rejects_wrong_types (test_store.ValidateRecordTests.test_rejects_wrong_types) ... ok
@@ -90,6 +93,7 @@ test_refuses_invalid_records_before_writing_anything (test_store.WriteReadStoreT
 test_replaces_existing_store_whole (test_store.WriteReadStoreTests.test_replaces_existing_store_whole) ... ok
 test_round_trip_manifest_fields_and_exact_file_format (test_store.WriteReadStoreTests.test_round_trip_manifest_fields_and_exact_file_format) ... ok
 test_second_write_is_byte_identical_and_contains_no_absolute_paths (test_store.WriteReadStoreTests.test_second_write_is_byte_identical_and_contains_no_absolute_paths) ... ok
+test_write_store_rejects_lone_surrogate_text_with_store_error (test_store.WriteReadStoreTests.test_write_store_rejects_lone_surrogate_text_with_store_error) ... ok
 test_duplicate_refusal_leaves_an_existing_store_untouched (test_store.WriteStoreDuplicateTests.test_duplicate_refusal_leaves_an_existing_store_untouched) ... ok
 test_refuses_duplicate_id_and_duplicate_source_section_ordinal (test_store.WriteStoreDuplicateTests.test_refuses_duplicate_id_and_duplicate_source_section_ordinal) ... ok
 test_existing_empty_directory_is_replaceable (test_store.WriteStorePathRefusalTests.test_existing_empty_directory_is_replaceable) ... ok
@@ -100,6 +104,10 @@ test_refuses_filesystem_root (test_store.WriteStorePathRefusalTests.test_refuses
 test_refuses_missing_parent_and_writes_nothing (test_store.WriteStorePathRefusalTests.test_refuses_missing_parent_and_writes_nothing) ... ok
 test_refuses_non_store_directory_with_a_file_and_leaves_it_untouched (test_store.WriteStorePathRefusalTests.test_refuses_non_store_directory_with_a_file_and_leaves_it_untouched) ... ok
 test_refuses_symlink_and_leaves_the_link_and_target_untouched (test_store.WriteStorePathRefusalTests.test_refuses_symlink_and_leaves_the_link_and_target_untouched) ... ok
+test_basename_lengths_200_and_250_work_and_300_is_store_error (test_store.WriteStoreReplacementRegressionTests.test_basename_lengths_200_and_250_work_and_300_is_store_error) ... ok
+test_failed_second_rename_restores_old_store_byte_identical (test_store.WriteStoreReplacementRegressionTests.test_failed_second_rename_restores_old_store_byte_identical) ... ok
+test_preexisting_tmp_and_old_sibling_directories_survive (test_store.WriteStoreReplacementRegressionTests.test_preexisting_tmp_and_old_sibling_directories_survive) ... ok
+test_unremovable_entry_in_old_store_does_not_fail_replacement (test_store.WriteStoreReplacementRegressionTests.test_unremovable_entry_in_old_store_does_not_fail_replacement) ... ok
 test_defective_store_exit_one_with_problem_lines (test_store_scan.CliTests.test_defective_store_exit_one_with_problem_lines) ... ok
 test_direct_main_returns_int_exit_codes (test_store_scan.CliTests.test_direct_main_returns_int_exit_codes) ... ok
 test_duplicate_expect_chunks_option_exit_two (test_store_scan.CliTests.test_duplicate_expect_chunks_option_exit_two) ... ok
@@ -176,12 +184,18 @@ test_missing_records_file_is_reported (test_store_scan.RecordsFileDefectTests.te
 test_non_json_line_is_a_problem (test_store_scan.RecordsFileDefectTests.test_non_json_line_is_a_problem) ... ok
 test_records_path_that_is_a_directory_is_reported (test_store_scan.RecordsFileDefectTests.test_records_path_that_is_a_directory_is_reported) ... ok
 test_assert_cases_rejects_empty_table (test_store_scan.TestCaseGuardTests.test_assert_cases_rejects_empty_table) ... ok
+test_cli_lone_surrogate_prints_problem_summary_exits_one (test_store_scan.UnicodeEncodeTests.test_cli_lone_surrogate_prints_problem_summary_exits_one) ... ok
+test_lone_surrogate_in_manifest_field_is_a_problem_not_an_exception (test_store_scan.UnicodeEncodeTests.test_lone_surrogate_in_manifest_field_is_a_problem_not_an_exception) ... ok
+test_lone_surrogate_in_section_title_is_a_problem_not_an_exception (test_store_scan.UnicodeEncodeTests.test_lone_surrogate_in_section_title_is_a_problem_not_an_exception) ... ok
+test_lone_surrogate_in_source_is_a_problem_not_an_exception (test_store_scan.UnicodeEncodeTests.test_lone_surrogate_in_source_is_a_problem_not_an_exception) ... ok
+test_lone_surrogate_in_text_is_a_problem_not_an_exception (test_store_scan.UnicodeEncodeTests.test_lone_surrogate_in_text_is_a_problem_not_an_exception) ... ok
+test_problem_strings_are_utf8_encodable (test_store_scan.UnicodeEncodeTests.test_problem_strings_are_utf8_encodable) ... ok
 test_sequences_are_tracked_per_source_and_section (test_store_scan.ValidStoreTests.test_sequences_are_tracked_per_source_and_section) ... ok
 test_valid_store_allows_first_section_above_one_and_gaps (test_store_scan.ValidStoreTests.test_valid_store_allows_first_section_above_one_and_gaps) ... ok
 test_valid_store_has_zero_problems (test_store_scan.ValidStoreTests.test_valid_store_has_zero_problems) ... ok
 test_vector_norm_tolerance_boundary_is_accepted (test_store_scan.ValidStoreTests.test_vector_norm_tolerance_boundary_is_accepted) ... ok
 
 ----------------------------------------------------------------------
-Ran 155 tests in 5.337s
+Ran 169 tests in 5.581s
 
 OK

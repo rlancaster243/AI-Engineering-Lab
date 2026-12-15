@@ -1,4 +1,4 @@
-# WP-3 failure-mode runs (integrator, 2026-12-15 11:19 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
+# WP-3 failure-mode runs (integrator, 2026-12-15 11:35 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
 
 ## 1. ES-3: model directory missing -> exit 3, no store written
 exit=3
@@ -36,23 +36,35 @@ exit=2
 usage: python3 lab-01-document-assistant/store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE [FILE ...]
 error: --out is required
 
-## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (added after review pass 1, 2026-12-15 11:19 CST)
--- out = an existing directory with unrelated files:
+## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (re-run after fix round 3, 2026-12-15 11:37 CST)
+-- out = /tmp/wp3-fm6/victim:
+exit=5
 ERROR: store not written: refusing to replace non-store directory: /tmp/wp3-fm6/victim
 SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = /tmp/wp3-fm6/afile:
 exit=5
-victim still has: ./sub/data.bin ./thesis.txt 
--- out = an existing regular file:
 ERROR: store not written: refusing to replace non-directory: /tmp/wp3-fm6/afile
 SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = .:
 exit=5
-afile still: keep
--- out = '.' (current directory):
 ERROR: store not written: invalid store directory: '.'
 SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = /tmp/wp3-fm6/no/such:
 exit=5
-victim still has: ./sub/data.bin ./thesis.txt 
--- out = a path whose parent does not exist:
-ERROR: store not written: store parent directory does not exist or is not a directory: /tmp/wp3-fm6/no/such
+ERROR: store not written: store parent directory does not exist or is not a directory: /tmp/wp3-fm6/no
 SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+victim still has: ./sub/data.bin ./thesis.txt   afile: keep
+
+## 7. review pass 2: a non-UTF-8 input file name (POSIX) gives a clear error and exit 5, no traceback, no store
 exit=5
+ERROR: store not written: invalid record(s): record 0 ('bad\udcffname:01:001'): record.id is not encodable as UTF-8; record.source_id is not encodable as UTF-8; record.source is not encodable as UTF-8 | record 1 ('bad\udcffname:01
+SUMMARY: files=2 chunks=4 stored=0 max_tokens=0 dropped=0 errors=0
+out_exists=no
+
+## 8. review pass 2 MAJOR: replacing a complete store whose old copy cannot be fully deleted keeps the NEW store (read-only subdirectory inside the old store; this box runs as uid 1000, not root)
+exit=0
+SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
+exit=0
+SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
+read_store ok; first element type dict len 9
+locked entry still in out8: no; holder left next to it: 1
