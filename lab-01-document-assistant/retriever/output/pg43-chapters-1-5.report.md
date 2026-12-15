@@ -9,7 +9,7 @@
 - tie break: id ascending
 - query prefix: none
 - method: gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
-- hits: 9/None
+- hits: 9/16
 - hit_rate@4: 0.5625
 - MRR@4: 0.34375
 - MRR within display k (INFORMATIONAL, not the reported MRR): 0.378463085
