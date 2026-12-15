@@ -57,3 +57,28 @@ Session roles
 | review-3 (integrated head 7bf142d) | integrated | CLEAN | 5 MINOR, 2 NIT; mostly fixed |
 | review-4 (integrated head b15609b) | integrated | NOT CLEAN | 1 MAJOR (this log was a placeholder), 5 MINOR, 1 NIT; fixed |
 | review-5 (integrated head 24e52f0) | integrated | CLEAN | 3 MINOR, 3 NIT; doc fixes applied |
+
+
+## Rework round 1 (after the gate verdict REWORK on PR #1 @ 27cf4f2)
+Same source, method and caveats as above. Sessions below were started after the first push, except review-6, which reviewed the pushed head 27cf4f2 (CLEAN) and was missing from the table above. Worker sessions ran in their own worktrees (w01 continued its branch; w07, w08, w09 are new); w01's tool arguments name /workspace paths only inside its own worktree, plus one placeholder string ('ai-wt-tmp-placeholder', not a real path, apparently from README text); w07-w09 referenced none.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp1-review-6 | ab66b202 | deepseek-flash / high | 43 | 383 | 124,102 | 5,218,944 | 92,872 | $0.1800 | 58 | 0 | 0 |
+| ai-eng-lab-wp1-w01 | f52aff41 | deepseek-flash / high | 18 | 116 | 23,193 | 699,520 | 31,650 | $0.0491 | 21 | 8 | 0 |
+| ai-eng-lab-wp1-w07 | d0d037c3 | deepseek-flash / high | 16 | 127 | 25,385 | 544,384 | 29,640 | $0.0464 | 26 | 0 | 0 |
+| ai-eng-lab-wp1-w08 | 91d3ed8c | deepseek-flash / high | 14 | 97 | 19,853 | 400,896 | 22,758 | $0.0357 | 24 | 0 | 0 |
+| ai-eng-lab-wp1-w09 | 37f9e747 | deepseek-flash / high | 14 | 101 | 29,323 | 500,736 | 24,311 | $0.0410 | 22 | 0 | 0 |
+| tmp:lab01-wp1-review-7 | e4aa2e87 | deepseek-flash / high | 50 | 260 | 124,492 | 4,627,968 | 57,367 | $0.1340 | 58 | 0 | 0 |
+| DELTA (6 sessions) | | | 155 | | 346,348 | 11,992,448 | 258,598 | $0.4862 | | | |
+
+Cumulative with the first table: 28 sessions, INFERRED USD $1.9112. USD is still UNKNOWN (no billing record was read).
+
+Rework review verdicts
+| Review | Target | Verdict | Findings |
+|---|---|---|---|
+| review-6 ab66b202 | pushed head 27cf4f2 | CLEAN | no BLOCKER or MAJOR (the gate nevertheless issued REWORK: it found Q17, Q19, Q20 answered later in the book, which this review, limited to chapters 1-5 for the absence checks, did not catch) |
+| review-7 e4aa2e87 | rework head 559c24d | aborted, no report | the run was cut off by the integrator's own tool call being aborted; no final report exists and it is not counted as a pass. The session file shows it was heading to a MAJOR on this log lacking the rework sessions, which is what this section fixes. |
+| w01, w07, w08, w09 | worker branches | no separate per-worker review | covered by the review of the integrated head; the worker audits report 0 BLOCKER and 0 MAJOR themselves |
+
+The reviews of the final head are listed in the PR body and the final report, not here (this file is committed before they run).
