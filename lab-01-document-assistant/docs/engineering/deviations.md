@@ -16,6 +16,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
   - The plan's "~18 pages / 36 headings" corpus description no longer applies. The excerpt is 9,436 words in 5 chapters.
   - The plan text still mentions BRAIN and the refund-policy question in several places (ER-1, DR-1, WP-1 field 7, AGENTS.snippet.md). Those words are unchanged and stale.
   - The 500-page scale-up (WP-7) corpus identity is undecided. This deviation covers only the small corpus.
+- **Book and excerpt:** Mesh's brief left the pick to the implementer. Gutenberg #43 chapters 1-5 is the implementer's pick (not a class B choice; ER-1 is class E). Russell has not confirmed it.
 - **BRAIN:** no BRAIN content was used or kept in this change. A BRAIN-based draft made earlier in the session was deleted before anything was committed or pushed.
 
 ## DEV-2 — layout

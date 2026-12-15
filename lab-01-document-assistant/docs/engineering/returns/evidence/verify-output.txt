@@ -1,0 +1,160 @@
+PASS raw download sha256 matches recorded
+PASS cleaned text sha256 matches recorded
+PASS committed excerpt == cleaned text lines 27-984
+PASS excerpt sha256 matches recorded
+PASS no START/END marker lines in excerpt
+PASS Q01 gold text == excerpt lines 3-20 verbatim
+PASS Q01 gold text occurs exactly once in excerpt
+PASS Q01 gold text occurs exactly once in full cleaned book
+PASS Q01 gold is exactly one blank-line-delimited paragraph
+PASS Q01 gold chapter = 1 STORY OF THE DOOR
+PASS Q01 gold paragraph_in_chapter = 1
+PASS Q01 gold book/id match corpus
+PASS Q02 gold text == excerpt lines 22-38 verbatim
+PASS Q02 gold text occurs exactly once in excerpt
+PASS Q02 gold text occurs exactly once in full cleaned book
+PASS Q02 gold is exactly one blank-line-delimited paragraph
+PASS Q02 gold chapter = 1 STORY OF THE DOOR
+PASS Q02 gold paragraph_in_chapter = 2
+PASS Q02 gold book/id match corpus
+PASS Q03 gold text == excerpt lines 53-64 verbatim
+PASS Q03 gold text occurs exactly once in excerpt
+PASS Q03 gold text occurs exactly once in full cleaned book
+PASS Q03 gold is exactly one blank-line-delimited paragraph
+PASS Q03 gold chapter = 1 STORY OF THE DOOR
+PASS Q03 gold paragraph_in_chapter = 4
+PASS Q03 gold book/id match corpus
+PASS Q04 gold text == excerpt lines 77-139 verbatim
+PASS Q04 gold text occurs exactly once in excerpt
+PASS Q04 gold text occurs exactly once in full cleaned book
+PASS Q04 gold is exactly one blank-line-delimited paragraph
+PASS Q04 gold chapter = 1 STORY OF THE DOOR
+PASS Q04 gold paragraph_in_chapter = 8
+PASS Q04 gold book/id match corpus
+PASS Q05 gold text == excerpt lines 143-151 verbatim
+PASS Q05 gold text occurs exactly once in excerpt
+PASS Q05 gold text occurs exactly once in full cleaned book
+PASS Q05 gold is exactly one blank-line-delimited paragraph
+PASS Q05 gold chapter = 1 STORY OF THE DOOR
+PASS Q05 gold paragraph_in_chapter = 10
+PASS Q05 gold book/id match corpus
+PASS Q06 gold text == excerpt lines 161-168 verbatim
+PASS Q06 gold text occurs exactly once in excerpt
+PASS Q06 gold text occurs exactly once in full cleaned book
+PASS Q06 gold is exactly one blank-line-delimited paragraph
+PASS Q06 gold chapter = 1 STORY OF THE DOOR
+PASS Q06 gold paragraph_in_chapter = 14
+PASS Q06 gold book/id match corpus
+PASS Q07 gold text == excerpt lines 195-202 verbatim
+PASS Q07 gold text occurs exactly once in excerpt
+PASS Q07 gold text occurs exactly once in full cleaned book
+PASS Q07 gold is exactly one blank-line-delimited paragraph
+PASS Q07 gold chapter = 1 STORY OF THE DOOR
+PASS Q07 gold paragraph_in_chapter = 22
+PASS Q07 gold book/id match corpus
+PASS Q08 gold text == excerpt lines 229-257 verbatim
+PASS Q08 gold text occurs exactly once in excerpt
+PASS Q08 gold text occurs exactly once in full cleaned book
+PASS Q08 gold is exactly one blank-line-delimited paragraph
+PASS Q08 gold chapter = 2 SEARCH FOR MR. HYDE
+PASS Q08 gold paragraph_in_chapter = 1
+PASS Q08 gold book/id match corpus
+PASS Q09 gold text == excerpt lines 290-295 verbatim
+PASS Q09 gold text occurs exactly once in excerpt
+PASS Q09 gold text occurs exactly once in full cleaned book
+PASS Q09 gold is exactly one blank-line-delimited paragraph
+PASS Q09 gold chapter = 2 SEARCH FOR MR. HYDE
+PASS Q09 gold paragraph_in_chapter = 9
+PASS Q09 gold book/id match corpus
+PASS Q10 gold text == excerpt lines 347-351 verbatim
+PASS Q10 gold text occurs exactly once in excerpt
+PASS Q10 gold text occurs exactly once in full cleaned book
+PASS Q10 gold is exactly one blank-line-delimited paragraph
+PASS Q10 gold chapter = 2 SEARCH FOR MR. HYDE
+PASS Q10 gold paragraph_in_chapter = 14
+PASS Q10 gold book/id match corpus
+PASS Q11 gold text == excerpt lines 372-378 verbatim
+PASS Q11 gold text occurs exactly once in excerpt
+PASS Q11 gold text occurs exactly once in full cleaned book
+PASS Q11 gold is exactly one blank-line-delimited paragraph
+PASS Q11 gold chapter = 2 SEARCH FOR MR. HYDE
+PASS Q11 gold paragraph_in_chapter = 17
+PASS Q11 gold book/id match corpus
+PASS Q12 gold text == excerpt lines 550-557 verbatim
+PASS Q12 gold text occurs exactly once in excerpt
+PASS Q12 gold text occurs exactly once in full cleaned book
+PASS Q12 gold is exactly one blank-line-delimited paragraph
+PASS Q12 gold chapter = 3 DR. JEKYLL WAS QUITE AT EASE
+PASS Q12 gold paragraph_in_chapter = 3
+PASS Q12 gold book/id match corpus
+PASS Q13 gold text == excerpt lines 583-591 verbatim
+PASS Q13 gold text occurs exactly once in excerpt
+PASS Q13 gold text occurs exactly once in full cleaned book
+PASS Q13 gold is exactly one blank-line-delimited paragraph
+PASS Q13 gold chapter = 3 DR. JEKYLL WAS QUITE AT EASE
+PASS Q13 gold paragraph_in_chapter = 11
+PASS Q13 gold book/id match corpus
+PASS Q14 gold text == excerpt lines 682-685 verbatim
+PASS Q14 gold text occurs exactly once in excerpt
+PASS Q14 gold text occurs exactly once in full cleaned book
+PASS Q14 gold is exactly one blank-line-delimited paragraph
+PASS Q14 gold chapter = 4 THE CAREW MURDER CASE
+PASS Q14 gold paragraph_in_chapter = 6
+PASS Q14 gold book/id match corpus
+PASS Q15 gold text == excerpt lines 723-729 verbatim
+PASS Q15 gold text occurs exactly once in excerpt
+PASS Q15 gold text occurs exactly once in full cleaned book
+PASS Q15 gold is exactly one blank-line-delimited paragraph
+PASS Q15 gold chapter = 4 THE CAREW MURDER CASE
+PASS Q15 gold paragraph_in_chapter = 12
+PASS Q15 gold book/id match corpus
+PASS Q16 gold text == excerpt lines 839-845 verbatim
+PASS Q16 gold text occurs exactly once in excerpt
+PASS Q16 gold text occurs exactly once in full cleaned book
+PASS Q16 gold is exactly one blank-line-delimited paragraph
+PASS Q16 gold chapter = 5 INCIDENT OF THE LETTER
+PASS Q16 gold paragraph_in_chapter = 11
+PASS Q16 gold book/id match corpus
+PASS Q17 unanswerable has no gold passage
+PASS Q17 near-miss text == excerpt lines 3-20 verbatim
+PASS Q17 near-miss text occurs exactly once in excerpt
+PASS Q17 near-miss text occurs exactly once in full cleaned book
+PASS Q17 near-miss is exactly one blank-line-delimited paragraph
+PASS Q17 near-miss chapter = 1 STORY OF THE DOOR
+PASS Q17 near-miss paragraph_in_chapter = 1
+PASS Q17 near-miss book/id match corpus
+PASS Q17 absence term 'Gabriel' occurs 0x in the excerpt corpus
+PASS Q18 unanswerable has no gold passage
+PASS Q18 near-miss text == excerpt lines 617-652 verbatim
+PASS Q18 near-miss text occurs exactly once in excerpt
+PASS Q18 near-miss text occurs exactly once in full cleaned book
+PASS Q18 near-miss is exactly one blank-line-delimited paragraph
+PASS Q18 near-miss chapter = 4 THE CAREW MURDER CASE
+PASS Q18 near-miss paragraph_in_chapter = 1
+PASS Q18 near-miss book/id match corpus
+PASS Q18 absence regex \b1[5-9][0-9]{2}\b matches 0x in the excerpt corpus
+PASS Q19 unanswerable has no gold passage
+PASS Q19 near-miss text == excerpt lines 776-799 verbatim
+PASS Q19 near-miss text occurs exactly once in excerpt
+PASS Q19 near-miss text occurs exactly once in full cleaned book
+PASS Q19 near-miss is exactly one blank-line-delimited paragraph
+PASS Q19 near-miss chapter = 5 INCIDENT OF THE LETTER
+PASS Q19 near-miss paragraph_in_chapter = 1
+PASS Q19 near-miss book/id match corpus
+PASS Q19 absence term 'potion' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'powder' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'draught' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'tincture' occurs 0x in the excerpt corpus
+PASS Q19 absence term 'transform' occurs 0x in the excerpt corpus
+PASS Q20 unanswerable has no gold passage
+PASS Q20 near-miss text == excerpt lines 267-277 verbatim
+PASS Q20 near-miss text occurs exactly once in excerpt
+PASS Q20 near-miss text occurs exactly once in full cleaned book
+PASS Q20 near-miss is exactly one blank-line-delimited paragraph
+PASS Q20 near-miss chapter = 2 SEARCH FOR MR. HYDE
+PASS Q20 near-miss paragraph_in_chapter = 4
+PASS Q20 near-miss book/id match corpus
+PASS Q20 absence term 'Hastie' occurs 0x in the excerpt corpus
+PASS counts: 20 = 16 answerable + 4 unanswerable
+PASS 20 unique ids and questions
+FAILS: 0

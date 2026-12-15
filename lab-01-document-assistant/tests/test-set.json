@@ -237,9 +237,9 @@
     {
       "id": "Q12",
       "answerable": true,
-      "question": "What does Dr. Jekyll call Dr. Lanyon in chapter 3?",
+      "question": "What disparaging label does Dr. Jekyll repeatedly apply to Dr. Lanyon in chapter 3?",
       "kind": "dialogue",
-      "reference_answer_note": "A hide-bound, ignorant, blatant pedant, in connection with his scientific heresies.",
+      "reference_answer_note": "A hide-bound (and ignorant, blatant) pedant, over what Lanyon called his scientific heresies; Jekyll also calls him a good, excellent fellow.",
       "gold_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
@@ -255,9 +255,9 @@
     {
       "id": "Q13",
       "answerable": true,
-      "question": "What does Dr. Jekyll promise Mr. Utterson about being rid of Mr. Hyde?",
+      "question": "What does Dr. Jekyll say he can do about Mr. Hyde the moment he chooses?",
       "kind": "dialogue",
-      "reference_answer_note": "That the moment he chooses he can be rid of Mr. Hyde.",
+      "reference_answer_note": "He can be rid of Mr. Hyde (he gives Utterson his hand on it).",
       "gold_passage": {
         "book": "The Strange Case of Dr. Jekyll and Mr. Hyde",
         "gutenberg_id": 43,
