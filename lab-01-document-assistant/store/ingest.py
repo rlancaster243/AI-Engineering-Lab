@@ -181,7 +181,7 @@ def ingest(
         manifest = write_store(
             out_dir, records, embedder_info, failed_inputs=failed_inputs
         )
-    except (StoreError, OSError) as exc:
+    except (StoreError, OSError, UnicodeEncodeError) as exc:
         log(f"ERROR: store not written: {exc}")
         return finish(5, 0, 0)
     stored = len(records)
