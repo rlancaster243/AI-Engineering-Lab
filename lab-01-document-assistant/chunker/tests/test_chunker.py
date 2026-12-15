@@ -11,12 +11,15 @@ sys.path.insert(0, str(_LAB_DIR / "chunker"))
 
 import chunker  # noqa: E402  (import after sys.path setup)
 
+import contextlib
 import hashlib
+import io
 import json
 import re
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 LAB_DIR = _LAB_DIR
 REPO_ROOT = LAB_DIR.parent
@@ -178,7 +181,7 @@ def _parse_jsonl(blob):
 
 
 def _run_cli(args, cwd=None):
-    command = [sys.executable, str(CHUNKER_DIR / "chunker.py")] + list(args)
+    command = [sys.executable, "-B", str(CHUNKER_DIR / "chunker.py")] + list(args)
     return subprocess.run(
         command,
         cwd=str(cwd) if cwd is not None else None,
@@ -242,9 +245,10 @@ class FindParagraphsTests(unittest.TestCase):
         got = chunker.find_paragraphs(lines)
         self.assertEqual(
             got,
-            [(2, 3), (6, 6), (7, 8)],
+            [(2, 3), (6, 8)],
             msg="paragraphs must be maximal runs of non-blank lines with "
-                "1-based inclusive start and end line numbers",
+                "1-based inclusive start and end line numbers: lines 6-8 are "
+                "one run because consecutive non-blank lines are never split",
         )
 
     def test_whitespace_only_lines_are_blank_and_one_line_paragraphs_work(self):
@@ -252,9 +256,10 @@ class FindParagraphsTests(unittest.TestCase):
         got = chunker.find_paragraphs(lines)
         self.assertEqual(
             got,
-            [(1, 1), (4, 4), (6, 6)],
-            msg="a line is blank when line.strip() == ''; one-line paragraphs "
-                "must be reported as (n, n)",
+            [(1, 1), (3, 4), (6, 6)],
+            msg="a line is blank when line.strip() == ''; lines 3-4 are one "
+                "run because they are consecutive non-blank lines, while lines "
+                "1 and 6 are one-line runs reported as (n, n)",
         )
 
     def test_empty_or_all_blank_input_has_no_paragraphs(self):
@@ -598,6 +603,37 @@ class ValidateChunkTests(unittest.TestCase):
                     problems, msg=f"a chunk with {name} must be rejected"
                 )
 
+    def test_rejects_whitespace_only_source_source_id_title_and_text(self):
+        cases = []
+        for value in ("   ", "\t", " \t "):
+            chunk = _make_valid_chunk()
+            chunk["source"] = value
+            cases.append((f"source={value!r}", chunk))
+
+            chunk = _make_valid_chunk()
+            chunk["source_id"] = value
+            chunk["id"] = f"{value}:01:001"
+            cases.append((f"source_id={value!r}", chunk))
+
+            chunk = _make_valid_chunk()
+            chunk["section"]["title"] = value
+            cases.append((f"section.title={value!r}", chunk))
+
+            chunk = _make_valid_chunk()
+            chunk["text"] = value
+            chunk["text_sha256"] = _sha256(value)
+            chunk["word_count"] = len(value.split())
+            cases.append((f"text={value!r}", chunk))
+
+        for name, chunk in cases:
+            with self.subTest(case=name):
+                problems = chunker.validate_chunk(chunk)
+                self.assertTrue(
+                    problems,
+                    msg=f"a chunk with whitespace-only {name} must be rejected "
+                        f"because empty means value.strip() == ''",
+                )
+
     def test_rejects_bad_text_sha256(self):
         chunk = _make_valid_chunk()
         chunk["text_sha256"] = "0" * 64
@@ -657,6 +693,13 @@ class ValidateChunkTests(unittest.TestCase):
         )
 
         chunk = _make_valid_chunk()
+        chunk["line_end"] = 0
+        self.assertTrue(
+            chunker.validate_chunk(chunk),
+            msg="line_end < 1 must be rejected",
+        )
+
+        chunk = _make_valid_chunk()
         chunk["section"]["number"] = 0
         chunk["id"] = "src:00:001"
         self.assertTrue(
@@ -713,6 +756,47 @@ class ValidateChunkTests(unittest.TestCase):
                     {"?", "src:01:001", "src:01:002"},
                     msg="dropped id must be the chunk id or '?'",
                 )
+                self.assertIsInstance(
+                    problems, list, msg="dropped problems must be a list of strings"
+                )
+                self.assertTrue(
+                    problems and all(isinstance(p, str) and p for p in problems),
+                    msg="dropped problems must be non-empty strings",
+                )
+
+    def test_chunk_text_drops_and_reports_chunks_with_whitespace_source_name(self):
+        text = (
+            "STORY OF THE DOOR\n"
+            "\n"
+            "Alice paragraph one.\n"
+            "\n"
+            "Bob paragraph two.\n"
+        )
+        chunks, skipped, dropped = chunker.chunk_text(text, "   ", "src")
+        self.assertEqual(
+            chunks,
+            [],
+            msg="chunks with a whitespace-only source_name must not be emitted",
+        )
+        self.assertEqual(
+            skipped, [], msg="there is no front matter before the first heading"
+        )
+        self.assertEqual(
+            len(dropped),
+            2,
+            msg="every chunk with a whitespace-only source_name must be dropped",
+        )
+        self.assertEqual(
+            {dropped_id for dropped_id, _problems in dropped},
+            {"src:01:001", "src:01:002"},
+            msg="dropped entries must keep the non-empty chunk id",
+        )
+        for entry in dropped:
+            with self.subTest(entry=entry):
+                self.assertEqual(
+                    len(entry), 2, msg="a dropped entry must be (id or '?', problems)"
+                )
+                _dropped_id, problems = entry
                 self.assertIsInstance(
                     problems, list, msg="dropped problems must be a list of strings"
                 )
@@ -1257,9 +1341,20 @@ class CliTests(unittest.TestCase):
                 msg=f"last stderr line must be SUMMARY, got {stderr_lines[-1]!r}",
             )
             self.assertEqual(
+                int(summary_match.group(1)),
+                3,
+                msg="SUMMARY files must count all input files including the "
+                    "unreadable one",
+            )
+            self.assertEqual(
                 int(summary_match.group(2)),
                 len(expected_one) + len(expected_two),
                 msg="SUMMARY chunks must count the good files' chunks",
+            )
+            self.assertEqual(
+                int(summary_match.group(3)),
+                0,
+                msg="SUMMARY skipped must be 0 for these files with no front matter",
             )
             self.assertEqual(
                 int(summary_match.group(4)),
@@ -1370,6 +1465,303 @@ class CliTests(unittest.TestCase):
             self.assertTrue(
                 proc.stderr.strip(),
                 msg="--source-id with two files must print a usage message on stderr",
+            )
+
+    def test_show_larger_than_chunk_count_prints_every_chunk_once_in_order(self):
+        show_text = _make_show_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            (tmp_path / "show-input.txt").write_text(show_text, encoding="utf-8")
+            proc = _run_cli(["--show", "100", "show-input.txt"], cwd=tmp_path)
+            self.assertEqual(
+                proc.returncode,
+                0,
+                msg=f"--show 100 must exit 0; stderr={proc.stderr!r}",
+            )
+            chunks, skipped, dropped = chunker.chunk_text(
+                show_text, "show-input.txt", "show-input"
+            )
+            self.assertEqual(skipped, [], msg="the show sample has no front matter")
+            self.assertEqual(dropped, [], msg="the show sample has no dropped chunks")
+            self.assertEqual(
+                len(chunks),
+                12,
+                msg=f"the show sample is expected to yield 12 chunks, got {len(chunks)}",
+            )
+            blocks = proc.stdout.rstrip("\n").split("\n\n")
+            self.assertEqual(
+                len(blocks),
+                len(chunks),
+                msg="--show N with N greater than the chunk count must print "
+                    "exactly one block per chunk",
+            )
+            expected_blocks = []
+            for chunk in chunks:
+                header = (
+                    f"--- chunk {chunk['id']} | source: {chunk['source']} | "
+                    f"section: {chunk['section']['number']} "
+                    f"{chunk['section']['title']} | paragraph {chunk['ordinal']} | "
+                    f"lines {chunk['line_start']}-{chunk['line_end']} | "
+                    f"{chunk['word_count']} words"
+                )
+                expected_blocks.append(header + "\n" + chunk["text"])
+            self.assertEqual(
+                blocks,
+                expected_blocks,
+                msg="--show N with N greater than the chunk count must print every "
+                    "chunk once, in order",
+            )
+            stderr_lines = proc.stderr.splitlines()
+            expected_summary = (
+                f"SUMMARY: files=1 chunks={len(chunks)} skipped=0 dropped=0 errors=0"
+            )
+            self.assertTrue(
+                stderr_lines, msg="successful --show parse must print a SUMMARY line"
+            )
+            self.assertEqual(
+                stderr_lines[-1],
+                expected_summary,
+                msg="the last stderr line of a successful parse must be SUMMARY",
+            )
+
+    def test_cli_whitespace_source_id_drops_every_chunk_with_formatted_drop_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            (tmp_path / "drop-sample.txt").write_text(
+                GOOD_ONE_TEXT, encoding="utf-8"
+            )
+            proc = _run_cli(
+                ["--source-id", "   ", "drop-sample.txt"], cwd=tmp_path
+            )
+            self.assertEqual(
+                proc.returncode,
+                1,
+                msg=f"dropped chunks must make exit status 1; stderr={proc.stderr!r}",
+            )
+            self.assertEqual(
+                proc.stdout,
+                "",
+                msg="when every chunk is dropped nothing may be printed as JSONL",
+            )
+            expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
+                GOOD_ONE_TEXT, "drop-sample.txt", "   "
+            )
+            self.assertEqual(
+                expected_chunks,
+                [],
+                msg="a whitespace-only source_id must cause every chunk to drop",
+            )
+            self.assertEqual(
+                expected_skipped,
+                [],
+                msg="there is no front matter before the first heading",
+            )
+            self.assertEqual(
+                len(expected_dropped),
+                2,
+                msg="both chunks must be reported as dropped",
+            )
+            stderr_lines = proc.stderr.splitlines()
+            drop_lines = [
+                line for line in stderr_lines if line.startswith("DROP ")
+            ]
+            expected_drop_lines = [
+                f"DROP {drop_id}: {'; '.join(problems)}"
+                for drop_id, problems in expected_dropped
+            ]
+            self.assertEqual(
+                drop_lines,
+                expected_drop_lines,
+                msg="DROP lines must be 'DROP <id or ?>: <problems>' with "
+                    "problems joined by '; '",
+            )
+            for drop_line, (drop_id, problems) in zip(
+                drop_lines, expected_dropped
+            ):
+                with self.subTest(drop_line=drop_line):
+                    self.assertTrue(
+                        drop_id == "?" or (isinstance(drop_id, str) and drop_id),
+                        msg="a dropped id must be a non-empty string or '?'",
+                    )
+                    self.assertTrue(
+                        problems
+                        and all(isinstance(p, str) and p for p in problems),
+                        msg="dropped problems must be non-empty strings",
+                    )
+            expected_summary = (
+                f"SUMMARY: files=1 chunks=0 skipped=0 "
+                f"dropped={len(expected_dropped)} errors=0"
+            )
+            self.assertTrue(
+                stderr_lines, msg="the CLI must print a SUMMARY line on stderr"
+            )
+            self.assertEqual(
+                stderr_lines[-1],
+                expected_summary,
+                msg="the last stderr line must be the SUMMARY line counting drops",
+            )
+
+    def test_drop_line_format_joins_problems_with_semicolon_and_uses_question_mark(self):
+        captured_stderr = io.StringIO()
+        captured_stdout = io.StringIO()
+        with mock.patch.object(
+            chunker,
+            "chunk_file",
+            return_value=(
+                [],
+                [],
+                [("?", ["first problem", "second problem"])],
+            ),
+        ):
+            with contextlib.redirect_stderr(
+                captured_stderr
+            ), contextlib.redirect_stdout(captured_stdout):
+                status = chunker.main(["sample.txt"])
+        self.assertEqual(
+            status, 1, msg="a dropped chunk must make the CLI return exit status 1"
+        )
+        self.assertEqual(
+            captured_stdout.getvalue(),
+            "",
+            msg="when there are no valid chunks nothing may be written to stdout",
+        )
+        self.assertEqual(
+            captured_stderr.getvalue().splitlines(),
+            [
+                "DROP ?: first problem; second problem",
+                "SUMMARY: files=1 chunks=0 skipped=0 dropped=1 errors=0",
+            ],
+            msg="a non-string/empty id must be printed as '?' and problems must be "
+                "joined with '; '",
+        )
+
+    def test_summary_counts_full_book_skips_and_unreadable_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_path = tmp_path / "full.jsonl"
+            proc = _run_cli(
+                [
+                    "--out",
+                    str(out_path),
+                    FULL_BOOK_SOURCE_NAME,
+                    "missing-full-book.txt",
+                ],
+                cwd=REPO_ROOT,
+            )
+            self.assertEqual(
+                proc.returncode,
+                1,
+                msg=f"an unreadable input file must make exit status 1; "
+                    f"stderr={proc.stderr!r}",
+            )
+            full_text = FULL_BOOK_PATH.read_text(encoding="utf-8")
+            expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
+                full_text, FULL_BOOK_SOURCE_NAME, "pg43-cleaned-full"
+            )
+            self.assertEqual(
+                expected_dropped,
+                [],
+                msg="no chunk of the committed full book may be dropped",
+            )
+            self.assertTrue(
+                expected_skipped,
+                msg="the full book has front-matter paragraphs that must be skipped",
+            )
+            stderr_lines = proc.stderr.splitlines()
+            skip_lines = [
+                line for line in stderr_lines if line.startswith("SKIP ")
+            ]
+            self.assertEqual(
+                len(skip_lines),
+                len(expected_skipped),
+                msg="there must be one SKIP line per skipped paragraph",
+            )
+            error_lines = [
+                line for line in stderr_lines if line.startswith("ERROR ")
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"expected one ERROR line for the unreadable file, got "
+                    f"{error_lines!r}",
+            )
+            self.assertTrue(
+                error_lines[0].startswith("ERROR missing-full-book.txt:"),
+                msg=f"expected 'ERROR missing-full-book.txt: <reason>', got "
+                    f"{error_lines[0]!r}",
+            )
+            expected_summary = (
+                f"SUMMARY: files=2 chunks={len(expected_chunks)} "
+                f"skipped={len(skip_lines)} dropped=0 errors=1"
+            )
+            self.assertEqual(
+                stderr_lines[-1],
+                expected_summary,
+                msg="SUMMARY files must count all input files (including the "
+                    "unreadable one), skipped must equal the number of SKIP lines "
+                    "(skipped paragraphs), and errors must count unreadable files",
+            )
+
+    def test_out_into_missing_parent_directory_prints_error_and_exits_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            self._write_cli_sample(tmp_path)
+            out_path = tmp_path / "missing-parent" / "out.jsonl"
+            proc = _run_cli(
+                ["--out", str(out_path), "cli-sample.txt"], cwd=tmp_path
+            )
+            self.assertEqual(
+                proc.returncode,
+                1,
+                msg=f"failure to write --out must exit 1; stderr={proc.stderr!r}",
+            )
+            self.assertFalse(
+                out_path.exists(),
+                msg="--out into a missing parent directory must not create the file",
+            )
+            self.assertFalse(
+                out_path.parent.exists(),
+                msg="the CLI must not create missing parent directories of --out",
+            )
+            self.assertEqual(
+                proc.stdout,
+                "",
+                msg="--out mode must not print JSONL to stdout",
+            )
+            stderr_lines = proc.stderr.splitlines()
+            error_lines = [
+                line for line in stderr_lines if line.startswith("ERROR ")
+            ]
+            self.assertEqual(
+                len(error_lines),
+                1,
+                msg=f"expected one ERROR line for the failed --out write, got "
+                    f"{error_lines!r}",
+            )
+            expected_prefix = f"ERROR {out_path}:"
+            self.assertTrue(
+                error_lines[0].startswith(expected_prefix),
+                msg=f"expected '{expected_prefix} <reason>', got {error_lines[0]!r}",
+            )
+            self.assertTrue(
+                error_lines[0][len(expected_prefix):].strip(),
+                msg="the ERROR line must include a reason",
+            )
+            expected_chunks, expected_skipped, expected_dropped = chunker.chunk_text(
+                CLI_SAMPLE_TEXT, "cli-sample.txt", "cli-sample"
+            )
+            expected_summary = (
+                f"SUMMARY: files=1 chunks={len(expected_chunks)} "
+                f"skipped={len(expected_skipped)} dropped={len(expected_dropped)} "
+                f"errors=0"
+            )
+            self.assertTrue(
+                stderr_lines, msg="the CLI must print a SUMMARY line on stderr"
+            )
+            self.assertEqual(
+                stderr_lines[-1],
+                expected_summary,
+                msg="a failed --out write must not change the SUMMARY counts",
             )
 
 
