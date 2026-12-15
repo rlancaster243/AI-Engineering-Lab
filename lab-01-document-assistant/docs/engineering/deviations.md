@@ -156,3 +156,9 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Result of the single measurement run (head 2399dc3, committed as produced in fc2e087):** 9 of 16 answerable questions HIT; hit_rate@4 = 0.5625; MRR@4 = 0.34375; VERDICT FAIL against the bar of 12 of 16 (DEV-9, DEV-19). Nothing (k, window, query text, prefix, model) was changed after seeing it. This is the stop condition of WP-4 field 6 (retrieval below the bar: "retrieval is fixed first"; WP-5 does not start). What to do next is Russell's decision; nothing was tuned here.
 
 - **Superseded WP-3 statements (DEV-23, added after review pass 2):** `embedder/README.md`, `embedder/requirements.txt` and `embedder/fetch_model.py` still say that CI installs nothing, downloads no model, and that `fetch_model.py` is a one-time manual downloader. WP-4 may not write under `embedder/`, so those files were left as WP-3 wrote them. They now describe only the no-model job; the conditional `real-model-check` job installs `requirements-lock.txt` and runs `fetch_model.py` to download the two pinned public files (hash-verified), with no secrets.
+
+
+## DEV-25 — WP-4b pre-registration first committed with the held-out build commit
+- **What was asked:** step 1 (held-out questions) and step 2 (pre-registration) as separate commits whose order is provable from ancestry.
+- **What happened:** the pre-registration file was written to disk while the audits ran and was swept into the `git add -A` of commit `41ac48a` (drafts, build script, built set). The audits, the held-out record and the CI step followed in `9679279`. A separate step-2 commit now exists (this note), a descendant of all of step 1.
+- **Effect on the measurement:** none. The rule, predictions and reporting text were not changed after the first commit (only a note was added), no rule code and no run exists at or before the step-2 commit, and all 30 questions were unchanged by the audits.
