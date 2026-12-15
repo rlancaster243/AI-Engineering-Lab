@@ -62,3 +62,12 @@ Independent of `chunker.py` (it must not import it): it re-implements the checks
 
 ## Tests (stdlib `unittest`)
 Test files add `sys.path.insert(0, <chunker folder>)` and import `chunker` / `provenance_scan` by name. They run with `python3 -m unittest discover -s lab-01-document-assistant/chunker/tests` from the repo root. They use the committed corpus `tests/corpus/pg43-chapters-1-5.txt` (and `pg43-cleaned-full.txt`) and the test set `tests/test-set.json` of the lab folder; they never write inside the repo (use `tempfile`). The source name used for the committed output is `lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt`.
+
+## Clarifications after round 1 (integrator, from the workers' "contract questions"; they bind both owners)
+1. "Empty" means `value.strip() == ""` for `source`, `source_id`, `section.title` and `text`, in `validate_chunk` and in the scanner alike.
+2. `line_start` and `line_end` must each be >= 1 (as the record table says), in both places.
+3. The `<problems>` in `DROP <id or ?>: <problems>` are joined with `; `; the id is printed when it is a non-empty string, else `?`.
+4. `--show N` with N larger than the chunk count prints every chunk once, in order (N is replaced by the chunk count).
+5. In `SUMMARY`, `files` is the number of input files given (including unreadable ones), `skipped` counts skipped paragraphs (one per `SKIP` line), `dropped` counts dropped chunks, `errors` counts unreadable files. A failure to write `--out` prints `ERROR <out>: <reason>`, exits 1, and does not change the counts.
+6. `scan_lines` counts every non-blank line as a scanned record, including non-JSON ones; blank lines are problems but not records. After a sequence problem the scanner resynchronizes on the record it just saw (expects the next ordinal after it, and never lowers its section number).
+7. Paragraphs are maximal runs of consecutive non-blank lines (rule 2): a one-line paragraph directly followed by a non-blank line is part of that run.
