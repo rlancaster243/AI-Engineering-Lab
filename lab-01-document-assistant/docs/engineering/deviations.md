@@ -162,3 +162,9 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **What was asked:** step 1 (held-out questions) and step 2 (pre-registration) as separate commits whose order is provable from ancestry.
 - **What happened:** the pre-registration file was written to disk while the audits ran and was swept into the `git add -A` of commit `41ac48a` (drafts, build script, built set). The audits, the held-out record and the CI step followed in `9679279`. A separate step-2 commit now exists (this note), a descendant of all of step 1.
 - **Effect on the measurement:** none. The rule, predictions and reporting text were not changed after the first commit (only a note was added), no rule code and no run exists at or before the step-2 commit, and all 30 questions were unchanged by the audits.
+
+
+## DEV-26 — held-out questions: two chapters do not follow "two per third"
+- **What was asked (my own rule, fixed in `tests/heldout/WRITER-RULES.md` before the writers started):** 6 questions per chapter, 2 from each third of the chapter by paragraph number.
+- **What the writers delivered** (thirds by paragraph number <= n/3, <= 2n/3, rest; chapter lengths 28, 50, 17, 18, 38 paragraphs): chapter 1: 2/1/3 (paragraphs 3, 6, 16, 19, 25, 26); chapter 2: 2/2/2; chapter 3: 1/3/2 (1, 7, 9, 10, 14, 16); chapter 4: 2/2/2; chapter 5: 2/2/2. The 6-per-chapter count, the distinct-paragraph rule, the exclusions and the kinds rule hold everywhere; `verify_test_set.py` does not check thirds (pre-run review pass 1 found this).
+- **Decision:** not corrected. Replacing a question after the audits would need new writing and a new audit for no gain in validity; the spread across each chapter is still wide (ch1 paragraphs 3 to 26 of 28, ch3 1 to 16 of 17). Recorded here and in `tests/heldout/README.md`. No result of any kind had been seen.
