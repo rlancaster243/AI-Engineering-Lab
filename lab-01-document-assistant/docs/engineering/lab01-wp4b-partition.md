@@ -14,7 +14,7 @@ Writers and auditors run in isolated `/tmp/lab01-wp4b-ho/` directories that cont
 | w03 | same | `tests/heldout/drafts/ch3.json` | 6 questions, chapter 3 |
 | w04 | same | `tests/heldout/drafts/ch4.json` | 6 questions, chapter 4 |
 | w05 | same | `tests/heldout/drafts/ch5.json` | 6 questions, chapter 5 |
-| w06-w10 | the corpus, paras.py and the materialized questions of ONE chapter (an auditor never audits its own chapter's writer by construction: the writers are other sessions) | `tests/heldout/audit/ch1-audit.md` to `ch5-audit.md` | per question: does the gold paragraph answer it fully, is any other paragraph a second valid answer, is the note right, is the question self-contained |
+| w06-w10 | the corpus, paras.py and the materialized questions of ONE chapter (auditors are separate sessions, directories a01 to a05) | `tests/heldout/audit/ch1-audit.md` to `ch5-audit.md` | per question: does the gold paragraph answer it fully, is any other paragraph a second valid answer, is the note right, is the question self-contained |
 | w11 | the repository worktree (it writes no question; told not to open retriever/ or any results file) | `tests/harness/verify_test_set.py`, `tests/harness/README.md` | extend the checks so the held-out file is verified too, with the original 20 questions unchanged |
 | integrator | everything else | `tests/heldout/build_heldout.py`, `tests/test-set-heldout.json`, `tests/heldout/README.md`, `tests/heldout/WRITER-RULES.md`, `tests/heldout/paras.py`, `.github/workflows/ci.yml`, docs | materialize the gold blocks and gold chunk ids from the corpus and the chunker output; fix audit defects; CI |
 
