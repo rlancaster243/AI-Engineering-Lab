@@ -75,6 +75,42 @@ def _split_jsonl_lines(data: bytes) -> list[bytes]:
     return parts
 
 
+def _can_encode_utf8(value: str) -> bool:
+    """True when value has no lone surrogate and can be encoded as UTF-8."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _safe_text(value: str) -> str:
+    """Escape any lone surrogate so the returned string is valid UTF-8."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return value.encode("utf-8", "backslashreplace").decode("utf-8")
+    return value
+
+
+def _unencodable_paths(value: object, path: str = "") -> list[str]:
+    """Return dotted paths of all strings under value that fail UTF-8 encoding."""
+    if isinstance(value, str):
+        return [] if _can_encode_utf8(value) else [path or "<value>"]
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            key_text = _safe_text(key) if isinstance(key, str) else str(key)
+            child = f"{path}.{key_text}" if path else key_text
+            if isinstance(key, str) and not _can_encode_utf8(key):
+                found.append(child)
+            found.extend(_unencodable_paths(item, child))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            found.extend(_unencodable_paths(item, f"{path}[{index}]"))
+    return found
+
+
 def _check_record(
     record: dict, vector_dim: int | None, max_tokens: int | None
 ) -> list[str]:
@@ -92,6 +128,10 @@ def _check_record(
             problems.append("id must be a string")
         else:
             id_ok = True
+            if not _can_encode_utf8(rec_id):
+                problems.append(
+                    "id cannot be encoded as UTF-8 (lone surrogate)"
+                )
 
     source_id = record.get("source_id")
     source_id_ok = False
@@ -102,6 +142,10 @@ def _check_record(
             problems.append("source_id must not be empty")
         else:
             source_id_ok = True
+            if not _can_encode_utf8(source_id):
+                problems.append(
+                    "source_id cannot be encoded as UTF-8 (lone surrogate)"
+                )
 
     source = record.get("source")
     if "source" in record:
@@ -109,6 +153,10 @@ def _check_record(
             problems.append("source must be a string")
         elif source.strip() == "":
             problems.append("source must not be empty")
+        elif not _can_encode_utf8(source):
+            problems.append(
+                "source cannot be encoded as UTF-8 (lone surrogate)"
+            )
 
     number = None
     number_ok = False
@@ -135,6 +183,11 @@ def _check_record(
                     problems.append("section.title must be a string")
                 elif title.strip() == "":
                     problems.append("section.title must not be empty")
+                elif not _can_encode_utf8(title):
+                    problems.append(
+                        "section.title cannot be encoded as UTF-8 "
+                        "(lone surrogate)"
+                    )
 
     ordinal = record.get("ordinal")
     ordinal_ok = False
@@ -173,6 +226,7 @@ def _check_record(
 
     text = record.get("text")
     text_is_str = False
+    text_utf8_ok = False
     if "text" in record:
         if not isinstance(text, str):
             problems.append("text must be a string")
@@ -180,12 +234,22 @@ def _check_record(
             text_is_str = True
             if text.strip() == "":
                 problems.append("text must not be empty")
+            if not _can_encode_utf8(text):
+                problems.append(
+                    "text cannot be encoded as UTF-8 (lone surrogate)"
+                )
+            else:
+                text_utf8_ok = True
 
     if "text_sha256" in record:
         digest = record["text_sha256"]
         if not isinstance(digest, str):
             problems.append("text_sha256 must be a string")
-        elif text_is_str:
+        elif not _can_encode_utf8(digest):
+            problems.append(
+                "text_sha256 cannot be encoded as UTF-8 (lone surrogate)"
+            )
+        elif text_is_str and text_utf8_ok:
             expected_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
             if digest != expected_digest:
                 problems.append("text_sha256 does not match sha256(text)")
@@ -464,6 +528,14 @@ def scan_store(
                 )
             else:
                 manifest = parsed_manifest
+                for bad_path in _unencodable_paths(manifest):
+                    problems.append(
+                        (
+                            0,
+                            f"manifest field '{bad_path}' cannot be encoded "
+                            "as UTF-8 (lone surrogate)",
+                        )
+                    )
                 manifest_problems, manifest_info = _check_manifest_fields(
                     manifest
                 )
@@ -755,7 +827,9 @@ def scan_store(
                         )
 
     problems.sort(key=lambda item: item[0])
-    return record_count, [f"{line}: {text}" for line, text in problems]
+    return record_count, [
+        _safe_text(f"{line}: {text}") for line, text in problems
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -796,7 +870,7 @@ def main(argv: list[str] | None = None) -> int:
             expect_bytes = Path(expect_path).read_bytes()
             expect_bytes.decode("utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            print(f"ERROR {expect_path}: {exc}", file=sys.stderr)
+            print(_safe_text(f"ERROR {expect_path}: {exc}"), file=sys.stderr)
             return 2
 
     record_count, problems = scan_store(store_dir, expect_path)
