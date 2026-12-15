@@ -31,7 +31,8 @@ One JSON object per line, UTF-8, keys sorted, `ensure_ascii=False`. A record has
 ## Exit codes
 
 - `0`: no errors and no dropped chunks (skipped front matter is fine).
-- `1`: at least one unreadable file or at least one dropped chunk.
+- `1`: at least one unreadable file, at least one dropped chunk, or a failed
+  `--out` write.
 - `2`: usage error (bad or missing options, no input file, `--source-id` with
   more than one file, or duplicate `source_id` across input files).
 
@@ -39,7 +40,15 @@ One JSON object per line, UTF-8, keys sorted, `ensure_ascii=False`. A record has
 
 - The heading rule is a heuristic built to fit the Project Gutenberg #43 corpus
   text (uppercase short paragraphs); other layouts may need a different rule.
+  The trailing-period test ignores trailing whitespace, and headings are
+  recognized only as one-line paragraphs.
 - The paragraph is the only chunk unit; there is no chunk-size parameter, and
   paragraphs are never split or merged.
 - Plain text has no page numbers: the 1-based inclusive line range is the
   locator, together with source, section heading and paragraph ordinal.
+- One leading U+FEFF BOM at the very start of the input text is removed before
+  lines are formed (so it does not appear in line 1); a BOM anywhere else is
+  ordinary text.
+- A heading directly followed by another heading (or by the end of the file)
+  creates an empty section with no chunks. Section numbers still follow heading
+  order, so the emitted chunk ids can skip a section number.
