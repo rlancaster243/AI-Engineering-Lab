@@ -1,12 +1,17 @@
 PASS chapter headings: 5 expected headings, ordered, alone, blank-surrounded
 PASS corpus sha256 equals corpus.excerpt.sha256
 PASS corpus word count equals corpus.excerpt.words
+PASS corpus.raw_bytes is a positive integer
+PASS corpus.cleaned_text_lines is an integer
+PASS corpus.cleaned_text_words is an integer
 PASS full cleaned book file exists and is readable UTF-8
 PASS full book sha256 equals corpus.cleaned_text_sha256 and corpus.full_text.sha256
 PASS full book byte count equals corpus.full_text.bytes
 PASS full book word count equals corpus.full_text.words
 PASS full book line count equals corpus.full_text.lines
 PASS excerpt equals full cleaned book lines 27-984 plus final newline
+PASS corpus.cleaned_text_lines equals corpus.full_text.lines and full book line count
+PASS corpus.cleaned_text_words equals corpus.full_text.words and full book word count
 PASS every question is a JSON object
 PASS every question answerable is true or false
 PASS counts: total 20 in questions and file
@@ -61,6 +66,8 @@ PASS Q17 absence_surname_check is a JSON object
 PASS Q17 absence_surname_check.surname is a non-empty string
 PASS Q17 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
 PASS Q17 has at least one non-empty absence term, regex, or surname check
+PASS Q17 absence regex '\\b[A-Z]\\.\\s*Poole\\b': 0 case-insensitive matches in full book
+PASS Q17 absence regex '\\b[A-Za-z]+-Poole\\b': 0 case-insensitive matches in full book
 PASS Q17 absence surname 'Poole' occurs at least once in full book
 PASS Q17 absence surname 'Poole': no disallowed bare capitalized preceding word in full book
 PASS Q18 near_miss_passage lines 617-652: verbatim, one paragraph, unique, chapter, paragraph
@@ -77,6 +84,8 @@ PASS Q19 absence_surname_check is a JSON object
 PASS Q19 absence_surname_check.surname is a non-empty string
 PASS Q19 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
 PASS Q19 has at least one non-empty absence term, regex, or surname check
+PASS Q19 absence regex '\\b[A-Z]\\.\\s*Newcomen\\b': 0 case-insensitive matches in full book
+PASS Q19 absence regex '\\b[A-Za-z]+-Newcomen\\b': 0 case-insensitive matches in full book
 PASS Q19 absence surname 'Newcomen' occurs at least once in full book
 PASS Q19 absence surname 'Newcomen': no disallowed bare capitalized preceding word in full book
 PASS Q20 near_miss_passage lines 889-911: verbatim, one paragraph, unique, chapter, paragraph
@@ -87,6 +96,8 @@ PASS Q20 absence_surname_check is a JSON object
 PASS Q20 absence_surname_check.surname is a non-empty string
 PASS Q20 absence_surname_check.allowed_capitalized_preceding_words is a list of strings
 PASS Q20 has at least one non-empty absence term, regex, or surname check
+PASS Q20 absence regex '\\b[A-Z]\\.\\s*Guest\\b': 0 case-insensitive matches in full book
+PASS Q20 absence regex '\\b[A-Za-z]+-Guest\\b': 0 case-insensitive matches in full book
 PASS Q20 absence surname 'Guest' occurs at least once in full book
 PASS Q20 absence surname 'Guest': no disallowed bare capitalized preceding word in full book
 PASS raw file sha256 equals corpus.raw_sha256
@@ -96,4 +107,4 @@ PASS cleaned text line count equals corpus.cleaned_text_lines
 PASS cleaned text word count equals corpus.cleaned_text_words
 PASS excerpt equals cleaned lines 27-984 plus final newline
 PASS raw cleaned text equals committed full cleaned book
-SUMMARY: 98 PASS, 0 FAIL
+SUMMARY: 109 PASS, 0 FAIL

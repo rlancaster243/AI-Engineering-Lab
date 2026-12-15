@@ -1,6 +1,6 @@
 # Q17 absence audit: Poole's first name (full cleaned book)
 
-Scope: Q17 in `tests/test-set.json` against `tests/corpus/pg43-cleaned-full.txt` (Project Gutenberg #43, 2,522 lines; sha256 `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a`). Read-only checks only (Python/`sed`/`grep`); no files changed. I also confirmed the excerpt is full cleaned lines 27-984 (958 lines).
+Scope: Q17 in `tests/test-set.json` against `tests/corpus/pg43-cleaned-full.txt` (Project Gutenberg #43, 2,522 lines by wc -l (the file has no trailing newline, so 2,523 when split on newlines); sha256 `f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a`). Read-only checks only (Python/`sed`/`grep`); no files changed. I also confirmed the excerpt is full cleaned lines 27-984 (958 lines).
 
 ## (a) Every occurrence of the surname
 

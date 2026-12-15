@@ -126,6 +126,8 @@ PASS Q17 near-miss chapter = 2 SEARCH FOR MR. HYDE
 PASS Q17 near-miss paragraph_in_chapter = 39
 PASS Q17 near-miss book/id match corpus
 PASS Q17 absence_scope is full_book
+PASS Q17 absence regex \b[A-Z]\.\s*Poole\b matches 0x in the FULL cleaned book
+PASS Q17 absence regex \b[A-Za-z]+-Poole\b matches 0x in the FULL cleaned book
 PASS Q17 surname Poole: 61 whole-word occurrences in the FULL book, all with a preceding word
 PASS Q17 no disallowed bare-capitalized word before Poole in the FULL book
 PASS Q17 allowed list equals the bare-capitalized words that occur before Poole: ['But', 'Here']
@@ -149,6 +151,8 @@ PASS Q19 near-miss chapter = 4 THE CAREW MURDER CASE
 PASS Q19 near-miss paragraph_in_chapter = 13
 PASS Q19 near-miss book/id match corpus
 PASS Q19 absence_scope is full_book
+PASS Q19 absence regex \b[A-Z]\.\s*Newcomen\b matches 0x in the FULL cleaned book
+PASS Q19 absence regex \b[A-Za-z]+-Newcomen\b matches 0x in the FULL cleaned book
 PASS Q19 surname Newcomen: 1 whole-word occurrences in the FULL book, all with a preceding word
 PASS Q19 no disallowed bare-capitalized word before Newcomen in the FULL book
 PASS Q19 allowed list equals the bare-capitalized words that occur before Newcomen: ['Inspector']
@@ -162,6 +166,8 @@ PASS Q20 near-miss chapter = 5 INCIDENT OF THE LETTER
 PASS Q20 near-miss paragraph_in_chapter = 22
 PASS Q20 near-miss book/id match corpus
 PASS Q20 absence_scope is full_book
+PASS Q20 absence regex \b[A-Z]\.\s*Guest\b matches 0x in the FULL cleaned book
+PASS Q20 absence regex \b[A-Za-z]+-Guest\b matches 0x in the FULL cleaned book
 PASS Q20 surname Guest: 9 whole-word occurrences in the FULL book, all with a preceding word
 PASS Q20 no disallowed bare-capitalized word before Guest in the FULL book
 PASS Q20 allowed list equals the bare-capitalized words that occur before Guest: []
