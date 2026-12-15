@@ -429,6 +429,40 @@ class CrossRecordDefectTests(ScannerTestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assert_problem_at(problems, 1, "ordinal")
 
+    def test_resync_after_gap_and_out_of_order(self):
+        # Clarification 6: four values 1, 4, 2, 3 resynchronize on each
+        # record just seen. Line 2 is a gap (expected 2, got 4), line 3 is
+        # out of order (expected 5, got 2), and line 4 (ordinal 3 after the
+        # resync to 3) is fine.
+        lines = jsonl_lines(
+            make_chunk(number=1, ordinal=1, text="One."),
+            make_chunk(number=1, ordinal=4, text="Two."),
+            make_chunk(number=1, ordinal=2, text="Three."),
+            make_chunk(number=1, ordinal=3, text="Four."),
+        )
+        records, problems = provenance_scan.scan_lines(lines)
+        self.assertEqual(records, 4)
+        self.assertEqual([ln for ln, _ in problems], [2, 3], problems)
+        self.assert_problem_at(problems, 2, "gap")
+        self.assert_problem_at(problems, 3, "ordinal")
+
+    def test_repeat_resyncs_on_the_repeated_ordinal(self):
+        # Clarification 6: 1, 2, 2, 3 reports the repeat on line 3 (along
+        # with the duplicate id the repeated ordinal entails); the scanner
+        # then expects 3, so line 4 is fine.
+        lines = jsonl_lines(
+            make_chunk(number=1, ordinal=1, text="One."),
+            make_chunk(number=1, ordinal=2, text="Two."),
+            make_chunk(number=1, ordinal=2, text="Three."),
+            make_chunk(number=1, ordinal=3, text="Four."),
+        )
+        records, problems = provenance_scan.scan_lines(lines)
+        self.assertEqual(records, 4)
+        self.assertEqual([ln for ln, _ in problems], [3, 3], problems)
+        self.assert_problem_at(problems, 3, "ordinal")
+        self.assert_problem_at(problems, 3, "duplicate id")
+        self.assertFalse([ln for ln, _ in problems if ln != 3])
+
 
 class MainCliTests(unittest.TestCase):
     def run_cli(self, *args):
