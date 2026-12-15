@@ -73,6 +73,9 @@ class RetrieverError(Exception):
 _REQUIRED_STRING_FIELDS = ("id", "text", "text_sha256")
 _REQUIRED_INT_FIELDS = ("ordinal", "line_start", "line_end")
 
+# WP-4b rule WM-1: neighbor-window radius in paragraph ordinals.
+WM_WINDOW = 1
+
 
 def _is_int(value: Any) -> bool:
     """Return True for an int that is not a bool."""
@@ -282,6 +285,36 @@ class Retriever:
             )
         return hits
 
+    def _raw_cosines(self, question: str) -> list[tuple[dict, float]]:
+        """Return ``(record, raw_cosine)`` for every record in store order.
+
+        Validates the question and computes the query vector exactly as
+        ``retrieve`` does (same errors); raw cosines are unrounded.
+        """
+        if not isinstance(question, str):
+            raise RetrieverError("question must be a string")
+        if question.strip() == "" or not self._records:
+            return []
+
+        raw_query = self._embedder.embed(question)
+        query = _coerce_vector(raw_query, "query vector")
+        if len(query) != self._dim:
+            raise RetrieverError(
+                f"query vector length {len(query)} differs from store "
+                f"dimension {self._dim}"
+            )
+        query_norm = _vector_norm(query)
+        if query_norm == 0.0 or not math.isfinite(query_norm):
+            raise RetrieverError("query vector has zero or invalid norm")
+
+        pairs: list[tuple[dict, float]] = []
+        for record in self._records:
+            record_vector = record["vector"]
+            dot = math.fsum(q * r for q, r in zip(query, record_vector))
+            raw_cosine = dot / (query_norm * record["norm"])
+            pairs.append((record, raw_cosine))
+        return pairs
+
     def window_for(self, hit_id: str, n: int | None = None) -> dict:
         """Return display-only same-section paragraphs before/after ``hit_id``."""
         if n is None:
@@ -320,6 +353,81 @@ class Retriever:
             "line_end": record["line_end"],
             "text": record["text"],
         }
+
+
+class WindowMeanRetriever(Retriever):
+    """Retriever implementing the WP-4b rule WM-1 (neighbor-window mean).
+
+    Each chunk is scored by the unrounded arithmetic mean of the raw query
+    cosines of its window: itself plus same-section chunks whose ordinal
+    differs by at most ``WM_WINDOW``.  All chunks are sorted by merged score
+    descending, then own raw cosine descending, then chunk id ascending.
+    Returned hits carry the base-class keys plus ``own_score`` and
+    ``window_ids`` (in ordinal order); scores are rounded to 9 significant
+    digits for output only.
+    """
+
+    def retrieve(self, question: str, k: int = 4) -> list[dict]:
+        """Return the top ``k`` chunks for ``question`` under rule WM-1."""
+        if not _is_int(k):
+            raise RetrieverError(
+                f"k must be an integer (not bool), got {type(k).__name__}"
+            )
+        if not isinstance(question, str):
+            raise RetrieverError("question must be a string")
+        if k <= 0 or question.strip() == "" or not self._records:
+            return []
+
+        pairs = self._raw_cosines(question)
+        raw_by_id = {record["id"]: cosine for record, cosine in pairs}
+
+        scored: list[tuple[float, float, str, dict, list[str]]] = []
+        for record, own_cosine in pairs:
+            section_key = (
+                record["source_id"],
+                record["section"]["number"],
+                record["section"]["title"],
+            )
+            target_ordinal = record["ordinal"]
+            window_ids: list[str] = []
+            window_cosines: list[float] = []
+            for other in self._sections[section_key]:
+                if abs(other["ordinal"] - target_ordinal) <= WM_WINDOW:
+                    window_ids.append(other["id"])
+                    window_cosines.append(raw_by_id[other["id"]])
+            merged = math.fsum(window_cosines) / len(window_cosines)
+            scored.append(
+                (merged, own_cosine, record["id"], record, window_ids)
+            )
+        scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
+
+        hits: list[dict] = []
+        for rank, (
+            merged,
+            own_cosine,
+            _record_id,
+            record,
+            window_ids,
+        ) in enumerate(scored[:k], 1):
+            hits.append(
+                {
+                    "rank": rank,
+                    "id": record["id"],
+                    "score": float(f"{merged:.9g}"),
+                    "text_sha256": record["text_sha256"],
+                    "section": {
+                        "number": record["section"]["number"],
+                        "title": record["section"]["title"],
+                    },
+                    "ordinal": record["ordinal"],
+                    "line_start": record["line_start"],
+                    "line_end": record["line_end"],
+                    "text": record["text"],
+                    "own_score": float(f"{own_cosine:.9g}"),
+                    "window_ids": list(window_ids),
+                }
+            )
+        return hits
 
 
 class RecordedQueryEmbedder:
