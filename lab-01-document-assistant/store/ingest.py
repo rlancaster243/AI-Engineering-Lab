@@ -58,6 +58,15 @@ def _default_log(message: str) -> None:
     print(message, file=sys.stderr)
 
 
+def _escape_unencodable(value: str) -> str:
+    """Escape a string with backslashreplace if it is not valid UTF-8."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return value.encode("utf-8", errors="backslashreplace").decode("utf-8")
+    return value
+
+
 def _source_ids_for(paths: list[str], source_id: str | None) -> list[str]:
     if source_id is not None:
         return [source_id]
@@ -115,10 +124,16 @@ def ingest(
             chunks, skipped, dropped = chunker.chunk_file(
                 path, source_name=source_name, source_id=path_source_id
             )
-        except (OSError, UnicodeDecodeError) as exc:
-            reason = str(exc)
-            log(f"ERROR {path}: {reason}")
-            failed_inputs.append({"path": path, "reason": reason})
+        except (
+            OSError,
+            UnicodeDecodeError,
+            UnicodeEncodeError,
+            ValueError,
+        ) as exc:
+            reason = _escape_unencodable(str(exc))
+            display_path = _escape_unencodable(path)
+            log(f"ERROR {display_path}: {reason}")
+            failed_inputs.append({"path": display_path, "reason": reason})
             continue
 
         for line_start, line_end in skipped:

@@ -261,6 +261,27 @@ def _is_complete_store(directory: str) -> bool:
     return isinstance(manifest, dict) and manifest.get("format") == STORE_FORMAT
 
 
+def _mkdtemp_prefix(name: str, suffix: str) -> str:
+    """Return a mkdtemp prefix that fits in a 255-byte path component.
+
+    The suffix is ".tmp-" or ".old-"; mkdtemp appends 8 random characters.
+    The name is shortened by encoded bytes at a character boundary.
+    """
+    max_name_bytes = 255 - 8 - 1 - len(suffix)
+    encoded = os.fsencode(name)
+    if len(encoded) <= max_name_bytes:
+        return f".{name}{suffix}"
+    parts: list[str] = []
+    used = 0
+    for char in name:
+        char_bytes = len(os.fsencode(char))
+        if used + char_bytes > max_name_bytes:
+            break
+        parts.append(char)
+        used += char_bytes
+    return f".{''.join(parts)}{suffix}"
+
+
 def _validate_out_dir(out_dir: Any) -> tuple[str, str, str]:
     """Check out_dir may be written without destroying anything else."""
     try:
@@ -274,6 +295,10 @@ def _validate_out_dir(out_dir: Any) -> tuple[str, str, str]:
             raise StoreError(f"invalid store directory: {out_dir!r}") from exc
     if not isinstance(raw, str):
         raise StoreError(f"invalid store directory: {out_dir!r}")
+    if "\x00" in raw:
+        raise StoreError(
+            f"store directory contains a NUL character: {out_dir!r}"
+        )
     if raw.strip() == "":
         raise StoreError("store directory must not be empty or whitespace")
 
@@ -337,19 +362,21 @@ def write_store(
     """Validate records, write a complete new store and return its manifest.
 
     Refuses with StoreError before writing or renaming anything when out_dir
-    is empty or whitespace, '.', '..' (or ends in such a component), a
-    filesystem root, whose parent does not exist, whose basename is longer
-    than 255 bytes, or when it exists as a file, symlink, or a directory that
-    is neither empty nor a complete store (contains manifest.json with format
-    "lab01-store/1"). It also refuses an empty record list, invalid records
-    (including strings that cannot be encoded as UTF-8), and duplicate record
-    ids or (source_id, section.number, ordinal) keys. An existing empty
-    directory or complete store may be replaced.
+    is empty or whitespace, contains a NUL character, is '.', '..' (or ends in
+    such a component), a filesystem root, whose parent does not exist, whose
+    basename is longer than 255 bytes, or when it exists as a file, symlink,
+    or a directory that is neither empty nor a complete store (contains
+    manifest.json with format "lab01-store/1"). It also refuses an empty record
+    list, invalid records (including strings that cannot be encoded as UTF-8),
+    and duplicate record ids or (source_id, section.number, ordinal) keys. An
+    existing empty directory or complete store may be replaced.
 
     The new store is written in a fresh sibling temporary directory created
-    with tempfile.mkdtemp(prefix=".<name[:100]>.tmp-") with records.jsonl
-    first and manifest.json last. To replace an existing store, a fresh holder
-    directory created with tempfile.mkdtemp(prefix=".<name[:100]>.old-") is
+    with tempfile.mkdtemp using a ".<name>.tmp-" prefix (the name is shortened
+    by encoded bytes at a character boundary so the component stays within
+    255 bytes including the 8 random characters) with records.jsonl first and
+    manifest.json last. To replace an existing store, a fresh holder directory
+    created with tempfile.mkdtemp using a ".<name>.old-" prefix the same way is
     used: the old store is renamed into it, the new directory is renamed into
     place, and the holder is removed with shutil.rmtree(..., ignore_errors=True).
     A failure to remove the holder after the new store is installed is not an
@@ -444,7 +471,7 @@ def write_store(
     try:
         try:
             temp_dir = tempfile.mkdtemp(
-                prefix=f".{name[:100]}.tmp-", dir=parent
+                prefix=_mkdtemp_prefix(name, ".tmp-"), dir=parent
             )
         except OSError as exc:
             raise StoreError(
@@ -467,7 +494,7 @@ def write_store(
         if os.path.lexists(out_path):
             try:
                 holder_dir = tempfile.mkdtemp(
-                    prefix=f".{name[:100]}.old-", dir=parent
+                    prefix=_mkdtemp_prefix(name, ".old-"), dir=parent
                 )
             except OSError as exc:
                 raise StoreError(

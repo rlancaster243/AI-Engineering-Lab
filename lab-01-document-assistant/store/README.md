@@ -48,11 +48,11 @@ Each record keeps every key of the chunker record unchanged:
 | `source_ids` | sorted list of distinct `source_id` values in the store |
 | `failed_inputs` | list of `{"path", "reason"}` objects for inputs that could not be read, in input order |
 
-There are no timestamps, host names or output paths in the manifest (and no
-output path appears in `records.jsonl`). Input paths are stored exactly as
-given on the command line (the record `source` and `failed_inputs[].path`);
-they may be absolute. The same inputs given by the same relative paths with
-the same model therefore produce byte-identical files.
+There are no timestamps, host names or output path in either file; input
+paths are stored exactly as given on the command line (the record `source`
+and `failed_inputs[].path`) and may be absolute. The same inputs given by the
+same relative paths with the same model therefore produce byte-identical
+files.
 
 `write_store` validates every record before writing anything. It refuses with
 `StoreError`, before writing or renaming anything, when:
@@ -62,11 +62,12 @@ the same model therefore produce byte-identical files.
   file name or a JSON `\ud800` escape);
 - two records have the same `id`, or the same (`source_id`,
   `section.number`, `ordinal`);
-- `out_dir` is empty or whitespace, `.` or `..` (or ends in a path component
-  `.` or `..`), or a filesystem root;
+- `out_dir` is empty or whitespace, contains a NUL character, is `.` or `..`
+  (or ends in a path component `.` or `..`), or is a filesystem root;
 - the parent directory of `out_dir` does not exist;
 - the basename of `out_dir` is longer than 255 bytes in its filesystem
-  encoding;
+  encoding (refused up front with `StoreError` saying the basename is longer
+  than 255 bytes);
 - `out_dir` already exists as a file, a symlink, or a directory that is
   neither empty nor a complete store (a directory containing `manifest.json`
   whose `format` is `"lab01-store/1"`).
@@ -75,23 +76,27 @@ An existing empty directory or an existing complete store may be replaced; a
 non-store directory and everything in it is never touched. No pre-existing
 path is ever deleted except `out_dir` itself when it is empty or a store.
 `write_store` writes the new store into a fresh sibling temporary directory
-created with `tempfile.mkdtemp(prefix=".<name[:100]>.tmp-", dir=parent)`
+created with `tempfile.mkdtemp` and a `.<shortened name>.tmp-` prefix
 (`records.jsonl` first, `manifest.json` last). To replace an existing store it
-creates a fresh holder directory next to `out_dir` with
-`tempfile.mkdtemp(prefix=".<name[:100]>.old-", dir=parent)`, renames the old
-store into the holder, renames the new directory into `out_dir`, and removes
-the holder with `shutil.rmtree(..., ignore_errors=True)`. If installing the new
-directory fails, the old store is renamed back out of the holder and
-`StoreError` is raised, so the previous store is intact. Once the new
-directory is in place the new store is kept; a failure or partial failure to
-remove the holder (for example a read-only subdirectory in the old store) is
-not an error and leaves a harmless `.<name[:100]>.old-*` directory behind.
-Because only 100 characters of the name are used in the prefixes, basenames up
-to 255 bytes work; longer basenames are refused with `StoreError`. This is not
-atomic against concurrent readers: a reader may fail transiently between the
-renames. What is guaranteed: a directory without `manifest.json` is never
-presented as a store, and when a write fails the temporary directory created
-by that call is removed and any existing store is left untouched.
+creates a fresh holder directory next to `out_dir` the same way with an `.old-`
+prefix, renames the old store into the holder, renames the new directory into
+`out_dir`, and removes the holder with `shutil.rmtree(..., ignore_errors=True)`.
+The `<shortened name>` is the basename cut at a character boundary by encoded
+bytes, not characters, so that the whole component (prefix plus the 8 random
+characters `mkdtemp` appends) is at most 255 bytes: at most 241 encoded bytes
+of the name are kept. Any valid basename of at most 255 bytes therefore works,
+including 255-byte basenames and multibyte names such as 61 copies of a
+4-byte character; basenames over 255 bytes are refused up front with
+`StoreError`. If installing the new directory fails, the old store is renamed
+back out of the holder and `StoreError` is raised, so the previous store is
+intact. Once the new directory is in place the new store is kept; a failure or
+partial failure to remove the holder (for example a read-only subdirectory in
+the old store) is not an error and leaves a harmless `.<shortened name>.old-*`
+directory behind. This is not atomic against concurrent readers: a reader may
+fail transiently between the renames. What is guaranteed: a directory without
+`manifest.json` is never presented as a store, and when a write fails the
+temporary directory created by that call is removed and any existing store is
+left untouched.
 `read_store` raises `StoreError` if either file is missing, is not valid UTF-8
 or JSON, `format` is wrong, `write_complete` is not true, `record_count` or
 `records_sha256` disagrees with `records.jsonl`, or a line is not a JSON
@@ -134,8 +139,12 @@ The pipeline is: corpus files -> `chunker.chunk_file` -> `check_token_limits`
 on all chunks -> `embedder.embed` for each chunk in order -> `write_store`.
 Unreadable files or bad UTF-8 are logged as `ERROR <path>: <reason>`, recorded
 in `failed_inputs`, and skipped (the exit code becomes 1 while the other files
-are stored). `SKIP` and `DROP` diagnostic lines use the same format as
-`chunker.py`. If `write_store` raises `StoreError` or `OSError`, ingest logs
+are stored). An input path whose handling raises `UnicodeEncodeError` or
+`ValueError` (for example a lone surrogate or NUL passed through the Python
+API) is treated the same way; if the path is not encodable as UTF-8 it is
+escaped with `backslashreplace` in the `ERROR` line and in `failed_inputs`.
+`SKIP` and `DROP` diagnostic lines use the same format as `chunker.py`. If
+`write_store` raises `StoreError` or `OSError`, ingest logs
 `ERROR: store not written: <reason>`, writes nothing, leaves any existing
 store untouched, and returns exit code 5 (the SUMMARY line then has
 `stored=0`). Each run ends with:
@@ -148,9 +157,12 @@ SUMMARY: files=<n> chunks=<n> stored=<n> max_tokens=<n> dropped=<n> errors=<n>
 
 Rebuilding from the same inputs in the same order with the same embedder
 produces byte-identical `records.jsonl` and `manifest.json`. There are no
-timestamps, host names or absolute paths in either file, records are
-`sort_keys=True`, and the embedder is deterministic. Re-running ingest replaces
-the previous store whole; there is no incremental patch.
+timestamps, host names or output path in either file; input paths are stored
+exactly as given and may be absolute, so byte-identical rebuilds assume the
+same input path strings (for example the same relative paths from the same
+working directory). Records are written with `sort_keys=True`, and the
+embedder is deterministic. Re-running ingest replaces the previous store
+whole; there is no incremental patch.
 
 ### Exit codes
 
