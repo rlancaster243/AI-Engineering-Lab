@@ -1,4 +1,4 @@
-# Live run: venv python (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5), LAB01_MODEL_DIR set, 2026-12-15 13:17 CST, head fc2e087
+# Live run: venv python (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5), LAB01_MODEL_DIR set, 2026-12-15 13:32 CST, run at head 200a872 (the evidence files are committed in the next commit)
 ## embedder/tests
 test_exactly_at_limit_passes_and_limit_plus_one_fails (test_embedder.CheckTokenLimitsTests.test_exactly_at_limit_passes_and_limit_plus_one_fails) ... ok
 test_lists_all_offenders_in_attributes_and_message (test_embedder.CheckTokenLimitsTests.test_lists_all_offenders_in_attributes_and_message) ... ok
@@ -23,7 +23,7 @@ test_load_manifest_rejects_missing_file (test_embedder.ManifestTests.test_load_m
 test_embedder_source_explicitly_calls_no_truncation_and_no_padding (test_embedder.SourceNoTruncationTests.test_embedder_source_explicitly_calls_no_truncation_and_no_padding) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.052s
+Ran 21 tests in 0.041s
 
 OK
 ## store/tests
@@ -204,7 +204,7 @@ test_valid_store_has_zero_problems (test_store_scan.ValidStoreTests.test_valid_s
 test_vector_norm_tolerance_boundary_is_accepted (test_store_scan.ValidStoreTests.test_vector_norm_tolerance_boundary_is_accepted) ... ok
 
 ----------------------------------------------------------------------
-Ran 175 tests in 6.102s
+Ran 175 tests in 6.390s
 
 OK
 ## eval/tests
@@ -217,6 +217,7 @@ test_identical_results_have_no_differences (test_harness.CompareResultsTests.tes
 test_meta_key_present_in_only_one_is_ignored (test_harness.CompareResultsTests.test_meta_key_present_in_only_one_is_ignored) ... ok
 test_score_change_above_and_below_tolerance (test_harness.CompareResultsTests.test_score_change_above_and_below_tolerance) ... ok
 test_score_change_beyond_first_k_is_not_compared (test_harness.CompareResultsTests.test_score_change_beyond_first_k_is_not_compared) ... ok
+test_score_difference_at_exactly_score_tol_is_not_a_difference (test_harness.CompareResultsTests.test_score_difference_at_exactly_score_tol_is_not_a_difference) ... ok
 test_retally_exit_0_consistent_whatever_verdict (test_harness.HarnessCliTests.test_retally_exit_0_consistent_whatever_verdict) ... ok
 test_retally_exit_2_for_missing_file_or_usage (test_harness.HarnessCliTests.test_retally_exit_2_for_missing_file_or_usage) ... ok
 test_retally_exit_3_inconsistent_prints_problems_first (test_harness.HarnessCliTests.test_retally_exit_3_inconsistent_prints_problems_first) ... ok
@@ -232,9 +233,13 @@ test_hit_is_defined_on_first_k_only (test_harness.HarnessEvaluateTests.test_hit_
 test_hits_without_text_field_are_accepted (test_harness.HarnessEvaluateTests.test_hits_without_text_field_are_accepted) ... ok
 test_matching_is_by_text_hash_not_chunk_id (test_harness.HarnessEvaluateTests.test_matching_is_by_text_hash_not_chunk_id) ... ok
 test_mrr_formula_on_hand_computed_case (test_harness.HarnessEvaluateTests.test_mrr_formula_on_hand_computed_case) ... ok
+test_mrr_rounding_uses_9_significant_digits_not_decimal_places (test_harness.HarnessEvaluateTests.test_mrr_rounding_uses_9_significant_digits_not_decimal_places) ... ok
 test_result_envelope_and_meta (test_harness.HarnessEvaluateTests.test_result_envelope_and_meta) ... ok
+test_unanswerable_question_with_non_null_gold_passage_raises (test_harness.HarnessEvaluateTests.test_unanswerable_question_with_non_null_gold_passage_raises) ... ok
 test_unanswerable_questions_are_not_scored (test_harness.HarnessEvaluateTests.test_unanswerable_questions_are_not_scored) ... ok
+test_harness_has_no_dynamic_imports_of_repo_modules (test_harness.HarnessIndependenceTests.test_harness_has_no_dynamic_imports_of_repo_modules) ... ok
 test_harness_imports_only_stdlib_and_no_repo_modules (test_harness.HarnessIndependenceTests.test_harness_imports_only_stdlib_and_no_repo_modules) ... ok
+test_harness_runtime_import_audit_blocks_repo_modules (test_harness.HarnessIndependenceTests.test_harness_runtime_import_audit_blocks_repo_modules) ... ok
 test_bad_ranks_raise (test_harness.InvalidRetrieverTests.test_bad_ranks_raise) ... ok
 test_duplicate_ids_in_ranking_raise (test_harness.InvalidRetrieverTests.test_duplicate_ids_in_ranking_raise) ... ok
 test_duplicate_text_hashes_in_ranking_raise (test_harness.InvalidRetrieverTests.test_duplicate_text_hashes_in_ranking_raise) ... ok
@@ -257,7 +262,7 @@ test_shuffled_ranking_list_is_valid_and_deterministic (test_harness.ShuffledRank
 test_shuffled_ranking_makes_harness_fail (test_harness.ShuffledRankingTests.test_shuffled_ranking_makes_harness_fail) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 0.343s
+Ran 52 tests in 0.481s
 
 OK
 ## retriever/tests
@@ -291,6 +296,7 @@ test_k_edge_cases (test_retriever.RetrieverRankingTests.test_k_edge_cases) ... o
 test_question_is_embedded_verbatim (test_retriever.RetrieverRankingTests.test_question_is_embedded_verbatim) ... ok
 test_ranking_order_tie_break_and_hit_shape (test_retriever.RetrieverRankingTests.test_ranking_order_tie_break_and_hit_shape) ... ok
 test_retrieve_k_is_a_prefix_of_larger_k (test_retriever.RetrieverRankingTests.test_retrieve_k_is_a_prefix_of_larger_k) ... ok
+test_score_below_0_1_rounds_to_9_significant_digits (test_retriever.RetrieverRankingTests.test_score_below_0_1_rounds_to_9_significant_digits) ... ok
 test_scores_are_rounded_to_9_significant_digits (test_retriever.RetrieverRankingTests.test_scores_are_rounded_to_9_significant_digits) ... ok
 test_invalid_window_raises (test_retriever.RetrieverValidationTests.test_invalid_window_raises) ... ok
 test_record_missing_required_key_raises (test_retriever.RetrieverValidationTests.test_record_missing_required_key_raises) ... ok
@@ -304,15 +310,25 @@ test_section_edges_and_cross_section_boundaries (test_retriever.RetrieverWindowT
 test_unknown_id_raises (test_retriever.RetrieverWindowTests.test_unknown_id_raises) ... ok
 test_window_and_retrieve_never_alter_records (test_retriever.RetrieverWindowTests.test_window_and_retrieve_never_alter_records) ... ok
 test_window_orders_by_ordinal_even_if_records_are_unsorted (test_retriever.RetrieverWindowTests.test_window_orders_by_ordinal_even_if_records_are_unsorted) ... ok
+test_window_uses_ordinal_distance_not_list_position (test_retriever.RetrieverWindowTests.test_window_uses_ordinal_distance_not_list_position) ... ok
 test_real_model_check_of_committed_artifacts_exits_0 (test_run_measurement.LiveModelTests.test_real_model_check_of_committed_artifacts_exits_0) ... ok
 test_can_fail_exits_1_when_shuffle_is_identity (test_run_measurement.RunMeasurementOfflineTests.test_can_fail_exits_1_when_shuffle_is_identity) ... ok
 test_can_fail_mode_exits_0_with_fail_tally (test_run_measurement.RunMeasurementOfflineTests.test_can_fail_mode_exits_0_with_fail_tally) ... ok
+test_check_offline_changed_question_text_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_changed_question_text_exits_1) ... ok
 test_check_offline_changed_ranking_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_changed_ranking_exits_1) ... ok
+test_check_offline_failing_verdict_still_exits_0 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_failing_verdict_still_exits_0) ... ok
 test_check_offline_identical_exits_0_and_writes_nothing (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_identical_exits_0_and_writes_nothing) ... ok
+test_check_offline_missing_committed_artifact_exits_4 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_missing_committed_artifact_exits_4) ... ok
 test_check_offline_missing_vector_file_exits_4 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_missing_vector_file_exits_4) ... ok
+test_check_offline_reports_each_mismatch_on_its_own_line (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_reports_each_mismatch_on_its_own_line) ... ok
+test_check_offline_tampered_meta_constants_exit_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_constants_exit_1) ... ok
+test_check_offline_tampered_meta_query_prefix_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_query_prefix_exits_1) ... ok
+test_check_offline_tampered_report_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_report_exits_1) ... ok
+test_check_offline_tampered_tally_verdict_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_tally_verdict_exits_1) ... ok
 test_offline_mode_is_deterministic (test_run_measurement.RunMeasurementOfflineTests.test_offline_mode_is_deterministic) ... ok
 test_offline_mode_writes_four_valid_artifacts (test_run_measurement.RunMeasurementOfflineTests.test_offline_mode_writes_four_valid_artifacts) ... ok
 test_offline_writes_only_inside_out_dir (test_run_measurement.RunMeasurementOfflineTests.test_offline_writes_only_inside_out_dir) ... ok
+test_regenerated_report_summary_prints_9_over_16_without_none (test_run_measurement.RunMeasurementOfflineTests.test_regenerated_report_summary_prints_9_over_16_without_none) ... ok
 test_usage_errors_exit_2 (test_run_measurement.RunMeasurementOfflineTests.test_usage_errors_exit_2) ... ok
 test_accepts_equal_direction_not_byte_identity (test_vector_check.CheckPairsTests.test_accepts_equal_direction_not_byte_identity) ... ok
 test_all_bad_pairs_are_reported (test_vector_check.CheckPairsTests.test_all_bad_pairs_are_reported) ... ok
@@ -330,6 +346,6 @@ test_min_cosine_matches_reference_cosine (test_vector_check.MinCosineTests.test_
 test_smallest_cosine_and_its_index (test_vector_check.MinCosineTests.test_smallest_cosine_and_its_index) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 8.549s
+Ran 78 tests in 11.101s
 
 OK

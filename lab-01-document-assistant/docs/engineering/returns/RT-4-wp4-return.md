@@ -41,7 +41,9 @@ Cosine tolerance, never byte identity: `vector_check.COSINE_MIN = 0.99999` for r
 - CF-3 to CF-7 are open (`wp4-entry-and-carry-forward.md`).
 
 ## Review passes (OBSERVED)
-See the PR body and the final report; the review of the last committed head is not in this file (the file is committed before it runs).
+Reviews are dsh sessions (deepseek-flash, high), run from isolated /tmp directories, adversarial and read-only; they are not independent humans.
+- Pass 1 (head fc2e087 plus CI and docs; session 85dabbe8): VERDICT CLEAN (no BLOCKER or MAJOR), 4 MINOR and 3 NIT. Its independent recomputation (own embedding of the 20 questions, own cosine ranking, no repo code) reproduced 9 of 16 and the top-4 ids exactly. Findings, all fixed in the next commits: report.md summary line read `hits: 9/None` (fixed; results, tally and query vectors byte-identical, so the measurement is not re-run); `--offline --check` did not verify tally.txt, report.md, the meta constants or question texts (fixed, contract clarification 2); surviving test mutants (added tests, contract clarification 3); the evidence file recorded a literal `retally exit=$?` and a wrong head label (evidence regenerated, headers corrected); README omitted RT-4 (fixed); stale docstring in test_committed_artifacts (fixed). The pre-existing tag-pinned `actions/checkout@v4` in the WP-1 job was left unchanged on purpose (DEV-23).
+- Later passes on later heads are in the PR body (this file is committed before they run).
 
 ## dsh session log
 See `dsh-session-log.md` (section "WP-4").

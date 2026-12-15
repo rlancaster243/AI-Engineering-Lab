@@ -119,34 +119,12 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 
 | session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | web helper calls |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ai-eng-lab-wp3-w01 (embedder) | c0860f18 | deepseek-flash / high | 14 | 134 | 22,515 | 574,208 | 34,910 | $0.0521 | 27 | 0 |
-| ai-eng-lab-wp3-w02 (store + ingest) | 4be34d79 | deepseek-flash / high | 16 | 238 | 29,779 | 974,848 | 75,098 | $0.1049 | 23 | 0 |
-| ai-eng-lab-wp3-w03 (store scanner) | 51028168 | deepseek-flash / high | 13 | 239 | 42,503 | 868,352 | 69,564 | $0.1014 | 22 | 0 |
-| ai-eng-lab-wp3-w04 (tests) | 0fb43f81 | deepseek-flash / high | 24 | 440 | 57,589 | 2,851,840 | 122,731 | $0.1817 | 41 | 0 |
-| ai-eng-lab-wp3-w04 (fix round 1) | d5aaf809 | deepseek-flash / high | 18 | 90 | 55,334 | 871,424 | 17,195 | $0.0425 | 29 | 0 |
-| tmp:lab01-wp3-review-1 | 0120ed03 | deepseek-flash / high | 50 | 420 | 227,861 | 9,318,656 | 94,217 | $0.2373 | 94 | 0 |
-| ai-eng-lab-wp3-w02 (fix round 2, ABORTED) | f38aa6e3 | deepseek-flash / high | 6 | 18 | 15,434 | 60,416 | 2,172 | $0.0076 | 10 | 0 |
-| ai-eng-lab-wp3-w04 (fix round 2, ABORTED) | 8ad1b450 | deepseek-flash / high | 4 | 18 | 8,862 | 37,888 | 1,181 | $0.0043 | 9 | 0 |
-| ai-eng-lab-wp3-w02 (fix round 2) | 71b5670a | deepseek-flash / high | 20 | 115 | 52,269 | 1,130,752 | 30,534 | $0.0591 | 37 | 0 |
-| ai-eng-lab-wp3-w04 (fix round 2) | 006636c4 | deepseek-flash / high | 30 | 268 | 82,217 | 3,042,816 | 65,423 | $0.1214 | 48 | 0 |
-| tmp:lab01-wp3-review-2 | 5199486a | deepseek-flash / high | 45 | 472 | 190,631 | 8,435,072 | 100,669 | $0.2286 | 72 | 0 |
-| ai-eng-lab-wp3-w02 (fix round 3) | fe7aec1b | deepseek-flash / high | 26 | 170 | 45,048 | 1,478,528 | 43,781 | $0.0749 | 38 | 0 |
-| ai-eng-lab-wp3-w03 (fix round 3) | add87bfa | deepseek-flash / high | 14 | 69 | 30,270 | 489,600 | 16,910 | $0.0323 | 25 | 0 |
-| ai-eng-lab-wp3-w04 (fix round 3) | 51e491a7 | deepseek-flash / high | 34 | 211 | 67,851 | 2,597,888 | 49,766 | $0.0957 | 42 | 0 |
-| tmp:lab01-wp3-review-3 | 1e0540a7 | deepseek-flash / high | 85 | 518 | 159,593 | 13,192,320 | 103,516 | $0.2513 | 84 | 0 |
-| ai-eng-lab-wp3-w02 (fix round 4) | 35705d5b | deepseek-flash / high | 18 | 89 | 59,414 | 960,256 | 22,724 | $0.0509 | 24 | 0 |
-| ai-eng-lab-wp3-w04 (fix round 4) | 4a746a54 | deepseek-flash / high | 21 | 102 | 46,551 | 968,448 | 26,035 | $0.0510 | 36 | 0 |
-| WP-3 DELTA so far (17 sessions: 4 workers, fix round 1, review pass 1, fix round 2 with two aborted starts, review pass 2, fix round 3, review pass 3, fix round 4; review pass 4 on the final head is in the PR body) | | | 438 | | 1,193,721 | 47,853,312 | 876,426 | $1.6969 | | |
-
-Cumulative before WP-3: 46 sessions, INFERRED USD $3.5004 (WP-1 $2.6204 through its table, WP-2 $0.8800 including WP-2 review pass 4, which is in the PR #2 body and not in the WP-2 table above). Cumulative with this table: 63 sessions, INFERRED USD $5.1973 (the script flags the review-2 row with 2 /workspace strings in its tool arguments; they are literal grep patterns the reviewer searched for inside its own copy, not opened paths). The two ABORTED rows are fix-round-2 sessions the integrator started by mistake before the contract section they refer to was committed (a chained shell command continued after a failed step); both were killed about 16 seconds in, changed no file, and are counted here because they were billed work. Review pass 1 (head 97746e7): NOT CLEAN, 1 MAJOR, 7 MINOR, 3 NIT, all fixed in fix round 2 (see RT-3). Review pass 2 (head 616603c): NOT CLEAN, 1 MAJOR (write_store rollback could restore a half-deleted old store), 4 MINOR, 2 NIT, all fixed in fix round 3 (contract clarifications 18 to 21; w02, w03, w04). Review pass 3 (head b691e9a, session 1e0540a7): CLEAN (no BLOCKER or MAJOR), 4 MINOR, 3 NIT, all fixed in fix round 4 (contract clarifications 22 to 24; w02, w04). The run was interrupted at about 11:30 AM CT; the three fix-round-3 sessions (fix round 4 is two more) ran as background processes and finished with exit 0, so none was cut off or aborted. USD is UNKNOWN (no billing record was read).
-
-## WP-4 (retriever + measurement), branch deepseek/lab01-wp4
-Same source, method and caveats as above. All sessions: model `deepseek-flash`, reasoningEffort `high`, provider `deepseek-official`, read from each session's request header; no `--patch`, no `--from-default-profile`; no web-helper calls (`deepseek-v4-flash`) in any session below. The lock file `~/.dsh/profiles/headless/cordis.patch.yml` was checked at the start (sha256 `0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d`, mode 444). Worker sessions ran in their own worktrees; the only /workspace paths in their tool arguments are their own worktree, the plan, and the read-only model directory and Python of `/workspace/ai-eng-lab-models/`. No worker ran the real-model measurement; the integrator ran it once. Review sessions run from isolated /tmp directories; review passes are in the PR body and the final report.
-
-| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | web helper calls |
-|---|---|---|---|---|---|---|---|---|---|---|
-| ai-eng-lab-wp4-w01 (retriever) | c21a4fa9 | deepseek-flash / high | 25 | 179 | 37,511 | 1,225,600 | 52,513 | $0.0816 | 30 | 0 |
-| ai-eng-lab-wp4-w02 (harness) | b7b87182 | deepseek-flash / high | 21 | 297 | 53,833 | 2,065,152 | 94,349 | $0.1418 | 28 | 0 |
-| ai-eng-lab-wp4-w03 (driver) | fe53949f | deepseek-flash / high | 23 | 268 | 35,299 | 1,605,632 | 91,855 | $0.1304 | 30 | 0 |
-| ai-eng-lab-wp4-w04 (tests) | 6ae4f3f6 | deepseek-flash / high | 36 | 509 | 56,376 | 4,480,768 | 155,680 | $0.2306 | 53 | 0 |
-| WP-4 DELTA so far (4 worker sessions; review passes and fix rounds are added below) | | | 105 | | 183,019 | 9,377,152 | 394,397 | $0.5844 | | |
+| tmp:lab01-wp4-review-1 | 85dabbe8 | deepseek-flash / high | 35 | 442 | 171,367 | 6,049,920 | 105,405 | $0.2142 | 68 | 0 |
+| ai-eng-lab-wp4-w01 | c21a4fa9 | deepseek-flash / high | 25 | 179 | 37,511 | 1,225,600 | 52,513 | $0.0816 | 30 | 0 |
+| ai-eng-lab-wp4-w02 | b7b87182 | deepseek-flash / high | 21 | 297 | 53,833 | 2,065,152 | 94,349 | $0.1418 | 28 | 0 |
+| ai-eng-lab-wp4-w03 | 9c0aeb2c | deepseek-flash / high | 22 | 156 | 48,677 | 1,269,504 | 40,807 | $0.0712 | 34 | 0 |
+| ai-eng-lab-wp4-w03 | fe53949f | deepseek-flash / high | 23 | 268 | 35,299 | 1,605,632 | 91,855 | $0.1304 | 30 | 0 |
+| ai-eng-lab-wp4-w04 | 6ae4f3f6 | deepseek-flash / high | 36 | 509 | 56,376 | 4,480,768 | 155,680 | $0.2306 | 53 | 0 |
+| ai-eng-lab-wp4-w04 | ae9f1adc | deepseek-flash / high | 39 | 257 | 105,229 | 3,946,752 | 64,185 | $0.1323 | 47 | 0 |
+| WP-4 DELTA (7 sessions: 4 builders, 1 review pass, 2 fix-round-1 builders; later review passes and fix rounds are in the PR body) | | | 201 | | 508,292 | 20,643,328 | 604,794 | $1.0021 | | |
+| CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 71 sessions) | | | | | | | | $6.3809 | | |
