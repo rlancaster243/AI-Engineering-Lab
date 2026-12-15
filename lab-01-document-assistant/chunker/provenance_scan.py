@@ -261,7 +261,9 @@ def scan_lines(lines: Iterable[str]) -> tuple[int, list[tuple[int, str]]]:
                             f"'{source_id}': got {ordinal}, expected {expected}",
                         )
                     )
-            expected_ordinal[key] = max(expected, ordinal + 1)
+            # Clarification 6: resynchronize on the record just seen, so the
+            # next expected ordinal is always the one after it.
+            expected_ordinal[key] = ordinal + 1
 
     if records == 0:
         problems.append((0, "empty input: no records"))
