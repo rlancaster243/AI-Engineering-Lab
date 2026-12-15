@@ -149,10 +149,13 @@ Same source, method and caveats as above. All sessions: model `deepseek-flash`, 
 | tmp:lab01-wp4-review-2 | 9346ec42 | deepseek-flash / high | 57 | 532 | 137,696 | 8,474,496 | 104,393 | $0.2174 | 72 | 0 |
 | ai-eng-lab-wp4-w01 | c21a4fa9 | deepseek-flash / high | 25 | 179 | 37,511 | 1,225,600 | 52,513 | $0.0816 | 30 | 0 |
 | ai-eng-lab-wp4-w02 | b7b87182 | deepseek-flash / high | 21 | 297 | 53,833 | 2,065,152 | 94,349 | $0.1418 | 28 | 0 |
+| ai-eng-lab-wp4-w03 | 4a098c3f | deepseek-flash / high | 18 | 73 | 43,482 | 772,992 | 16,233 | $0.0372 | 25 | 0 |
 | ai-eng-lab-wp4-w03 | 9c0aeb2c | deepseek-flash / high | 22 | 156 | 48,677 | 1,269,504 | 40,807 | $0.0712 | 34 | 0 |
 | ai-eng-lab-wp4-w03 | fe53949f | deepseek-flash / high | 23 | 268 | 35,299 | 1,605,632 | 91,855 | $0.1304 | 30 | 0 |
 | ai-eng-lab-wp4-w04 | 6ae4f3f6 | deepseek-flash / high | 36 | 509 | 56,376 | 4,480,768 | 155,680 | $0.2306 | 53 | 0 |
 | ai-eng-lab-wp4-w04 | ae9f1adc | deepseek-flash / high | 39 | 257 | 105,229 | 3,946,752 | 64,185 | $0.1323 | 47 | 0 |
-| WP-4 DELTA (8 sessions logged up to the last commit of this file; sessions started after it are in the PR body) | | | 258 | | 645,988 | 29,117,824 | 709,187 | $1.2195 | | |
+| ai-eng-lab-wp4-w04 | b1312c91 | deepseek-flash / high | 19 | 113 | 65,178 | 1,020,160 | 26,653 | $0.0577 | 27 | 0 |
+| WP-4 DELTA (10 sessions logged up to the last commit of this file; sessions started after it are in the PR body) | | | 295 | | 754,648 | 30,910,976 | 752,073 | $1.3143 | | |
+| CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 74 sessions) | | | | | | | | $6.6931 | | |
 | CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 72 sessions) | | | | | | | | $6.5983 | | |
 | CUMULATIVE after this delta (64 sessions and $5.3788 before WP-4, so 72 sessions) | | | | | | | | $6.5983 | | |

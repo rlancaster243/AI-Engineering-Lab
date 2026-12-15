@@ -1,4 +1,4 @@
-# WP-3 store, chunks and test set are unchanged by WP-4, 2026-12-15 13:32 CST, run at head 200a872 (the evidence files are committed in the next commit)
+# WP-3 store, chunks and test set are unchanged by WP-4, 2026-12-15 13:46 CST, run at head 929a1f9 (the evidence files are committed in the next commit)
 eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  records.jsonl
 8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62  manifest.json
 a9cfd3edda52573457890a60d50c6603aab7bf1421ad453ca22b1ce92538f9a6  lab-01-document-assistant/chunker/output/pg43-chapters-1-5.chunks.jsonl

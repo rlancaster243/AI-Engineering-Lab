@@ -1,4 +1,4 @@
-# Live run: venv python (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5), LAB01_MODEL_DIR set, 2026-12-15 13:32 CST, run at head 200a872 (the evidence files are committed in the next commit)
+# Live run: venv python (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5), LAB01_MODEL_DIR set, 2026-12-15 13:46 CST, run at head 929a1f9 (the evidence files are committed in the next commit)
 ## embedder/tests
 test_exactly_at_limit_passes_and_limit_plus_one_fails (test_embedder.CheckTokenLimitsTests.test_exactly_at_limit_passes_and_limit_plus_one_fails) ... ok
 test_lists_all_offenders_in_attributes_and_message (test_embedder.CheckTokenLimitsTests.test_lists_all_offenders_in_attributes_and_message) ... ok
@@ -23,7 +23,7 @@ test_load_manifest_rejects_missing_file (test_embedder.ManifestTests.test_load_m
 test_embedder_source_explicitly_calls_no_truncation_and_no_padding (test_embedder.SourceNoTruncationTests.test_embedder_source_explicitly_calls_no_truncation_and_no_padding) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.041s
+Ran 21 tests in 0.042s
 
 OK
 ## store/tests
@@ -204,7 +204,7 @@ test_valid_store_has_zero_problems (test_store_scan.ValidStoreTests.test_valid_s
 test_vector_norm_tolerance_boundary_is_accepted (test_store_scan.ValidStoreTests.test_vector_norm_tolerance_boundary_is_accepted) ... ok
 
 ----------------------------------------------------------------------
-Ran 175 tests in 6.390s
+Ran 175 tests in 6.625s
 
 OK
 ## eval/tests
@@ -237,8 +237,9 @@ test_mrr_rounding_uses_9_significant_digits_not_decimal_places (test_harness.Har
 test_result_envelope_and_meta (test_harness.HarnessEvaluateTests.test_result_envelope_and_meta) ... ok
 test_unanswerable_question_with_non_null_gold_passage_raises (test_harness.HarnessEvaluateTests.test_unanswerable_question_with_non_null_gold_passage_raises) ... ok
 test_unanswerable_questions_are_not_scored (test_harness.HarnessEvaluateTests.test_unanswerable_questions_are_not_scored) ... ok
-test_harness_has_no_dynamic_imports_of_repo_modules (test_harness.HarnessIndependenceTests.test_harness_has_no_dynamic_imports_of_repo_modules) ... ok
+test_dynamic_import_audit_detects_each_import_form (test_harness.HarnessIndependenceTests.test_dynamic_import_audit_detects_each_import_form) ... ok
 test_harness_imports_only_stdlib_and_no_repo_modules (test_harness.HarnessIndependenceTests.test_harness_imports_only_stdlib_and_no_repo_modules) ... ok
+test_harness_rejects_every_dynamic_import_call_form (test_harness.HarnessIndependenceTests.test_harness_rejects_every_dynamic_import_call_form) ... ok
 test_harness_runtime_import_audit_blocks_repo_modules (test_harness.HarnessIndependenceTests.test_harness_runtime_import_audit_blocks_repo_modules) ... ok
 test_bad_ranks_raise (test_harness.InvalidRetrieverTests.test_bad_ranks_raise) ... ok
 test_duplicate_ids_in_ranking_raise (test_harness.InvalidRetrieverTests.test_duplicate_ids_in_ranking_raise) ... ok
@@ -262,7 +263,7 @@ test_shuffled_ranking_list_is_valid_and_deterministic (test_harness.ShuffledRank
 test_shuffled_ranking_makes_harness_fail (test_harness.ShuffledRankingTests.test_shuffled_ranking_makes_harness_fail) ... ok
 
 ----------------------------------------------------------------------
-Ran 52 tests in 0.481s
+Ran 53 tests in 0.405s
 
 OK
 ## retriever/tests
@@ -321,9 +322,17 @@ test_check_offline_identical_exits_0_and_writes_nothing (test_run_measurement.Ru
 test_check_offline_missing_committed_artifact_exits_4 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_missing_committed_artifact_exits_4) ... ok
 test_check_offline_missing_vector_file_exits_4 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_missing_vector_file_exits_4) ... ok
 test_check_offline_reports_each_mismatch_on_its_own_line (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_reports_each_mismatch_on_its_own_line) ... ok
+test_check_offline_tampered_bar_hits_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_bar_hits_exits_1) ... ok
+test_check_offline_tampered_bar_of_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_bar_of_exits_1) ... ok
+test_check_offline_tampered_gold_line_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_gold_line_exits_1) ... ok
 test_check_offline_tampered_meta_constants_exit_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_constants_exit_1) ... ok
+test_check_offline_tampered_meta_embedder_model_id_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_embedder_model_id_exits_1) ... ok
+test_check_offline_tampered_meta_embedder_revision_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_embedder_revision_exits_1) ... ok
 test_check_offline_tampered_meta_query_prefix_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_query_prefix_exits_1) ... ok
+test_check_offline_tampered_meta_test_set_id_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_test_set_id_exits_1) ... ok
+test_check_offline_tampered_meta_weights_sha_exits_1_with_message (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_meta_weights_sha_exits_1_with_message) ... ok
 test_check_offline_tampered_report_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_report_exits_1) ... ok
+test_check_offline_tampered_rr_only_consistency_catches_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_rr_only_consistency_catches_exits_1) ... ok
 test_check_offline_tampered_tally_verdict_exits_1 (test_run_measurement.RunMeasurementOfflineTests.test_check_offline_tampered_tally_verdict_exits_1) ... ok
 test_offline_mode_is_deterministic (test_run_measurement.RunMeasurementOfflineTests.test_offline_mode_is_deterministic) ... ok
 test_offline_mode_writes_four_valid_artifacts (test_run_measurement.RunMeasurementOfflineTests.test_offline_mode_writes_four_valid_artifacts) ... ok
@@ -346,6 +355,6 @@ test_min_cosine_matches_reference_cosine (test_vector_check.MinCosineTests.test_
 test_smallest_cosine_and_its_index (test_vector_check.MinCosineTests.test_smallest_cosine_and_its_index) ... ok
 
 ----------------------------------------------------------------------
-Ran 78 tests in 11.101s
+Ran 86 tests in 12.705s
 
 OK
