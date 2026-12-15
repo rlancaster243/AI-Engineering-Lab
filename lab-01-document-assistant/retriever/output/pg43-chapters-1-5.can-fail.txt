@@ -1,0 +1,30 @@
+Deliberately shuffled ranking (can-fail check: this ranking is not the real ranking; the harness must report VERDICT: FAIL)
+WP-4 retrieval measurement tally
+test set id: lab01-ts-2
+method: k=4, display_k=20; gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
+hits: 1/16
+hit_rate@4: 0.0625
+MRR@4: 0.015625
+MRR within display k=20 (informational, not the reported MRR): 0.0189144737
+bar: at least 12 of 16
+VERDICT: FAIL
+Q01: MISS gold_rank=- gold_rank_display=-
+Q02: MISS gold_rank=- gold_rank_display=19
+Q03: MISS gold_rank=- gold_rank_display=-
+Q04: MISS gold_rank=- gold_rank_display=-
+Q05: HIT gold_rank=4 gold_rank_display=4
+Q06: MISS gold_rank=- gold_rank_display=-
+Q07: MISS gold_rank=- gold_rank_display=-
+Q08: MISS gold_rank=- gold_rank_display=-
+Q09: MISS gold_rank=- gold_rank_display=-
+Q10: MISS gold_rank=- gold_rank_display=-
+Q11: MISS gold_rank=- gold_rank_display=-
+Q12: MISS gold_rank=- gold_rank_display=-
+Q13: MISS gold_rank=- gold_rank_display=-
+Q14: MISS gold_rank=- gold_rank_display=-
+Q15: MISS gold_rank=- gold_rank_display=-
+Q16: MISS gold_rank=- gold_rank_display=-
+Q17: not scored
+Q18: not scored
+Q19: not scored
+Q20: not scored
