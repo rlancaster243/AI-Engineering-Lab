@@ -172,7 +172,7 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 
 ## DEV-27 — Step 4 corrected `embedder/README.md` only; two other WP-3 files still carry the stale CI wording
 - **What was asked:** fix the stale "CI downloads no model" line in `embedder/README.md` (named in DEV-23) and make a negative `--window` exit with the usage-error code.
-- **What was done:** `embedder/README.md` now describes the no-model jobs and the conditional `real-model-check` job as `ci.yml` has them. A negative `--window` now exits 2 through `parser.error` in the CLI only; `Retriever(..., window=-1)` still raises `RetrieverError` and no ranking code changed. Tests were added for both.
+- **What was done:** `embedder/README.md` now describes the no-model jobs and the conditional `real-model-check` job as `ci.yml` has them. A negative `--window` now exits 2 through `parser.error` in the CLI only; `Retriever(..., window=-1)` still raises `RetrieverError` and no ranking code changed. Tests were added for the negative `--window` exit code and for the constructor still rejecting a negative window; no test asserts the README wording.
 - **Left as is:** comments in `embedder/requirements.txt` and `embedder/fetch_model.py` that DEV-23 also listed. They were not in the brief, and `requirements.txt` is read by the pin test. They are still stale and are noted for a later packet.
 - **Authority:** the WP-4b brief, step 4.
 

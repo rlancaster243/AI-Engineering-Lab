@@ -34,8 +34,8 @@ block.
 
 ## Fetch the weights
 
-This is the only code in this folder that touches the network and no test calls
-it. Run it manually on the machine that will run ingest, or let the conditional
+This is the only code in this folder that touches the network; no test touches
+the network (tests call its functions only with `urlopen` patched). Run it manually on the machine that will run ingest, or let the conditional
 `real-model-check` CI job run it:
 
 ```
@@ -138,7 +138,7 @@ model files are committed to the repository.
   folder and `ingest.py` own those).
 - No network at import time or during embedding; `fetch_model.py` is the only
   downloader, run manually or by the conditional `real-model-check` CI job when
-  its trigger paths change, and no test calls it.
+  its trigger paths change, and no test touches the network.
 - No model download in tests or the no-model CI jobs, and no model files
   committed to the repo (the real-model CI job caches its two verified downloads
   under `model-cache`); no hashes hardcoded outside `model-manifest.json`.
