@@ -233,3 +233,14 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Unchanged:** the rule MRG-50, the predictions, retriever c, k = 4 and the DEV-34 driver constraints.
 - **Why it is safe:** no MRG-50 code exists, the rule has not been run, and no score under any new chunking exists.
 - **Authority:** the SA room review of the WP-2b pre-registration, passed on by Mesh at 8:47 PM CT, Dec 15 2026.
+
+## DEV-36 — WP-2b step 3: implementation choices not spelled out in the pre-registration (Dec 15 2026, 8:48 to about 9:05 PM CT)
+- **Layout:** MRG-50 lives in `chunker/mrg50.py` with tests in `chunker/tests/test_mrg50.py` (run by the existing CI chunker step; `ci.yml` untouched). Step outputs are under `candidates/output/wp2b/`: `mrg50.units.jsonl`, `mrg50.store/`, `rechunk-run-log.json`, and `score/` (`started.json`, `run-log.json`, `query-vectors.jsonl`, `results.json`, `context-budget.json`, `tally.txt`).
+- **Units and store:** the units file keeps the optional `member_ordinals` field (section 2 allows it); the store records leave it out, because the store record schema has no such field. It is not used in scoring.
+- **Extra checks, before ranking:** the re-chunk regenerates the WP-2 chunks and stops unless they equal the committed WP-2 output; the scored run stops unless the 76 query vectors match the committed WP-4c query vectors (min cosine 0.99999; observed 1.0). Query vectors are rounded to 9 significant digits before ranking and writing, so the offline `check` reproduces the rankings exactly from the committed vectors.
+- **Re-chunk as its own command:** the store build (`rechunk`) and the scored run (`score`) are two commands; the scored run is the one command that scores seen-46 (with held-out-30) and fresh in one run, as section 8 asks. Both write the section 8 run log during the run.
+- **WP-2 context budget:** computed from the committed WP-4c rankings of c and the committed WP-2 store word counts, not re-run.
+- **Smoke test before the scored run:** the unit test `EndToEndSmokeTests` runs `rechunk`, `score` and `check` in a temporary directory with a deterministic fake embedder (hash vectors, not the jina model). It was run before the scored run to check the code path; its rankings are not c's and were not read. The real scored run was run once.
+- **Parity ordering:** the parity command was run once while writing the driver, before the test file existed; the test then ran the same check (76/76) before step b was committed.
+- **Unchanged:** MRG-50, M = 50, retriever c, k = 4, the DEV-10 matching rule, every test set and gold, the WP-2 chunker and its output, the existing drivers and the sha256 path, `.github/workflows`.
+
