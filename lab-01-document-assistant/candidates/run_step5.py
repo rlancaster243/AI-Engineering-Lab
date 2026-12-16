@@ -7,14 +7,18 @@ lab01-wp4c-steps45-contract.md`` (I8) and pre-registration sections 2, 5 and
 
 Modes:
   --baseline-model-dir DIR [--candidate-model-dir DIR] --out DIR
-        The scored run, once.  Reads the winner from step4/selection.json,
-        verifies the fresh set sha256 through ``load_fresh_set`` BEFORE
-        anything is written, writes step5/step5.outcome.json FIRST as the
-        marker ``started`` (so a crash can never be followed by a second
-        scoring), scores the winner and the baseline on the 30 fresh
-        questions, and writes the fresh query vectors, fresh results, tally,
-        report and the final outcome JSON.  --candidate-model-dir is required
-        only when the winner is d1 or d2.
+        The scored run, once.  Reads and validates the winner from
+        step4/selection.json (against the step-4 results files and run-log
+        statuses), verifies the fresh set sha256 through ``load_fresh_set``
+        BEFORE anything is written, validates every required input (model
+        directories, candidate manifest, stores) before the marker, writes
+        step5/step5.outcome.json FIRST as the marker ``started`` (so a crash
+        can never be followed by a second scoring), scores the winner and the
+        baseline on the 30 fresh questions, and writes the fresh query
+        vectors, fresh results, tally, report and the final outcome JSON.
+        --candidate-model-dir is required only when the winner is d1 or d2.
+        The default candidate manifest is the real committed manifest for d1
+        or d2 (d1-nomic-embed-text-v1.5.json / d2-bge-m3.json).
   --offline --check --out DIR
         Writes nothing: recomputes the fresh results from the committed
         query vectors and store, recomputes the outcome, tally and report,
@@ -106,6 +110,13 @@ DEFAULT_BASELINE_MANIFEST = os.path.join(
     _LAB_DIR, "embedder", "model-manifest.json"
 )
 DEFAULT_MANIFESTS_DIR = os.path.join(_HERE, "manifests")
+# Real committed candidate manifest file names (same mapping as
+# candidates/regenerate.py CANDIDATE_MANIFESTS).
+CANDIDATE_MANIFESTS = {
+    "d1": "d1-nomic-embed-text-v1.5.json",
+    "d2": "d2-bge-m3.json",
+}
+SELECTION_FORMAT = "lab01-wp4c-selection/1"
 
 # Test seams; see the module docstring.
 SEEN_SET_LOADER = None
@@ -569,7 +580,7 @@ def compute_fresh_vs_seen(fresh_set: dict, seen_set: dict) -> dict:
         if not questions:
             raise DataError(f"cannot compute statistics: {name} is empty")
         stats = _gold_words_stats(questions)
-        gold_words[name] = stats["gold_words"]
+        gold_words[name] = {"n": stats["n"], **stats["gold_words"]}
         chapter_counts[name] = stats["chapter_counts"]
     return {
         "gold_words": gold_words,
@@ -1037,7 +1048,326 @@ def _candidate_store_dir(args: argparse.Namespace, winner: str) -> str:
 def _candidate_manifest_path(args: argparse.Namespace, winner: str) -> str:
     if args.candidate_manifest:
         return os.fspath(args.candidate_manifest)
-    return os.path.join(DEFAULT_MANIFESTS_DIR, f"{winner}.json")
+    filename = CANDIDATE_MANIFESTS.get(winner)
+    if filename is None:
+        raise UsageError(
+            f"no default candidate manifest is defined for winner {winner!r}"
+        )
+    return os.path.join(DEFAULT_MANIFESTS_DIR, filename)
+
+
+def _load_candidate_manifest(manifest_path: str) -> dict:
+    try:
+        import onnx_candidate  # local import: W22's module
+
+        return onnx_candidate.load_manifest(manifest_path)
+    except ValueError as exc:
+        raise DataError(
+            f"invalid candidate manifest {manifest_path}: {exc}"
+        ) from exc
+
+
+# ---------------------------------------------------------------------------
+# Step-4 selection validation (F5)
+
+
+def _results_gold_ranks(results: dict, code: str) -> list[Any]:
+    questions = results.get("questions")
+    if not isinstance(questions, list):
+        raise DataError(f"step4 {code} seen-results has no questions list")
+    return [
+        question.get("gold_rank") if isinstance(question, dict) else None
+        for question in questions
+    ]
+
+
+def _load_and_validate_selection(
+    args: argparse.Namespace, seen_questions: list[dict]
+) -> dict:
+    """Load and validate step4/selection.json before any scoring/writing.
+
+    Validates the format, that the winner is a RAN candidate and equals what
+    ``selection.select_winner`` returns from the per-candidate hits and ranks
+    recorded for the step-4 table, and that the committed a/b/c seen-results
+    files and d1/d2 run-log statuses exist and agree with the table's hits
+    and gold ranks.  Any mismatch raises ``DataError``.
+    """
+    step4_dir = _resolve_step4_dir(args)
+    selection_path = os.path.join(step4_dir, "selection.json")
+    if not os.path.isfile(selection_path):
+        raise MissingInputError(
+            f"missing step4 selection.json: {selection_path}"
+        )
+    selection_doc, _raw = _load_committed_json(
+        selection_path, "step4 selection.json"
+    )
+    if selection_doc.get("format") != SELECTION_FORMAT:
+        raise DataError(
+            f"step4 selection.json format is "
+            f"{selection_doc.get('format')!r}, expected {SELECTION_FORMAT!r}"
+        )
+    table = selection_doc.get("table")
+    candidates = selection_doc.get("candidates")
+    if not isinstance(table, list):
+        raise DataError("step4 selection.json table is not a list")
+    if not isinstance(candidates, dict):
+        raise DataError("step4 selection.json candidates is not an object")
+
+    rows: dict[str, dict] = {}
+    for row in table:
+        if not isinstance(row, dict):
+            raise DataError("step4 selection.json table row is not an object")
+        code = row.get("candidate")
+        if code not in selection_module.CANDIDATE_ORDER:
+            raise DataError(
+                f"step4 selection.json table has unknown candidate {code!r}"
+            )
+        if code in rows:
+            raise DataError(
+                f"step4 selection.json table has duplicate candidate {code!r}"
+            )
+        rows[code] = row
+    expected_codes = set(selection_module.CANDIDATE_ORDER)
+    if set(rows) != expected_codes:
+        raise DataError(
+            "step4 selection.json table candidates are "
+            f"{sorted(rows)!r}, expected {sorted(expected_codes)!r}"
+        )
+    if set(candidates) != expected_codes:
+        raise DataError(
+            "step4 selection.json candidates keys are "
+            f"{sorted(candidates)!r}, expected {sorted(expected_codes)!r}"
+        )
+
+    for code in selection_module.CANDIDATE_ORDER:
+        row = rows[code]
+        entry = candidates[code]
+        if not isinstance(entry, dict):
+            raise DataError(
+                f"step4 selection.json candidates.{code} is not an object"
+            )
+        status = row.get("status")
+        if status not in ("RAN", "NOT_RUN"):
+            raise DataError(
+                f"step4 selection.json {code} status is {status!r}"
+            )
+        if entry.get("status") != status:
+            raise DataError(
+                f"step4 selection.json {code} status differs between the "
+                "table and candidates"
+            )
+        if row.get("hits") != entry.get("hits"):
+            raise DataError(
+                f"step4 selection.json {code} hits differ between the table "
+                "and candidates"
+            )
+        if status == "RAN":
+            hits = row.get("hits")
+            if isinstance(hits, bool) or not isinstance(hits, int) or hits < 0:
+                raise DataError(
+                    f"step4 selection.json {code} hits is invalid: {hits!r}"
+                )
+        elif row.get("hits") is not None:
+            raise DataError(
+                f"step4 selection.json {code} is NOT_RUN but has hits "
+                f"{row.get('hits')!r}"
+            )
+
+    # Read the committed a/b/c seen-results files and compare hits and gold
+    # ranks with the selection table.
+    abc_results: dict[str, dict] = {}
+    for code in ("a", "b", "c"):
+        results_path = os.path.join(step4_dir, f"{code}.seen-results.json")
+        if not os.path.isfile(results_path):
+            raise MissingInputError(
+                f"missing step4 {code}.seen-results.json: {results_path}"
+            )
+        results, _raw = _load_committed_json(
+            results_path, f"step4 {code}.seen-results.json"
+        )
+        problems = _results_problems(results, seen_questions, code)
+        if problems:
+            raise DataError(
+                f"step4 {code}.seen-results.json is invalid: "
+                + "; ".join(problems)
+            )
+        abc_results[code] = results
+
+    tally: dict[str, dict] = {}
+    for code in selection_module.CANDIDATE_ORDER:
+        row = rows[code]
+        entry = candidates[code]
+        status = row["status"]
+        if status == "NOT_RUN":
+            tally[code] = {"status": "NOT_RUN"}
+            continue
+        hits = row["hits"]
+        entry_ranks = entry.get("ranks")
+        row_ranks = row.get("ranks")
+        if (
+            entry_ranks is not None
+            and row_ranks is not None
+            and entry_ranks != row_ranks
+        ):
+            raise DataError(
+                f"step4 selection.json {code} ranks differ between the "
+                "table and candidates"
+            )
+        recorded_ranks = (
+            entry_ranks if entry_ranks is not None else row_ranks
+        )
+        if code in abc_results:
+            results = abc_results[code]
+            results_hits = _hits_of(results, code)
+            results_ranks = _results_gold_ranks(results, code)
+            if results_hits != hits:
+                raise DataError(
+                    f"step4 selection.json {code} hits {hits} differ from "
+                    f"step4 {code}.seen-results.json hits {results_hits}"
+                )
+            if recorded_ranks is not None:
+                if recorded_ranks != results_ranks:
+                    raise DataError(
+                        f"step4 selection.json {code} gold ranks differ from "
+                        f"step4 {code}.seen-results.json gold ranks"
+                    )
+                ranks = recorded_ranks
+            else:
+                ranks = results_ranks
+        else:
+            ranks = recorded_ranks
+            if ranks is None:
+                # Fall back to a candidate seen-results file if one sits next
+                # to the step4 directory (or in step4/<code>/).
+                candidate_paths = (
+                    os.path.join(step4_dir, code, "seen-results.json"),
+                    os.path.join(
+                        os.path.dirname(os.path.abspath(step4_dir)),
+                        code,
+                        "seen-results.json",
+                    ),
+                )
+                for candidate_path in candidate_paths:
+                    if os.path.isfile(candidate_path):
+                        results, _raw = _load_committed_json(
+                            candidate_path,
+                            f"step4 {code} seen-results",
+                        )
+                        problems = _results_problems(
+                            results, seen_questions, code
+                        )
+                        if problems:
+                            raise DataError(
+                                f"step4 {code} seen-results is invalid: "
+                                + "; ".join(problems)
+                            )
+                        results_hits = _hits_of(results, code)
+                        if results_hits != hits:
+                            raise DataError(
+                                f"step4 selection.json {code} hits {hits} "
+                                f"differ from step4 {code} seen-results hits "
+                                f"{results_hits}"
+                            )
+                        ranks = _results_gold_ranks(results, code)
+                        break
+            if ranks is None:
+                raise DataError(
+                    f"step4 selection.json records no gold ranks for RAN "
+                    f"candidate {code}; cannot recompute select_winner"
+                )
+            if not isinstance(ranks, list):
+                raise DataError(
+                    f"step4 selection.json {code} ranks is not a list"
+                )
+            if len(ranks) != len(seen_questions):
+                raise DataError(
+                    f"step4 selection.json {code} has {len(ranks)} gold "
+                    f"ranks for {len(seen_questions)} seen questions"
+                )
+            count = sum(1 for rank in ranks if rank is not None)
+            if count != hits:
+                raise DataError(
+                    f"step4 selection.json {code} hits {hits} do not match "
+                    f"its {count} non-null gold ranks"
+                )
+        if not isinstance(ranks, list):
+            raise DataError(
+                f"step4 selection.json {code} ranks is not a list"
+            )
+        tally[code] = {"status": "RAN", "hits": hits, "ranks": ranks}
+
+    # d1/d2 run-log statuses in step4/run-logs.json must agree with the table.
+    run_logs_path = os.path.join(step4_dir, "run-logs.json")
+    if not os.path.isfile(run_logs_path):
+        raise MissingInputError(
+            f"missing step4 run-logs.json: {run_logs_path}"
+        )
+    run_logs, _raw = _load_committed_json(
+        run_logs_path, "step4 run-logs.json"
+    )
+    for code in ("d1", "d2"):
+        log_entry = run_logs.get(code)
+        if not isinstance(log_entry, dict):
+            raise DataError(
+                f"step4 run-logs.json is missing candidate {code}"
+            )
+        log_status = log_entry.get("status")
+        if log_status not in ("RAN", "NOT_RUN"):
+            raise DataError(
+                f"step4 run-logs.json {code} status is invalid: "
+                f"{log_status!r}"
+            )
+        if log_status != rows[code]["status"]:
+            raise DataError(
+                f"step4 selection.json {code} status "
+                f"{rows[code]['status']!r} differs from step4 run-logs.json "
+                f"status {log_status!r}"
+            )
+
+    try:
+        computed = selection_module.select_winner(tally)
+    except selection_module.SelectionError as exc:
+        raise DataError(
+            f"step4 selection.json tally is invalid: {exc}"
+        ) from exc
+    winner = selection_doc.get("winner")
+    if winner != computed["winner"]:
+        raise DataError(
+            f"step4 selection.json winner {winner!r} differs from "
+            f"select_winner recomputed from its table ({computed['winner']!r})"
+        )
+    if winner not in selection_module.CANDIDATE_ORDER:
+        raise DataError(f"step4 selection.json invalid winner {winner!r}")
+    if rows[winner]["status"] != "RAN":
+        raise DataError(
+            f"step4 selection.json winner {winner!r} status is not RAN"
+        )
+    if selection_doc.get("rule") != computed["rule"]:
+        raise DataError(
+            f"step4 selection.json rule {selection_doc.get('rule')!r} "
+            f"differs from recomputed rule {computed['rule']!r}"
+        )
+    computed_rows = {
+        row["candidate"]: row for row in computed["table"]
+    }
+    for code in selection_module.CANDIDATE_ORDER:
+        expected_row = computed_rows[code]
+        row = rows[code]
+        entry = candidates[code]
+        for field in ("status", "hits", "mrr", "mrr_fraction"):
+            if row.get(field) != expected_row.get(field):
+                raise DataError(
+                    f"step4 selection.json table {code}.{field} "
+                    f"{row.get(field)!r} differs from select_winner "
+                    f"{expected_row.get(field)!r}"
+                )
+            if entry.get(field) != expected_row.get(field):
+                raise DataError(
+                    f"step4 selection.json candidates.{code}.{field} "
+                    f"{entry.get(field)!r} differs from select_winner "
+                    f"{expected_row.get(field)!r}"
+                )
+    return selection_doc
 
 
 # ---------------------------------------------------------------------------
@@ -1054,31 +1384,61 @@ def _run_scored(args: argparse.Namespace) -> int:
     fresh_test_set = _load_fresh_set(args.lab_dir)
     fresh_questions = _questions(fresh_test_set, "fresh set")
 
-    step4_dir = _resolve_step4_dir(args)
-    selection_path = os.path.join(step4_dir, "selection.json")
-    if not os.path.isfile(selection_path):
-        raise MissingInputError(
-            f"missing step4 selection.json: {selection_path}"
-        )
-    selection_doc, _raw = _load_committed_json(
-        selection_path, "step4 selection.json"
-    )
-    winner = selection_doc.get("winner")
-    if winner not in selection_module.CANDIDATE_ORDER:
-        raise DataError(
-            f"step4 selection.json has invalid winner {winner!r}"
-        )
+    # Read-only inputs and validation before the marker: seen set, step-4
+    # selection and its evidence files, stores, model directories and the
+    # candidate manifest.  A bad argument or bad input must never burn the
+    # one-shot marker.
+    seen_test_set = _load_seen_set(args.lab_dir)
+    seen_questions = _questions(seen_test_set, "seen set")
+    selection_doc = _load_and_validate_selection(args, seen_questions)
+    winner = selection_doc["winner"]
     if winner in ("d1", "d2") and args.candidate_model_dir is None:
         raise UsageError(
             f"--candidate-model-dir is required because the winner is {winner}"
         )
 
-    # Read-only inputs loaded before the marker: seen set (for the
-    # fresh-versus-seen differences) and the baseline store.
-    seen_test_set = _load_seen_set(args.lab_dir)
-    _questions(seen_test_set, "seen set")
+    if not os.path.isdir(args.baseline_model_dir):
+        raise MissingInputError(
+            f"baseline model directory not found: {args.baseline_model_dir}"
+        )
+    if not os.path.isfile(args.baseline_manifest):
+        raise MissingInputError(
+            f"baseline model manifest not found: {args.baseline_manifest}"
+        )
+    try:
+        import embedder as embedder_module  # local import; standard library
+
+        embedder_module.load_manifest(args.baseline_manifest)
+    except ModelUnavailableError as exc:
+        raise DataError(f"invalid baseline model manifest: {exc}") from exc
+
     manifest, records = _load_store(args.store)
     baseline_corpus = _store_corpus_hashes(records)
+
+    candidate_data = None
+    if winner in ("d1", "d2"):
+        if not os.path.isdir(args.candidate_model_dir):
+            raise MissingInputError(
+                f"candidate model directory not found: "
+                f"{args.candidate_model_dir}"
+            )
+        candidate_manifest_path = _candidate_manifest_path(args, winner)
+        if not os.path.isfile(candidate_manifest_path):
+            raise MissingInputError(
+                f"candidate manifest not found: {candidate_manifest_path}"
+            )
+        _load_candidate_manifest(candidate_manifest_path)
+        candidate_store = _candidate_store_dir(args, winner)
+        candidate_store_manifest, candidate_records = _load_store(
+            candidate_store
+        )
+        candidate_corpus = _store_corpus_hashes(candidate_records)
+        candidate_data = (
+            candidate_manifest_path,
+            candidate_store_manifest,
+            candidate_records,
+            candidate_corpus,
+        )
 
     # FIRST write of the run: the guard marker "started".
     _write_marker(args.out)
@@ -1125,10 +1485,12 @@ def _run_scored(args: argparse.Namespace) -> int:
                 meta=_fresh_meta(winner, method, fresh_test_set, manifest),
             )
         else:
-            candidate_store = _candidate_store_dir(args, winner)
-            candidate_manifest_path = _candidate_manifest_path(args, winner)
-            candidate_manifest, candidate_records = _load_store(candidate_store)
-            candidate_corpus = _store_corpus_hashes(candidate_records)
+            (
+                candidate_manifest_path,
+                candidate_store_manifest,
+                candidate_records,
+                candidate_corpus,
+            ) = candidate_data
             candidate_embedder = _load_candidate(
                 candidate_manifest_path, args.candidate_model_dir
             )
@@ -1145,7 +1507,10 @@ def _run_scored(args: argparse.Namespace) -> int:
                 k=K,
                 display_k=DISPLAY_K,
                 meta=_fresh_meta(
-                    winner, "candidate", fresh_test_set, candidate_manifest
+                    winner,
+                    "candidate",
+                    fresh_test_set,
+                    candidate_store_manifest,
                 ),
             )
             vectors_by_code[winner] = winner_items
@@ -1220,22 +1585,10 @@ def _run_check_offline(args: argparse.Namespace) -> int:
     fresh_test_set = _load_fresh_set(args.lab_dir)
     fresh_questions = _questions(fresh_test_set, "fresh set")
     seen_test_set = _load_seen_set(args.lab_dir)
-    _questions(seen_test_set, "seen set")
-
-    step4_dir = _resolve_step4_dir(args)
-    selection_path = os.path.join(step4_dir, "selection.json")
-    if not os.path.isfile(selection_path):
-        raise MissingInputError(
-            f"missing step4 selection.json: {selection_path}"
-        )
-    selection_doc, _raw = _load_committed_json(
-        selection_path, "step4 selection.json"
-    )
-    winner = selection_doc.get("winner")
-    if winner not in selection_module.CANDIDATE_ORDER:
-        raise DataError(
-            f"step4 selection.json has invalid winner {winner!r}"
-        )
+    seen_questions = _questions(seen_test_set, "seen set")
+    # Same selection validation as the scored run (F5).
+    selection_doc = _load_and_validate_selection(args, seen_questions)
+    winner = selection_doc["winner"]
 
     marker = outcome_path(args.out)
     tally_file = tally_path(args.out)
@@ -1517,7 +1870,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--candidate-manifest",
         dest="candidate_manifest",
         default=None,
-        help="candidate manifest path (default candidates/manifests/<winner>.json)",
+        help=(
+            "candidate manifest path (default candidates/manifests/"
+            "d1-nomic-embed-text-v1.5.json for d1, candidates/manifests/"
+            "d2-bge-m3.json for d2)"
+        ),
     )
     parser.add_argument(
         "--candidate-store",

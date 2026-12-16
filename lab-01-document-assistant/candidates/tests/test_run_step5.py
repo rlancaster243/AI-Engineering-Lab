@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ import harness  # noqa: E402
 import heldout  # noqa: E402
 import retriever  # noqa: E402
 import store  # noqa: E402
+import selection  # noqa: E402
 import run_step5  # noqa: E402
 
 FRESH_IDS = [f"F{i:02d}" for i in range(1, 31)]
@@ -275,14 +277,173 @@ def build_workspace(
     candidate_model_dir = base / "fake-candidate-model"
     candidate_model_dir.mkdir()
     candidate_manifest = base / "d2.manifest.json"
-    _dump_json(candidate_manifest, {"format": "synthetic"})
+    fake_sha = hashlib.sha256(b"synthetic-manifest-file").hexdigest()
+    _dump_json(
+        candidate_manifest,
+        {
+            "format": "lab01-candidate-manifest/1",
+            "model_id": "fake/tiny-candidate",
+            "revision": "cafebabe",
+            "license": "MIT",
+            "dim": CANDIDATE_DIM + 993,
+            "pooling": "cls",
+            "query_prefix": "",
+            "document_prefix": "",
+            "max_tokens_limit": 8192,
+            "files": {
+                "onnx/model.onnx": {"sha256": fake_sha, "bytes": 1},
+                "tokenizer.json": {"sha256": fake_sha, "bytes": 1},
+                "config.json": {"sha256": fake_sha, "bytes": 1},
+                "1_Pooling/config.json": {"sha256": fake_sha, "bytes": 1},
+            },
+            "weights_file": "onnx/model.onnx",
+            "tokenizer_file": "tokenizer.json",
+            "config_file": "config.json",
+            "pooling_config_file": "1_Pooling/config.json",
+            "onnx_output": "last_hidden_state",
+            "runtime": {
+                "onnxruntime": "1.32.0",
+                "tokenizers": "0.23.3",
+                "numpy": "2.5.5",
+            },
+            "intra_op_num_threads": 1,
+            "inter_op_num_threads": 1,
+            "batch_size": 1,
+            "expected_hidden_size": CANDIDATE_DIM + 993,
+        },
+    )
 
     step4_dir = base / "step4"
     step4_dir.mkdir(exist_ok=True)
+    seen_question_to_qid = {
+        _seen_question_text(qid): qid for qid in SEEN_IDS
+    }
+    hits_by_winner = {
+        "a": {"a": 25, "b": 10, "c": 12},
+        "b": {"a": 10, "b": 20, "c": 12},
+        "c": {"a": 10, "b": 12, "c": 20},
+        "d1": {"a": 10, "b": 12, "c": 15, "d1": 20},
+        "d2": {"a": 12, "b": 10, "c": 15, "d2": 20},
+    }
+    if winner not in hits_by_winner:
+        raise AssertionError(f"unknown winner {winner!r}")
+    hit_sets = {
+        code: set(SEEN_IDS[:count])
+        for code, count in hits_by_winner[winner].items()
+    }
+    baseline_corpus = [rec["text_sha256"] for rec in baseline_records]
+
+    class SeenRetriever:
+        def __init__(self, hit_qids):
+            self.hit_qids = set(hit_qids)
+
+        def retrieve(self, question, k):
+            qid = seen_question_to_qid[question]
+            if qid in self.hit_qids:
+                order = [30 + SEEN_IDS.index(qid)] + list(
+                    BASELINE_DECOY_INDICES
+                )
+            else:
+                order = list(BASELINE_DECOY_INDICES)
+            hits = []
+            for rank, index in enumerate(order[: max(0, int(k))], 1):
+                rec = baseline_records[index]
+                hits.append(
+                    {
+                        "rank": rank,
+                        "id": rec["id"],
+                        "score": float(f"{1.0 / rank:.9g}"),
+                        "text_sha256": rec["text_sha256"],
+                        "text": rec["text"],
+                    }
+                )
+            return hits
+
+    ranks_by_code = {}
+    for code in ("a", "b", "c"):
+        results = heldout.evaluate_set(
+            seen_set,
+            SeenRetriever(hit_sets.get(code, set())),
+            baseline_corpus,
+            k=4,
+            display_k=20,
+            meta={"candidate": code},
+        )
+        (step4_dir / f"{code}.seen-results.json").write_text(
+            harness.dump_results(results), encoding="utf-8"
+        )
+        ranks_by_code[code] = [
+            q["gold_rank"] for q in results["questions"]
+        ]
+    tally = {}
+    for code in ("a", "b", "c", "d1", "d2"):
+        if code in hit_sets:
+            if code in ("d1", "d2"):
+                ranks_by_code[code] = [
+                    1 if qid in hit_sets[code] else None
+                    for qid in SEEN_IDS
+                ]
+            tally[code] = {
+                "status": "RAN",
+                "hits": len(hit_sets[code]),
+                "ranks": list(ranks_by_code[code]),
+            }
+        else:
+            tally[code] = {"status": "NOT_RUN"}
+    selected = selection.select_winner(tally)
+    if selected["winner"] != winner:
+        raise AssertionError(
+            f"synthetic step4 selection chose {selected['winner']!r}, "
+            f"expected {winner!r}"
+        )
+    candidate_entries = {}
+    rule = selected["rule"]
+    table = selected["table"]
+    for row in table:
+        code = row["candidate"]
+        entry = {
+            "status": row["status"],
+            "hits": row["hits"],
+            "mrr": row["mrr"],
+            "mrr_fraction": row["mrr_fraction"],
+            "reason": None if row["status"] == "RAN" else "not run",
+        }
+        if row["status"] == "RAN":
+            entry["ranks"] = list(ranks_by_code[code])
+        candidate_entries[code] = entry
     _dump_json(
         step4_dir / "selection.json",
-        {"winner": winner, "rule": "hits", "table": [], "candidates": {}},
+        {
+            "format": "lab01-wp4c-selection/1",
+            "winner": selected["winner"],
+            "rule": rule,
+            "table": table,
+            "candidates": candidate_entries,
+        },
     )
+    step4_run_logs = {}
+    for code in ("a", "b", "c"):
+        step4_run_logs[code] = {
+            "status": "RAN",
+            "batch_size": 1,
+            "intra_op_num_threads": 1,
+            "inter_op_num_threads": 1,
+            "peak_rss_bytes": 1000,
+            "wall_seconds": 0.1,
+        }
+    for code in ("d1", "d2"):
+        if tally[code]["status"] == "RAN":
+            step4_run_logs[code] = {
+                "status": "RAN",
+                "batch_size": 1,
+                "intra_op_num_threads": 1,
+                "inter_op_num_threads": 1,
+                "peak_rss_bytes": 1000,
+                "wall_seconds": 0.1,
+            }
+        else:
+            step4_run_logs[code] = {"status": "NOT_RUN", "reason": "not run"}
+    _dump_json(step4_dir / "run-logs.json", step4_run_logs)
 
     return {
         "base": base,
@@ -465,6 +626,13 @@ def scored_argv(workspace, out_dir, include_candidate_model_dir=True):
     return args
 
 
+def _replace_arg(argv, flag, value):
+    updated = list(argv)
+    index = updated.index(flag)
+    updated[index + 1] = value
+    return updated
+
+
 def offline_argv(workspace, out_dir):
     return [
         "--offline",
@@ -545,7 +713,10 @@ class Step5Tests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
 
     def _workspace(self, **kwargs):
-        return build_workspace(self.base / "fixture", **kwargs)
+        self._workspace_counter = getattr(self, "_workspace_counter", 0) + 1
+        return build_workspace(
+            self.base / f"fixture-{self._workspace_counter}", **kwargs
+        )
 
     def _read_outcome(self, out_dir):
         return json.loads((out_dir / "step5.outcome.json").read_text())
@@ -982,6 +1153,252 @@ class Step5Tests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("--candidate-model-dir", stderr)
         self.assertFalse(out_dir.exists())
+
+    def test_default_candidate_manifest_maps_d1_and_d2_to_real_names(self):
+        expected = {
+            "d1": ("d1-nomic-embed-text-v1.5.json", "nomic-ai/nomic-embed-text-v1.5"),
+            "d2": ("d2-bge-m3.json", "BAAI/bge-m3"),
+        }
+        for index, winner in enumerate(("d1", "d2")):
+            with self.subTest(winner=winner):
+                workspace = self._workspace(
+                    winner=winner,
+                    baseline_hits=FRESH_IDS[:12],
+                    candidate_hits=FRESH_IDS[:24],
+                )
+                out_dir = self.base / f"step5-default-manifest-{index}"
+                baseline_calls = []
+                candidate_calls = []
+                loader_calls = []
+                factory = make_fake_baseline_factory(
+                    workspace["baseline_model_map"], baseline_calls
+                )
+                loader = make_fake_candidate_loader(
+                    workspace["candidate_model_map"],
+                    candidate_calls,
+                    loader_calls,
+                )
+                hooks = base_hook_values(workspace, factory, loader)
+                argv = scored_argv(workspace, out_dir)
+                marker = argv.index("--candidate-manifest")
+                del argv[marker : marker + 2]
+                with patch_hooks(run_step5, **hooks):
+                    code, _stdout, stderr = call_main(run_step5, argv)
+                self.assertEqual(code, 0, stderr)
+                self.assertEqual(len(loader_calls), 1)
+                manifest_path = loader_calls[0]["manifest_path"]
+                filename, model_id = expected[winner]
+                expected_path = os.path.join(
+                    str(Path(__file__).resolve().parents[1]),
+                    "manifests",
+                    filename,
+                )
+                self.assertEqual(manifest_path, expected_path)
+                self.assertTrue(os.path.isfile(manifest_path))
+                with open(manifest_path, "r", encoding="utf-8") as handle:
+                    manifest = json.load(handle)
+                self.assertEqual(manifest["model_id"], model_id)
+
+    def test_candidate_path_inputs_are_validated_before_started_marker(self):
+        cases = (
+            (
+                "missing_baseline_model_dir",
+                lambda workspace, argv: _replace_arg(
+                    argv,
+                    "--baseline-model-dir",
+                    str(workspace["base"] / "no-such-baseline-dir"),
+                ),
+                4,
+            ),
+            (
+                "missing_candidate_model_dir",
+                lambda workspace, argv: _replace_arg(
+                    argv,
+                    "--candidate-model-dir",
+                    str(workspace["base"] / "no-such-candidate-dir"),
+                ),
+                4,
+            ),
+            (
+                "missing_candidate_manifest",
+                lambda workspace, argv: _replace_arg(
+                    argv,
+                    "--candidate-manifest",
+                    str(workspace["base"] / "no-such-manifest.json"),
+                ),
+                4,
+            ),
+            (
+                "invalid_candidate_manifest",
+                lambda workspace, argv: _replace_arg(
+                    argv,
+                    "--candidate-manifest",
+                    str(workspace["candidate_manifest"]),
+                ),
+                3,
+            ),
+        )
+        for index, (name, mutate, expected_code) in enumerate(cases):
+            with self.subTest(case=name):
+                workspace = self._workspace(
+                    winner="d2",
+                    baseline_hits=FRESH_IDS[:12],
+                    candidate_hits=FRESH_IDS[:24],
+                )
+                if name == "invalid_candidate_manifest":
+                    _dump_json(workspace["candidate_manifest"], {"format": "bad"})
+                out_dir = self.base / f"step5-bad-input-{index}"
+                baseline_calls = []
+                candidate_calls = []
+                loader_calls = []
+                factory = make_fake_baseline_factory(
+                    workspace["baseline_model_map"], baseline_calls
+                )
+                loader = make_fake_candidate_loader(
+                    workspace["candidate_model_map"],
+                    candidate_calls,
+                    loader_calls,
+                )
+                hooks = base_hook_values(workspace, factory, loader)
+                argv = mutate(workspace, scored_argv(workspace, out_dir))
+                with patch_hooks(run_step5, **hooks):
+                    code, _stdout, stderr = call_main(run_step5, argv)
+                self.assertEqual(code, expected_code, stderr)
+                self.assertFalse(out_dir.exists())
+                self.assertFalse((out_dir / "step5.outcome.json").exists())
+                self.assertEqual(baseline_calls, [])
+                self.assertEqual(candidate_calls, [])
+                self.assertEqual(loader_calls, [])
+
+    def test_fresh_vs_seen_report_includes_n_for_each_group(self):
+        workspace = self._workspace(
+            winner="a", baseline_hits=FRESH_IDS[:24]
+        )
+        out_dir = self.base / "step5-stats-n"
+        code, _stdout, stderr = run_scored(workspace, out_dir)
+        self.assertEqual(code, 0, stderr)
+        outcome = self._read_outcome(out_dir)
+        gold_words = outcome["fresh_vs_seen"]["gold_words"]
+        self.assertEqual(gold_words["fresh"]["n"], 30)
+        self.assertEqual(gold_words["seen_q01_q16"]["n"], 16)
+        self.assertEqual(gold_words["seen_h01_h30"]["n"], 30)
+        self.assertEqual(gold_words["seen_46"]["n"], 46)
+        report = (out_dir / "step5.report.md").read_text(encoding="utf-8")
+        self.assertIn("fresh set: n=30", report)
+        self.assertIn("seen Q01-Q16: n=16", report)
+        self.assertIn("seen H01-H30: n=30", report)
+        self.assertIn("seen 46 together: n=46", report)
+        self.assertNotIn("n=None", report)
+
+    def test_scored_run_rejects_tampered_selection_before_marker(self):
+        cases = (
+            "format",
+            "winner",
+            "table_hits",
+            "results_gold_rank",
+            "run_log_status",
+        )
+        for index, name in enumerate(cases):
+            with self.subTest(case=name):
+                workspace = self._workspace(
+                    winner="b",
+                    baseline_hits=FRESH_IDS[:15],
+                    b_hits=FRESH_IDS[6:30],
+                )
+                selection_path = workspace["step4_dir"] / "selection.json"
+                selection_doc = json.loads(
+                    selection_path.read_text(encoding="utf-8")
+                )
+                if name == "format":
+                    selection_doc["format"] = "wrong-format/1"
+                    _dump_json(selection_path, selection_doc)
+                    expected = "format"
+                elif name == "winner":
+                    selection_doc["winner"] = "a"
+                    _dump_json(selection_path, selection_doc)
+                    expected = "winner"
+                elif name == "table_hits":
+                    selection_doc["table"][1]["hits"] = 19
+                    selection_doc["candidates"]["b"]["hits"] = 19
+                    _dump_json(selection_path, selection_doc)
+                    expected = "hits"
+                elif name == "results_gold_rank":
+                    results_path = (
+                        workspace["step4_dir"] / "b.seen-results.json"
+                    )
+                    results = json.loads(
+                        results_path.read_text(encoding="utf-8")
+                    )
+                    target = results["questions"][0]
+                    self.assertEqual(target["gold_rank"], 1)
+                    # Keep the question a hit but move the gold chunk to
+                    # rank 2, then retally consistently.
+                    ranking = target["ranking"]
+                    self.assertGreaterEqual(len(ranking), 2)
+                    first = ranking[0]
+                    second = ranking[1]
+                    first["rank"], second["rank"] = 2, 1
+                    first_score, second_score = (
+                        first["score"],
+                        second["score"],
+                    )
+                    first["score"], second["score"] = (
+                        second_score,
+                        first_score,
+                    )
+                    target["ranking"] = [second, first] + ranking[2:]
+                    target["gold_rank"] = 2
+                    target["gold_rank_display"] = 2
+                    target["hit"] = True
+                    target["rr"] = float(f"{1.0 / 2:.9g}")
+                    results["tally"] = heldout.retally_set(results)
+                    results_path.write_text(
+                        harness.dump_results(results), encoding="utf-8"
+                    )
+                    expected = "gold ranks"
+                else:
+                    run_logs_path = workspace["step4_dir"] / "run-logs.json"
+                    run_logs = json.loads(
+                        run_logs_path.read_text(encoding="utf-8")
+                    )
+                    run_logs["d1"] = {"status": "RAN"}
+                    _dump_json(run_logs_path, run_logs)
+                    expected = "run-logs.json status"
+
+                out_dir = self.base / f"step5-bad-selection-{index}"
+                baseline_calls = []
+                factory = make_fake_baseline_factory(
+                    workspace["baseline_model_map"], baseline_calls
+                )
+                hooks = base_hook_values(workspace, factory, None)
+                with patch_hooks(run_step5, **hooks):
+                    code, _stdout, stderr = call_main(
+                        run_step5, scored_argv(workspace, out_dir)
+                    )
+                self.assertEqual(code, 3, stderr)
+                self.assertIn(expected, stderr)
+                self.assertFalse(out_dir.exists())
+                self.assertFalse((out_dir / "step5.outcome.json").exists())
+                self.assertEqual(baseline_calls, [])
+
+    def test_offline_check_rejects_tampered_selection(self):
+        workspace = self._workspace(
+            winner="b",
+            baseline_hits=FRESH_IDS[:15],
+            b_hits=FRESH_IDS[6:30],
+        )
+        out_dir = self.base / "step5-offline-bad-selection"
+        code, _stdout, stderr = run_scored(workspace, out_dir)
+        self.assertEqual(code, 0, stderr)
+        before = _snapshot(out_dir)
+        selection_path = workspace["step4_dir"] / "selection.json"
+        selection_doc = json.loads(selection_path.read_text(encoding="utf-8"))
+        selection_doc["winner"] = "a"
+        _dump_json(selection_path, selection_doc)
+        code, stdout, stderr = run_offline(workspace, out_dir)
+        self.assertEqual(code, 3, stdout + stderr)
+        self.assertIn("winner", stderr)
+        self.assertEqual(_snapshot(out_dir), before)
 
     def test_usage_errors_exit_2(self):
         workspace = self._workspace(winner="a")

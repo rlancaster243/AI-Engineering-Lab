@@ -13,7 +13,8 @@ Modes (exactly one of them):
         step4/a.seen-query-vectors.jsonl, scores a (Retriever), b
         (Bm25Retriever) and c (RrfRetriever) with eval/heldout.evaluate_set,
         reads d1 and d2 from their output directories, and writes the step-4
-        artifacts.  Refuses with exit 5 when step4/selection.json exists.
+        artifacts.  Refuses with exit 5 when any step-4 output artifact
+        already exists in the output directory.
   --offline --check --out DIR
         Writes nothing: recomputes everything from the committed step-4
         artifacts (the committed a query vectors and the store, no model),
@@ -88,6 +89,7 @@ RESULTS_FORMAT = heldout.RESULTS_FORMAT
 K = harness.K
 DISPLAY_K = harness.DISPLAY_K
 SEEN_N = 46
+SEEN_TEST_SET_ID = "lab01-seen46-wp4c"
 # Committed baseline counts from the pre-registration section 3 / PR #4 and
 # PR #5 (OBSERVED): 9 of 16 on Q01-Q16 and 16 of 30 on H01-H30.
 PR4_HITS = 9
@@ -398,13 +400,78 @@ class _MapEmbedder:
         return list(self._vectors[text])
 
 
+class _RecordingSession:
+    """Proxy around an ONNX session that records the real feed batch size.
+
+    ``LocalOnnxEmbedder.embed`` calls ``session.run(output_names, feeds)``
+    with ``feeds["input_ids"]`` of shape ``[1, n]``.  The graph's declared
+    input shapes may use symbolic strings or ``None``, so the batch size is
+    read back from the actual feed tensor on every real call.
+    """
+
+    def __init__(self, session: Any) -> None:
+        self._wrapped_session = session
+        self.batch_sizes: list[int] = []
+
+    def run(self, output_names: Any, feeds: Any) -> Any:
+        if not isinstance(feeds, dict) or "input_ids" not in feeds:
+            raise DataError(
+                "baseline session.run call has no input_ids feed tensor"
+            )
+        input_ids = feeds["input_ids"]
+        shape = getattr(input_ids, "shape", None)
+        if not isinstance(shape, (list, tuple)) or not shape:
+            raise DataError(
+                f"cannot read the input_ids feed shape: {shape!r}"
+            )
+        batch = shape[0]
+        if isinstance(batch, bool) or not isinstance(batch, int):
+            raise DataError(
+                f"batch size read back from the input_ids feed is not an "
+                f"int: {batch!r}"
+            )
+        self.batch_sizes.append(batch)
+        return self._wrapped_session.run(output_names, feeds)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._wrapped_session, name)
+
+
+def _prepare_baseline_runtime_readback(embedder_obj: Any) -> None:
+    """Wrap a baseline LocalOnnxEmbedder session before its first embed call.
+
+    Embedders with a ``runtime_info()`` method (the documented seam for
+    fakes and candidates) need no wrapping.  The baseline LocalOnnxEmbedder
+    has no ``runtime_info()``, so its session is replaced by a narrow
+    recording proxy; the batch size is taken from the first real
+    ``session.run`` call by ``_runtime_from_embedder`` afterwards.
+    """
+    if callable(getattr(embedder_obj, "runtime_info", None)):
+        return
+    session = getattr(embedder_obj, "_session", None)
+    if session is None:
+        raise DataError(
+            "the baseline embedder exposes neither runtime_info() nor a "
+            "session for runtime read-back"
+        )
+    if isinstance(session, _RecordingSession):
+        return
+    try:
+        embedder_obj._session = _RecordingSession(session)
+    except Exception as exc:  # noqa: BLE001 - model/runtime error
+        raise DataError(
+            f"cannot wrap the baseline session for batch-size read-back: {exc}"
+        ) from exc
+
+
 def _runtime_from_embedder(embedder_obj: Any) -> dict:
     """Read batch size and thread counts back from the embedder's session.
 
     A candidate-style ``runtime_info()`` method is used when present (the
-    documented seam for fakes); otherwise the baseline LocalOnnxEmbedder's
-    ONNX session is inspected: thread counts from its session options and the
-    batch size from the first dimension of the shape of the last input tensor.
+    documented seam for fakes); otherwise the wrapped baseline
+    LocalOnnxEmbedder session supplies the batch size observed in its real
+    ``input_ids`` feeds and its thread counts from
+    ``session.get_session_options()``.
     """
     method = getattr(embedder_obj, "runtime_info", None)
     if callable(method):
@@ -421,22 +488,29 @@ def _runtime_from_embedder(embedder_obj: Any) -> dict:
                 "the baseline embedder exposes neither runtime_info() nor a "
                 "session for runtime read-back"
             )
+        if not isinstance(session, _RecordingSession):
+            raise DataError(
+                "the baseline session was not wrapped for runtime read-back "
+                "before embedding"
+            )
         try:
             options = session.get_session_options()
-            inputs = session.get_inputs()
         except Exception as exc:  # noqa: BLE001 - model/runtime error
             raise DataError(
                 f"cannot read baseline session runtime info: {exc}"
             ) from exc
-        if not inputs:
-            raise DataError("baseline session declares no input tensors")
-        last_input = inputs[-1]
-        shape = getattr(last_input, "shape", None)
-        if not isinstance(shape, (list, tuple)) or not shape:
+        if not session.batch_sizes:
             raise DataError(
-                f"cannot read the shape of the last input tensor: {shape!r}"
+                "no real baseline session.run call was observed; cannot read "
+                "the batch size back from the input_ids feed"
             )
-        batch = shape[0]
+        bad = sorted({size for size in session.batch_sizes if size != 1})
+        if bad:
+            raise DataError(
+                "baseline input_ids feed batch size must be 1; observed "
+                f"{bad!r}"
+            )
+        batch = session.batch_sizes[0]
         try:
             intra = getattr(options, "intra_op_num_threads")
             inter = getattr(options, "inter_op_num_threads")
@@ -615,6 +689,30 @@ def _read_candidate_dir(
         results_path, f"{code} seen-results"
     )
     problems = _results_problems(results, seen_questions, code)
+    k = results.get("k")
+    if isinstance(k, bool) or not isinstance(k, int) or k != K:
+        problems.append(f"{code}: k is {k!r}, expected {K}")
+    display_k = results.get("display_k")
+    if (
+        isinstance(display_k, bool)
+        or not isinstance(display_k, int)
+        or display_k != DISPLAY_K
+    ):
+        problems.append(
+            f"{code}: display_k is {display_k!r}, expected {DISPLAY_K}"
+        )
+    if results.get("test_set_id") != SEEN_TEST_SET_ID:
+        problems.append(
+            f"{code}: test_set_id is {results.get('test_set_id')!r}, "
+            f"expected {SEEN_TEST_SET_ID!r}"
+        )
+    meta = results.get("meta")
+    if isinstance(meta, dict) and "test_set_id" in meta:
+        if meta.get("test_set_id") != SEEN_TEST_SET_ID:
+            problems.append(
+                f"{code}: meta.test_set_id is "
+                f"{meta.get('test_set_id')!r}, expected {SEEN_TEST_SET_ID!r}"
+            )
     if problems:
         raise DataError(
             f"{code} seen-results.json is invalid: " + "; ".join(problems)
@@ -654,6 +752,10 @@ def _selection_payload(
         }
         if meta.get("code") is not None:
             entry["code"] = meta.get("code")
+        if row["status"] == "RAN":
+            ranks = tally_input.get(code, {}).get("ranks")
+            if isinstance(ranks, list):
+                entry["ranks"] = list(ranks)
         candidates[code] = entry
     return {
         "format": SELECTION_FORMAT,
@@ -851,11 +953,18 @@ def build_report(
 
 
 def _guard_once(out_dir: str) -> None:
-    selection_path = artifact_paths(out_dir)["selection"]
-    if os.path.exists(selection_path):
+    paths = artifact_paths(out_dir)
+    existing = [
+        (key, path)
+        for key, path in paths.items()
+        if os.path.lexists(path)
+    ]
+    if existing:
+        details = ", ".join(f"{key}={path}" for key, path in existing)
         raise RefusalError(
-            "the scored step-4 run is committed already "
-            f"({selection_path}); use --out DIR with a different new directory"
+            "the scored step-4 run is committed already or was started "
+            f"(existing step-4 artifact(s): {details}); use --out DIR with a "
+            "different new directory"
         )
 
 
@@ -1002,6 +1111,13 @@ def _run_scored(args: argparse.Namespace) -> int:
     _guard_once(args.out)
     seen_test_set = _load_seen_set(args.lab_dir)
     seen_questions = _questions(seen_test_set, "seen set")
+
+    # F3: validate committed d1/d2 directories before anything is scored or
+    # written; a RAN directory with invalid results is a data error, never
+    # silently treated as NOT RUN.
+    d1 = _read_candidate_dir(args.d1_dir, "d1", seen_questions)
+    d2 = _read_candidate_dir(args.d2_dir, "d2", seen_questions)
+
     manifest, records = _load_store(args.store)
 
     pr4_map = _load_recorded_vectors(args.pr4_vectors, "recorded PR #4 query vectors")
@@ -1012,8 +1128,9 @@ def _run_scored(args: argparse.Namespace) -> int:
     embedder_obj = _make_baseline_embedder(
         args.baseline_model_dir, args.baseline_manifest
     )
-    runtime = _runtime_from_embedder(embedder_obj)
+    _prepare_baseline_runtime_readback(embedder_obj)
     items, vector_map = _embed_seen_questions(embedder_obj, seen_questions)
+    runtime = _runtime_from_embedder(embedder_obj)
 
     vector_problems = _check_recorded_vectors(items, pr4_map, wp4b_map)
     if vector_problems:
@@ -1056,8 +1173,6 @@ def _run_scored(args: argparse.Namespace) -> int:
             "wall_seconds": round(float(elapsed), 6),
         }
 
-    d1 = _read_candidate_dir(args.d1_dir, "d1", seen_questions)
-    d2 = _read_candidate_dir(args.d2_dir, "d2", seen_questions)
     run_logs["d1"] = d1["run_log"]
     run_logs["d2"] = d2["run_log"]
 
@@ -1205,6 +1320,10 @@ def _run_check_offline(args: argparse.Namespace) -> int:
 
     seen_test_set = _load_seen_set(args.lab_dir)
     seen_questions = _questions(seen_test_set, "seen set")
+    # Read d1 and d2 directories the same way as the scored run (F3: bad RAN
+    # results are a data error, never silently NOT RUN).
+    d1 = _read_candidate_dir(args.d1_dir, "d1", seen_questions)
+    d2 = _read_candidate_dir(args.d2_dir, "d2", seen_questions)
     manifest, records = _load_store(args.store)
 
     committed_selection, _raw = _load_committed_json(
@@ -1244,6 +1363,28 @@ def _run_check_offline(args: argparse.Namespace) -> int:
                 a_vectors_map, seen_questions
             )
         )
+        # F6: reload the recorded PR #4 and WP-4b seen query vectors (the
+        # DEFAULT_* paths used by the scored run) and require cosine >=
+        # COSINE_MIN against the committed a vectors, so a consistently
+        # tampered a-vector and a-results pair still fails.
+        pr4_map = _load_recorded_vectors(
+            args.pr4_vectors, "recorded PR #4 query vectors"
+        )
+        wp4b_map = _load_recorded_vectors(
+            args.wp4b_vectors, "recorded WP-4b query vectors"
+        )
+        recorded_items = [
+            (question["id"], question["question"], a_vectors_map[question["question"]])
+            for question in seen_questions
+            if question["question"] in a_vectors_map
+        ]
+        for problem in _check_recorded_vectors(
+            recorded_items, pr4_map, wp4b_map
+        ):
+            differences.append(
+                "committed a.seen-query-vectors vs recorded vectors: "
+                + problem
+            )
 
     # Consistency of committed a/b/c results.
     for code in ("a", "b", "c"):
@@ -1315,10 +1456,6 @@ def _run_check_offline(args: argparse.Namespace) -> int:
         differences.append(
             "cannot recompute a/b/c results from committed artifacts"
         )
-
-    # Read d1 and d2 directories the same way as the scored run.
-    d1 = _read_candidate_dir(args.d1_dir, "d1", seen_questions)
-    d2 = _read_candidate_dir(args.d2_dir, "d2", seen_questions)
 
     fresh_selection: dict | None = None
     fresh_tally_text: str | None = None
