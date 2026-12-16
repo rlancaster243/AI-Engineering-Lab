@@ -1,0 +1,84 @@
+{
+ "baseline_hits": 16,
+ "format": "lab01-wp4c-step5-outcome/1",
+ "fresh_vs_seen": {
+  "chapter_counts": {
+   "fresh": {
+    "1": 6,
+    "2": 9,
+    "3": 0,
+    "4": 6,
+    "5": 9
+   },
+   "seen_46": {
+    "1": 13,
+    "2": 10,
+    "3": 8,
+    "4": 8,
+    "5": 7
+   },
+   "seen_h01_h30": {
+    "1": 6,
+    "2": 6,
+    "3": 6,
+    "4": 6,
+    "5": 6
+   },
+   "seen_q01_q16": {
+    "1": 7,
+    "2": 4,
+    "3": 2,
+    "4": 2,
+    "5": 1
+   }
+  },
+  "gold_words": {
+   "fresh": {
+    "max": 420,
+    "median": 33.5,
+    "min": 20,
+    "n": 30
+   },
+   "seen_46": {
+    "max": 844,
+    "median": 93.0,
+    "min": 28,
+    "n": 46
+   },
+   "seen_h01_h30": {
+    "max": 458,
+    "median": 74.0,
+    "min": 28,
+    "n": 30
+   },
+   "seen_q01_q16": {
+    "max": 844,
+    "median": 101.5,
+    "min": 45,
+    "n": 16
+   }
+  }
+ },
+ "gains_losses": {
+  "baseline": "a",
+  "baseline_gains": [],
+  "baseline_losses": [
+   "F14",
+   "F17",
+   "F24"
+  ],
+  "winner": "c",
+  "winner_gains": [
+   "F14",
+   "F17",
+   "F24"
+  ],
+  "winner_losses": []
+ },
+ "n": 30,
+ "outcome_row": "row3: nothing reaches 23 of 30 (winner and baseline both below 23)",
+ "pass_bar": 23,
+ "verdict": "FAIL",
+ "winner": "c",
+ "winner_hits": 19
+}
