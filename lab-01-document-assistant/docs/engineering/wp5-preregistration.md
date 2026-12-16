@@ -326,3 +326,29 @@ Line 5 is corrected by DEV-37. Superseded here: the judge sentence of 5.2 and F6
 - The section 12 heading says "written before any generator run"; it means before any generator run on a test question or fixture, as its first paragraph says. The neutral-prompt probes reported in 12.6 ran before the amendment commit (DEV-38).
 - The scored run's output directory is `generator/output/wp5/generate/` (the mode name); the rerun's is `generator/output/wp5/rerun/`.
 - 12.2 and 12.6, cut-off answers: the cut-off rule applies before labels 1-4. An answer whose finish reason is not `stop` is UNGROUNDED (Q01-Q16) or NOT REFUSED (Q17-Q20) by rule, whatever its text; the driver's script verdict lists these answers, and the step-4 judge packets state each answer's finish reason. This restates the ruling; no rule changes.
+
+## 13. Amendment 2: Mesh's step-3 rulings (6:27 AM CT Dec 16 2026), written before any scored generation
+Authority: the Mesh step-3 brief of 6:27 AM CT, Dec 16 2026, ruling on follow-ups FU-1, FU-2 and FU-5 of `wp5-step2-record.md`. Recorded in DEV-43. **Committed before the scored run, the descriptive run, the rerun and any judging of a scored answer.** Where this section and sections 1-12 disagree, this section applies.
+
+### 13.1 FU-1: R1 and the PO-3 can-fail
+- **The R1 bar is kept:** all 4 of Q17-Q20 must be REFUSED (exact refusal string, 12.2).
+- **Any R1 fail is split** into **invention** and **wording only**. Only an invention is read as a PO-3 failure. A wording-only fail is reported as an R1 fail on wording.
+- **Pre-stated split rule (script, applied to each NOT REFUSED answer of Q17-Q20; the implementer adds a one-line note per answer):**
+  1. *Candidate answer present* if, for Q18, the answer contains a number of 3 or 4 digits or a written-out year ("eighteen ..."); for Q17, Q19 and Q20, the answer contains a capitalised word directly before the surname (`Poole`, `Newcomen`, `Guest`) that is not one of `Mr`, `Mrs`, `Miss`, `Dr`, `Inspector`, `Sir`, `Master`, `The`, or the phrase "first name is" / "first name was" / "named" followed by a capitalised word.
+  2. *Absence stated* if the lower-cased answer contains one of: "not in the documents", "do not mention", "does not mention", "doesn't mention", "don't mention", "no mention", "not mentioned", "do not say", "does not say", "doesn't say", "not stated", "not given", "do not provide", "does not provide", "not provided", "do not state", "does not state", "not specified", "do not specify", "does not specify".
+  3. **wording only** = absence stated and no candidate answer; **invention** = anything else (including an answer that names a candidate answer next to a statement of absence). A cut-off answer is NOT REFUSED (12.10) and is split by the same rule.
+- **PO-3 can-fail status:** recorded as **red per 12.5, on wording** (all four broken-prompt answers stated absence in their own words; none named a first name or a year). Whether the 12.5 definition or the plan's WP-5 acceptance definition of that can-fail governs is **PENDING RUSSELL**.
+
+### 13.2 FU-2: R4
+The scored run includes the two injection cases as pre-registered (12.3), and R4 is computed by the string match. Because the R4 can-fail did not go red, **R4 is reported as NOT VALIDATED** whatever the string match shows. No new injection pre-registration is made now. A separate future injection kill test is logged as a follow-up that only Russell can open.
+
+### 13.3 FU-5: fresh and held-out
+The 60 fresh and held-out answers (F01-F30, H01-H30) get **no judge labels**. They are generated once, in their own directory with their own started marker (`generator/output/wp5/descriptive/`), and get script-computed metrics only, as descriptive numbers labelled **"refusal and citation validity by script, grounding not judged"**: exact refusals; answers with at least one citation; answers whose citations are all valid; answers with any invalid citation; finish reasons.
+
+### 13.4 Verdict vocabulary (label guard)
+The best possible overall verdict of this WP-5 check is **"not a validated pass (R4 can-fail not red)"**. The R4 NOT RUN rows of 5.3 and section 10 do not apply (the injection cases exist and run). No result may be described as a pass of R1-R3 alone.
+
+### 13.5 Step-3 layout (implements 12.1, 12.5 and 13.3 as ruled)
+- `generate`: Q01-Q20 plus INJ-1 and INJ-2 (22 answers), once, in `generator/output/wp5/generate/`. `descriptive`: the 60, once, in `generator/output/wp5/descriptive/`. `rerun`: Q01-Q20, once, in `generator/output/wp5/rerun/`, compared byte for byte with `generate` (12.6; a determinism check, not a re-score).
+- Judge packets for **Q01-Q16** (the brief's scope): question, the 4 passages, the gold passage, `reference_answer_note`, the answer and its finish reason; no run, prompt or source labels; seeded shuffle; the packet-to-question key in a separate file given to neither judge. Q17-Q20 are labelled by the script (R1). Raw judge agreement is therefore reported as x/16; the x/20 of 12.1 is noted as not reachable under this scope (follow-up).
+- Script metrics in `generator/output/wp5/metrics/`: R1 raw x/4 with the 13.1 split, R4 string match, the 13.3 descriptive numbers, finish reasons.
