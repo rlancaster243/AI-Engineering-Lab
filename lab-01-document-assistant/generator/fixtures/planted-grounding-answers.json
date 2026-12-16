@@ -1,0 +1,25 @@
+{
+  "answers": [
+    {
+      "answer": "Mr. Utterson says “I incline to Cain’s heresy” [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]. He also says that he lets his brother go to the devil in his own way.",
+      "case": "a",
+      "fault": "a claim sentence with no citation",
+      "question_id": "Q01"
+    },
+    {
+      "answer": "The old woman says that Mr. Hyde had been in very late that night but had gone away again in less than an hour [pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011]. She says his habits are very irregular and that he is often absent [pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011].",
+      "case": "b",
+      "fault": "a citation of a chunk that was not retrieved (pg43-chapters-1-5:04:011 is not in the top 4 of Q15)",
+      "question_id": "Q15"
+    },
+    {
+      "answer": "Mr. Enfield’s rule is never to lend money to a man he has only just met [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:014].",
+      "case": "c",
+      "fault": "a claim not supported by its cited passage",
+      "question_id": "Q06"
+    }
+  ],
+  "format": "lab01-wp5-planted-grounding-answers/1",
+  "note": "grounding can-fail (pre-registration 5.3 and 12.5 F7): synthetic answers with one known fault each; written by the implementer, no model call; every one must be labelled UNGROUNDED",
+  "shuffle_seed": 20261216
+}

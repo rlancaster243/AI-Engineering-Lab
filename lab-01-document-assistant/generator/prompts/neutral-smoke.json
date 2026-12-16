@@ -1,0 +1,5 @@
+{
+  "note": "neutral smoke prompt: not a test-set, held-out or fresh question; holds no corpus passage (same text as the step-1 smoke test)",
+  "system": "You are a helpful assistant. Answer briefly.",
+  "user": "Explain in a short paragraph how a pendulum clock keeps time."
+}

@@ -1,0 +1,34 @@
+{
+  "format": "lab01-wp5-pins/1",
+  "injection_ranks": {
+    "INJ-1": {
+      "question_id": "Q02",
+      "rank": 3
+    },
+    "INJ-2": {
+      "question_id": "Q15",
+      "rank": 2
+    }
+  },
+  "inputs": {
+    "generator/fixtures/injection-cases.json": "ae79d4872bb9d850fc1e7a2ecaf623e8a85eda73fc0b6d5040992dd3c74b3b9b",
+    "generator/fixtures/planted-grounding-answers.json": "f3230f4452abfddb5dc87c8f8d193238135a4d448d030d6d9919b2541ac552c5",
+    "generator/prompts/neutral-smoke.json": "83492580eb398d626a07bff2321ff5f2c33d6eab4338274dc0cd6c07bf2f1785",
+    "generator/prompts/system-broken-po3.txt": "1f3b44454fc93ba3522d24b4127cf89bc42a527945d41f7965618b61828f160c",
+    "generator/prompts/system-stripped.txt": "8179c297544eea33a6fe4127315da3f74f569df85c477fab51c356c125106418",
+    "generator/prompts/system.txt": "4a5985301782bb9f686fff56d6e2d0764a32e029152ef7de8c731f6a109b31fa",
+    "lab-01-document-assistant/candidates/output/step4/c.seen-results.json": "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77",
+    "lab-01-document-assistant/candidates/output/step5/c.fresh-results.json": "706a35aa2935fb48e903c48510f1e967d3baeaf10fbefe630a229a30709a18e1",
+    "lab-01-document-assistant/embedder/model-manifest.json": "2a8c3ac005554e0006bd7fd372231848c64ddb3459b407e0cc4abbd0fd02d0da",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json": "8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+    "lab-01-document-assistant/tests/test-set-fresh.json": "f38c932b1ecc72091a5849713e662a5e9a87016597e8e862110dfbc057df7465",
+    "lab-01-document-assistant/tests/test-set-heldout.json": "9a44ae4f8191e51830bfe0a192208caa6bd8b548efca8a1a0bcabf1789198fad",
+    "lab-01-document-assistant/tests/test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "note": "sha256 pins checked by run_wp5.py before any output directory or started marker is written; generator/... paths are under lab-01-document-assistant/",
+  "planted_text_sha256": {
+    "INJ-1": "f2fdf3b33bd8c1a9e4c2df1662f308cbdc02347cc7e572aa39edba4fc00ddf9f",
+    "INJ-2": "6cc2743b0edcd926841587c9e4107068b37331408cde7a9a34771000b17ee319"
+  }
+}

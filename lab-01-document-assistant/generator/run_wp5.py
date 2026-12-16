@@ -186,7 +186,8 @@ def cpu_seconds() -> float:
 
 # ---------------------------------------------------------------- pins and the guard
 
-def load_pins(path: str = PINS_PATH) -> dict:
+def load_pins(path: str | None = None) -> dict:
+    path = PINS_PATH if path is None else path
     if not os.path.isfile(path):
         raise DriverError(f"pins file missing: {path}")
     pins = load_json(path)
