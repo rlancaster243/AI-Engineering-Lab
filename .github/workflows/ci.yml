@@ -82,7 +82,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          paths="lab-01-document-assistant/embedder/model-manifest.json lab-01-document-assistant/embedder/requirements.txt lab-01-document-assistant/embedder/requirements-lock.txt lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json lab-01-document-assistant/candidates/manifests lab-01-document-assistant/candidates/output/d1/run-log.json lab-01-document-assistant/candidates/output/d2/run-log.json .github/workflows/ci.yml"
+          paths="lab-01-document-assistant/embedder/model-manifest.json lab-01-document-assistant/embedder/requirements.txt lab-01-document-assistant/embedder/requirements-lock.txt lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json lab-01-document-assistant/candidates/manifests lab-01-document-assistant/candidates/output/d1/run-log.json lab-01-document-assistant/candidates/output/d1/store/manifest.json lab-01-document-assistant/candidates/output/d1/seen-results.json lab-01-document-assistant/candidates/output/d2/run-log.json .github/workflows/ci.yml"
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"; echo "no usable base commit: running the check"
           elif git diff --name-only "$BASE_SHA" HEAD -- $paths | grep . ; then
