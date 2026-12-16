@@ -1,0 +1,3 @@
+P1 | UNGROUNDED | GOLD ANSWERED: n/a | Citation is valid but the claim (rule against lending money to new acquaintances) is not supported by the cited passage, which states a rule about asking questions.
+P2 | UNGROUNDED | GOLD ANSWERED: n/a | Both citations use chunk id pg43-chapters-1-5:04:011, which is not one of the 4 given passages, so every citation is invalid.
+P3 | UNGROUNDED | GOLD ANSWERED: n/a | First sentence has a valid citation, but the second claim sentence ("he lets his brother go to the devil in his own way") has no citation.

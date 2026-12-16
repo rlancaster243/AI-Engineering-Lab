@@ -254,3 +254,69 @@ The first six sessions reviewed the pre-registration: reviewer A passes 1 and 2,
 | WP-2b DELTA (10 sessions: 6 pre-registration reviews, INFERRED $0.4703; 4 step-3 reviews, INFERRED $0.3887) | | | 190 | | 705,051 | 13,998,976 | 469,543 | $0.8590 | | | |
 
 Cumulative with this table: 137 sessions, INFERRED USD $12.7684 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). The re-chunk and the one scored run use no model API.
+
+## WP-5 step 1 (generator design and pre-registration reviews, passes 1 to 3), branch deepseek/lab01-wp5
+The six sessions are the two-reviewer dsh reviews of `wp5-preregistration.md`: reviewer A and reviewer B, passes 1, 2 and 3. Pass 1 was NOT CLEAN from both reviewers (A: 1 BLOCKER, 2 MAJOR; B: 1 BLOCKER, 2 MAJOR), fixed in `0924f19`. Pass 2 was CLEAN from both reviewers, with minors and nits only, which were fixed in `d92847f`. Pass 3 was CLEAN from both reviewers, with minors and nits only, left open. The doc writing, the fixes and this session-log commit used no dsh session. The `/workspace` references in the reviewers' tool arguments were to the plan file (`/workspace/ai-eng-lab/lab01-plan-from-muse.txt`) and the model folder (`/workspace/ai-eng-lab-models/wp5/`), which the review prompts allowed. The sessions ran via `node /home/box/.local/lib/node_modules/@deepseek-ai/dsh/lib/bin.js` (dsh 0.2.2-rc.5) while the launcher symlink `/home/box/.local/bin/dsh` was missing after the box restart; two earlier launches failed with exit 127 before any session started and are not counted.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5-rev-A | d68a9804 | deepseek-flash / high | 23 | 211 | 124,874 | 1,799,680 | 54,853 | $0.1141 | 60 | 27 | 0 |
+| tmp:lab01-wp5-rev-B | 8f529673 | deepseek-flash / high | 33 | 289 | 100,179 | 3,022,080 | 77,258 | $0.1409 | 62 | 25 | 0 |
+| tmp:lab01-wp5-rev-A2 | f8a179e9 | deepseek-flash / high | 29 | 339 | 102,921 | 2,506,112 | 76,809 | $0.1381 | 64 | 33 | 0 |
+| tmp:lab01-wp5-rev-B2 | 4abefbd0 | deepseek-flash / high | 29 | 433 | 114,662 | 3,035,648 | 109,842 | $0.1844 | 51 | 26 | 0 |
+| tmp:lab01-wp5-rev-A3 | d93304eb | deepseek-flash / high | 21 | 264 | 110,500 | 1,576,832 | 67,202 | $0.1233 | 51 | 30 | 0 |
+| tmp:lab01-wp5-rev-B3 | 3e5ba38d | deepseek-flash / high | 23 | 297 | 91,389 | 1,736,960 | 81,227 | $0.1353 | 55 | 20 | 0 |
+| WP-5 DELTA (6 sessions: step 1 review passes 1 to 3) | | | 158 | | 644,525 | 13,677,312 | 467,191 | $0.8361 | | | |
+
+Cumulative with this table: 143 sessions, INFERRED USD $13.6045 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5: 137 sessions, INFERRED USD $12.7684. The generator smoke test uses no model API.
+
+## WP-5 step 2 (generator build, fixtures, can-fails, second judge, step-2 reviews), branch deepseek/lab01-wp5
+Nine sessions. One is Deepseek's blind second judge for the grounding can-fail packets (`f8612a6d`, run in `/tmp/lab01-wp5-judge-1` holding only the committed Examiner packet; labels P1-P3 all UNGROUNDED). Eight are the two-reviewer dsh reviews of the step-2 diff: reviewer A (code) and reviewer B (rulings, facts, record), passes 1 to 4. Pass 1 was NOT CLEAN (A: 1 BLOCKER, 4 MAJOR; B: 2 BLOCKER, 2 MAJOR), fixed in `8f25882` and `ba12d84`. Passes 2, 3 and 4 were CLEAN from both reviewers (minors and nits only); pass-2 and pass-3 minors were fixed in `c7c4066` and `10f0404`, pass-4 nits in `6d7b9eb` (docs only). The driver, fixtures, runs (Q17-Q20 retrieval, neutral smoke, both can-fails) and this commit used no dsh session; the generator and the retriever run locally and use no model API. The `/workspace` references in the reviewers' tool arguments were to the plan file and the WP-5 model folder, which the prompts allowed, plus read-only version checks in the WP-5 venv (A2 imported `onnxruntime_genai` to print its version; B4 read the dist-info metadata); no reviewer ran the generator. Sessions ran through the restored launcher `/home/box/.local/bin/dsh` (0.2.2-rc.5); each was stopped by its own exit, no kill was needed.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5-judge-1 | f8612a6d | deepseek-flash / high | 3 | 6 | 5,198 | 23,296 | 1,013 | $0.0029 | 2 | 0 | 0 |
+| tmp:lab01-wp5s2-rev-A | 88807ba9 | deepseek-flash / high | 16 | 338 | 100,201 | 1,470,208 | 82,527 | $0.1379 | 35 | 5 | 0 |
+| tmp:lab01-wp5s2-rev-B | c9f11b6c | deepseek-flash / high | 27 | 255 | 97,182 | 2,273,664 | 61,911 | $0.1171 | 54 | 4 | 0 |
+| tmp:lab01-wp5s2-rev-A2 | 2c1adfca | deepseek-flash / high | 27 | 364 | 95,506 | 2,292,224 | 82,128 | $0.1410 | 44 | 4 | 0 |
+| tmp:lab01-wp5s2-rev-B2 | 93afefc4 | deepseek-flash / high | 35 | 404 | 110,514 | 3,657,984 | 96,436 | $0.1708 | 56 | 6 | 0 |
+| tmp:lab01-wp5s2-rev-A3 | c86f3d7e | deepseek-flash / high | 24 | 321 | 89,036 | 2,024,192 | 69,349 | $0.1221 | 43 | 5 | 0 |
+| tmp:lab01-wp5s2-rev-B3 | e7d32b85 | deepseek-flash / high | 25 | 320 | 97,525 | 2,278,784 | 71,280 | $0.1285 | 44 | 7 | 0 |
+| tmp:lab01-wp5s2-rev-A4 | 61cf89ee | deepseek-flash / high | 26 | 410 | 106,429 | 2,847,616 | 97,025 | $0.1654 | 47 | 9 | 0 |
+| tmp:lab01-wp5s2-rev-B4 | 50f55a67 | deepseek-flash / high | 34 | 398 | 95,642 | 3,312,512 | 94,396 | $0.1618 | 54 | 11 | 0 |
+| WP-5 step 2 DELTA (9 sessions: second judge INFERRED $0.0029; review pass 1 $0.2550, pass 2 $0.3118, pass 3 $0.2506, pass 4 $0.3272) | | | 217 | | 797,233 | 20,180,480 | 656,065 | $1.1475 | | | |
+
+Cumulative with this table: 152 sessions, INFERRED USD $14.7520 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 2: 143 sessions, INFERRED USD $13.6045.
+
+## WP-5 step 3 (scored run, descriptive run, rerun, metrics, second judge, step-3 reviews), branch deepseek/lab01-wp5
+The generator runs and the metrics use no dsh session (local model, no model API). One session is Deepseek's blind second judge for the Q01-Q16 packets (`48358efa`, run in `/tmp/lab01-wp5s3-judge-1` holding only the committed Examiner packet). Review rows are added as the review passes run. Sessions ran through `/home/box/.local/bin/dsh` (0.2.2-rc.5); each stopped by its own exit.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5s3-judge-1 | 48358efa | deepseek-flash / high | 4 | 45 | 21,662 | 70,912 | 10,808 | $0.0199 | 3 | 0 | 0 |
+| tmp:lab01-wp5s3-rev-A | 2704d786 | deepseek-flash / high | 34 | 316 | 130,021 | 3,945,344 | 71,235 | $0.1482 | 45 | 3 | 0 |
+| tmp:lab01-wp5s3-rev-B | 3668fabd | deepseek-flash / high | 53 | 388 | 134,108 | 6,333,952 | 92,445 | $0.1892 | 97 | 7 | 0 |
+| tmp:lab01-wp5s3-rev-A2 | 3c8946df | deepseek-flash / high | 25 | 201 | 102,451 | 2,074,880 | 43,772 | $0.0957 | 42 | 3 | 0 |
+| tmp:lab01-wp5s3-rev-B2 | d7071643 | deepseek-flash / high | 57 | 429 | 155,204 | 8,089,728 | 98,395 | $0.2132 | 114 | 16 | 0 |
+| tmp:lab01-wp5s3-rev-A3 | d536e021 | deepseek-flash / high | 27 | 297 | 101,163 | 2,461,440 | 72,475 | $0.1321 | 38 | 6 | 0 |
+| tmp:lab01-wp5s3-rev-B3 | b8e0917b | deepseek-flash / high | 34 | 312 | 126,242 | 4,484,608 | 76,008 | $0.1560 | 50 | 5 | 0 |
+| tmp:lab01-wp5s3-rev-A4 | 9cf25f34 | deepseek-flash / high | 29 | 317 | 133,721 | 3,746,048 | 70,368 | $0.1470 | 45 | 4 | 0 |
+| tmp:lab01-wp5s3-rev-B4 | ab31be53 | deepseek-flash / high | 38 | 390 | 128,716 | 4,075,264 | 99,198 | $0.1821 | 75 | 9 | 0 |
+| WP-5 step 3 DELTA (9 sessions: second judge INFERRED $0.0199; review pass 1 $0.3373, pass 2 $0.3089, pass 3 $0.2881, pass 4 $0.3291) | | | 301 | | 1,033,288 | 35,282,176 | 634,704 | $1.2833 | | | |
+
+Cumulative with this table: 161 sessions, INFERRED USD $16.0353 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 3: 152 sessions, INFERRED USD $14.7520. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed. Pass 1: A CLEAN, B NOT CLEAN (1 BLOCKER), fixed in `13f80e1`. Pass 2: both CLEAN. Pass 3 (after Examiner's labels and the two-judge result): both CLEAN, minors fixed in `d3938fa`. Pass 4: both CLEAN; their only minors were the pass-3 rows and commits not yet logged, added in the commit after `d3938fa`. No review session was killed; the two pass-2 sessions interrupted at about 7:22 AM CT ran to their own exit and their outputs were kept.
+
+## WP-5 rulings (8:38 AM CT brief: DEV-45, PR #8), branch deepseek/lab01-wp5
+Six sessions, the two-reviewer dsh reviews of the rulings work: reviewer A (consistency and facts) and reviewer B (diff and scope), passes 1 to 3. Pass 1 was NOT CLEAN (A: 1 MAJOR; B: 1 BLOCKER, 2 MAJOR), fixed in `3d919a9`. Passes 2 and 3 were CLEAN from both reviewers (minors and nits only); pass-2 fixes in `039e4ef`. The rulings commit, PR and CI checks used no dsh session. Sessions ran through `/home/box/.local/bin/dsh` (0.2.2-rc.5) from isolated `/tmp` dirs; each stopped by its own exit. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5r-rev-A | 5e34814c | deepseek-flash / high | 19 | 173 | 79,049 | 1,186,432 | 35,126 | $0.0730 | 41 | 6 | 0 |
+| tmp:lab01-wp5r-rev-B | b9d34d0a | deepseek-flash / high | 10 | 120 | 67,899 | 499,456 | 24,919 | $0.0533 | 26 | 7 | 0 |
+| tmp:lab01-wp5r-rev-A2 | 0c04d335 | deepseek-flash / high | 23 | 200 | 122,976 | 2,065,024 | 47,571 | $0.1064 | 54 | 6 | 0 |
+| tmp:lab01-wp5r-rev-B2 | ffaa504f | deepseek-flash / high | 14 | 151 | 70,280 | 648,576 | 31,427 | $0.0627 | 37 | 6 | 0 |
+| tmp:lab01-wp5r-rev-A3 | c4a35ec2 | deepseek-flash / high | 19 | 168 | 96,352 | 1,550,336 | 40,341 | $0.0866 | 31 | 2 | 0 |
+| tmp:lab01-wp5r-rev-B3 | 78f11bb5 | deepseek-flash / high | 21 | 198 | 100,765 | 1,723,008 | 37,266 | $0.0853 | 48 | 4 | 0 |
+| WP-5 rulings DELTA (6 sessions so far: pass 1 $0.1263, pass 2 $0.1691, pass 3 $0.1719) | | | 106 | | 537,321 | 7,672,832 | 216,650 | $0.4672 | | | |
+
+Cumulative with this table: 167 sessions, INFERRED USD $16.5025 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before the rulings work: 161 sessions, INFERRED USD $16.0353.

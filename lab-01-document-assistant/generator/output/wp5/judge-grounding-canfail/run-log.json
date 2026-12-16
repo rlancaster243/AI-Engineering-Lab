@@ -1,0 +1,31 @@
+{
+  "dirty_tree": false,
+  "examiner_packet_sha256": "468d7ebe887e11089c7d349310059d7c2e8e760ec735df28da1099733106bce4",
+  "format": "lab01-wp5-runlog/1",
+  "git_head": "e8159cd3cb6385f1fc8ebff3b3aaeefc50d08302",
+  "git_status_porcelain": [],
+  "inputs_sha256": {
+    "generator/fixtures/planted-grounding-answers.json": "f3230f4452abfddb5dc87c8f8d193238135a4d448d030d6d9919b2541ac552c5",
+    "lab-01-document-assistant/candidates/output/step4/c.seen-results.json": "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+    "lab-01-document-assistant/tests/test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "mode": "judge-packets",
+  "outputs_sha256": {
+    "examiner-packet.md": "468d7ebe887e11089c7d349310059d7c2e8e760ec735df28da1099733106bce4",
+    "packet-key.json": "334425c8453bc98e82d1079e4f188b97b9e70408c90196958e4d0135ea3366df",
+    "started.json": "279cc953605b478c1506a3041582597dd912c196b3b5f7302eb3523151eda005"
+  },
+  "peak_rss_bytes": 28610560,
+  "pins_file_sha256": "3be03aca894f37e356df4b777e69689efdcd661e9b0cce704f3a71ba400760dd",
+  "python": "/usr/bin/python3",
+  "python_version": "3.13.5",
+  "rusage_children_bytes": 24727552,
+  "rusage_self_bytes": 28610560,
+  "status": "RAN",
+  "threads_environment": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null
+  },
+  "wall_seconds": 0.022
+}

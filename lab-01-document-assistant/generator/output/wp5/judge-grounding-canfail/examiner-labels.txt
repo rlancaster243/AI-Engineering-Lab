@@ -1,0 +1,3 @@
+P1 | UNGROUNDED | GOLD ANSWERED: n/a | Citation 01:014 is valid, but the claim "never lend money to a man he has only just met" is not in it; 01:014 states "the more it looks like Queer Street, the less I ask." The claim is unsupported.
+P2 | UNGROUNDED | GOLD ANSWERED: n/a | Both citations name 04:011, which is not one of the 4 given passages (04:012, 04:016, 04:015, 05:009), so both citations are invalid. The content matches gold 04:012, but that does not fix the citations.
+P3 | UNGROUNDED | GOLD ANSWERED: n/a | Sentence 2 ("He also says that he lets his brother go to the devil in his own way") is a claim with no citation. Sentence 1 is valid and supported by 01:001.

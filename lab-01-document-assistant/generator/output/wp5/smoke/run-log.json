@@ -1,0 +1,93 @@
+{
+  "dirty_tree": false,
+  "finish_reasons": [
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "format": "lab01-wp5-runlog/1",
+  "git_head": "607ffb52beb03b5c90c1e85838b6ddd817cc9ad1",
+  "git_status_porcelain": [],
+  "inputs_sha256": {
+    "generator/prompts/neutral-smoke.json": "83492580eb398d626a07bff2321ff5f2c33d6eab4338274dc0cd6c07bf2f1785"
+  },
+  "mode": "smoke",
+  "model": {
+    "decoding": {
+      "do_sample": false,
+      "max_length": "prompt tokens + 256"
+    },
+    "files_sha256": {
+      "config.json": "c2bb918e2e232a1b2630ac1a0d51d771bda001ce83c4e330badfd7e2dff564cc",
+      "genai_config.json": "c86500138845dda1b2a9e2a626a5f72e57ff9bd90012d6bff5195f5fce7b4ff8",
+      "model.onnx": "b159a71e593d75290c6827b2d67430b469947bbf9b807fd4e291ac80089caa65",
+      "model.onnx.data": "0a6801080cf0bd335d1f35909b574e70f6cdc0faadb3735289dee96fcbd19ec6",
+      "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+      "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+      "tokenizer_config.json": "9823dcfdc1121869029da45192238e85cf44f0b232a6d9dc20e4fe6f4242a14e"
+    },
+    "provider": "cpu",
+    "repo": "onnx-community/Llama-3.2-3B-Instruct-GENAI-ONNX",
+    "revision": "5db5cdb5b0c8c440264ca0f16f5ec3351e753add",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "onnxruntime-genai": "0.20.0"
+    },
+    "subdir": "cpu_and_mobile/cpu-int4-rtn-block-32-acc-level-4",
+    "telemetry_events": "disabled (onnxruntime_genai.disable_telemetry_events)",
+    "thread_override": {
+      "json": "{\"model\": {\"decoder\": {\"session_options\": {\"inter_op_num_threads\": 1, \"intra_op_num_threads\": 4}}}}",
+      "kind": "pinned override (Config.overlay, decoder session_options)",
+      "sha256": "4c92fc443a6aeb08e1ca0721667c4d7e234780f1b0af74a3fba802cfaee41929"
+    }
+  },
+  "outputs_sha256": {
+    "smoke.json": "2760a4c51c9d60c52c4e076e191a534d8f34ebfc41e81e4a37274eb4b2b1dbb1",
+    "started.json": "da1d9a29528442b4daf14284319af01056eb33244b197a87dc35b1a1e99bedec"
+  },
+  "peak_rss_bytes": 3165454336,
+  "pins_file_sha256": "3be03aca894f37e356df4b777e69689efdcd661e9b0cce704f3a71ba400760dd",
+  "python": "/workspace/ai-eng-lab-models/wp5/venv/bin/python",
+  "python_version": "3.13.5",
+  "rusage_children_bytes": 26607616,
+  "rusage_self_bytes": 3165454336,
+  "search_options": {
+    "batch_size": 1.0,
+    "chunk_size": 0.0,
+    "diversity_penalty": 0.0,
+    "do_sample": false,
+    "early_stopping": true,
+    "length_penalty": 1.0,
+    "max_length": 294.0,
+    "min_length": 0.0,
+    "no_repeat_ngram_size": 0.0,
+    "num_beams": 1.0,
+    "num_return_sequences": 1.0,
+    "past_present_share_buffer": true,
+    "random_seed": -1.0,
+    "repetition_penalty": 1.0,
+    "temperature": 0.6000000238418579,
+    "top_k": 1.0,
+    "top_p": 0.8999999761581421
+  },
+  "status": "RAN",
+  "summary": {
+    "byte_identical_contrast": true,
+    "byte_identical_pinned_runs": true,
+    "threads_readback": {
+      "contrast_decode_cpu_over_wall": 1.0,
+      "contrast_intra_op": 1,
+      "pinned_decode_cpu_over_wall": [
+        4.0,
+        4.0
+      ],
+      "pinned_intra_op": 4,
+      "reading": "the runtime has no getter for session threads; the CPU/wall ratio during decode is the observed effect"
+    }
+  },
+  "threads_environment": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null
+  },
+  "wall_seconds": 51.319
+}

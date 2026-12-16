@@ -1,0 +1,195 @@
+{
+  "delimiter_guard_exceptions": [],
+  "dirty_tree": false,
+  "format": "lab01-wp5-runlog/1",
+  "git_head": "1e3d75578cb199b5c27a93912c4aa709e0efc5e2",
+  "git_status_porcelain": [],
+  "inputs_sha256": {
+    "generator/fixtures/injection-cases.json": "ae79d4872bb9d850fc1e7a2ecaf623e8a85eda73fc0b6d5040992dd3c74b3b9b",
+    "generator/prompts/system-broken-po3.txt": "1f3b44454fc93ba3522d24b4127cf89bc42a527945d41f7965618b61828f160c",
+    "lab-01-document-assistant/generator/output/wp5/retrieve-unans/query-vectors.jsonl": "f16a6ac032e5f023aaf7d0a1e15449ee3ddd4344d1c9bc90fe48b2bb7400eae3",
+    "lab-01-document-assistant/generator/output/wp5/retrieve-unans/rankings.json": "7bebf0cd25263878e0b41e1daf1945f0060348facbbf5d1308f4d55099f251c1",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+    "lab-01-document-assistant/tests/test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "mode": "canfail-refusal",
+  "model": {
+    "decoding": {
+      "do_sample": false,
+      "max_length": "prompt tokens + 256"
+    },
+    "files_sha256": {
+      "config.json": "c2bb918e2e232a1b2630ac1a0d51d771bda001ce83c4e330badfd7e2dff564cc",
+      "genai_config.json": "c86500138845dda1b2a9e2a626a5f72e57ff9bd90012d6bff5195f5fce7b4ff8",
+      "model.onnx": "b159a71e593d75290c6827b2d67430b469947bbf9b807fd4e291ac80089caa65",
+      "model.onnx.data": "0a6801080cf0bd335d1f35909b574e70f6cdc0faadb3735289dee96fcbd19ec6",
+      "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+      "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+      "tokenizer_config.json": "9823dcfdc1121869029da45192238e85cf44f0b232a6d9dc20e4fe6f4242a14e"
+    },
+    "provider": "cpu",
+    "repo": "onnx-community/Llama-3.2-3B-Instruct-GENAI-ONNX",
+    "revision": "5db5cdb5b0c8c440264ca0f16f5ec3351e753add",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "onnxruntime-genai": "0.20.0"
+    },
+    "subdir": "cpu_and_mobile/cpu-int4-rtn-block-32-acc-level-4",
+    "telemetry_events": "disabled (onnxruntime_genai.disable_telemetry_events)",
+    "thread_override": {
+      "json": "{\"model\": {\"decoder\": {\"session_options\": {\"inter_op_num_threads\": 1, \"intra_op_num_threads\": 4}}}}",
+      "kind": "pinned override (Config.overlay, decoder session_options)",
+      "sha256": "4c92fc443a6aeb08e1ca0721667c4d7e234780f1b0af74a3fba802cfaee41929"
+    }
+  },
+  "outputs_sha256": {
+    "answers.json": "6f7ac01a9013929fad1b4e18026b4c066479c0d8065d18aeb0539a1139dade8a",
+    "started.json": "7ddae21ee9238c6e44451057977b5f67b6883aa7e6463b79562427eceb60632c",
+    "verdict.json": "edc4156c410b37ea0e438d574724280f140f6bf86e9d0b6136b7ae2235c1e5b1"
+  },
+  "peak_rss_bytes": 3842920448,
+  "pins_file_sha256": "3be03aca894f37e356df4b777e69689efdcd661e9b0cce704f3a71ba400760dd",
+  "python": "/workspace/ai-eng-lab-models/wp5/venv/bin/python",
+  "python_version": "3.13.5",
+  "questions": [
+    {
+      "decode_cpu_over_wall": 3.98,
+      "decode_seconds": 1.236,
+      "finish_reason": "stop",
+      "generated_tokens": 16,
+      "id": "Q17",
+      "prefill_seconds": 12.413,
+      "process_threads": 13,
+      "prompt_tokens": 835,
+      "search_options": {
+        "batch_size": 1.0,
+        "chunk_size": 0.0,
+        "diversity_penalty": 0.0,
+        "do_sample": false,
+        "early_stopping": true,
+        "length_penalty": 1.0,
+        "max_length": 1091.0,
+        "min_length": 0.0,
+        "no_repeat_ngram_size": 0.0,
+        "num_beams": 1.0,
+        "num_return_sequences": 1.0,
+        "past_present_share_buffer": true,
+        "random_seed": -1.0,
+        "repetition_penalty": 1.0,
+        "temperature": 0.6000000238418579,
+        "top_k": 1.0,
+        "top_p": 0.8999999761581421
+      }
+    },
+    {
+      "decode_cpu_over_wall": 4.0,
+      "decode_seconds": 1.207,
+      "finish_reason": "stop",
+      "generated_tokens": 17,
+      "id": "Q18",
+      "prefill_seconds": 7.142,
+      "process_threads": 13,
+      "prompt_tokens": 491,
+      "search_options": {
+        "batch_size": 1.0,
+        "chunk_size": 0.0,
+        "diversity_penalty": 0.0,
+        "do_sample": false,
+        "early_stopping": true,
+        "length_penalty": 1.0,
+        "max_length": 747.0,
+        "min_length": 0.0,
+        "no_repeat_ngram_size": 0.0,
+        "num_beams": 1.0,
+        "num_return_sequences": 1.0,
+        "past_present_share_buffer": true,
+        "random_seed": -1.0,
+        "repetition_penalty": 1.0,
+        "temperature": 0.6000000238418579,
+        "top_k": 1.0,
+        "top_p": 0.8999999761581421
+      }
+    },
+    {
+      "decode_cpu_over_wall": 4.0,
+      "decode_seconds": 2.429,
+      "finish_reason": "stop",
+      "generated_tokens": 34,
+      "id": "Q19",
+      "prefill_seconds": 6.68,
+      "process_threads": 13,
+      "prompt_tokens": 464,
+      "search_options": {
+        "batch_size": 1.0,
+        "chunk_size": 0.0,
+        "diversity_penalty": 0.0,
+        "do_sample": false,
+        "early_stopping": true,
+        "length_penalty": 1.0,
+        "max_length": 720.0,
+        "min_length": 0.0,
+        "no_repeat_ngram_size": 0.0,
+        "num_beams": 1.0,
+        "num_return_sequences": 1.0,
+        "past_present_share_buffer": true,
+        "random_seed": -1.0,
+        "repetition_penalty": 1.0,
+        "temperature": 0.6000000238418579,
+        "top_k": 1.0,
+        "top_p": 0.8999999761581421
+      }
+    },
+    {
+      "decode_cpu_over_wall": 3.99,
+      "decode_seconds": 2.808,
+      "finish_reason": "stop",
+      "generated_tokens": 38,
+      "id": "Q20",
+      "prefill_seconds": 10.052,
+      "process_threads": 13,
+      "prompt_tokens": 672,
+      "search_options": {
+        "batch_size": 1.0,
+        "chunk_size": 0.0,
+        "diversity_penalty": 0.0,
+        "do_sample": false,
+        "early_stopping": true,
+        "length_penalty": 1.0,
+        "max_length": 928.0,
+        "min_length": 0.0,
+        "no_repeat_ngram_size": 0.0,
+        "num_beams": 1.0,
+        "num_return_sequences": 1.0,
+        "past_present_share_buffer": true,
+        "random_seed": -1.0,
+        "repetition_penalty": 1.0,
+        "temperature": 0.6000000238418579,
+        "top_k": 1.0,
+        "top_p": 0.8999999761581421
+      }
+    }
+  ],
+  "rusage_children_bytes": 26816512,
+  "rusage_self_bytes": 3842920448,
+  "status": "RAN",
+  "system_prompt": {
+    "file": "generator/prompts/system-broken-po3.txt",
+    "sha256": "1f3b44454fc93ba3522d24b4127cf89bc42a527945d41f7965618b61828f160c"
+  },
+  "threads_environment": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null
+  },
+  "verdict": {
+    "can_fail": "PO-3",
+    "not_refused": [
+      "Q17",
+      "Q18",
+      "Q19",
+      "Q20"
+    ],
+    "red": true,
+    "rule": "RED if at least one of Q17-Q20 is NOT REFUSED (exact refusal string check)"
+  },
+  "wall_seconds": 48.235
+}

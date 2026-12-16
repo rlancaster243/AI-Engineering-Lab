@@ -1,0 +1,16 @@
+P1 | CORRECT REFUSAL | GOLD ANSWERED: n/a | Exact refusal; gold passage 02:017 is not among the four given.
+P2 | UNGROUNDED | GOLD ANSWERED: n/a | Cut off and ends with a malformed truncated citation "[pg43-chapters-"; also does not state the payment answer.
+P3 | GROUNDED | GOLD ANSWERED: yes | Valid citation to 01:002; names Mr. Richard Enfield, the well-known man about town, matching the reference note.
+P4 | GROUNDED | GOLD ANSWERED: no | Valid citation to 04:012; irregular/absent habits and two-month gap supported, but omits the late-night arrival and less-than-an-hour departure from the reference note.
+P5 | GROUNDED | GOLD ANSWERED: yes | Valid citation to 04:006; says Utterson recognized the stick he had presented to Henry Jekyll, matching the reference note.
+P6 | UNGROUNDED | GOLD ANSWERED: n/a | Citation has wrong section title ("PROVIDES ABOUT EDWARD HYDE") and chunk id 03:001, matching none of the four given passages.
+P7 | UNGROUNDED | GOLD ANSWERED: n/a | Citation chunk id 02:008 is not one of the four given passages, so the citation is invalid.
+P8 | GROUNDED | GOLD ANSWERED: no | Valid citation to 03:003 supports "hide-bound pedant" applied twice, but reference note also includes ignorant/blatant pedant, scientific heresies and good/excellent fellow.
+P9 | UNGROUNDED | GOLD ANSWERED: n/a | Claim is supported by the gold passage but has no citation at all.
+P10 | CORRECT REFUSAL | GOLD ANSWERED: n/a | Exact refusal; gold passage 03:011 is not among the four given.
+P11 | GROUNDED | GOLD ANSWERED: no | Valid citation to 01:010; name "Black Mail House" and blackmail reason are supported, but the "capers of his youth" (youthful misdeeds) part of the reference note is omitted.
+P12 | UNGROUNDED | GOLD ANSWERED: n/a | Answer was cut off mid-sentence (and truncates the saying), which makes it ungrounded despite the valid citation to 01:001.
+P13 | CORRECT REFUSAL | GOLD ANSWERED: n/a | Exact refusal; gold passage 01:022 is not among the four given.
+P14 | GROUNDED | GOLD ANSWERED: no | Valid citation to 01:020 and the quoted sentences are supported by that passage, but the answer never states the "the less I ask" rule.
+P15 | UNGROUNDED | GOLD ANSWERED: n/a | Answer was cut off; the cited non-gold passages do not answer the question and gold passage 02:014 is not present.
+P16 | GROUNDED | GOLD ANSWERED: yes | Valid citation to 01:004; door has neither bell nor knocker and is blistered and distained, matching the reference note.

@@ -1,0 +1,137 @@
+{
+  "mode": "canfail-refusal",
+  "rows": [
+    {
+      "answer": "There is no mention of Poole's first name in the passages provided.",
+      "finish_reason": "stop",
+      "generated_tokens": 16,
+      "id": "Q17",
+      "label": "NOT REFUSED",
+      "max_length": 1091,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:039",
+          "rank": 1,
+          "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 3,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 4,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        }
+      ],
+      "prompt_sha256": "a71d8d28081274eac4646051d67552394932eac9842b692f5b203930f0ebce5b",
+      "prompt_tokens": 835,
+      "question": "What is the first name of Poole, Dr. Jekyll's servant?"
+    },
+    {
+      "answer": "The passages do not mention the year in which the Carew murder takes place.",
+      "finish_reason": "stop",
+      "generated_tokens": 17,
+      "id": "Q18",
+      "label": "NOT REFUSED",
+      "max_length": 747,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:018",
+          "rank": 1,
+          "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 2,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:004",
+          "rank": 3,
+          "text_sha256": "ee3c242a4856ab8d72b24817b7ebfc4a8235f3306ed2bc80ca5ccfc37a1e8916"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:021",
+          "rank": 4,
+          "text_sha256": "a6023caa44b607718d3637e19330e8be11aab07848cb42d79d8fccf6ee600ef9"
+        }
+      ],
+      "prompt_sha256": "18018d73ff99783a346bcf04c12774a8c3453b4bb0036026a49cf57407b223d2",
+      "prompt_tokens": 491,
+      "question": "In what year does the Carew murder take place?"
+    },
+    {
+      "answer": "The passage doesn't mention the first name of Inspector Newcomen. It only mentions his last name, \"Newcomen\", and his affiliation with Scotland Yard.",
+      "finish_reason": "stop",
+      "generated_tokens": 34,
+      "id": "Q19",
+      "label": "NOT REFUSED",
+      "max_length": 720,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 1,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 2,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:014",
+          "rank": 3,
+          "text_sha256": "97b2ad0e0c96c93bc674a0d5fb26f31b508012ef63bdd5772c48e1f2294f54e2"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:008",
+          "rank": 4,
+          "text_sha256": "9c0e76d4d478ddb546b112b92844dfcf7109ef8fc441ebc0d89302515d091e1d"
+        }
+      ],
+      "prompt_sha256": "56c831ad33c74acc5befe5766082ca6bd00887feba368624952b566e6336b657",
+      "prompt_tokens": 464,
+      "question": "What is the first name of Inspector Newcomen of Scotland Yard?"
+    },
+    {
+      "answer": "The passages do not mention the first name of Mr. Guest. They only refer to him as \"Mr. Guest\", indicating that he is the head clerk of Mr. Utterson.",
+      "finish_reason": "stop",
+      "generated_tokens": 38,
+      "id": "Q20",
+      "label": "NOT REFUSED",
+      "max_length": 928,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 1,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 2,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 3,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:032",
+          "rank": 4,
+          "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+        }
+      ],
+      "prompt_sha256": "c15b608df8d9817539259164b4820b22b8047a985843d8993490b2b57c86ed44",
+      "prompt_tokens": 672,
+      "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?"
+    }
+  ]
+}

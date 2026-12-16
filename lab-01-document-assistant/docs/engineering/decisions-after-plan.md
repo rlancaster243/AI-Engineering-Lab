@@ -27,3 +27,9 @@ Correction recorded with them: 16 gold passages (Q1 to Q16), not 20, each equal 
 | DEV-14 resolved: keep jina-embeddings-v2-small-en; embedders are compared later in XP-3 after the gold set is bigger | WP-4 field 7 "XP-3 run here" | DEV-19, DEV-21 |
 | EI-1 resolved: the readability pass line is the ER-3 bar alone (at least 12 of 16 answerable questions hit); no subgroup gate or readout | none (EI-1 was an open entry item of this repo) | DEV-19; `wp4-measurement-protocol.md`; `wp4-entry-and-carry-forward.md` |
 | Open items for later work packets: CF-3 to CF-7 | none | `wp4-entry-and-carry-forward.md` |
+
+## Fourth batch: Mesh DM card t1864s17310, answered by Russell, 5:34 AM CT Dec 16 2026 (recommended options picked; relayed and verified by Mesh in the WP-5 step-2 brief; the card text was not seen by the implementer)
+| Decision | Supersedes in the plan text | Where recorded |
+|---|---|---|
+| WP-5 grounding judges: Examiner (Debug Examiner) plus Deepseek's dsh reviewer as the second judge, standing in for the user. Each judge labels without seeing the other's labels; neither judge sees which run or prompt produced an answer; both see the 4 retrieved passages, the gold and `reference_answer_note`. Any disagreement goes to Russell. For R2, any disagreement on UNGROUNDED counts as UNGROUNDED until he rules. Raw agreement is reported as x/20 | the user as WP-5 judge (plan WP-5 item 4); F6 of `wp5-preregistration.md` (implementer plus reviewers, disagreements to Mesh) | DEV-37; `wp5-preregistration.md` section 12 |
+| Chunking stays OPEN: not adopted, and the formal close is Russell's call. WP-5 is on record as started on Russell's go even though WP-4 failed | the wording "chunking stays off the table" in line 5 of `wp5-preregistration.md` (not plan text) | DEV-37; `wp5-preregistration.md` line 5 |

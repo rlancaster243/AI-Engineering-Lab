@@ -1,0 +1,60 @@
+{
+  "baseline_query_vectors_read": false,
+  "dirty_tree": false,
+  "display_k": 20,
+  "embedder_runtime": {
+    "batch_size": 1,
+    "batch_sizes_observed": [
+      1
+    ],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "session_run_calls": 4
+  },
+  "format": "lab01-wp5-runlog/1",
+  "git_head": "676b18eed5148b338a096c854e26c00f54da4b23",
+  "git_status_porcelain": [],
+  "inputs_sha256": {
+    "lab-01-document-assistant/embedder/model-manifest.json": "2a8c3ac005554e0006bd7fd372231848c64ddb3459b407e0cc4abbd0fd02d0da",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json": "8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+    "lab-01-document-assistant/tests/test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "jina_model": {
+    "manifest_sha256": "2a8c3ac005554e0006bd7fd372231848c64ddb3459b407e0cc4abbd0fd02d0da",
+    "model_dir": "jina-v2-small-en",
+    "model_id": "jinaai/jina-embeddings-v2-small-en",
+    "revision": "44e7d1d6caec8c883c2d4b207588504d519788d0",
+    "tokenizer_sha256": "e9f999ac74497843ed9f4303246a8f43d9f100ee8aab8e133667903f447ceb48",
+    "weights_sha256": "974fdefe71fc9889258f569132b35acae6278874c8d09dbdf7806d23ad0b4497"
+  },
+  "k": 4,
+  "mode": "retrieve-unans",
+  "outputs_sha256": {
+    "query-vectors.jsonl": "f16a6ac032e5f023aaf7d0a1e15449ee3ddd4344d1c9bc90fe48b2bb7400eae3",
+    "rankings.json": "7bebf0cd25263878e0b41e1daf1945f0060348facbbf5d1308f4d55099f251c1",
+    "started.json": "185cb43102ac591a40453137401feeb9c046a27a8ad6e343fdb5f164e18263c0"
+  },
+  "peak_rss_bytes": 271101952,
+  "pins_file_sha256": "4e07482c9e15dd93c73118cea82e12cee25f3c81ea4aba1f4ac60416c44fc684",
+  "python": "/workspace/ai-eng-lab-models/venv313/bin/python",
+  "python_version": "3.13.5",
+  "retriever": "c: jina-v2-small-en 44e7d1d6 dense + BM25 (k1 1.2, b 0.75), RRF constant 60",
+  "rrf_constant": 60,
+  "rusage_children_bytes": 271101952,
+  "rusage_self_bytes": 271101952,
+  "status": "RAN",
+  "threads_environment": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "wall_seconds": 0.079
+}

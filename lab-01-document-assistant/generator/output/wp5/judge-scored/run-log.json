@@ -1,0 +1,33 @@
+{
+  "dirty_tree": false,
+  "examiner_packet_sha256": "932d1f5136e73b57119f35b2daf24fb3650a3a4d5904fba19ee3ebb810e914b0",
+  "format": "lab01-wp5-runlog/1",
+  "git_head": "79f68257006512989f8b9c43d608960650661f65",
+  "git_status_porcelain": [],
+  "inputs_sha256": {
+    "lab-01-document-assistant/candidates/output/step4/c.seen-results.json": "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77",
+    "lab-01-document-assistant/generator/output/wp5/generate/answers.json": "579f32d34cec7cecb94144271357be31fb3f9e5474ccc9300c8524fb20ed3fe2",
+    "lab-01-document-assistant/generator/output/wp5/generate/run-log.json": "b443b43a316511b92fc2837d8de600ab900796b48f341aef4fd9c2c0e9bcc475",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json": "8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62",
+    "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+    "lab-01-document-assistant/tests/test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "mode": "judge-scored",
+  "outputs_sha256": {
+    "examiner-packet.md": "932d1f5136e73b57119f35b2daf24fb3650a3a4d5904fba19ee3ebb810e914b0",
+    "packet-key.json": "a0c52f96f7925f4b7fc29635b232c465be1bb237e1a08283d49256d8702f1bcf",
+    "started.json": "40fcc35ba3972f732435b8e19aa4995aecec8a28fab2b2f15d5765166d04cf26"
+  },
+  "peak_rss_bytes": 29511680,
+  "pins_file_sha256": "3be03aca894f37e356df4b777e69689efdcd661e9b0cce704f3a71ba400760dd",
+  "python": "/workspace/ai-eng-lab-models/wp5/venv/bin/python",
+  "python_version": "3.13.5",
+  "rusage_children_bytes": 29511680,
+  "rusage_self_bytes": 29511680,
+  "status": "RAN",
+  "threads_environment": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null
+  },
+  "wall_seconds": 0.0
+}
