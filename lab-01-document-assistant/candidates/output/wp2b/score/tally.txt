@@ -1,0 +1,94 @@
+WP-2b scored run: retriever c on MRG-50 units, k=4, display 20
+
+fresh30: hits 23/30 MRR@4 7/12 = 0.583333333 mean words top-4 591.733333
+seen46: hits 41/46 MRR@4 15/23 = 0.652173913 mean words top-4 539.956522
+heldout30: hits 27/30 MRR@4 83/120 = 0.691666667 mean words top-4 541.0
+q16: hits 14/16 MRR@4 37/64 = 0.578125 mean words top-4 538.0
+
+WP-2 paragraph store (151 chunks): N = 151, chance 4/N = 4/151 = 0.0264900662
+  fresh30: hits 19/30 mean words top-4 384.566667
+  seen46: hits 35/46 mean words top-4 423.369565
+  heldout30: hits 23/30 mean words top-4 450.133333
+  q16: hits 12/16 mean words top-4 373.1875
+MRG-50 store: N = 73, chance 4/N = 4/73 = 0.0547945205
+  fresh30: hits 23/30 mean words top-4 591.733333
+  seen46: hits 41/46 mean words top-4 539.956522
+  heldout30: hits 27/30 mean words top-4 541.0
+  q16: hits 14/16 mean words top-4 538.0
+
+Q01: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:001 words_top4=687
+Q02: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:002 words_top4=878
+Q03: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:004 words_top4=436
+Q04: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:01:006 words_top4=1456
+Q05: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:01:007 words_top4=351
+Q06: HIT gold_rank=4 gold_rank_display=4 gold=pg43-chapters-1-5:01:009 words_top4=333
+Q07: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:012 words_top4=808
+Q08: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:02:001 words_top4=605
+Q09: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:02:005 words_top4=327
+Q10: MISS gold_rank=- gold_rank_display=7 gold=pg43-chapters-1-5:02:009 words_top4=319
+Q11: MISS gold_rank=- gold_rank_display=11 gold=pg43-chapters-1-5:02:011 words_top4=500
+Q12: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:03:002 words_top4=340
+Q13: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:03:005 words_top4=571
+Q14: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:04:005 words_top4=283
+Q15: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:008 words_top4=441
+Q16: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:006 words_top4=273
+H01: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:003 words_top4=470
+H02: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:005 words_top4=658
+H03: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:010 words_top4=1118
+H04: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:011 words_top4=332
+H05: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:013 words_top4=327
+H06: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:01:014 words_top4=291
+H07: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:02:003 words_top4=606
+H08: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:02:010 words_top4=940
+H09: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:02:013 words_top4=547
+H10: MISS gold_rank=- gold_rank_display=10 gold=pg43-chapters-1-5:02:015 words_top4=626
+H11: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:017 words_top4=627
+H12: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:022 words_top4=472
+H13: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:03:001 words_top4=721
+H14: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:03:003 words_top4=263
+H15: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:03:004 words_top4=479
+H16: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:03:005 words_top4=367
+H17: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:03:006 words_top4=423
+H18: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:03:007 words_top4=462
+H19: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:04:001 words_top4=692
+H20: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:04:003 words_top4=368
+H21: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:006 words_top4=696
+H22: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:007 words_top4=477
+H23: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:010 words_top4=603
+H24: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:04:012 words_top4=399
+H25: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:001 words_top4=775
+H26: MISS gold_rank=- gold_rank_display=8 gold=pg43-chapters-1-5:05:003 words_top4=300
+H27: MISS gold_rank=- gold_rank_display=- gold=pg43-chapters-1-5:05:009 words_top4=432
+H28: HIT gold_rank=4 gold_rank_display=4 gold=pg43-chapters-1-5:05:011 words_top4=465
+H29: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:014 words_top4=760
+H30: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:05:016 words_top4=534
+F01: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:005 words_top4=1540
+F02: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:008 words_top4=1094
+F03: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:01:008 words_top4=1094
+F04: HIT gold_rank=4 gold_rank_display=4 gold=pg43-chapters-1-5:01:012 words_top4=1164
+F05: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:01:013 words_top4=407
+F06: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:01:014 words_top4=540
+F07: MISS gold_rank=- gold_rank_display=14 gold=pg43-chapters-1-5:02:002 words_top4=770
+F08: MISS gold_rank=- gold_rank_display=- gold=pg43-chapters-1-5:02:002 words_top4=775
+F09: HIT gold_rank=4 gold_rank_display=4 gold=pg43-chapters-1-5:02:006 words_top4=317
+F10: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:008 words_top4=864
+F11: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:014 words_top4=268
+F12: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:015 words_top4=300
+F13: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:02:016 words_top4=446
+F14: MISS gold_rank=- gold_rank_display=5 gold=pg43-chapters-1-5:02:018 words_top4=641
+F15: MISS gold_rank=- gold_rank_display=7 gold=pg43-chapters-1-5:02:023 words_top4=615
+F16: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:002 words_top4=343
+F17: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:004 words_top4=402
+F18: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:04:009 words_top4=427
+F19: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:04:009 words_top4=427
+F20: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:04:010 words_top4=400
+F21: MISS gold_rank=- gold_rank_display=18 gold=pg43-chapters-1-5:04:011 words_top4=434
+F22: MISS gold_rank=- gold_rank_display=- gold=pg43-chapters-1-5:05:002 words_top4=554
+F23: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:005 words_top4=319
+F24: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:007 words_top4=570
+F25: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:05:008 words_top4=554
+F26: HIT gold_rank=3 gold_rank_display=3 gold=pg43-chapters-1-5:05:009 words_top4=269
+F27: MISS gold_rank=- gold_rank_display=5 gold=pg43-chapters-1-5:05:010 words_top4=788
+F28: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:012 words_top4=482
+F29: HIT gold_rank=2 gold_rank_display=2 gold=pg43-chapters-1-5:05:013 words_top4=500
+F30: HIT gold_rank=1 gold_rank_display=1 gold=pg43-chapters-1-5:05:015 words_top4=448
