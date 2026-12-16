@@ -320,3 +320,10 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 - **Direction:** The rule is fail-closed on classification (no sentence escapes the claim check by matching a phrase inside it); its effect on coverage can go either way.
 - **What was done:** Recorded in `wp6-preregistration.md` sections 1.4, 5 (item 2), and 14, and logged here as `WP6-DEV-2`.
 - **Authority:** Mesh Addendum 3 Q1 and Q3 (11:30 AM CT, Dec 16 2026).
+
+## WP6-DEV-3 — WP-6 computed zero-item headline and fail-closed non-refusal zero-item rule (2:33 PM CT, Dec 16 2026)
+- **Supersedes:** The fixed headline text `"x/16, of which 3 are refusals with no items"` from Addendum 4 S4 in `wp6-preregistration.md` sections 4.3 item 6 and 11.1.
+- **What was decided:** Replace the fixed headline with the computed headline `"x/16 agree; R exact refusals with no items count as agreeing (ids); Z non-refusal questions with zero items count as NOT agreeing (ids)"`, where `x`, `R`, `Z` and both id lists are computed by the checker and printed. Exact-refusal zero-item questions count as agreeing as before; non-refusal zero-item questions count as NOT agreeing (reason: fail-closed, so a question the readers never saw can never raise `x/16`). The every-item rule is unchanged. Add one F unit test (`test_nonrefusal_zero_items_not_agreeing`).
+- **What was done:** Recorded in `wp6-preregistration.md` sections 1.3 item 13, 4.3 item 6, 11.1, 14 and 15, and logged here as `WP6-DEV-3`.
+- **Timing:** Written and committed before any data look: no A1/A2 was run on Q01-Q16 before this entry was committed.
+- **Authority:** Mesh addendum 8, about 2:33 PM CT Dec 16 2026, DRE path 1; supersedes addendum 7 item 2.
