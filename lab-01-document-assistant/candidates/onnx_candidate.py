@@ -418,17 +418,15 @@ def _default_session_factory(
         import onnxruntime as ort
     except ImportError as exc:
         raise RuntimeError(f"the ONNX runtime is not installed: {exc}") from exc
-    try:
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = intra
-        options.inter_op_num_threads = inter
-        return ort.InferenceSession(
-            weights_path, sess_options=options, providers=list(providers)
-        )
-    except Exception as exc:
-        raise NotRun(
-            "output_missing", f"cannot load ONNX model {weights_path}: {exc}"
-        ) from exc
+    # Session creation/load failures (out of memory, missing external data,
+    # corrupt graph, provider errors) are ordinary errors, not pre-registered
+    # NOT RUN conditions; let them propagate.
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = intra
+    options.inter_op_num_threads = inter
+    return ort.InferenceSession(
+        weights_path, sess_options=options, providers=list(providers)
+    )
 
 
 def _make_session(
