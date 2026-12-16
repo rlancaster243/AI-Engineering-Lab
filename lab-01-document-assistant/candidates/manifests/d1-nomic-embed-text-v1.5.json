@@ -18,13 +18,13 @@
       "bytes": 711396
     },
     "config.json": {
-      "sha256": null,
+      "sha256": "9ab00bd92cee80a569f708140b7b6c1661a65891ff3765b1519e181ba2f2c92b",
       "bytes": 2538,
       "git_blob": "785a8d58b3e2c47f9709d7ac87759a6ac96a106f"
     },
     "1_Pooling/config.json": {
-      "sha256": null,
-      "bytes": null,
+      "sha256": "3d6180f7233df2f529d65ea60c8db4af614fb78cbe99fd81103dcfeb9f8166a5",
+      "bytes": 286,
       "git_blob": null
     }
   },

@@ -59,6 +59,8 @@ jobs:
         run: python3 -B lab-01-document-assistant/retriever/run_measurement.py --offline --check
       - name: Re-rank the WP-4b held-out and seen sets offline and compare with the committed WP-4b artifacts (any verdict)
         run: python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --offline --check
+      - name: Run the WP-4c candidate tools tests (BM25, fusion, candidate embedder, regenerate, selection, drivers; synthetic fixtures, no model)
+        run: python3 -B -m unittest discover -s lab-01-document-assistant/candidates/tests -v
       - name: Re-apply the harness to the committed results (consistency, any verdict)
         run: python3 -B lab-01-document-assistant/eval/harness.py retally lab-01-document-assistant/retriever/output/pg43-chapters-1-5.results.json
       - name: Can-fail record, a shuffled ranking must make the harness red
