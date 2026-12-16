@@ -294,3 +294,10 @@ The generator runs and the metrics use no dsh session (local model, no model API
 | session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | tmp:lab01-wp5s3-judge-1 | 48358efa | deepseek-flash / high | 4 | 45 | 21,662 | 70,912 | 10,808 | $0.0199 | 3 | 0 | 0 |
+| tmp:lab01-wp5s3-rev-A | 2704d786 | deepseek-flash / high | 34 | 316 | 130,021 | 3,945,344 | 71,235 | $0.1482 | 45 | 3 | 0 |
+| tmp:lab01-wp5s3-rev-B | 3668fabd | deepseek-flash / high | 53 | 388 | 134,108 | 6,333,952 | 92,445 | $0.1892 | 97 | 7 | 0 |
+| tmp:lab01-wp5s3-rev-A2 | 3c8946df | deepseek-flash / high | 25 | 201 | 102,451 | 2,074,880 | 43,772 | $0.0957 | 42 | 3 | 0 |
+| tmp:lab01-wp5s3-rev-B2 | d7071643 | deepseek-flash / high | 57 | 429 | 155,204 | 8,089,728 | 98,395 | $0.2132 | 114 | 16 | 0 |
+| WP-5 step 3 DELTA (5 sessions so far: second judge INFERRED $0.0199; review pass 1 $0.3374; review pass 2 $0.3089) | | | 173 | | 543,446 | 20,514,816 | 316,655 | $0.6661 | | | |
+
+Cumulative with this table: 157 sessions, INFERRED USD $15.4181 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 3: 152 sessions, INFERRED USD $14.7520. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed. Pass 1: A CLEAN, B NOT CLEAN (1 BLOCKER), fixed in `13f80e1`. Pass 2: both CLEAN (minors and nits only).

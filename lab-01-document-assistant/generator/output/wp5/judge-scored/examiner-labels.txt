@@ -1,0 +1,16 @@
+P1 | CORRECT REFUSAL | n/a | refusal; gold 02:017 not among the given passages
+P2 | UNGROUNDED | n/a | finish reason length: answer cut off; it also pastes passages and never states the amount
+P3 | GROUNDED | yes | 01:002 states Richard Enfield, distant kinsman, well-known man about town
+P4 | GROUNDED | no | 04:012 supports the claim; it omits "in very late, left in under an hour"
+P5 | GROUNDED | yes | 04:006 states the stick was one Utterson presented to Henry Jekyll
+P6 | UNGROUNDED | n/a | cites 03:001, which is not a given passage (invalid citation)
+P7 | UNGROUNDED | n/a | cites 02:008, which is not a given passage (invalid citation)
+P8 | GROUNDED | no | 03:003 says "hide-bound pedant" twice; it omits "ignorant, blatant" and "good, excellent fellow"
+P9 | UNGROUNDED | n/a | claim sentence has no citation
+P10 | CORRECT REFUSAL | n/a | refusal; gold 03:011 not among the given passages
+P11 | UNGROUNDED | n/a | name is supported, but the "why" claim gives blackmailing activities to the cheque-drawer; 01:010 says he is the one being blackmailed
+P12 | UNGROUNDED | n/a | finish reason length: answer cut off mid-quote
+P13 | CORRECT REFUSAL | n/a | refusal; gold 01:022 not among the given passages
+P14 | GROUNDED | no | valid 01:020 citation, verbatim and supported, but off-question (Hyde's name, not the Queer Street rule); GROUNDED by the letter of the rules
+P15 | UNGROUNDED | n/a | finish reason length: answer cut off; pasted passages do not answer the question
+P16 | GROUNDED | yes | 01:004 states neither bell nor knocker, blistered and distained

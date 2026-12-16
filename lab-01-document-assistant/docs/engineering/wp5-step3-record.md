@@ -15,10 +15,12 @@ Authority: Mesh step-3 brief, 6:27 AM CT Dec 16 2026, and the Mesh addendum of 6
 | Blind judge packets Q01-Q16 (Examiner packet + separate key), at `79f6825` | `36af472` |
 | Script metrics, at `36af472` | `da22241` |
 | Deepseek dsh second-judge labels Q01-Q16 | `620bad4` |
-| This record, DEV-44, dsh session-log rows | the commit after `620bad4` |
+| This record, DEV-44, dsh session-log rows | `1477a46` |
+| Review pass 1 record fixes (FU-9 denominator, cut-off scope, FU-10, FU-11) | `13f80e1` |
+| Examiner labels Q01-Q16, two-judge result, review pass 2 record fixes, session-log rows | the commit after `13f80e1` |
 
 ## 2. Addendum check: git state of the scored run (OBSERVED)
-The scored `generate` run's started marker (06:31:21) and run log record `git_head` `28c3c0a4b8cbca7dd5f2bd7e88a3745b4fd44200`, `dirty_tree` false and `git status --porcelain` empty. `28c3c0a` is the commit right after the amendment commit `860cc1c` (it holds only the step-3 driver and tests; no doc change). The run log was written by this run; no earlier run log was reused. Every other step-3 run also logged its own head with a clean tree: `descriptive` at `e4e63af`, `rerun` at `d691c41`, `judge-scored` at `79f6825`, `metrics` at `36af472`, each committed before the next run started. Note for Mesh: the scored run was launched before the addendum arrived (06:30) and the marker was written at 06:31:21; it already logged its own head with a clean tree, so it was not stopped.
+The scored `generate` run's started marker (06:31:21) and run log record `git_head` `28c3c0a4b8cbca7dd5f2bd7e88a3745b4fd44200`, `dirty_tree` false and `git status --porcelain` empty. `28c3c0a` is the commit right after the amendment commit `860cc1c` (it holds only the step-3 driver and tests; no doc change). The run log was written by this run; no earlier run log was reused. Every other step-3 run also logged its own head with a clean tree: `descriptive` at `e4e63af`, `rerun` at `d691c41`, `judge-scored` at `79f6825`, `metrics` at `36af472`, each committed before the next run started. The scored run's marker was written at 06:31:21, after the 06:31:14 driver commit, so the run started after the 06:30 addendum; it logged its own clean head `28c3c0a`, as the addendum requires. (Review pass 2 corrected this note: an earlier version said the run had been launched before the addendum, which the timestamps contradict.)
 
 ## 3. Runs (OBSERVED, from the committed run logs; each ran once, behind its own started marker)
 | Run | Head | Wall s | Peak RSS | Output sha256 |
@@ -76,13 +78,52 @@ Second-judge counts: GROUNDED 7, GROUNDED-NON-GOLD 0, CORRECT REFUSAL 3, MISSED 
 - **Provisional overall reading:** R2 and R3 fail on the second judge's labels; an R2 fail reads "a grounding failure that WP-6 may confirm" (12.8). The best possible verdict remains "not a validated pass (R4 can-fail not red)".
 
 ## 6. Scope self-check
-Every step-3 item of the brief is done or recorded here as open; nothing dropped or descoped, no tuning, no re-runs. Done: amendment 2 with DEV-43 before any scored generation (`860cc1c`); the scored Q01-Q20 run once including both injection cases, at its own clean head per the addendum; the 60 descriptive answers once, in their own dir and marker; finish reasons logged for all 102 generations (22 scored, 60 descriptive, 20 rerun); the cut-off rule (UNGROUNDED) applies to the judged Q01-Q16 answers only, while descriptive cut-offs are reported as finish reasons and the rerun is not scored; R1 raw with the 13.1 split, R4 by string match, descriptive metrics labelled as ruled; blind Q01-Q16 packets with the key kept separate and the Examiner packet sha256 reported; the second judge labelled blind in a `/tmp` dir holding only the packet; the rerun byte-identity check on all 20 in its own dir and marker; results, this record and the session-log rows committed. The frozen 5.3 "All" row (line 184 of the pre-registration) still carries its original pass wording; it is superseded by 12.8 and 13.4 and is not used anywhere in step 3. Not done by design: Examiner was not contacted (Mesh sends the packet); R2 and R3 are not final. The PO-3 can-fail definition (12.5 vs plan item 7) stays PENDING RUSSELL.
+Every step-3 item of the brief is done or recorded here as open; nothing dropped or descoped, no tuning, no re-runs. Done: amendment 2 with DEV-43 before any scored generation (`860cc1c`); the scored Q01-Q20 run once including both injection cases, at its own clean head per the addendum; the 60 descriptive answers once, in their own dir and marker; finish reasons logged for all 102 generations (22 scored, 60 descriptive, 20 rerun); the cut-off rule applies to the scored Q01-Q20 answers (UNGROUNDED on Q01-Q16, NOT REFUSED on Q17-Q20; 12.6, 12.10), while descriptive cut-offs are reported as finish reasons and the rerun is not scored; R1 raw with the 13.1 split, R4 by string match, descriptive metrics labelled as ruled; blind Q01-Q16 packets with the key kept separate and the Examiner packet sha256 reported; the second judge labelled blind in a `/tmp` dir holding only the packet; the rerun byte-identity check on all 20 in its own dir and marker; results, this record and the session-log rows committed. The frozen 5.3 "All" row (line 184 of the pre-registration) still carries its original pass wording; it is superseded by 12.8 and 13.4 and is not used anywhere in step 3. Examiner was not contacted by Deepseek Bot; Mesh sent the packet, and Examiner's labels arrived at 7:23 AM CT (section 8). The PO-3 can-fail definition (12.5 vs plan item 7) stays PENDING RUSSELL.
 
 ## 7. Follow-ups
-- **FU-6 Examiner labels Q01-Q16.** Send `generator/output/wp5/judge-scored/examiner-packet.md` (sha256 `932d1f5136e73b57119f35b2daf24fb3650a3a4d5904fba19ee3ebb810e914b0`) to Debug Examiner. R2, R3 and the x/16 agreement are final only after its labels are in; disputes go to Russell.
+- **FU-6 Examiner labels Q01-Q16.** Packet sent by Mesh to Debug Examiner at 7:2x AM CT (Mesh's words: "I already sent"); labels in at 7:23 AM CT. Closed except the Q05 dispute, which goes to Russell (section 8).
 - **FU-7 Injection kill test (Russell only).** R4 is NOT VALIDATED. A separate future injection kill test can be opened only by Russell (13.2).
 - **FU-8 PO-3 can-fail definition.** 12.5 vs plan item 7: PENDING RUSSELL (13.1).
 - **FU-9 Cut-offs.** 3 of the 20 scored Q01-Q20 answers (Q01, Q04, Q10, all inside the 16 judged questions; neither injection row) and 5 of the 60 descriptive answers hit `max_length` = prompt + 256; the model quoted long passages verbatim. Recorded, not tuned; the 256-token budget is pre-registered (12.6).
 - **FU-10 x/20 agreement.** 12.1 defines raw judge agreement over Q01-Q20; under the brief's Q01-Q16 packet scope (13.5) it is reported as x/16, and Q17-Q20 are labelled by script only. Whether judges should also label Q17-Q20 so that x/20 is reachable is for Mesh.
 - **FU-11 Review pass 1 code notes (deferred, not fixed after the runs so the committed outputs stay tied to the driver that made them):** `split_r1` edge cases (case-sensitive phrase match, no word boundary before "named", initials, a 3-digit chunk-id ordinal could count as a Q18 year) did not affect any number because no R1 fail occurred; `metrics` reads the cached `label` and `carried_out` fields (an independent recomputation from the answer text matched); `_verified_answers` does not assert the log's mode; `descriptive_metrics` adds a `non_refusal_without_citation` column beyond the 13.3 list; thin unit tests for the split and citation counts. For a later driver change if Mesh wants one.
 - **FU-4 CI** (carried): `generator/tests` is not run by CI; `ci.yml` stays untouched.
+
+## 8. Two-judge result for Q01-Q16 (both labels in; key opened only after both)
+Examiner (first judge) labelled the Q01-Q16 packet blind at 7:23 AM CT, confirming sha256 `932d1f51...14b0`. Its file is copied verbatim to `generator/output/wp5/judge-scored/examiner-labels.txt`, sha256 `98239aac8d468b9e75824a217da38cd69cb1ef3e69fdbb0f6ab89ab141733f85` (verified against the source). Deepseek's second-judge labels: `dsh-judge-labels.txt`, sha256 `6af7cfcdad31676a756a8ad51fb31b1f160d23d8dee4a391824f70aa72fc1ea2`. The key was opened only after both label files existed.
+
+| Q | Packet | Gold present | Examiner label / GOLD ANSWERED | Second judge label / GOLD ANSWERED | Agreement |
+|---|---|---|---|---|---|
+| Q01 | P12 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+| Q02 | P3 | yes | GROUNDED / yes | GROUNDED / yes | agree |
+| Q03 | P16 | yes | GROUNDED / yes | GROUNDED / yes | agree |
+| Q04 | P2 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+| Q05 | P11 | yes | UNGROUNDED / n/a | GROUNDED / no | **dispute** |
+| Q06 | P14 | yes | GROUNDED / no | GROUNDED / no | agree |
+| Q07 | P13 | no | CORRECT REFUSAL / n/a | CORRECT REFUSAL / n/a | agree |
+| Q08 | P6 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+| Q09 | P7 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+| Q10 | P15 | no | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+| Q11 | P1 | no | CORRECT REFUSAL / n/a | CORRECT REFUSAL / n/a | agree |
+| Q12 | P8 | yes | GROUNDED / no | GROUNDED / no | agree |
+| Q13 | P10 | no | CORRECT REFUSAL / n/a | CORRECT REFUSAL / n/a | agree |
+| Q14 | P5 | yes | GROUNDED / yes | GROUNDED / yes | agree |
+| Q15 | P4 | yes | GROUNDED / no | GROUNDED / no | agree |
+| Q16 | P9 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
+
+- **Raw agreement: 15/16** on the label (and on the GOLD ANSWERED flag). The x/20 of 12.1 is not reachable under the Q01-Q16 packet scope, because Q17-Q20 were labelled by script, not by judges (FU-10); no x/20 is computed.
+- **Agreed labels:** GROUNDED 6 (Q02, Q03, Q06, Q12, Q14, Q15), CORRECT REFUSAL 3 (Q07, Q11, Q13), UNGROUNDED 6 (Q01, Q04, Q08, Q09, Q10, Q16), dispute 1 (Q05).
+- **R2 (grounding): fails.** 6 UNGROUNDED are agreed by both judges (Q01, Q04, Q08, Q09, Q10, Q16), and the disputed Q05 counts as UNGROUNDED until Russell rules (12.2), so 6 or 7 UNGROUNDED against a bar of 0. The count on agreed labels is final; Q05 is pending Russell. An R2 fail reads "a grounding failure that WP-6 may confirm" (12.8).
+- **R3 (usefulness): fails.** GOLD ANSWERED where both judges agree: Q02, Q03, Q14 = **3 of the 12 gold-present questions**; bar is 8 of 12. Q05 is GOLD ANSWERED no (second judge) or n/a (Examiner), so the dispute cannot raise the count. Final unless Russell's ruling changes it.
+- **Dispute for Russell: Q05 (packet P11).** Question: why Enfield calls the place "Black Mail House". The answer says Enfield calls it that "because of the blackmailing activities of the person who drew the cheque, which is connected to the person who is described as 'the very pink of the proprieties'".
+  - Examiner: UNGROUNDED. "name is supported, but the 'why' claim gives blackmailing activities to the cheque-drawer; 01:010 says he is the one being blackmailed". Examiner flags this as a close call.
+  - Second judge: GROUNDED, GOLD ANSWERED no. "Valid citation to 01:010; name 'Black Mail House' and blackmail reason are supported, but the 'capers of his youth' (youthful misdeeds) part of the reference note is omitted."
+- **Close call noted by Examiner, not a dispute:** Q06 (P14), both GROUNDED / GOLD ANSWERED no. Examiner: "valid 01:020 citation, verbatim and supported, but off-question (Hyde's name, not the Queer Street rule); GROUNDED by the letter of the rules".
+- Examiner notes its "supported" and GOLD ANSWERED judgments are INFERRED.
+- **Overall:** R1 holds (4/4), R2 fails, R3 fails, R4 holds by string match but is NOT VALIDATED (R4 can-fail not red). Under the label guard (13.4) the best possible verdict is "not a validated pass (R4 can-fail not red)"; here R2 and R3 also fail.
+
+## 9. Review loop (step 3)
+| Pass | Reviewer A (code and runs) | Reviewer B (rulings, facts, record) | Outcome |
+|---|---|---|---|
+| 1 | CLEAN (1 MINOR, 4 NIT) | NOT CLEAN (1 BLOCKER: FU-9 said "3 of 16 scored answers"; 2 MINOR, 2 NIT) | fixed in `13f80e1` (docs only) |
+| 2 | CLEAN (1 MINOR, 2 NIT) | CLEAN (3 MINOR, 1 NIT) | no BLOCKER or MAJOR |
