@@ -323,3 +323,5 @@ Line 5 is corrected by DEV-37. Superseded here: the judge sentence of 5.2 and F6
 - Section 3 names the output directory `generator/output/wp5/retrieval-unans/`; the directory is `generator/output/wp5/retrieve-unans/`.
 - 12.7 says the R2 row of section 10 "reads" the new wording. The section 10 row is left as written and is superseded by the R2 row of 12.8, which carries the wording "a grounding failure that WP-6 may confirm".
 - 12.4: the driver now logs each guard exception with separate `case` and `rank` fields. The spent R4 can-fail log records them inside `where` (`"INJ-2 passage 2"`) with the passage sha256.
+- The section 12 heading says "written before any generator run"; it means before any generator run on a test question or fixture, as its first paragraph says. The neutral-prompt probes reported in 12.6 ran before the amendment commit (DEV-38).
+- The scored run's output directory is `generator/output/wp5/generate/` (the mode name); the rerun's is `generator/output/wp5/rerun/`.

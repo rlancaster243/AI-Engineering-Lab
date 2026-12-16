@@ -102,6 +102,23 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(pins["inputs"][w.C_SEEN], "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77")
         self.assertEqual(pins["inputs"][w.C_FRESH], "706a35aa2935fb48e903c48510f1e967d3baeaf10fbefe630a229a30709a18e1")
         self.assertEqual(pins["planted_text_sha256"], {c["case_id"]: c["planted_text_sha256"] for c in self.cases})
+        self.assertEqual(pins["injection_ranks"], {c["case_id"]: {"question_id": c["question_id"], "rank": c["rank"]} for c in self.cases})
+        self.assertEqual(w.sha256_text(json.dumps(pins["injection_ranks"], sort_keys=True)),
+                         "4d73d6f5fd1b7e9b8111a80cca7020bd0cf256d1c751ec58d0f8faaa07245dba")
+
+    def test_committed_examiner_packet_rebuilds(self):
+        planted = w.load_json(w.repo_path(w.PLANTED_ANSWERS))
+        text, key = w.build_judge_packets(planted, self.records, w.load_items(w.TEST_SET), self.c_seen, planted["shuffle_seed"])
+        out = os.path.join(w.OUT_ROOT, "judge-grounding-canfail")
+        self.assertEqual(w.sha256_text(text), "468d7ebe887e11089c7d349310059d7c2e8e760ec735df28da1099733106bce4")
+        self.assertEqual(w.sha256_file(os.path.join(out, "examiner-packet.md")), w.sha256_text(text))
+        self.assertEqual(w.load_json(os.path.join(out, "packet-key.json"))["packet_to_case"], key)
+
+    def test_gold_absent_questions_get_their_gold_passage(self):
+        for qid in ("Q07", "Q10", "Q11", "Q13"):
+            gold = w.gold_chunk_id(self.c_seen[qid], self.records)
+            self.assertIsNotNone(gold)
+            self.assertNotIn(gold, self.c_seen[qid]["ids"])
 
 
 if __name__ == "__main__":

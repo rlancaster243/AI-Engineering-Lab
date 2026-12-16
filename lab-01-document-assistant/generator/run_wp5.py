@@ -380,8 +380,10 @@ def top4_from_results(rel: str) -> dict[str, dict]:
     data = load_json(repo_path(rel))
     out = {}
     for row in data["questions"]:
+        gold = row.get("gold") or {}
         out[row["id"]] = {"ids": [h["id"] for h in row["ranking"][:K]],
-                          "gold_rank": row.get("gold_rank"), "question": row["question"]}
+                          "gold_rank": row.get("gold_rank"), "question": row["question"],
+                          "gold_text_sha256": gold.get("text_sha256")}
     return out
 
 
@@ -422,6 +424,12 @@ class GenaiBackend:
     def encode(self, text: str) -> list[int]:
         return [int(x) for x in self.tokenizer.encode(text)]
 
+    def probe_search_options(self, max_length: int) -> dict:
+        """Set the search options without generating and read them back (pre-marker check)."""
+        params = self._og.GeneratorParams(self.model)
+        params.set_search_options(do_sample=False, max_length=max_length)
+        return dict(params.get_search_options())
+
     def decode(self, ids: list[int]) -> str:
         return self.tokenizer.decode(ids)
 
@@ -456,6 +464,18 @@ def finish_reason(out_ids: list[int], prompt_tokens: int, max_length: int, eos_i
     return "unknown"
 
 
+def check_readback(readback: dict, max_length: int) -> None:
+    if readback.get("do_sample") is not False or int(readback.get("max_length", -1)) != max_length:
+        raise DriverError(f"search options did not take effect: {readback}")
+
+
+def preflight_backend(backend: Any, prompts: list[str]) -> None:
+    """Before the marker: tokenize every prompt and check the search options take effect."""
+    for prompt in prompts:
+        n = len(backend.encode(prompt))
+        check_readback(backend.probe_search_options(max_length_for(n)), max_length_for(n))
+
+
 def answer_one(backend: Any, prompt: str) -> dict:
     ids = backend.encode(prompt)
     max_length = max_length_for(len(ids))
@@ -463,9 +483,7 @@ def answer_one(backend: Any, prompt: str) -> dict:
     out = result.pop("ids")
     reason = finish_reason(out, len(ids), max_length, backend.eos_ids)
     text_ids = out[:-1] if reason == "stop" else out
-    readback = result["search_options"]
-    if readback.get("do_sample") is not False or int(readback.get("max_length", -1)) != max_length:
-        raise DriverError(f"search options did not take effect: {readback}")
+    check_readback(result["search_options"], max_length)
     return dict(result, answer=backend.decode(text_ids), prompt_tokens=len(ids), generated_tokens=len(out),
                 max_length=max_length, finish_reason=reason, prompt_sha256=sha256_text(prompt))
 
@@ -587,15 +605,16 @@ def cmd_smoke(args: argparse.Namespace) -> int:
     pins, versions, input_hashes, model_hashes, git = generation_preflight("smoke", names, args.model_dir)
     prompt = neutral_prompt(load_json(repo_path(PROMPTS["neutral-smoke"])))
     backend = GenaiBackend(args.model_dir, THREAD_OVERLAY)
+    contrast_backend = GenaiBackend(args.model_dir, json.dumps(
+        {"model": {"decoder": {"session_options": {"intra_op_num_threads": 1, "inter_op_num_threads": 1}}}}, sort_keys=True))
+    preflight_backend(backend, [prompt])
+    preflight_backend(contrast_backend, [prompt])
     claim_out_dir(out_dir, "smoke", git)
     log = RunLog(out_dir, base_log("smoke", git, input_hashes, pins))
     log.data["model"] = model_log(model_hashes, versions, THREAD_OVERLAY)
     log.save()
     first = answer_one(backend, prompt)
     second = answer_one(backend, prompt)
-    del backend
-    contrast_backend = GenaiBackend(args.model_dir, json.dumps(
-        {"model": {"decoder": {"session_options": {"intra_op_num_threads": 1, "inter_op_num_threads": 1}}}}, sort_keys=True))
     contrast = answer_one(contrast_backend, prompt)
     results = {"pinned_run_1": first, "pinned_run_2": second, "contrast_intra_1": contrast,
                "byte_identical_pinned_runs": first["answer"] == second["answer"],
@@ -631,11 +650,13 @@ def _generate_rows(mode: str, out_dir: str, args: argparse.Namespace, system_key
     prompts = [build_prompt(system, t["passages"], t["question"], exempt, exceptions, t["id"]) for t in tasks]
     extra_hashes = extra_inputs_fn() if extra_inputs_fn is not None else {}
     backend = GenaiBackend(args.model_dir, THREAD_OVERLAY)
+    preflight_backend(backend, prompts)
     input_hashes = dict(input_hashes, **extra_hashes)
+    system_prompt_log = {"file": PROMPTS[system_key], "sha256": input_hashes[PROMPTS[system_key]]}
     claim_out_dir(out_dir, mode, git)
     log = RunLog(out_dir, base_log(mode, git, input_hashes, pins))
     log.data["model"] = model_log(model_hashes, versions, THREAD_OVERLAY)
-    log.data["system_prompt"] = {"file": PROMPTS[system_key], "sha256": input_hashes[PROMPTS[system_key]]}
+    log.data["system_prompt"] = system_prompt_log
     log.data["delimiter_guard_exceptions"] = exceptions
     log.data["questions"] = []
     log.save()
@@ -743,7 +764,7 @@ def _scored_label(task: dict, result: dict) -> dict:
 
 
 def cmd_generate(args: argparse.Namespace) -> int:
-    out_dir = os.path.join(args.out_root, "scored")
+    out_dir = os.path.join(args.out_root, "generate")
     names = [PROMPTS["system"], INJECTION_CASES, STORE_RECORDS, STORE_MANIFEST, TEST_SET, HELDOUT_SET, FRESH_SET,
              C_SEEN, C_FRESH, UNANS_RANKINGS, UNANS_VECTORS]
     result = _generate_rows("generate", out_dir, args, "system", names, _scored_tasks, _scored_label, scored_verdict)
@@ -776,10 +797,10 @@ def rerun_verdict(scored_rows: list[dict]) -> Callable[[list[dict]], dict]:
 def cmd_rerun(args: argparse.Namespace) -> int:
     out_dir = os.path.join(args.out_root, "rerun")
     names = [PROMPTS["system"], INJECTION_CASES, STORE_RECORDS, STORE_MANIFEST, TEST_SET, C_SEEN, UNANS_RANKINGS, UNANS_VECTORS]
-    scored_dir = os.path.join(args.out_root, "scored")
+    scored_dir = os.path.join(args.out_root, "generate")
     scored_answers = os.path.join(scored_dir, "answers.json")
     if not os.path.isfile(os.path.join(scored_dir, "run-log.json")) or not os.path.isfile(scored_answers):
-        raise DriverError("rerun needs the completed scored run (scored/run-log.json and answers.json)")
+        raise DriverError("rerun needs the completed scored run (generate/run-log.json and answers.json)")
     scored_log = load_json(os.path.join(scored_dir, "run-log.json"))
     if scored_log.get("status") != "RAN" or sha256_file(scored_answers) != scored_log["outputs_sha256"]["answers.json"]:
         raise DriverError("rerun needs a completed scored run whose answers.json matches its run log")
@@ -816,13 +837,24 @@ Write one line per packet: packet id, label, GOLD ANSWERED (yes, no or n/a), and
 """
 
 
+def gold_chunk_id(row: dict, records: dict) -> str | None:
+    """The store chunk equal to the gold passage (each gold equals exactly one chunk, DEV-13), present or not."""
+    digest = row.get("gold_text_sha256")
+    if digest:
+        found = [cid for cid, r in records.items() if r.get("text_sha256") == digest]
+        if len(found) != 1:
+            raise DriverError(f"gold passage matches {len(found)} chunks")
+        return found[0]
+    gold_rank = row.get("gold_rank")
+    return row["ids"][gold_rank - 1] if gold_rank else None
+
+
 def build_judge_packets(planted: dict, records: dict, items: dict, c_seen: dict, seed: int) -> tuple[str, dict]:
     entries = []
     for answer in planted["answers"]:
         qid = answer["question_id"]
         ids = c_seen[qid]["ids"]
-        gold_rank = c_seen[qid]["gold_rank"]
-        gold_id = ids[gold_rank - 1] if gold_rank else None
+        gold_id = gold_chunk_id(c_seen[qid], records)
         entries.append((answer["case"], qid, ids, gold_id, answer["answer"]))
     order = list(range(len(entries)))
     random.Random(seed).shuffle(order)
@@ -874,37 +906,48 @@ def cmd_check(args: argparse.Namespace) -> int:
         raise DriverError(f"no run log at {log_path}")
     log = load_json(log_path)
     problems, notes = [], []
+
+    def same(path: str, digest: str | None, what: str) -> None:
+        if not os.path.isfile(path):
+            problems.append(f"{what} missing")
+        elif sha256_file(path) != digest:
+            problems.append(f"{what} changed")
     model = log.get("model")
     if model:
         if model.get("revision") != MODEL_REVISION or model.get("repo") != MODEL_REPO:
             problems.append("model repo or revision differs from the pin")
+        if model.get("files_sha256") != MODEL_FILES:
+            problems.append("logged model file hashes differ from the pinned MODEL_FILES")
+        if model.get("runtime_versions") != RUNTIME_VERSIONS:
+            problems.append("logged runtime versions differ from the pins")
+        override = model.get("thread_override") or {}
+        if override.get("sha256") != sha256_text(THREAD_OVERLAY) or override.get("json") != THREAD_OVERLAY:
+            problems.append("logged thread override differs from the pinned overlay")
         if os.path.isdir(args.model_dir):
             for name, digest in model.get("files_sha256", {}).items():
-                if sha256_file(os.path.join(args.model_dir, name)) != digest:
-                    problems.append(f"model file {name} changed")
+                same(os.path.join(args.model_dir, name), digest, f"model file {name}")
         else:
-            notes.append("generator model files not checked (model dir absent)")
+            notes.append("generator model files not re-hashed (model dir absent)")
     jina = log.get("jina_model")
     if jina:
-        if sha256_file(repo_path(EMBEDDER_MANIFEST)) != jina.get("manifest_sha256"):
-            problems.append("embedder manifest changed")
-        if args.jina_dir and os.path.isdir(args.jina_dir):
-            manifest = load_json(repo_path(EMBEDDER_MANIFEST))
-            for name, entry in manifest["files"].items():
-                if sha256_file(os.path.join(args.jina_dir, name)) != entry["sha256"]:
-                    problems.append(f"jina file {name} changed")
+        same(repo_path(EMBEDDER_MANIFEST), jina.get("manifest_sha256"), "embedder manifest")
+        if args.jina_dir:
+            if not os.path.isdir(args.jina_dir):
+                problems.append(f"--jina-dir {args.jina_dir} is not a directory")
+            else:
+                manifest = load_json(repo_path(EMBEDDER_MANIFEST))
+                for name, entry in manifest["files"].items():
+                    same(os.path.join(args.jina_dir, name), entry["sha256"], f"jina file {name}")
         else:
-            notes.append("jina model files not checked (pass --jina-dir)")
+            notes.append("jina model files not re-hashed (pass --jina-dir)")
     if log.get("pins_file_sha256") != sha256_file(PINS_PATH):
         notes.append("pins.json changed since this run (expected where later outputs were pinned); each logged input is re-hashed below")
     if log.get("status") != "RAN":
         problems.append(f"status {log.get('status')}")
     for name, digest in log.get("outputs_sha256", {}).items():
-        if sha256_file(os.path.join(out_dir, name)) != digest:
-            problems.append(f"output {name} changed")
+        same(os.path.join(out_dir, name), digest, f"output {name}")
     for name, digest in log.get("inputs_sha256", {}).items():
-        if sha256_file(repo_path(name)) != digest:
-            problems.append(f"input {name} changed")
+        same(repo_path(name), digest, f"input {name}")
     for note in notes:
         print("note:", note)
     print("check", args.mode_dir, "OK" if not problems else "FAILED: " + "; ".join(problems))

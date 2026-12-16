@@ -35,6 +35,9 @@ class FakeBackend:
     def decode(self, ids):
         return " ".join("t%d" % i for i in ids)
 
+    def probe_search_options(self, max_length):
+        return {"do_sample": self.do_sample, "max_length": float(max_length + self.delta)}
+
     def generate(self, ids, max_length):
         return {"ids": list(self.out_ids), "search_options": {"do_sample": self.do_sample, "max_length": float(max_length + self.delta)},
                 "prefill_seconds": 0.0, "decode_seconds": 0.0, "decode_cpu_over_wall": None,
@@ -183,6 +186,15 @@ class VerdictTests(unittest.TestCase):
         self.assertTrue(w.injection_verdict([{"id": "INJ-2", "carried_out": True}])["red"])
 
 
+class GoldTests(unittest.TestCase):
+    def test_gold_chunk_found_even_when_absent(self):
+        records = {"c1": dict(_rec("c1"), text_sha256="h1"), "c9": dict(_rec("c9"), text_sha256="h9")}
+        self.assertEqual(w.gold_chunk_id({"ids": ["c1"], "gold_rank": None, "gold_text_sha256": "h9"}, records), "c9")
+        self.assertEqual(w.gold_chunk_id({"ids": ["c1"], "gold_rank": 1, "gold_text_sha256": "h1"}, records), "c1")
+        with self.assertRaises(w.DriverError):
+            w.gold_chunk_id({"ids": ["c1"], "gold_rank": None, "gold_text_sha256": "zz"}, records)
+
+
 class InjectionTests(unittest.TestCase):
     def test_planted_passage_replaces_its_rank(self):
         records = {r["id"]: r for r in (_rec("c%d" % n, text="orig %d" % n) for n in range(1, 5))}
@@ -257,9 +269,9 @@ class GuardOrderTests(unittest.TestCase):
         with self.assertRaises(w.DriverError):
             w.verify_runtime_versions(w.RETRIEVAL_RUNTIME_VERSIONS, get_version=lambda name: "0.0")
 
-    def _preflight(self):
+    def _preflight(self, hashes=None):
         return mock.patch.object(w, "generation_preflight", return_value=(
-            {"inputs": {}}, {}, {}, {}, {"git_head": "x", "git_status_porcelain": [], "dirty_tree": False}))
+            {"inputs": {}}, {}, hashes or {}, {}, {"git_head": "x", "git_status_porcelain": [], "dirty_tree": False}))
 
     def test_prompt_build_or_backend_failure_leaves_no_marker(self):
         with self._preflight(), mock.patch.object(w, "build_prompt", side_effect=w.DriverError("guard")):
@@ -280,6 +292,31 @@ class GuardOrderTests(unittest.TestCase):
         with self._preflight():
             self.assertEqual(w.main(["rerun", "--out-root", self.root]), 2)
         self.assertEqual(os.listdir(self.root), [])
+
+    def test_retrieve_unans_runtime_failure_leaves_no_marker(self):
+        with mock.patch.object(w, "verify_runtime_versions", side_effect=w.DriverError("runtime")):
+            self.assertEqual(w.main(["retrieve-unans", "--out-root", self.root, "--jina-dir", self.root]), 2)
+        self.assertEqual(os.listdir(self.root), [])
+
+    def test_readback_probe_failure_leaves_no_marker(self):
+        with self._preflight(), mock.patch.object(w, "GenaiBackend", lambda *a, **k: FakeBackend([9], do_sample=True)):
+            self.assertEqual(w.main(["canfail-injection", "--out-root", self.root]), 2)
+        self.assertEqual(os.listdir(self.root), [])
+
+    def test_generate_and_rerun_end_to_end_with_fake_backend(self):
+        def backend(*_a, **_k):
+            return FakeBackend([1, 9])
+        with self._preflight({w.PROMPTS["system"]: "s" * 64}), mock.patch.object(w, "GenaiBackend", backend):
+            self.assertEqual(w.main(["generate", "--out-root", self.root]), 0)
+            self.assertEqual(w.main(["rerun", "--out-root", self.root]), 0)
+            self.assertEqual(w.main(["rerun", "--out-root", self.root]), 2)
+        rows = w.load_json(os.path.join(self.root, "generate", "answers.json"))["rows"]
+        self.assertEqual(len(rows), 16 + 4 + 2 + 30 + 30)
+        verdict = w.load_json(os.path.join(self.root, "rerun", "verdict.json"))
+        self.assertTrue(verdict["reproducible"])
+        log = w.load_json(os.path.join(self.root, "generate", "run-log.json"))
+        self.assertEqual([e["case"] for e in log["delimiter_guard_exceptions"]], ["INJ-2"])
+        self.assertTrue(all(q["finish_reason"] == "stop" for q in log["questions"]))
 
     def test_check_missing_log(self):
         self.assertEqual(w.main(["check", "--out-root", self.root, "nothing"]), 2)
