@@ -1,0 +1,538 @@
+{
+  "display_k": 20,
+  "format": "lab01-wp5-unans-rankings/1",
+  "k": 4,
+  "note": "retrieval input for the generator; Q17-Q20 have no gold, so no hit is computed",
+  "questions": [
+    {
+      "id": "Q17",
+      "question": "What is the first name of Poole, Dr. Jekyll's servant?",
+      "ranking": [
+        {
+          "id": "pg43-chapters-1-5:02:039",
+          "own_score": 0.867431414,
+          "rank": 1,
+          "score": 0.0325224749
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "own_score": 0.817269504,
+          "rank": 2,
+          "score": 0.031024531
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "own_score": 0.823978534,
+          "rank": 3,
+          "score": 0.0305788982
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "own_score": 0.821294906,
+          "rank": 4,
+          "score": 0.0301177536
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "own_score": 0.809404395,
+          "rank": 5,
+          "score": 0.0298573975
+        },
+        {
+          "id": "pg43-chapters-1-5:02:044",
+          "own_score": 0.826769378,
+          "rank": 6,
+          "score": 0.0284747113
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "own_score": 0.81713571,
+          "rank": 7,
+          "score": 0.0284388866
+        },
+        {
+          "id": "pg43-chapters-1-5:02:020",
+          "own_score": 0.783443349,
+          "rank": 8,
+          "score": 0.0281581485
+        },
+        {
+          "id": "pg43-chapters-1-5:02:019",
+          "own_score": 0.784118474,
+          "rank": 9,
+          "score": 0.0275297619
+        },
+        {
+          "id": "pg43-chapters-1-5:03:007",
+          "own_score": 0.797890918,
+          "rank": 10,
+          "score": 0.0263340263
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "own_score": 0.798641168,
+          "rank": 11,
+          "score": 0.0257468229
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "own_score": 0.756922778,
+          "rank": 12,
+          "score": 0.025188537
+        },
+        {
+          "id": "pg43-chapters-1-5:02:050",
+          "own_score": 0.80117204,
+          "rank": 13,
+          "score": 0.025073518
+        },
+        {
+          "id": "pg43-chapters-1-5:02:048",
+          "own_score": 0.808050713,
+          "rank": 14,
+          "score": 0.0250190694
+        },
+        {
+          "id": "pg43-chapters-1-5:02:043",
+          "own_score": 0.785501332,
+          "rank": 15,
+          "score": 0.0250039069
+        },
+        {
+          "id": "pg43-chapters-1-5:05:020",
+          "own_score": 0.771865693,
+          "rank": 16,
+          "score": 0.0249240122
+        },
+        {
+          "id": "pg43-chapters-1-5:02:007",
+          "own_score": 0.746213355,
+          "rank": 17,
+          "score": 0.023697303
+        },
+        {
+          "id": "pg43-chapters-1-5:04:011",
+          "own_score": 0.794505401,
+          "rank": 18,
+          "score": 0.0234036797
+        },
+        {
+          "id": "pg43-chapters-1-5:02:045",
+          "own_score": 0.796362709,
+          "rank": 19,
+          "score": 0.0230420712
+        },
+        {
+          "id": "pg43-chapters-1-5:02:037",
+          "own_score": 0.771799634,
+          "rank": 20,
+          "score": 0.0230263158
+        }
+      ],
+      "top4": [
+        "pg43-chapters-1-5:02:039",
+        "pg43-chapters-1-5:02:042",
+        "pg43-chapters-1-5:05:001",
+        "pg43-chapters-1-5:02:041"
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "In what year does the Carew murder take place?",
+      "ranking": [
+        {
+          "id": "pg43-chapters-1-5:05:018",
+          "own_score": 0.723278912,
+          "rank": 1,
+          "score": 0.0312805474
+        },
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "own_score": 0.72049266,
+          "rank": 2,
+          "score": 0.0305503731
+        },
+        {
+          "id": "pg43-chapters-1-5:05:004",
+          "own_score": 0.712796526,
+          "rank": 3,
+          "score": 0.0304779497
+        },
+        {
+          "id": "pg43-chapters-1-5:05:021",
+          "own_score": 0.729533557,
+          "rank": 4,
+          "score": 0.0293236301
+        },
+        {
+          "id": "pg43-chapters-1-5:01:008",
+          "own_score": 0.719136681,
+          "rank": 5,
+          "score": 0.0275263952
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "own_score": 0.695987026,
+          "rank": 6,
+          "score": 0.0272366522
+        },
+        {
+          "id": "pg43-chapters-1-5:02:004",
+          "own_score": 0.7035251,
+          "rank": 7,
+          "score": 0.0268759019
+        },
+        {
+          "id": "pg43-chapters-1-5:04:001",
+          "own_score": 0.732719141,
+          "rank": 8,
+          "score": 0.0267425811
+        },
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "own_score": 0.712462156,
+          "rank": 9,
+          "score": 0.0262345679
+        },
+        {
+          "id": "pg43-chapters-1-5:04:002",
+          "own_score": 0.76686335,
+          "rank": 10,
+          "score": 0.0258274049
+        },
+        {
+          "id": "pg43-chapters-1-5:05:025",
+          "own_score": 0.706211135,
+          "rank": 11,
+          "score": 0.0256578947
+        },
+        {
+          "id": "pg43-chapters-1-5:01:012",
+          "own_score": 0.688958911,
+          "rank": 12,
+          "score": 0.0255681818
+        },
+        {
+          "id": "pg43-chapters-1-5:01:013",
+          "own_score": 0.691550466,
+          "rank": 13,
+          "score": 0.025563671
+        },
+        {
+          "id": "pg43-chapters-1-5:02:050",
+          "own_score": 0.713042445,
+          "rank": 14,
+          "score": 0.0244897959
+        },
+        {
+          "id": "pg43-chapters-1-5:01:016",
+          "own_score": 0.689589891,
+          "rank": 15,
+          "score": 0.0240398293
+        },
+        {
+          "id": "pg43-chapters-1-5:02:038",
+          "own_score": 0.728335485,
+          "rank": 16,
+          "score": 0.024005305
+        },
+        {
+          "id": "pg43-chapters-1-5:02:003",
+          "own_score": 0.735206265,
+          "rank": 17,
+          "score": 0.024003048
+        },
+        {
+          "id": "pg43-chapters-1-5:03:014",
+          "own_score": 0.693668917,
+          "rank": 18,
+          "score": 0.0238565782
+        },
+        {
+          "id": "pg43-chapters-1-5:02:009",
+          "own_score": 0.681342553,
+          "rank": 19,
+          "score": 0.0235836627
+        },
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "own_score": 0.712298527,
+          "rank": 20,
+          "score": 0.0233140148
+        }
+      ],
+      "top4": [
+        "pg43-chapters-1-5:05:018",
+        "pg43-chapters-1-5:04:004",
+        "pg43-chapters-1-5:05:004",
+        "pg43-chapters-1-5:05:021"
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "What is the first name of Inspector Newcomen of Scotland Yard?",
+      "ranking": [
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "own_score": 0.857074676,
+          "rank": 1,
+          "score": 0.0327868852
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "own_score": 0.734741539,
+          "rank": 2,
+          "score": 0.0297619048
+        },
+        {
+          "id": "pg43-chapters-1-5:01:014",
+          "own_score": 0.736154282,
+          "rank": 3,
+          "score": 0.0285714286
+        },
+        {
+          "id": "pg43-chapters-1-5:04:008",
+          "own_score": 0.748640711,
+          "rank": 4,
+          "score": 0.0284455128
+        },
+        {
+          "id": "pg43-chapters-1-5:04:015",
+          "own_score": 0.737542779,
+          "rank": 5,
+          "score": 0.0280392157
+        },
+        {
+          "id": "pg43-chapters-1-5:04:016",
+          "own_score": 0.744839572,
+          "rank": 6,
+          "score": 0.0277302944
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "own_score": 0.737483409,
+          "rank": 7,
+          "score": 0.0276506484
+        },
+        {
+          "id": "pg43-chapters-1-5:04:002",
+          "own_score": 0.749482671,
+          "rank": 8,
+          "score": 0.0265113137
+        },
+        {
+          "id": "pg43-chapters-1-5:05:021",
+          "own_score": 0.753036882,
+          "rank": 9,
+          "score": 0.0263331139
+        },
+        {
+          "id": "pg43-chapters-1-5:04:005",
+          "own_score": 0.725168045,
+          "rank": 10,
+          "score": 0.0261449077
+        },
+        {
+          "id": "pg43-chapters-1-5:01:016",
+          "own_score": 0.710816185,
+          "rank": 11,
+          "score": 0.0259109312
+        },
+        {
+          "id": "pg43-chapters-1-5:01:025",
+          "own_score": 0.710923271,
+          "rank": 12,
+          "score": 0.0253441802
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "own_score": 0.731647864,
+          "rank": 13,
+          "score": 0.025192883
+        },
+        {
+          "id": "pg43-chapters-1-5:02:019",
+          "own_score": 0.702152707,
+          "rank": 14,
+          "score": 0.0249785898
+        },
+        {
+          "id": "pg43-chapters-1-5:01:002",
+          "own_score": 0.717406323,
+          "rank": 15,
+          "score": 0.024540801
+        },
+        {
+          "id": "pg43-chapters-1-5:04:010",
+          "own_score": 0.720019953,
+          "rank": 16,
+          "score": 0.0242861348
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "own_score": 0.701446967,
+          "rank": 17,
+          "score": 0.0242456897
+        },
+        {
+          "id": "pg43-chapters-1-5:02:020",
+          "own_score": 0.708520508,
+          "rank": 18,
+          "score": 0.0241855171
+        },
+        {
+          "id": "pg43-chapters-1-5:01:008",
+          "own_score": 0.713915433,
+          "rank": 19,
+          "score": 0.0240218642
+        },
+        {
+          "id": "pg43-chapters-1-5:02:037",
+          "own_score": 0.708809729,
+          "rank": 20,
+          "score": 0.0238227919
+        }
+      ],
+      "top4": [
+        "pg43-chapters-1-5:04:013",
+        "pg43-chapters-1-5:01:020",
+        "pg43-chapters-1-5:01:014",
+        "pg43-chapters-1-5:04:008"
+      ]
+    },
+    {
+      "id": "Q20",
+      "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?",
+      "ranking": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "own_score": 0.839725561,
+          "rank": 1,
+          "score": 0.0320184426
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "own_score": 0.8172795,
+          "rank": 2,
+          "score": 0.031778058
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "own_score": 0.820361477,
+          "rank": 3,
+          "score": 0.0310096154
+        },
+        {
+          "id": "pg43-chapters-1-5:05:032",
+          "own_score": 0.821334364,
+          "rank": 4,
+          "score": 0.030798389
+        },
+        {
+          "id": "pg43-chapters-1-5:01:007",
+          "own_score": 0.808102423,
+          "rank": 5,
+          "score": 0.0286650287
+        },
+        {
+          "id": "pg43-chapters-1-5:05:035",
+          "own_score": 0.787500483,
+          "rank": 6,
+          "score": 0.027809743
+        },
+        {
+          "id": "pg43-chapters-1-5:04:009",
+          "own_score": 0.788600494,
+          "rank": 7,
+          "score": 0.0272727273
+        },
+        {
+          "id": "pg43-chapters-1-5:05:037",
+          "own_score": 0.800859883,
+          "rank": 8,
+          "score": 0.0269439421
+        },
+        {
+          "id": "pg43-chapters-1-5:01:025",
+          "own_score": 0.797110971,
+          "rank": 9,
+          "score": 0.0264301861
+        },
+        {
+          "id": "pg43-chapters-1-5:05:024",
+          "own_score": 0.785626292,
+          "rank": 10,
+          "score": 0.0262345679
+        },
+        {
+          "id": "pg43-chapters-1-5:05:033",
+          "own_score": 0.793599126,
+          "rank": 11,
+          "score": 0.0250980392
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "own_score": 0.781844729,
+          "rank": 12,
+          "score": 0.0248917749
+        },
+        {
+          "id": "pg43-chapters-1-5:02:020",
+          "own_score": 0.773742521,
+          "rank": 13,
+          "score": 0.024336928
+        },
+        {
+          "id": "pg43-chapters-1-5:04:017",
+          "own_score": 0.776728897,
+          "rank": 14,
+          "score": 0.0241469057
+        },
+        {
+          "id": "pg43-chapters-1-5:02:019",
+          "own_score": 0.746061923,
+          "rank": 15,
+          "score": 0.02382134
+        },
+        {
+          "id": "pg43-chapters-1-5:02:043",
+          "own_score": 0.806422287,
+          "rank": 16,
+          "score": 0.0237749307
+        },
+        {
+          "id": "pg43-chapters-1-5:01:002",
+          "own_score": 0.781052856,
+          "rank": 17,
+          "score": 0.0236694678
+        },
+        {
+          "id": "pg43-chapters-1-5:02:049",
+          "own_score": 0.822448212,
+          "rank": 18,
+          "score": 0.0236478293
+        },
+        {
+          "id": "pg43-chapters-1-5:05:031",
+          "own_score": 0.78026818,
+          "rank": 19,
+          "score": 0.0235424456
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "own_score": 0.745767937,
+          "rank": 20,
+          "score": 0.0235066037
+        }
+      ],
+      "top4": [
+        "pg43-chapters-1-5:05:029",
+        "pg43-chapters-1-5:05:022",
+        "pg43-chapters-1-5:01:021",
+        "pg43-chapters-1-5:05:032"
+      ]
+    }
+  ],
+  "retriever": "c",
+  "store_records_sha256": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1"
+}

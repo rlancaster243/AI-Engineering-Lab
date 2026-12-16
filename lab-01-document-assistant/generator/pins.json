@@ -20,6 +20,8 @@
     "lab-01-document-assistant/candidates/output/step4/c.seen-results.json": "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77",
     "lab-01-document-assistant/candidates/output/step5/c.fresh-results.json": "706a35aa2935fb48e903c48510f1e967d3baeaf10fbefe630a229a30709a18e1",
     "lab-01-document-assistant/embedder/model-manifest.json": "2a8c3ac005554e0006bd7fd372231848c64ddb3459b407e0cc4abbd0fd02d0da",
+    "lab-01-document-assistant/generator/output/wp5/retrieve-unans/query-vectors.jsonl": "f16a6ac032e5f023aaf7d0a1e15449ee3ddd4344d1c9bc90fe48b2bb7400eae3",
+    "lab-01-document-assistant/generator/output/wp5/retrieve-unans/rankings.json": "7bebf0cd25263878e0b41e1daf1945f0060348facbbf5d1308f4d55099f251c1",
     "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json": "8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62",
     "lab-01-document-assistant/store/output/pg43-chapters-1-5.store/records.jsonl": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
     "lab-01-document-assistant/tests/test-set-fresh.json": "f38c932b1ecc72091a5849713e662a5e9a87016597e8e862110dfbc057df7465",
