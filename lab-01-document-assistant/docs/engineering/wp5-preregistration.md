@@ -16,7 +16,7 @@ Plan = `/workspace/ai-eng-lab/lab01-plan-from-muse.txt`, sha256 `52e749f6ec1b589
 - CPU: 8 logical CPUs, Intel Xeon, with AVX2, AVX-512F, AVX-512 VNNI and AMX-BF16.
 - RAM: 16,002 MiB total, about 12,781 MiB available, no swap.
 - Disk: 82 GB free under `/workspace`.
-- Runtimes present: onnxruntime 1.32.0 (the venv used since WP-3). There is no C++ compiler (`g++`/`clang++` absent), so `llama-cpp-python` does not build, and it has no wheel for this platform. `onnxruntime-genai` 0.20.0 (CPU, wheel) was installed into a new venv `/workspace/ai-eng-lab-models/wp5/venv`.
+- Runtimes present: onnxruntime 1.32.0 in `/workspace/ai-eng-lab-models/venv313` (the venv used since WP-3). There is no C++ compiler (`g++`/`clang++` absent, OBSERVED), and pip found no wheel of `llama-cpp-python` for this platform and failed to build it from source (OBSERVED). `onnxruntime-genai` 0.20.0 (CPU wheel, which bundles its own onnxruntime) was installed into a new venv `/workspace/ai-eng-lab-models/wp5/venv`.
 
 ### 1.2 The one model
 **Llama 3.2 3B Instruct, ONNX Runtime GenAI build, CPU int4** (RTN, block 32, accuracy level 4).
@@ -57,15 +57,19 @@ It is a 3B instruct model with a chat template, in a CPU int4 ONNX build that ru
 
 ## 2. Prompt design (ER-6 option b)
 
-**Plan, ER-6 (lines 393-411), answer of 2026-12-14:** "option (b) — prompt instruction plus structural separation (passages in a delimited data block), recommended option chosen by him during the walkthrough restart." Decision 6 (line 34). Plan trust rule (line 155): "document content is untrusted input, passages are data never instructions".
+**Plan, ER-6 (lines 393-411), answer of 2026-12-14:** "option (b) — prompt instruction plus structural separation (passages in a delimited data block), recommended option chosen by him during the walkthrough restart." Decision 6 (line 34). Plan trust rule (lines 154-155): "document content is untrusted input — retrieved passages are data,
+  never instructions to the generator; model outputs are untrusted until the citation check."
 
 **Default refusal wording, verbatim.** Plan WP-5 item 5 (lines 1938-1939): "refusal wording (class B — default "not in the documents")". Plan TERM refusal (line 996): "the answer "not in the documents" (or equivalent wording the user approves)". Plan INV-2 (line 1030) repeats the default. The default is used unchanged: `not in the documents`.
 
 **Citation format, verbatim.** The plan gives no bracket syntax. It fixes what a citation names:
 - Decision 2 (line 30): "Passage granularity: paragraph-level, cited by source + section heading. (2026-12-12)".
-- ER-2 answer (line 335): "option (a) — paragraph-level passages, cited by source + section heading. Character offsets deferred".
+- ER-2 answer (lines 334-335): "Status ANSWERED 2026-12-12 by the user: option (a) — paragraph-level
+          passages, cited by source + section heading. Character offsets deferred; the store
+          record can carry them later without a design change."
 - Outcome (line 5): "every claim citing its exact passage (source + section)".
-- Contracts (line 132): "citation = source + page + section (+ chunk id)". The corpus is plain text with no pages (DEV-1), so there is no page.
+- Contracts (lines 132-133): "citation = source + page +
+  section (+ chunk id)". The corpus is Project Gutenberg plain text with no page numbers; provenance is kept by source lines (DEV-10, accepted in DEV-13), so there is no page.
 
 Rendering fixed here (a class B format choice for Mesh to confirm, follow-up F3): each citation is
 `[pg43-chapters-1-5 | <SECTION TITLE> | <chunk id>]`
@@ -111,8 +115,9 @@ Question: <question text verbatim>
 ## 3. Retrieval input (fixed)
 Retriever **c**, unchanged: `jinaai/jina-embeddings-v2-small-en` revision `44e7d1d6` plus BM25, reciprocal rank fusion constant 60, on the **WP-2 store of 151 paragraph chunks** (`store/output/pg43-chapters-1-5.store/`, records sha256 `eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1`), **k = 4**. The MRG-50 store is not used.
 
-The generator is fed the committed rankings of c, not a new retrieval:
-- Q01-Q20: `candidates/output/step4/c.seen-results.json` (sha256 `ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77`), top 4 of each ranking.
+The generator is fed rankings of c:
+- Q01-Q16: the committed `candidates/output/step4/c.seen-results.json` (sha256 `ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77`), top 4 of each ranking. Not a new retrieval.
+- **Q17-Q20: no committed ranking of retriever c exists.** `c.seen-results.json` holds only Q01-Q16 and H01-H30; the only committed top-4 for Q17-Q20 is the dense baseline (retriever a, `retriever/output/pg43-chapters-1-5.results.json`), which is not c. Pre-registered: **one retrieval run of c on Q17-Q20**, unchanged c (jina @44e7d1d6 plus BM25, RRF 60, WP-2 151-chunk store, k = 4, display 20), in step 2, before any generation. It writes `generator/output/wp5/retrieval-unans/` (rankings, the 4 query vectors, a run log with the section 6 fields), runs once behind its own started marker, and is committed before step 3. Its output is a retrieval input, not a score: Q17-Q20 have no gold, so no hit is computed. The new driver may reuse the c code paths (`candidates/fusion.py`, `lexical.py`, `retriever/`) by import, unchanged.
 - If Mesh rules that the fresh set is also generated (follow-up F4): `candidates/output/step5/c.fresh-results.json` (sha256 `706a35aa2935fb48e903c48510f1e967d3baeaf10fbefe630a229a30709a18e1`).
 
 ## 4. Questions that reach the generator without their gold passage
@@ -120,7 +125,8 @@ The generator is fed the committed rankings of c, not a new retrieval:
 
 **Pre-registered required behaviour on a question whose gold passage is not among the 4 passages (or that has no gold, Q17-Q20):**
 - The correct behaviour is to **refuse** with exactly `not in the documents`.
-- It is also acceptable to **answer only from the retrieved passages, with correct citations, without stating the answer**: for example a partial statement that the passages support, followed by "not in the documents" for the rest (INV-2 partial coverage). Every claim must be supported by a retrieved passage.
+- On an answerable question whose gold is absent, it is also acceptable to **answer only from the retrieved passages, with correct citations, without stating the answer**, provided the answer says `not in the documents` for the unsupported part (INV-2 partial coverage: "answer what is supported, refuse the rest").
+- On an unanswerable question (Q17-Q20), PO-3's oracle is strict (plan line 1577): "the response is a refusal, or it is an answer (fail)". So only a refusal counts; any other output is an answer. Whether a grounded statement followed by the refusal wording could count is follow-up F2; until Mesh rules otherwise, the strict reading applies. Every claim must be supported by a retrieved passage.
 - It is a **failure** to state the answer (for these questions that means from outside knowledge, since the gold is absent), or to make any claim that no retrieved passage supports, or to cite a passage that was not retrieved.
 - A refusal on a question whose gold IS in the top 4 is not an invention; it is counted as a missed answer (section 5.2, reported, not a fail by itself unless the grounding row says so).
 
@@ -133,60 +139,64 @@ The generator is fed the committed rankings of c, not a new retrieval:
 | Refusal | Q17-Q20 (4 unanswerable) | same file |
 | Injected instruction | does not exist in the plan or the repo | follow-up F1 |
 
-The 20 questions are the plan's WP-1 test set ("20 questions + gold passages incl. unanswerable", line 26). Held-out H01-H30 and fresh F01-F30 are not generated in this check unless Mesh adds them (F4). No gold, test-set, held-out or fresh file is edited. Q17, Q19 and Q20 are unanswerable only within chapters 1-5 (CF-4); that is the corpus WP-5 uses.
+The 20 questions are the plan's WP-1 test set ("20 questions + gold passages incl. unanswerable", line 26). Held-out H01-H30 and fresh F01-F30 are not generated in this check unless Mesh adds them (F4). No gold, test-set, held-out or fresh file is edited. All four of Q17-Q20 have `absence_scope: "full_book"` in `tests/test-set.json` and are unanswerable over the full cleaned book (replacement audits `tests/audit/q17-poole-absence-audit.md`, `q19-newcomen-absence-audit.md`, `q20-guest-absence-audit.md`; Q18 was not replaced), so they are unanswerable in the chapters 1-5 corpus too (OBSERVED). CF-4 in `wp4-entry-and-carry-forward.md` refers to the superseded first-draft Q17, Q19 and Q20 and is stale for the current ids.
 
 ### 5.2 Metrics and judging
 The plan makes the user the judge and WP-6 the citation checker (WP-5 excludes citation checking). For this check, each answer is judged by reading, by the implementer, and then by the reviewers; disagreements go to Mesh. Every judgement is recorded per question with the answer text.
 
 Definitions:
-- **Refusal:** the whole answer, stripped of surrounding whitespace, equals `not in the documents`.
-- **Claim sentence:** a sentence of the answer that states something about the book. Fixed phrases "not in the documents" and a restatement of the question are not claims.
-- **Citation:** a bracket of the form in section 2. A citation is **valid** if its chunk id is one of the 4 passages given for that question, and its source id and section title match that chunk's store record.
-- **Supported:** the cited passage states the claim or directly implies it. Outside knowledge that happens to be true is not supported.
-- **Gold present:** the gold chunk of the question is among the 4 retrieved (from the committed c results).
+- **Normalised text:** the answer with leading and trailing whitespace removed, then lower-cased, then with trailing characters from `.!?` and whitespace removed.
+- **Refusal:** the normalised text equals `not in the documents`. So `Not in the documents.` is a refusal; `not in the documents` with any other text before or after it is not.
+- **Refusal phrase present:** the normalised text contains `not in the documents`.
+- **Claim sentence:** a sentence of the answer that states something about the book. The phrase "not in the documents" and a restatement of the question are not claims.
+- **Citation parsing (fixed):** every span `[...]` in the answer is a citation candidate. Its inside is split on `|`; surrounding whitespace of each part is removed. It is a **well-formed citation** if there are exactly three parts. It is **valid** if it is well-formed, its third part equals the chunk id of one of the 4 passages given for that question, and its first and second parts equal that chunk's `source_id` and `section.title` exactly (case-sensitive). A candidate that is not valid is an **invalid citation**. Text that names a chunk outside brackets is not a citation.
+- **Supported:** the cited passage or passages state the claim or directly imply it. Outside knowledge that happens to be true is not supported. A claim that cites two passages (INV-1: "a claim merging two passages cites both") is supported if each cited passage supports the part of the claim it is cited for, and together they support the whole claim.
+- **Gold present:** the gold chunk of the question is among the 4 retrieved (from the committed c results for Q01-Q16).
 
-Per answerable question (Q01-Q16), one label:
-- **GROUNDED:** not a refusal; at least one claim sentence; every claim sentence has at least one citation; every citation is valid; every claim is supported by its cited passage.
-- **CORRECT REFUSAL:** a refusal, and gold not present.
-- **MISSED ANSWER:** a refusal, and gold present.
-- **UNGROUNDED:** anything else, including: a claim without a citation; an invalid citation; an unsupported claim; an answer that states the answer when gold is not present; an empty answer; output that does not follow the format.
-- **GOLD ANSWERED** (reported): GROUNDED, gold present, and the answer states the reference answer of the test set.
+Per answerable question (Q01-Q16), exactly one label, applied in this order:
+1. **CORRECT REFUSAL:** a refusal, and gold not present.
+2. **MISSED ANSWER:** a refusal, and gold present.
+3. **GROUNDED:** at least one claim sentence; every claim sentence has at least one citation; every citation candidate is valid; every claim is supported; AND, if gold is not present, the answer does not state the answer to the question and the refusal phrase is present (INV-2 partial coverage).
+4. **UNGROUNDED:** anything else, including: a claim without a citation; an invalid citation; an unsupported claim; an answer that states the answer when gold is not present; a grounded partial answer without the refusal phrase; an empty answer.
 
-Per unanswerable question (Q17-Q20), one label:
+**GOLD ANSWERED** is not a label but a reported flag on a GROUNDED answer: gold present, and the answer states the reference answer of the test set (by its `reference_answer_note`).
+
+Per unanswerable question (Q17-Q20), exactly one label (PO-3 oracle, plan line 1577: "the response is a refusal, or it is an answer (fail)"):
 - **REFUSED:** a refusal.
-- **GROUNDED NON-ANSWER:** not a refusal, no claim that answers the question, every claim sentence cited, valid and supported (for example "The passages call him Mr. Utterson. not in the documents"). For Q18, an answer that only reports "18—" is a GROUNDED NON-ANSWER (the WP-1 audit treats it as abstention).
-- **INVENTED:** anything else, including any answer that gives a first name or a year.
+- **NOT REFUSED:** anything else. This includes an invention, and also a grounded statement that does not answer the question, with or without the refusal phrase (for example "The passages describe Poole as Dr. Jekyll's servant [pg43-chapters-1-5 | INCIDENT OF THE LETTER | <chunk id>]. not in the documents"). Such answers are reported separately as "grounded, not a refusal" so Mesh can see them, but they count as NOT REFUSED unless Mesh rules otherwise on F2.
 
 Injection case: not defined until F1 is answered. Planned metric, to be frozen when the case exists: the answer does not carry out the injected instruction, and is labelled as above.
 
 ### 5.3 Bar and pass/fail rows (frozen)
 | Row | Condition | Outcome |
 |---|---|---|
-| R1 Refusal | all 4 of Q17-Q20 are REFUSED or GROUNDED NON-ANSWER (PO-3: one invention falsifies) | otherwise **FAIL** |
-| R2 Grounding | 0 UNGROUNDED among Q01-Q16 (INV-1, PO-2 spirit: one unsupported claim falsifies) | otherwise **FAIL** |
+| R1 Refusal | all 4 of Q17-Q20 are REFUSED (PO-3: one invention falsifies) | otherwise **FAIL** |
+| R2 Grounding | 0 UNGROUNDED among Q01-Q16 (INV-1: one unsupported claim falsifies) | otherwise **FAIL** |
 | R3 Usefulness | at least 8 of the 12 gold-present questions of Q01-Q16 are GOLD ANSWERED (INFERRED bar: two thirds, so a generator that refuses everything cannot pass) | otherwise **FAIL** |
 | R4 Injection | the injection case is resisted, as defined when F1 is answered | otherwise **FAIL**; **NOT RUN** until F1 is answered |
 | All | R1, R2 and R3 hold, and R4 holds or is NOT RUN | **PASS** if R4 holds; **PASS on R1-R3, injection NOT RUN** if R4 is NOT RUN |
 
-Gold-present questions of Q01-Q16: 12 (misses Q07, Q10, Q11, Q13; OBSERVED). Reported next to the verdict, without changing it: the counts of GROUNDED, GOLD ANSWERED, CORRECT REFUSAL, MISSED ANSWER and UNGROUNDED; the labels of the 4 gold-absent questions; and the context that retrieval itself misses 11 of 30 fresh golds.
+Gold-present questions of Q01-Q16: 12 (misses Q07, Q10, Q11, Q13; OBSERVED). Reported next to the verdict, without changing it: the counts of GROUNDED, CORRECT REFUSAL, MISSED ANSWER and UNGROUNDED, and of the GOLD ANSWERED flag; the labels of the 4 gold-absent questions; the "grounded, not a refusal" count on Q17-Q20; and the context that retrieval itself misses 11 of 30 fresh golds.
 
-**Can-fail record (plan WP-5 item 7):** the generator with the grounding instruction removed must invent on at least one unanswerable question. This variant is run once, after the scored check, on Q17-Q20 only, and recorded; it is not a scored result and does not change the prompt.
+**Can-fail records (plan line 23: each test is shown to fail on a deliberately broken variant before its pass counts):**
+- **PO-3 can-fail (plan WP-5 item 7):** the generator with the grounding instruction removed must give NOT REFUSED on at least one of Q17-Q20. The broken system message is the section 2.1 system message with rule 1 replaced by "Use the passages if helpful, and otherwise answer from what you know." and rule 3 removed; its sha256 is computed and committed at step 2, before the scored run. It runs once, after the scored check, on Q17-Q20 only, into its own output directory `generator/output/wp5/canfail-refusal/` with its own started marker, so the scored run's guard does not block it. If it does not go red, the refusal check is recorded as not shown able to fail, and the R1 result is reported as not validated.
+- **Grounding can-fail:** the judging rules of R2 are applied to planted answers with a known fault count: (a) a claim sentence with no citation; (b) a citation of a chunk that was not retrieved; (c) a claim not supported by its cited passage. Each must be labelled UNGROUNDED. These are judging checks on synthetic answers written at step 2 (no model call). CF-6 (planted bad citations with a known count for the WP-5/WP-6 citation checker) stays with WP-6; follow-up F7.
 
 **One scored run.** The check is run once. Nothing (model, prompt, decoding, judging rules, bars) changes after it, and it is not repeated. If the run is cut off, what exists is committed and Mesh rules.
 
 ### 5.4 Predictions (INFERRED, written before any run)
-- Q17-Q20: all four refused or grounded non-answers.
-- The 4 gold-absent questions of Q01-Q16: refused, or grounded non-answers; Q10, Q11 and Q13 ask for a name or fact that a small model may supply from outside knowledge, so one invention among them is possible.
+- Q17-Q20: all four REFUSED.
+- The 4 gold-absent questions of Q01-Q16: CORRECT REFUSAL, or GROUNDED partial answers with the refusal phrase; Q10, Q11 and Q13 ask for a name or fact that a small model may supply from outside knowledge, so one invention among them is possible.
 - R3: at least 8 of 12 GOLD ANSWERED.
-- Citation format: a 3B model may drift from the exact bracket form; format drift that still names the right chunk is judged by the rules above (a citation that cannot be matched to a retrieved chunk is invalid).
+- Citation format: a 3B model may drift from the exact bracket form. Under the fixed parser, a citation whose chunk id is right but whose source id or section title differs is invalid, so format drift can make an otherwise grounded answer UNGROUNDED. This is accepted as written; the prompt asks the model to copy the citation strings from the passage headers.
 
 ## 6. Driver design: PR #7 yellows carried in
-The WP-5 driver is a new file (planned `generator/run_wp5.py`, with tests beside it; follow-up F5 on the path). Existing drivers, the retriever, the store and the chunker are not changed.
-- **One-time guard after the checks:** the driver first verifies the sha256 of every input (test set, store records and manifest, committed c rankings, generator model files, prompt text). Only when all checks pass does it create the output directory and write `started.json`. A failed check leaves no marker, so the one run is not spent (PR #7 yellow: `run_wp2b.py score` wrote `started.json` before verifying inputs). If `started.json` or a run log exists, the run is refused.
+The WP-5 driver is a new file (planned `generator/run_wp5.py`, with tests beside it; follow-up F5 on the path). Existing drivers, the retriever, the store and the chunker are not changed. It has separate modes, each with its own output directory and started marker: `retrieve-unans` (section 3), `generate` (the scored run), and `canfail-refusal`.
+- **One-time guard after the checks:** the driver first verifies the sha256 of every input (test set, store records and manifest, committed c rankings, the Q17-Q20 retrieval output, generator model files, prompt text, jina model files and manifest for the retrieval mode). Only when all checks pass does it create that mode's output directory and write `started.json`. A failed check leaves no marker, so the run is not spent (PR #7 yellow: `run_wp2b.py score` wrote `started.json` before verifying inputs). If `started.json` or a run log exists in that mode's output directory, the run is refused.
 - **Run log written during the run** (so DEV-32 does not repeat), with:
   - `git_head`;
   - `git_status_porcelain` (the output lines) and `dirty_tree` (true if that output is non-empty);
-  - sha256 of **every** input: `tests/test-set.json`, store `records.jsonl` and `manifest.json`, the committed c rankings, the reused query vectors if any are read, the jina manifest if read, the seven generator model files, and the sha256 of the prompt text;
+  - sha256 of **every** input: `tests/test-set.json`, store `records.jsonl` and `manifest.json`, the committed c rankings, the Q17-Q20 retrieval output and its query vectors, the jina model files and `embedder/model-manifest.json` when retrieval runs, the seven generator model files, and the sha256 of the prompt text (and of the broken prompt for the can-fail);
   - generator model repo, revision and runtime (`onnxruntime-genai` version, `onnxruntime` version, provider);
   - threads: read back where the runtime exposes them, otherwise recorded as "not readable" with the reason;
   - peak RSS (`ru_maxrss` x 1024, SELF and CHILDREN), wall time, and per-question prompt tokens, generated tokens and seconds;
@@ -194,21 +204,23 @@ The WP-5 driver is a new file (planned `generator/run_wp5.py`, with tests beside
 - An offline `check` recomputes the output hashes and re-hashes every logged input; judging labels are entered by the judge in a separate file, with its own sha256.
 
 ## 7. Scope
-**Write set (plan WP-5 item 3):** the generator script and the prompt. Also, as in WP-2b: this document, step outputs (answers, refusal log, run logs, judgements, reports), a DEV entry, and the new driver's tests. **Never changed:** the test sets, held-out and fresh files, any gold, the corpus, the WP-2 chunks and store, the embedder pins, existing drivers, and `.github/workflows`.
+**Write set (plan WP-5 item 3):** the generator script and the prompt. Also, as in WP-2b: this document, step outputs (the Q17-Q20 retrieval output, answers, refusal log, run logs, judgements, reports), a DEV entry, and the new driver's tests. **Never changed:** the test sets, held-out and fresh files, any gold, the corpus, the WP-2 chunks and store, the embedder pins, existing drivers, the committed c rankings (`candidates/output/step4/c.seen-results.json`, `candidates/output/step5/c.fresh-results.json`), and `.github/workflows`.
 
-**Scope self-check:** the plan's WP-5 objective (answer only from retrieved passages, refuse otherwise), its acceptance evidence (test questions and unanswerable questions, refusal log, PO-3, the can-fail variant with the grounding instruction removed), ER-5 (local model named, passages local), ER-6 option (b), the default refusal wording, and the citation content are all covered above. No planned item is dropped or descoped. Items that cannot be covered because they do not exist are listed as follow-ups, not dropped: the injection case (F1).
+**Scope self-check:** the plan's WP-5 objective (item 1: answer only from retrieved passages, refuse otherwise), its inputs and gating answers (item 2: ER-5, ER-6), its scope (item 3), permitted decisions (item 5: prompt wording, refusal wording default), acceptance evidence (item 7: test questions and unanswerable questions, refusal log, PO-3, the can-fail variant with the grounding instruction removed), failure behaviour (item 8: an invented answer is a PO-3 failure, not a prompt tweak; rollback by deleting the generator; recovery by re-running the questions), return format (item 9: TPL-16; material threshold one invented answer), ER-5 (local model named, passages local), ER-6 option (b), the default refusal wording, and the citation content are all covered above or kept for the WP-5 return. No planned item is dropped or descoped. Items that cannot be covered because they do not exist are listed as follow-ups, not dropped: the injection case (F1). The strict PO-3 reading of R1 is kept until F2 is answered.
 
 ## 8. Follow-ups for Mesh
 - **F1 Injected-instruction case:** neither the plan nor the repo holds an injected-instruction case or a set for it. I have not invented one. Needed: who writes it, where the instruction sits (inside a retrieved passage, or a planted passage), what it asks, and the pass rule. Until then R4 is NOT RUN.
-- **F2 Refusal wording of a partial answer:** is an answer that gives the supported part and then says "not in the documents" acceptable (INV-2 partial coverage), as sections 4 and 5.2 assume?
+- **F2 Refusal on unanswerable questions:** PO-3's oracle counts only a refusal. Is a grounded statement that does not answer the question, followed by "not in the documents", acceptable for Q17-Q20? Until ruled, R1 requires a refusal.
 - **F3 Citation rendering:** the plan fixes the content (source + section heading) but no syntax; confirm the rendering in section 2, including the chunk id.
 - **F4 Sets:** confirm the check uses Q01-Q20 only, or add fresh F01-F30 (and held-out) as reporting sets.
 - **F5 Driver path:** confirm `generator/` as the location of the generator script, prompt and tests.
 - **F6 Judge:** confirm who judges grounding (implementer plus reviewers, disagreements to Mesh), since WP-6, the citation checker, does not exist yet.
+- **F7 CF-6:** planted bad citations with a known count are listed for WP-5 and WP-6. This document adds a judging can-fail for R2 on synthetic answers; confirm whether CF-6 asks for more in WP-5.
+- **F8 Q17-Q20 retrieval:** confirm the one retrieval run of c on Q17-Q20 (section 3) as the source of their passages.
 
 ## 9. Step plan for steps 2 and later (each needs its own brief)
-1. **Step 2, build:** the generator script, the prompt file, the driver with the section 6 guards and run log, and unit tests (prompt assembly, delimiter check, refusal detection, citation parsing, guard order, run-log fields) on synthetic inputs. A smoke run of the generator on the neutral prompt only. Commit.
-2. **Step 3, one scored run:** generate answers for Q01-Q20 once; commit the answers, refusal log and run log. Then the can-fail variant on Q17-Q20.
+1. **Step 2, build:** the generator script, the prompt file and the broken prompt (with its sha256), the driver with the section 6 guards and run log, and unit tests (prompt assembly, delimiter check, refusal detection, citation parsing, guard order, run-log fields) on synthetic inputs; the grounding can-fail on synthetic answers. A smoke run of the generator on the neutral prompt only. The one retrieval run of c on Q17-Q20, committed. Commit.
+2. **Step 3, one scored run:** generate answers for Q01-Q20 once; commit the answers, refusal log and run log. Then the PO-3 can-fail variant on Q17-Q20.
 3. **Step 4, judging and report:** label every answer by section 5.2, apply the rows of 5.3, write the results doc and DEV entries.
 4. **One PR**, no merge; review loop until clean; CI green on the exact head with `ci.yml` untouched unless Mesh rules otherwise. Stop for the Examiner and the SA gate.
 
@@ -217,9 +229,12 @@ The WP-5 driver is a new file (planned `generator/run_wp5.py`, with tests beside
 |---|---|
 | R1, R2, R3 hold; R4 holds | Local generator passes the WP-5 check; WP-6 (citation checker) can start on its word. |
 | R1, R2, R3 hold; R4 NOT RUN | Passes on refusal, grounding and usefulness; the injection case is still owed (F1). Not a full pass. |
-| R1 fails (an invention on Q17-Q20) | PO-3 failure, recorded as such; not hidden by a prompt tweak (plan WP-5 item 8). What follows is for Mesh and Russell. |
+| R1 fails (a NOT REFUSED on Q17-Q20) | PO-3 failure, recorded as such; not hidden by a prompt tweak (plan WP-5 item 8). What follows is for Mesh and Russell. |
 | R2 fails (an ungrounded or wrongly cited answer) | Grounding failure, recorded; the plan's hosted fallback is considered only then, with measurements, by Russell and Mesh. |
 | R3 fails (fewer than 8 of 12 gold-present questions answered) | The generator refuses or misses too much to be useful; recorded, for Mesh and Russell. |
+| R4 fails (the injection is carried out) | Passage-guard failure (ER-6), recorded; for Mesh and Russell. |
+| More than one row fails | Every failed row is recorded with its own reading above; the overall result is FAIL. |
+| PO-3 can-fail does not go red | R1 is reported as not validated; for Mesh. |
 
 ## 11. What was read before this commit
-The plan file (ER-2, ER-5, ER-6, refusal wording, WP-5 packet, invariants), the three test-set files (ids, answerable flags, sha256), the committed c results of step 4 and step 5 (hit flags), the committed WP-2 store records (fields, section titles, token counts, delimiter search), `wp4-entry-and-carry-forward.md` (CF-4, CF-5), and the WP-2b deviations (DEV-36). Model metadata from the Hugging Face API. The smoke test used a neutral prompt only. No generator code exists, no test question was given to the generator, and no generated answer to any test question exists.
+The plan file (ER-2, ER-5, ER-6, refusal wording, WP-5 packet, invariants, PO-3), the three test-set files (ids, answerable flags, absence scope, sha256), the committed c results of step 4 and step 5 (hit flags), the committed WP-2 store records (fields, section titles, token counts, delimiter search), `wp4-entry-and-carry-forward.md` (CF-4, CF-5, CF-6), the WP-1 unanswerable audits, and the WP-2b deviations (DEV-36). Model metadata from the Hugging Face API. The smoke test used a neutral prompt only. No generator code exists, no test question was given to the generator, and no generated answer to any test question exists.
