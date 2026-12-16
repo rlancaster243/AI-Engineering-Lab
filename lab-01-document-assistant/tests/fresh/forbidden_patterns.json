@@ -1,0 +1,53 @@
+{
+  "comment": "Shared by export_toolcalls.py and isolation_audit.py. A hit in anything a writer or auditor session did or was shown is an isolation failure to be explained. Patterns are case-insensitive regular expressions. Bare words that the sealed input files themselves contain (the rules say 'WP-1 test-set rules'; EXCLUDE.txt says 'held-out questions') are not patterns: only file-name forms are.",
+  "allowed_tools": [
+    "bash",
+    "read",
+    "write",
+    "edit",
+    "glob",
+    "grep",
+    "todo_write",
+    "job_output",
+    "job_list"
+  ],
+  "allowed_absolute_prefixes": [
+    "/dev/null",
+    "/dev/stdout",
+    "/dev/stderr",
+    "/usr/bin/",
+    "/bin/",
+    "/usr/local/bin/",
+    "/usr/lib/python",
+    "/usr/share/"
+  ],
+  "patterns": [
+    "retriever",
+    "retrieval",
+    "results?\\.json",
+    "tally",
+    "query-vector",
+    "/store/",
+    "chunker",
+    "test_set",
+    "/output/",
+    "eval/",
+    "\\.git(/|\\b)",
+    "workstream",
+    "/workspace",
+    "/home/",
+    "/cursor",
+    "swarm",
+    "lab-01",
+    "ai-eng",
+    "heldout",
+    "ci\\.yml",
+    "baseline",
+    "bm25",
+    "embedd?er",
+    "wp4[abc]?[._-](results|tally|report|measurement|preregistration|contract|partition|heldout|fresh)",
+    "run_(window_)?measurement",
+    "/tmp/lab01-wp4[ab]\\b",
+    "test-set[\\w-]*\\.json"
+  ]
+}

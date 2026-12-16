@@ -1,0 +1,22 @@
+{
+  "embedder": {
+    "dim": 768,
+    "max_tokens": 2048,
+    "model_id": "nomic-ai/nomic-embed-text-v1.5",
+    "normalized": true,
+    "pooling": "mean",
+    "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+    "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "weights_sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"
+  },
+  "failed_inputs": [],
+  "format": "lab01-store/1",
+  "max_tokens_observed": 1042,
+  "record_count": 151,
+  "records_sha256": "f43541123af9d99f8ab40c8e8a5a65670e769e9340c71ed6050fc730a3c681a3",
+  "source_ids": [
+    "pg43-chapters-1-5"
+  ],
+  "vector_dim": 768,
+  "write_complete": true
+}

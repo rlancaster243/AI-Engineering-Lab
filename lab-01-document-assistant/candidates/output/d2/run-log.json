@@ -1,0 +1,164 @@
+{
+  "batch_size": null,
+  "candidate": "d2",
+  "code": "output_missing",
+  "format": "lab01-candidate-regenerate-runlog/1",
+  "inter_op_num_threads": 1,
+  "intra_op_num_threads": 1,
+  "manifest": "/workspace/swarm/wt/deepseek/ai-eng-lab-wp4c/lab-01-document-assistant/candidates/manifests/d2-bge-m3.json",
+  "model_id": "BAAI/bge-m3",
+  "output_sha256": {},
+  "peak_rss_bytes": 1596084224,
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "reason": "ONNX graph does not declare an output named 'last_hidden_state'",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "runtime_info": {
+    "batch_size": null,
+    "input_names": [
+      "input_ids",
+      "attention_mask"
+    ],
+    "input_shapes": {
+      "attention_mask": [
+        "batch_size",
+        "sequence_length"
+      ],
+      "input_ids": [
+        "batch_size",
+        "sequence_length"
+      ]
+    },
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ]
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ]
+      }
+    ],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "output_names": [
+      "token_embeddings",
+      "sentence_embedding"
+    ],
+    "output_shapes": {
+      "sentence_embedding": [
+        "batch_size",
+        1024
+      ],
+      "token_embeddings": [
+        "batch_size",
+        "sequence_length",
+        1024
+      ]
+    },
+    "outputs": [
+      {
+        "name": "token_embeddings",
+        "shape": [
+          "batch_size",
+          "sequence_length",
+          1024
+        ]
+      },
+      {
+        "name": "sentence_embedding",
+        "shape": [
+          "batch_size",
+          1024
+        ]
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "versions": {
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    }
+  },
+  "status": "NOT_RUN",
+  "verified_files": [
+    {
+      "bytes": 724923,
+      "expected_sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "onnx/model.onnx",
+      "sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b"
+    },
+    {
+      "bytes": 2266820608,
+      "expected_sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "onnx/model.onnx_data",
+      "sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4"
+    },
+    {
+      "bytes": 65552,
+      "expected_sha256": "cdf16f72c5d07b36484056e601ed9687f78477e5d85cee85a34f2406b7fb5906",
+      "git_blob": "3cdc05e5f550d8bd136f28efcea0ad5e6b4169c8",
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "onnx/Constant_7_attr__value",
+      "sha256": "cdf16f72c5d07b36484056e601ed9687f78477e5d85cee85a34f2406b7fb5906"
+    },
+    {
+      "bytes": 17082821,
+      "expected_sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "onnx/tokenizer.json",
+      "sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"
+    },
+    {
+      "bytes": 17098108,
+      "expected_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "tokenizer.json",
+      "sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08"
+    },
+    {
+      "bytes": 687,
+      "expected_sha256": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+      "git_blob": "e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad",
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "config.json",
+      "sha256": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa"
+    },
+    {
+      "bytes": 191,
+      "expected_sha256": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "1_Pooling/config.json",
+      "sha256": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352"
+    }
+  ],
+  "versions": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "wall_seconds": 5.97621677495772
+}

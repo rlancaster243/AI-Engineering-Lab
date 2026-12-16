@@ -1,0 +1,42 @@
+[
+  {
+    "id": "w06-1",
+    "chapter": 5,
+    "paragraph_in_chapter": 20,
+    "question": "After leaving Dr. Jekyll, what does Poole tell Utterson when asked about the messenger who supposedly delivered a letter to the house that day?",
+    "kind": "dialogue",
+    "reference_answer_note": "Poole is certain that nothing had come except by post, and that only circulars arrived that way; he knows of no messenger for the letter."
+  },
+  {
+    "id": "w06-2",
+    "chapter": 5,
+    "paragraph_in_chapter": 21,
+    "question": "As Utterson walks away from Dr. Jekyll's house, what announcement are the newsboys shouting along the footways?",
+    "kind": "event",
+    "reference_answer_note": "They are crying 'Special edition. Shocking murder of an M.P.'"
+  },
+  {
+    "id": "w06-3",
+    "chapter": 5,
+    "paragraph_in_chapter": 25,
+    "question": "When Utterson hands Mr. Guest a document in the murderer's handwriting, how does he describe it?",
+    "kind": "event",
+    "reference_answer_note": "He calls it 'a murderer's autograph.'"
+  },
+  {
+    "id": "w06-4",
+    "chapter": 5,
+    "paragraph_in_chapter": 26,
+    "question": "After Mr. Guest has studied the murderer's letter, what does he conclude about whether its writer is mad?",
+    "kind": "dialogue",
+    "reference_answer_note": "Guest says the writer is not mad, though the hand is 'an odd hand.'"
+  },
+  {
+    "id": "w06-5",
+    "chapter": 5,
+    "paragraph_in_chapter": 33,
+    "question": "What does Mr. Guest report to Utterson about the resemblance between the two hands he compared?",
+    "kind": "dialogue",
+    "reference_answer_note": "Guest reports 'a rather singular resemblance': the two hands are identical in many points and differ only in their slope."
+  }
+]

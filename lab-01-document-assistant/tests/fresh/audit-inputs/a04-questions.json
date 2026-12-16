@@ -1,0 +1,50 @@
+[
+  {
+    "id": "w04-1",
+    "chapter": 4,
+    "paragraph_in_chapter": 2,
+    "question": "Besides his purse and gold watch, what was the only paper item found on Sir Danvers Carew's body, and whose name and address did it bear?",
+    "kind": "event",
+    "reference_answer_note": "A sealed and stamped envelope was found on the victim, bearing the name and address of Mr. Utterson. The paragraph adds that it had probably been on its way to the post."
+  },
+  {
+    "id": "w04-2",
+    "chapter": 4,
+    "paragraph_in_chapter": 5,
+    "question": "Immediately after Mr. Utterson identifies the murdered man as Sir Danvers Carew, how does the police officer react?",
+    "kind": "dialogue",
+    "reference_answer_note": "He exclaims “Good God, sir, is it possible?” and then his eye lights up with professional ambition: he says the case will “make a deal of noise,” asks Utterson to help find the man, recounts what the maid saw, and shows the broken stick."
+  },
+  {
+    "id": "w04-3",
+    "chapter": 4,
+    "paragraph_in_chapter": 13,
+    "question": "When the old woman at Mr. Hyde's house objects to Mr. Utterson's request to see the rooms, what does he tell her?",
+    "kind": "dialogue",
+    "reference_answer_note": "He says he had better tell her who this person is and identifies his companion as Inspector Newcomen of Scotland Yard."
+  },
+  {
+    "id": "w04-4",
+    "chapter": 4,
+    "paragraph_in_chapter": 14,
+    "question": "How does the old woman at Mr. Hyde's house react when Mr. Utterson reveals that his companion is from Scotland Yard?",
+    "kind": "character",
+    "reference_answer_note": "A flash of odious joy appears on her face, and she asks eagerly whether Hyde is in trouble and what he has done."
+  },
+  {
+    "id": "w04-5",
+    "chapter": 4,
+    "paragraph_in_chapter": 15,
+    "question": "What remark does Inspector Newcomen make about Mr. Hyde after the old woman's reaction?",
+    "kind": "dialogue",
+    "reference_answer_note": "He remarks, “He don't seem a very popular character,” and then asks the old woman to let him and Utterson look about the house."
+  },
+  {
+    "id": "w04-6",
+    "chapter": 4,
+    "paragraph_in_chapter": 17,
+    "question": "According to Inspector Newcomen, what two things had Mr. Hyde done that convinced the inspector he had lost his head?",
+    "kind": "dialogue",
+    "reference_answer_note": "Newcomen says Hyde must have lost his head because he left the stick behind and, above all, burned the cheque book; as the inspector puts it, “money’s life to the man.”"
+  }
+]

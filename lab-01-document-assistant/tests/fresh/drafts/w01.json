@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 5,
+    "question": "As Mr. Utterson and Mr. Enfield walk along the by-street past the court entrance, what does Enfield do with his walking stick when the two come level with it?",
+    "kind": "event",
+    "reference_answer_note": "Enfield lifts up his cane and points, drawing his companion's attention to the sinister building: 'the former lifted up his cane and pointed.'",
+    "uniqueness_check": "Searched 'cane pointed': only CH1 P5. Searched 'cane': CH1 P5 and CH4 P1, but CH4 P1 is a different cane in the Carew murder scene and has no pointing. Searched 'pointed': CH1 P5 and CH3 P3, the latter using the word in an unrelated sense. P6's 'Did you ever remark that door?' is a later spoken remark rather than the gesture with the stick, so only P5 answers what Enfield does with his walking stick at the court entrance."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 11,
+    "question": "After hearing Enfield's account of the child and the cheque, what does Mr. Utterson suddenly ask about the person who drew the cheque?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks whether the drawer of the cheque lives at the place with the door: 'And you don't know if the drawer of the cheque lives there?'",
+    "uniqueness_check": "Searched 'drawer cheque': only CH1 P11. Searched 'drawer': CH1 P11 and CH4 P16, the latter meaning pieces of furniture ('lock-fast drawers'). The question asks for the question Utterson puts, and only P11 reports it; P12 gives Enfield's reply about the man's address without repeating what Utterson asked. No other paragraph has Utterson asking about the cheque's drawer, so P11 alone answers."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 12,
+    "question": "What does Mr. Enfield reveal about where the man who drew the cheque lives?",
+    "kind": "dialogue",
+    "reference_answer_note": "Enfield says he happens to have noticed the man's address, and that 'he lives in some square or other,' so the drawer does not live at the court with the door.",
+    "uniqueness_check": "Searched 'lives square': only CH1 P12. Searched 'address': CH1 P12, CH2 P26, CH2 P27, CH4 P1, CH4 P2 and CH4 P11; none of the others concerns the cheque drawer. P11 only asks whether the drawer lives there and states no address, so only P12 supplies the answer that the man lives in some square."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 20,
+    "question": "What name does Mr. Enfield give for the man who trampled the child in his story?",
+    "kind": "character",
+    "reference_answer_note": "Enfield answers that the man was named Hyde: 'It was a man of the name of Hyde.'",
+    "uniqueness_check": "Searched 'Enfield name Hyde': only CH1 P20. Searched 'name Hyde': CH1 P20, CH2 P1, CH2 P19, CH2 P37 and CH4 P6; those later paragraphs use Hyde's name but none reports Enfield giving it in reply to Utterson. CH1 P19 only asks the question ('I want to ask the name of that man who walked over the child'), so P20 alone answers."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 23,
+    "question": "After walking on in silence, what does Mr. Utterson ask Mr. Enfield to confirm about the way the man entered the building?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks whether Enfield is sure the man used a key: 'You are sure he used a key?'",
+    "uniqueness_check": "Searched 'sure key': only CH1 P23. Searched 'key': CH1 P8, CH1 P23, CH1 P26, CH2 P17, CH2 P21, CH2 P43 and CH4 P11; of these only P23 records Utterson asking Enfield to confirm that a key was used. P26 gives Enfield's later answer ('The fellow had a key') but not Utterson's question, so P23 alone answers."
+  },
+  {
+    "chapter": 1,
+    "paragraph_in_chapter": 27,
+    "question": "When Mr. Utterson sighs deeply and says nothing, what bargain does Mr. Enfield propose?",
+    "kind": "dialogue",
+    "reference_answer_note": "Enfield proposes that they never refer to the matter again: 'Let us make a bargain never to refer to this again.'",
+    "uniqueness_check": "Searched 'bargain': only CH1 P27. CH1 P28 records Utterson agreeing ('I shake hands on that, Richard') but it is P27 that proposes the bargain of never mentioning the affair again. No other paragraph proposes any such bargain, so P27 alone answers."
+  }
+]

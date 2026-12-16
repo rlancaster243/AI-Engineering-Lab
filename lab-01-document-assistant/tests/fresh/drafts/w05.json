@@ -1,0 +1,34 @@
+[
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 4,
+    "question": "At Dr. Jekyll's house after Sir Danvers Carew's murder, why does Mr. Utterson insist that he must know whether Jekyll has been hiding Hyde?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson tells Jekyll that Carew was his client but so is Jekyll, and that he wants to know what he is doing; he then asks whether Jekyll has not been mad enough to hide the fellow.",
+    "uniqueness_check": "Searched 'mad enough hide fellow', 'Carew client', 'know what I am doing', and 'Carew'. The first three occur only in CH5 P4; 'Carew' occurs only in CH4 P4 and CH5 P4. CH4 P4 merely identifies the murdered man as Sir Danvers Carew and gives no reason for Utterson's demand, so only CH5 P4 answers the question."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 9,
+    "question": "In the conversation at Dr. Jekyll's house about the letter from Edward Hyde, after Mr. Utterson asks whether the letter might lead to Hyde's detection, what does Dr. Jekyll say he is actually concerned about?",
+    "kind": "character",
+    "reference_answer_note": "Jekyll says he cannot care what becomes of Hyde, since he is quite done with him; what concerns him is his own character, which the hateful business has exposed.",
+    "uniqueness_check": "Searched 'own character exposed', 'becomes of Hyde', and 'detection'. 'own character exposed' and 'becomes of Hyde' occur only in CH5 P9; 'detection' also occurs in CH5 P8, but P8 is only Utterson's question about the danger of detection and does not state what Jekyll cares about. Only CH5 P9 answers."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 13,
+    "question": "In the conversation at Dr. Jekyll's house about Edward Hyde's letter, what did Dr. Jekyll say he had done with the envelope, and what did he say about the letter's postmark and delivery?",
+    "kind": "event",
+    "reference_answer_note": "Jekyll says he burned the envelope before he thought what he was about; he adds that it bore no postmark and that the note was handed in.",
+    "uniqueness_check": "Searched 'burned postmark', 'postmark', 'envelope', and 'handed in'. 'burned postmark' and 'postmark' occur only in CH5 P13. 'envelope' also occurs in CH2 P1 (Jekyll's will), CH4 P2 (Carew's sealed envelope), and CH5 P12 (Utterson's question about the envelope), none of which says what happened to Hyde's envelope. 'handed in' also occurs in CH5 P20, where Poole says nothing came by messenger; that does not report Jekyll's act. Only CH5 P13 answers."
+  },
+  {
+    "chapter": 5,
+    "paragraph_in_chapter": 16,
+    "question": "At the end of Mr. Utterson's visit to Dr. Jekyll after Sir Danvers Carew's murder, what does he ask about Hyde's role in Jekyll's will?",
+    "kind": "dialogue",
+    "reference_answer_note": "Utterson asks whether it was Hyde who dictated the terms in Jekyll's will about that disappearance.",
+    "uniqueness_check": "Searched 'dictated', 'terms will disappearance', and 'disappearance'. 'dictated' and 'terms will disappearance' occur only in CH5 P16. 'disappearance' also occurs in CH2 P1, which describes the will's clause but does not say that Hyde dictated it; no other paragraph mentions Hyde's role in the will. Only CH5 P16 answers."
+  }
+]

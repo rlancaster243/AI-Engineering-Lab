@@ -18,6 +18,14 @@ jobs:
         run: python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant
       - name: Verify the WP-4b held-out test set (and the original set again) against the committed corpus and chunks
         run: python3 lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant --heldout lab-01-document-assistant/tests/test-set-heldout.json
+      - name: Verify the WP-4c fresh set (schema, golds, no overlap with the seen and held-out golds, sha256 recorded in the doc)
+        run: python3 -B lab-01-document-assistant/tests/harness/verify_test_set.py lab-01-document-assistant --heldout lab-01-document-assistant/tests/test-set-heldout.json --fresh lab-01-document-assistant/tests/test-set-fresh.json
+      - name: Audit the isolation of the fresh-set writers and auditors from the committed manifests and session records
+        run: python3 -B lab-01-document-assistant/tests/fresh/isolation_audit.py
+      - name: Run the verifier and isolation-audit tests (synthetic fixtures, no model)
+        run: |
+          python3 -B -m unittest discover -s lab-01-document-assistant/tests/harness/tests -v
+          python3 -B -m unittest discover -s lab-01-document-assistant/tests/fresh/tests -v
       - name: Run the WP-2 chunker and provenance-scanner tests
         run: python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests -v
       - name: Regenerate the chunks and compare with the committed output
@@ -51,6 +59,12 @@ jobs:
         run: python3 -B lab-01-document-assistant/retriever/run_measurement.py --offline --check
       - name: Re-rank the WP-4b held-out and seen sets offline and compare with the committed WP-4b artifacts (any verdict)
         run: python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --offline --check
+      - name: Run the WP-4c candidate tools tests (BM25, fusion, candidate embedder, regenerate, selection, drivers; synthetic fixtures, no model)
+        run: python3 -B -m unittest discover -s lab-01-document-assistant/candidates/tests -v
+      - name: Recompute the WP-4c step 4 comparison from the committed artifacts (offline, no model, any verdict)
+        run: python3 -B lab-01-document-assistant/candidates/run_step4.py --offline --check --out lab-01-document-assistant/candidates/output/step4
+      - name: Recompute the WP-4c step 5 fresh-set result from the committed artifacts (offline, no model, any verdict)
+        run: python3 -B lab-01-document-assistant/candidates/run_step5.py --offline --check --out lab-01-document-assistant/candidates/output/step5
       - name: Re-apply the harness to the committed results (consistency, any verdict)
         run: python3 -B lab-01-document-assistant/eval/harness.py retally lab-01-document-assistant/retriever/output/pg43-chapters-1-5.results.json
       - name: Can-fail record, a shuffled ranking must make the harness red
@@ -68,7 +82,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          paths="lab-01-document-assistant/embedder/model-manifest.json lab-01-document-assistant/embedder/requirements.txt lab-01-document-assistant/embedder/requirements-lock.txt lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json .github/workflows/ci.yml"
+          paths="lab-01-document-assistant/embedder/model-manifest.json lab-01-document-assistant/embedder/requirements.txt lab-01-document-assistant/embedder/requirements-lock.txt lab-01-document-assistant/store/output/pg43-chapters-1-5.store/manifest.json lab-01-document-assistant/candidates/manifests lab-01-document-assistant/candidates/output/d1/run-log.json lab-01-document-assistant/candidates/output/d1/store/manifest.json lab-01-document-assistant/candidates/output/d1/seen-results.json lab-01-document-assistant/candidates/output/d2/run-log.json .github/workflows/ci.yml"
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"; echo "no usable base commit: running the check"
           elif git diff --name-only "$BASE_SHA" HEAD -- $paths | grep . ; then
@@ -83,7 +97,14 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           m = json.load(open("lab-01-document-assistant/embedder/model-manifest.json"))
-          print("key=jina-weights-" + m["files"]["model.onnx"]["sha256"] + "-" + m["files"]["tokenizer.json"]["sha256"])
+          import hashlib
+          cand = []
+          for c, name in (("d1", "d1-nomic-embed-text-v1.5"), ("d2", "d2-bge-m3")):
+              cm = json.load(open("lab-01-document-assistant/candidates/manifests/" + name + ".json"))
+              cand += [cm["files"][f]["sha256"] for f in sorted(cm["files"])]
+              log = json.load(open("lab-01-document-assistant/candidates/output/" + c + "/run-log.json"))
+              print(c + "_ran=" + ("true" if log["status"] == "RAN" else "false"))
+          print("key=jina-weights-" + m["files"]["model.onnx"]["sha256"] + "-" + m["files"]["tokenizer.json"]["sha256"] + "-candidates-" + hashlib.sha256(",".join(cand).encode()).hexdigest())
           PY
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         if: steps.decide.outputs.run == 'true'
@@ -97,11 +118,19 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: steps.decide.outputs.run == 'true'
         with:
-          path: model-cache
+          path: |
+            model-cache
+            model-cache-d1
+            model-cache-d2
           key: ${{ steps.pins.outputs.key }}
       - name: Fetch the pinned weights (skips files already cached; verifies size and sha256)
         if: steps.decide.outputs.run == 'true'
         run: python3 -B lab-01-document-assistant/embedder/fetch_model.py model-cache
+      - name: Fetch the pinned weights of the WP-4c candidates that ran (size and sha256 verified; a candidate recorded as NOT RUN is not downloaded)
+        if: steps.decide.outputs.run == 'true'
+        run: |
+          if [ "${{ steps.pins.outputs.d1_ran }}" = "true" ]; then python3 -B lab-01-document-assistant/candidates/fetch_candidate.py --candidate d1 --dest model-cache-d1; fi
+          if [ "${{ steps.pins.outputs.d2_ran }}" = "true" ]; then python3 -B lab-01-document-assistant/candidates/fetch_candidate.py --candidate d2 --dest model-cache-d2; fi
       - name: Verify the weights hashes before use
         if: steps.decide.outputs.run == 'true'
         run: |
@@ -116,6 +145,11 @@ jobs:
       - name: Real-model check (cosine tolerance, never byte identity)
         if: steps.decide.outputs.run == 'true'
         run: python3 -B lab-01-document-assistant/retriever/run_measurement.py --model-dir model-cache --check
+      - name: Examiner rerun of the WP-4c candidates that ran (every chunk vector cosine at least 0.9999 and identical top-20 ranks; batch 1, one intra-op and one inter-op thread)
+        if: steps.decide.outputs.run == 'true'
+        run: |
+          if [ "${{ steps.pins.outputs.d1_ran }}" = "true" ]; then python3 -B lab-01-document-assistant/candidates/regenerate.py --candidate d1 --model-dir model-cache-d1 --out "$RUNNER_TEMP/d1-rerun" --compare lab-01-document-assistant/candidates/output/d1; fi
+          if [ "${{ steps.pins.outputs.d2_ran }}" = "true" ]; then python3 -B lab-01-document-assistant/candidates/regenerate.py --candidate d2 --model-dir model-cache-d2 --out "$RUNNER_TEMP/d2-rerun" --compare lab-01-document-assistant/candidates/output/d2; fi
       - name: Real-model check of the WP-4b held-out query vectors (cosine tolerance)
         if: steps.decide.outputs.run == 'true'
         run: python3 -B lab-01-document-assistant/retriever/run_window_measurement.py --model-dir model-cache --check

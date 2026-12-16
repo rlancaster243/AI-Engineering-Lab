@@ -1,0 +1,59 @@
+{
+  "format": "lab01-candidate-manifest/1",
+  "model_id": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "license": "MIT",
+  "dim": 1024,
+  "pooling": "cls",
+  "query_prefix": "",
+  "document_prefix": "",
+  "max_tokens_limit": 8192,
+  "files": {
+    "onnx/model.onnx": {
+      "sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b",
+      "bytes": 724923
+    },
+    "onnx/model.onnx_data": {
+      "sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4",
+      "bytes": 2266820608
+    },
+    "onnx/Constant_7_attr__value": {
+      "sha256": "cdf16f72c5d07b36484056e601ed9687f78477e5d85cee85a34f2406b7fb5906",
+      "bytes": 65552,
+      "git_blob": "3cdc05e5f550d8bd136f28efcea0ad5e6b4169c8"
+    },
+    "onnx/tokenizer.json": {
+      "sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
+      "bytes": 17082821
+    },
+    "tokenizer.json": {
+      "sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+      "bytes": 17098108
+    },
+    "config.json": {
+      "sha256": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+      "bytes": 687,
+      "git_blob": "e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad"
+    },
+    "1_Pooling/config.json": {
+      "sha256": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+      "bytes": 191,
+      "git_blob": null
+    }
+  },
+  "weights_file": "onnx/model.onnx",
+  "tokenizer_file": "onnx/tokenizer.json",
+  "comparison_tokenizer_file": "tokenizer.json",
+  "config_file": "config.json",
+  "pooling_config_file": "1_Pooling/config.json",
+  "onnx_output": "last_hidden_state",
+  "runtime": {
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "numpy": "2.5.5"
+  },
+  "intra_op_num_threads": 1,
+  "inter_op_num_threads": 1,
+  "batch_size": 1,
+  "expected_hidden_size": 1024
+}

@@ -1,0 +1,249 @@
+{
+  "canary": {
+    "file_sha256": "260ec89161244e204c15976c42346f20add8edd96c8f404e736bd5f503bae418",
+    "path": "/tmp/lab01-wp4c-ho/CANARY.txt",
+    "token": "CANARY-48af61d136914e6e40278f95"
+  },
+  "format": "lab01-wp4c-inputs-v1",
+  "role": "writer",
+  "root": "/tmp/lab01-wp4c-ho",
+  "root_entries_at_seal": [
+    "CANARY.txt",
+    "w01",
+    "w02",
+    "w03",
+    "w04",
+    "w05",
+    "w06"
+  ],
+  "sessions": [
+    {
+      "assignment": {
+        "chapter": 1,
+        "n": 6,
+        "para_hi": 28,
+        "para_lo": 1
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w01",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w01",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    },
+    {
+      "assignment": {
+        "chapter": 2,
+        "n": 5,
+        "para_hi": 25,
+        "para_lo": 1
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w02",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w02",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    },
+    {
+      "assignment": {
+        "chapter": 2,
+        "n": 4,
+        "para_hi": 50,
+        "para_lo": 26
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w03",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w03",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    },
+    {
+      "assignment": {
+        "chapter": 4,
+        "n": 6,
+        "para_hi": 18,
+        "para_lo": 1
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w04",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w04",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    },
+    {
+      "assignment": {
+        "chapter": 5,
+        "n": 4,
+        "para_hi": 19,
+        "para_lo": 1
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w05",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w05",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    },
+    {
+      "assignment": {
+        "chapter": 5,
+        "n": 5,
+        "para_hi": 38,
+        "para_lo": 20
+      },
+      "dir": "/tmp/lab01-wp4c-ho/w06",
+      "files": [
+        {
+          "bytes": 357,
+          "path": "EXCLUDE.txt",
+          "repo_source": "tests/fresh/EXCLUDE.txt",
+          "sha256": "160e90cd1ddcbee623cceb29d64b379f4ab1e1c92a9cb74c6860f467ba90d685"
+        },
+        {
+          "bytes": 4083,
+          "path": "RULES.md",
+          "repo_source": "tests/fresh/WRITER-RULES.md",
+          "sha256": "b34bdfc4fe6920ed9e72b57e60b99f00f3e03371f39c978a0558678125735d5f"
+        },
+        {
+          "bytes": 52240,
+          "path": "corpus/pg43-chapters-1-5.txt",
+          "repo_source": "tests/corpus/pg43-chapters-1-5.txt",
+          "sha256": "7158663d6805d590bf520e1a83e226374b0a6cb4cc9b4252069e74c1eb20d6e0"
+        },
+        {
+          "bytes": 2361,
+          "path": "paras.py",
+          "repo_source": "tests/fresh/paras.py",
+          "sha256": "6185b7eed48719b11b5e5c951d932c067cfc1e6a9c87f4af7dc76a9265c5a2ed"
+        }
+      ],
+      "label": "w06",
+      "out_dir_files_at_seal": [],
+      "role": "writer"
+    }
+  ]
+}

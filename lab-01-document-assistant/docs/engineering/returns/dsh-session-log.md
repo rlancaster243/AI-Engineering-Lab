@@ -191,3 +191,47 @@ Same method as the WP-1 to WP-4 tables above: session files under `~/.dsh/sessio
 | WP-4b DELTA (21 sessions logged up to the last commit of this file; the later review sessions are in the PR body) | | | 436 | | 1,155,459 | 42,748,032 | 986,345 | $1.7867 | | | |
 
 Cumulative before WP-4b: 76 sessions, INFERRED USD $7.1242 (= 75 sessions and $6.9487 in the tables above, plus WP-4 review pass 4, one session of $0.1755 that is in the PR #4 body and not in the WP-4 table). Cumulative with this table: 97 sessions, INFERRED USD $8.9109.
+
+## WP-4c steps 1 and 2 (fresh set and pre-registration), branch deepseek/lab01-wp4c
+
+Sessions logged here: the 12 question sessions (6 writers, 6 auditors, isolated directories under /tmp/lab01-wp4c-ho), the three code workers (w11 verifier, w12 isolation audit with one fix session, w13 exporter). All on deepseek-flash, reasoningEffort high (request header), no web helper call. The review sessions are in the PR #6 body. USD is INFERRED at 0.30/M miss, 0.006/M hit, 1.20/M out; real USD is UNKNOWN.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp4c-ho/a01 | f7ea23ae | deepseek-flash / high | 12 | 98 | 14,047 | 263,552 | 25,013 | $0.0358 | 15 | 0 | 0 |
+| tmp:lab01-wp4c-ho/a02 | e9e49159 | deepseek-flash / high | 8 | 33 | 10,557 | 105,600 | 7,282 | $0.0125 | 9 | 0 | 0 |
+| tmp:lab01-wp4c-ho/a03 | 28372f66 | deepseek-flash / high | 10 | 51 | 9,773 | 146,944 | 12,838 | $0.0192 | 13 | 0 | 0 |
+| tmp:lab01-wp4c-ho/a04 | 5826817d | deepseek-flash / high | 7 | 65 | 22,323 | 158,464 | 16,914 | $0.0279 | 12 | 0 | 0 |
+| tmp:lab01-wp4c-ho/a05 | ae9f7152 | deepseek-flash / high | 9 | 62 | 15,173 | 146,432 | 15,677 | $0.0242 | 14 | 0 | 0 |
+| tmp:lab01-wp4c-ho/a06 | 369da30e | deepseek-flash / high | 10 | 40 | 11,140 | 144,128 | 9,304 | $0.0154 | 11 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w01 | 5ee1e6ee | deepseek-flash / high | 13 | 47 | 10,400 | 182,016 | 10,898 | $0.0173 | 13 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w02 | c3f3aacc | deepseek-flash / high | 10 | 80 | 10,454 | 178,560 | 19,771 | $0.0279 | 9 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w03 | e222cf85 | deepseek-flash / high | 11 | 46 | 10,126 | 151,424 | 10,018 | $0.0160 | 10 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w04 | 79d34c88 | deepseek-flash / high | 11 | 80 | 9,451 | 205,696 | 19,991 | $0.0281 | 17 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w05 | 3d3a0086 | deepseek-flash / high | 10 | 45 | 9,618 | 145,536 | 11,188 | $0.0172 | 13 | 0 | 0 |
+| tmp:lab01-wp4c-ho/w06 | 9e89049a | deepseek-flash / high | 11 | 47 | 9,387 | 157,056 | 10,880 | $0.0168 | 13 | 0 | 0 |
+| ai-eng-lab-wp4c-w11 | 0883282f | deepseek-flash / high | 31 | 227 | 48,651 | 2,049,536 | 64,816 | $0.1047 | 46 | 20 | 0 |
+| ai-eng-lab-wp4c-w12 | 1060c268 | deepseek-flash / high | 16 | 123 | 40,301 | 775,424 | 32,200 | $0.0554 | 23 | 16 | 0 |
+| ai-eng-lab-wp4c-w12 | ba87933b | deepseek-flash / high | 15 | 369 | 18,766 | 969,728 | 103,960 | $0.1362 | 24 | 1 | 0 |
+| ai-eng-lab-wp4c-w13 | 13180059 | deepseek-flash / high | 14 | 152 | 18,284 | 460,416 | 43,617 | $0.0606 | 24 | 27 | 0 |
+| WP-4c DELTA (16 sessions logged up to the last commit of this file; the review sessions are in the PR body) | | | 198 | | 268,451 | 6,240,512 | 414,367 | $0.6152 | | | |
+
+Cumulative before WP-4c: 101 sessions, INFERRED USD $9.7537 (all earlier tables plus the WP-4b review sessions in the PR #5 body). Cumulative with this table: 117 sessions, INFERRED USD $10.3689.
+
+## WP-4c steps 4 and 5 (tools w21 to w25 and review passes 1 and 2 of the tools; later review passes are in the PR body)
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp4c45-rev-A | 115c2893 | deepseek-flash / high | 45 | 373 | 167,164 | 6,173,952 | 85,539 | $0.1898 | 62 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-A | 28e47e5e | deepseek-flash / high | 4 | 5 | 14,959 | 26,752 | 896 | $0.0057 | 8 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-A | e623c969 | deepseek-flash / high | 36 | 304 | 178,047 | 5,543,296 | 70,020 | $0.1707 | 65 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-B | 09089d50 | deepseek-flash / high | 31 | 353 | 135,641 | 4,226,432 | 83,381 | $0.1661 | 53 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-B | ddb32925 | deepseek-flash / high | 72 | 363 | 178,589 | 10,521,344 | 79,225 | $0.2118 | 71 | 0 | 0 |
+| ai-eng-lab-wp4c-w21 | 8c8b2057 | deepseek-flash / high | 16 | 133 | 41,891 | 949,376 | 41,874 | $0.0685 | 22 | 0 | 0 |
+| ai-eng-lab-wp4c-w22 | edbd8b11 | deepseek-flash / high | 30 | 512 | 118,682 | 5,438,848 | 154,538 | $0.2537 | 47 | 30 | 0 |
+| ai-eng-lab-wp4c-w23 | fd2942a5 | deepseek-flash / high | 25 | 390 | 104,840 | 3,643,648 | 123,390 | $0.2014 | 37 | 0 | 0 |
+| ai-eng-lab-wp4c-w24 | 72299849 | deepseek-flash / high | 62 | 334 | 119,699 | 7,722,752 | 77,949 | $0.1758 | 71 | 4 | 0 |
+| ai-eng-lab-wp4c-w25 | 08ff6e31 | deepseek-flash / high | 45 | 181 | 90,361 | 4,304,512 | 36,710 | $0.0970 | 52 | 48 | 0 |
+| WP-4c steps 4-5 DELTA (10 sessions; one reviewer A session was killed and relaunched, both counted) | | | 366 | | 1,149,873 | 48,550,912 | 753,522 | $1.5405 | | | |
+
+Cumulative with this table: 127 sessions, INFERRED USD $11.9094 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). The scored runs and regenerate commands use no model API.
