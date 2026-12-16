@@ -305,3 +305,18 @@ The generator runs and the metrics use no dsh session (local model, no model API
 | WP-5 step 3 DELTA (9 sessions: second judge INFERRED $0.0199; review pass 1 $0.3373, pass 2 $0.3089, pass 3 $0.2881, pass 4 $0.3291) | | | 301 | | 1,033,288 | 35,282,176 | 634,704 | $1.2833 | | | |
 
 Cumulative with this table: 161 sessions, INFERRED USD $16.0353 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 3: 152 sessions, INFERRED USD $14.7520. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed. Pass 1: A CLEAN, B NOT CLEAN (1 BLOCKER), fixed in `13f80e1`. Pass 2: both CLEAN. Pass 3 (after Examiner's labels and the two-judge result): both CLEAN, minors fixed in `d3938fa`. Pass 4: both CLEAN; their only minors were the pass-3 rows and commits not yet logged, added in the commit after `d3938fa`. No review session was killed; the two pass-2 sessions interrupted at about 7:22 AM CT ran to their own exit and their outputs were kept.
+
+## WP-5 rulings (8:38 AM CT brief: DEV-45, PR #8), branch deepseek/lab01-wp5
+Six sessions, the two-reviewer dsh reviews of the rulings work: reviewer A (consistency and facts) and reviewer B (diff and scope), passes 1 to 3. Pass 1 was NOT CLEAN (A: 1 MAJOR; B: 1 BLOCKER, 2 MAJOR), fixed in `3d919a9`. Passes 2 and 3 were CLEAN from both reviewers (minors and nits only); pass-2 fixes in `039e4ef`. The rulings commit, PR and CI checks used no dsh session. Sessions ran through `/home/box/.local/bin/dsh` (0.2.2-rc.5) from isolated `/tmp` dirs; each stopped by its own exit. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5r-rev-A | 5e34814c | deepseek-flash / high | 19 | 173 | 79,049 | 1,186,432 | 35,126 | $0.0730 | 41 | 6 | 0 |
+| tmp:lab01-wp5r-rev-B | b9d34d0a | deepseek-flash / high | 10 | 120 | 67,899 | 499,456 | 24,919 | $0.0533 | 26 | 7 | 0 |
+| tmp:lab01-wp5r-rev-A2 | 0c04d335 | deepseek-flash / high | 23 | 200 | 122,976 | 2,065,024 | 47,571 | $0.1064 | 54 | 6 | 0 |
+| tmp:lab01-wp5r-rev-B2 | ffaa504f | deepseek-flash / high | 14 | 151 | 70,280 | 648,576 | 31,427 | $0.0627 | 37 | 6 | 0 |
+| tmp:lab01-wp5r-rev-A3 | c4a35ec2 | deepseek-flash / high | 19 | 168 | 96,352 | 1,550,336 | 40,341 | $0.0866 | 31 | 2 | 0 |
+| tmp:lab01-wp5r-rev-B3 | 78f11bb5 | deepseek-flash / high | 21 | 198 | 100,765 | 1,723,008 | 37,266 | $0.0853 | 48 | 4 | 0 |
+| WP-5 rulings DELTA (6 sessions so far: pass 1 $0.1263, pass 2 $0.1691, pass 3 $0.1719) | | | 106 | | 537,321 | 7,672,832 | 216,650 | $0.4672 | | | |
+
+Cumulative with this table: 167 sessions, INFERRED USD $16.5025 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before the rulings work: 161 sessions, INFERRED USD $16.0353.

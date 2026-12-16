@@ -22,7 +22,8 @@ Authority: Mesh step-3 brief, 6:27 AM CT Dec 16 2026, and the Mesh addendum of 6
 | Review passes 3 and 4 rows, session-log rows | `9e61af9` |
 | Russell's rulings, FU-10, final verdict (DEV-45, pre-registration 12.11) | `db85a02` |
 | Rulings review pass 1 wording fixes | `3d919a9` |
-| Rulings review pass 2 wording fixes, review rows | the commit after `3d919a9` |
+| Rulings review pass 2 wording fixes | `039e4ef` |
+| Rulings review pass 3 nits, rulings review rows, session-log rows | the commit after `039e4ef` |
 
 ## 2. Addendum check: git state of the scored run (OBSERVED)
 The scored `generate` run's started marker (06:31:21) and run log record `git_head` `28c3c0a4b8cbca7dd5f2bd7e88a3745b4fd44200`, `dirty_tree` false and `git status --porcelain` empty. `28c3c0a` is the commit right after the amendment commit `860cc1c` (it holds only the step-3 driver and tests; no doc change). The run log was written by this run; no earlier run log was reused. Every other step-3 run also logged its own head with a clean tree: `descriptive` at `e4e63af`, `rerun` at `d691c41`, `judge-scored` at `79f6825`, `metrics` at `36af472`, each committed before the next run started. The scored run's marker was written at 06:31:21, after the 06:31:14 driver commit, so the run started after the 06:30 addendum; it logged its own clean head `28c3c0a`, as the addendum requires. (Review pass 2 corrected this note: an earlier version said the run had been launched before the addendum, which the timestamps contradict.)
@@ -116,10 +117,10 @@ Examiner (first judge) labelled the Q01-Q16 packet blind at 7:23 AM CT, confirmi
 | Q15 | P4 | yes | GROUNDED / no | GROUNDED / no | agree |
 | Q16 | P9 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
 
-- **Raw agreement: 15/16** on the label (and on the GOLD ANSWERED flag). The x/20 of 12.1 is not reachable under the Q01-Q16 packet scope, because Q17-Q20 were labelled by script, not by judges (FU-10); no x/20 is computed.
+- **Raw agreement: 15/16** on the label (and on the GOLD ANSWERED flag). The x/20 of 12.1 is not reachable under the Q01-Q16 packet scope, because Q17-Q20 were labelled by script, not by judges; no x/20 is computed. FU-10 is settled by Mesh: x/16 is reported for the judged items, and Q17-Q20 are reported on their own line (section 10).
 - **Agreed labels:** GROUNDED 6 (Q02, Q03, Q06, Q12, Q14, Q15), CORRECT REFUSAL 3 (Q07, Q11, Q13), UNGROUNDED 6 (Q01, Q04, Q08, Q09, Q10, Q16), 1 disagreement (Q05), later ruled UNGROUNDED by Russell.
 - **R2 (grounding): fails.** 6 UNGROUNDED are agreed by both judges (Q01, Q04, Q08, Q09, Q10, Q16). The judges disagreed on Q05; it counted as UNGROUNDED until Russell ruled, and Russell ruled Q05 UNGROUNDED (8:37 AM CT, section 10), so **R2 is 7/16 UNGROUNDED** against a bar of 0. An R2 fail reads "a grounding failure that WP-6 may confirm" (12.8).
-- **R3 (usefulness): fails.** GOLD ANSWERED where both judges agree: Q02, Q03, Q14 = **3 of the 12 gold-present questions**; bar is 8 of 12. Q05 is GOLD ANSWERED no (second judge) or n/a (Examiner), so the Q05 disagreement could not raise the count. Final regardless of the Q05 ruling: Q05 is GOLD ANSWERED no (second judge) or n/a (Examiner), and the answer omits the reference note's youthful-misdeeds part, so no ruling makes it GOLD ANSWERED yes.
+- **R3 (usefulness): fails.** GOLD ANSWERED where both judges agree: Q02, Q03, Q14 = **3 of the 12 gold-present questions**; bar is 8 of 12. Q05 is GOLD ANSWERED no (second judge) or n/a (Examiner), so the Q05 disagreement could not raise the count. Final, and unchanged by Russell's Q05 ruling (section 10): Q05 is GOLD ANSWERED no (second judge) or n/a (Examiner), and the answer omits the reference note's youthful-misdeeds part, so Q05 cannot be GOLD ANSWERED yes.
 - **Former disagreement, ruled by Russell: Q05 (packet P11) is UNGROUNDED.** Question: why Enfield calls the place "Black Mail House". The answer says Enfield calls it that "because of the blackmailing activities of the person who drew the cheque, which is connected to the person who is described as "the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good".
   - Examiner: UNGROUNDED. "name is supported, but the "why" claim gives blackmailing activities to the cheque-drawer; 01:010 says he is the one being blackmailed". Mesh relayed that Examiner flags P11 as a close call (from Mesh's 7:24 AM CT summary; the committed labels file holds only the 16 label lines).
   - Second judge: GROUNDED, GOLD ANSWERED no. "Valid citation to 01:010; name "Black Mail House" and blackmail reason are supported, but the "capers of his youth" (youthful misdeeds) part of the reference note is omitted."
@@ -148,3 +149,10 @@ Open follow-ups: FU-4 (generator tests not run by CI), FU-7 (future injection ki
 
 ### Scope self-check for the 8:38 AM CT brief
 Checked against the brief's items. (a) The three rulings and FU-10 are recorded as DEV-45 in pre-registration section 12 (12.11), in section 10 here, and in `deviations.md`; the final verdict is set exactly as given; wording that called Q05 disputed or FU-8/FU-10 pending is updated or marked historical (record sections 6-8 and the Q05 row; pre-registration 13.1 and 13.5; DEV-43 gets a pointer to DEV-45). FU-4, FU-7 and FU-11 stay open. The label guard is kept: the new text adds no forbidden wording (review pass 1 found none). (b) PR #8 to main was opened with the given title and a body holding the verdict, the hashes, the rulings including DEV-45, and FU-4, FU-7, FU-11. (c) The two-reviewer loop and CI loop run on the PR head. (d) No merge, no PR comment, no WP-6 start. No run, label, metric or driver change. Nothing from the brief is dropped.
+
+## 11. Review loop for the rulings commit (8:38 AM CT brief)
+| Pass | Reviewer A (consistency and facts) | Reviewer B (diff and scope) | Outcome |
+|---|---|---|---|
+| 1 (on `db85a02`) | NOT CLEAN (1 MAJOR: 13.1 still said PENDING RUSSELL in present tense; 2 MINOR, 1 NIT) | NOT CLEAN (1 BLOCKER: same 13.1 wording; 2 MAJOR: 13.5 "(follow-up)", scope self-check overstated; 1 MINOR, 1 NIT) | fixed in `3d919a9` (docs only) |
+| 2 (on `3d919a9`) | CLEAN (1 MINOR, 1 NIT) | CLEAN (1 MINOR, 2 NIT) | no BLOCKER or MAJOR; wording fixes in `039e4ef`, PR body paths and FU-10 line edited |
+| 3 (on `039e4ef`) | CLEAN (3 NIT) | CLEAN (1 MINOR: commit-table row promised review rows; 1 NIT) | no BLOCKER or MAJOR; nits and the review rows added in the following docs-only commit |
