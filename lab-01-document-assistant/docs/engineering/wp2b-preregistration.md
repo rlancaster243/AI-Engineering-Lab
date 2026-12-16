@@ -112,3 +112,27 @@ Aggregate predictions:
 
 ## 9. What was read before this commit
 Committed WP-4c results and reports (`candidates/output/step4`, `candidates/output/step5`), the three test-set files (question ids, gold word counts, gold line ranges), the committed store records (chunk count and word counts) and the chunker source. No new chunking rule was implemented or run, and no score under any new chunking exists.
+
+## 10. Amendment 1 (DEV-35): pre-registered kill test, verdict table, mixed row, context-budget report (SA room review, passed on by Mesh at 8:47 PM CT, Dec 15 2026)
+This amendment was written after the pre-registration commit and before any MRG-50 code, re-chunk or score exists. It changes how the result is labelled and read. The rule MRG-50, the predictions, retriever c, k = 4 and the DEV-34 driver constraints are unchanged. Where earlier sections use other words, this section governs.
+
+**1. The run is a PRE-REGISTERED KILL TEST, not a confirm test.** Every set has now shaped M = 50: the fresh-set misses, the held-out golds and Q01-Q16 were all read when M was chosen and the predictions were written. The fresh set is therefore a kill line only. It can show that the hypothesis fails; it cannot confirm it or support adoption.
+
+**Verdict table (replaces the pass line and kill rule of section 7):**
+
+| Fresh hit@4 of c on MRG-50 | Verdict |
+|---|---|
+| 19 of 30 or less | FAIL. Chunking is closed, with no retry of M. |
+| 20 to 22 of 30 | FAIL, with the same consequence: chunking is closed, with no retry of M. |
+| 23 of 30 or more | Recorded as "fits a tuned set", NOT a WP-4 pass. Adopting MRG-50 would need a replication on a new sealed set from an isolated writer who sees neither MRG-50 nor the short-gold finding. That replication is NOT part of this run. |
+
+**2. Mixed row:** fresh 23 of 30 or more, BUT A2, A3 or A6 fails (seen-46 below 35 of 46, held-out-30 below 23 of 30, or any current fresh hit lost). This reads as **"mixed, no adoption"**. A6 stays strict: any one of the 19 current fresh hits of WP-4c c lost makes A6 fail.
+
+**3. Context-budget confound report (reporting only, changes no verdict).** Next to every hit count, for BOTH stores (the 151-chunk WP-2 store and the MRG-50 store), report: N, the number of units in the store; the chance rate 4/N (the chance that a unit drawn at random is among 4 drawn at random from N, that is, the chance a random unit is in the top 4); and the mean words retrieved at k = 4 (for each question, the sum of `word_count` over the first 4 ranked units, averaged over the questions of that set). The WP-2 store has N = 151. The MRG-50 N and word figures are computed at step 3, not now.
+
+**Wording superseded by this amendment (the earlier text stays as written, as the record of what was committed):**
+- Section 5: "the fresh set is the pass-line set because it is the one WP-4c used for the verdict" is read as: the fresh set is the kill-line set.
+- Section 6, A1: "(pass)" is read as "reaches 23 of 30"; reaching it is "fits a tuned set", not a pass.
+- Section 7 heading "Pass line, comparison and kill rule", "Pass line: fresh hit@4 of 23 of 30 or more", and the sentence "If fresh is 20, 21 or 22, it rose but missed the pass line: record FAIL against the pass line, and what follows is for Mesh and Russell" are replaced by the verdict table above: 20 to 22 is FAIL with chunking closed and no retry of M.
+- Section 8, step 4: "the pass line and the kill rule" is read as the verdict table, the mixed row and the context-budget report of this section.
+- "One scored pass" elsewhere in this file means the one scored run; it does not mean a pass verdict.

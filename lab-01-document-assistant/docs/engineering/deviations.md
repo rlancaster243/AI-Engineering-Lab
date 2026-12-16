@@ -226,3 +226,10 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Process note:** ruling 3 follows my use of `pkill -f "dsh headless"` at about 8:38 PM CT when relaunching review pass 2; it was meant for my own two sessions, and whether it touched another agent's session is unknown.
 - **Why it is safe:** no MRG-50 code exists, the rule has not been run, and no score under any new chunking exists.
 - **Authority:** Mesh's rulings of 8:45 PM CT, Dec 15 2026.
+
+## DEV-35 — WP-2b amendment 1: the run is a pre-registered kill test (SA room review, passed on by Mesh at 8:47 PM CT, Dec 15 2026)
+- **What was done:** one amendment, section 10 of `wp2b-preregistration.md`, in one commit after `0d1f6dd`. It relabels the run as a PRE-REGISTERED KILL TEST, because every set has now shaped M = 50 (the fresh-set misses, the held-out golds and Q01-Q16), so the fresh set is a kill line only. It replaces the pass line and kill rule of section 7 with a verdict table: fresh 19 or less, FAIL, chunking closed, no retry of M; fresh 20 to 22, FAIL with the same consequence; fresh 23 or more, recorded as "fits a tuned set", not a WP-4 pass, and adoption would need a replication on a new sealed set from an isolated writer who sees neither MRG-50 nor the short-gold finding, which is not part of this run. It adds the mixed row (fresh 23 or more but A2, A3 or A6 fails: "mixed, no adoption"; A6 stays strict). It adds a context-budget confound report for both stores (N units, chance rate 4/N, mean words retrieved at k = 4) next to every hit count, for reporting only; the MRG-50 figures are computed at step 3.
+- **Wording:** earlier sentences that call 23 of 30 a pass or a pass line are listed in section 10 as superseded, and are left as written so the committed record stays readable.
+- **Unchanged:** the rule MRG-50, the predictions, retriever c, k = 4 and the DEV-34 driver constraints.
+- **Why it is safe:** no MRG-50 code exists, the rule has not been run, and no score under any new chunking exists.
+- **Authority:** the SA room review of the WP-2b pre-registration, passed on by Mesh at 8:47 PM CT, Dec 15 2026.
