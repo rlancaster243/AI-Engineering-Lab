@@ -262,3 +262,14 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Checked before writing (neutral prompt only, no test or corpus content):** the onnxruntime 1.32.0 link, the search-option readback and the thread overlay's effect (12.6).
 - **Unchanged:** the model and its pin, the prompt text of 2.1, retriever c and k = 4, the test sets, gold and store, the R1 and R3 bars.
 - **Authority:** the Mesh step-2 brief, 5:34 AM CT, Dec 16 2026; card t1864s17310 (DEV-37).
+
+## DEV-39 — WP-5 step 2: implementation choices not spelled out in the pre-registration (Dec 16 2026, about 5:40 to 6:30 AM CT)
+- **Layout:** `generator/run_wp5.py`, `generator/tests/` (`test_run_wp5.py` on synthetic inputs, `test_fixtures.py` on the frozen files), `generator/prompts/`, `generator/fixtures/`, `generator/pins.json` (the sha256 pins the driver checks), outputs under `generator/output/wp5/<mode>/`.
+- **Two interpreters:** the Q17-Q20 retrieval runs with the WP-3 venv (`venv313`: onnxruntime 1.32.0, tokenizers 0.23.3, as pinned in `embedder/requirements-lock.txt`) and reuses `candidates/run_wp2b.py` by import, unchanged; generation runs with the WP-5 venv (onnxruntime-genai 0.20.0 on onnxruntime 1.32.0). Each run log records the interpreter.
+- **Wall time:** each run log's `wall_seconds` counts from the started marker, so it leaves out input hashing and model checks done before the marker; generation run logs also hold per-question prefill and decode seconds.
+- **Threads:** the overlay pins intra 4 and inter 1, the value the runtime chose by itself on this box; the readback is the observed CPU/wall ratio and the process thread count, because the runtime exposes no getter. The smoke run adds one contrast run at intra 1 to show the overlay takes effect.
+- **Telemetry:** `disable_telemetry_events()` is called before the model loads.
+- **Finish reason** is computed by the driver from the last token and `max_length`; the end-of-sequence token is dropped from the answer text.
+- **Driver changes after the first commit, before the runs they affect:** the default argument of `load_pins` was bound at import, so a test's patched pins path was ignored (found by the unit test, fixed in `676b18e` before any run); the can-fail verdict was moved into the run log and the output hashes (`1e3d755`) before either can-fail ran. The driver was exercised end to end with a fake backend in a temporary directory before the can-fail runs (not committed).
+- **Judge packets:** the order of P1-P3 is a seeded shuffle (seed in the fixture file); the packet-to-case key is committed but not given to either judge.
+- **Unchanged:** the model and pin, the prompt text of section 2.1, retriever c and k = 4, every test set and gold, the WP-2 store, the existing drivers, `.github/workflows`.
