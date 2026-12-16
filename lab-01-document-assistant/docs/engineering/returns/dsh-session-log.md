@@ -287,3 +287,10 @@ Nine sessions. One is Deepseek's blind second judge for the grounding can-fail p
 | WP-5 step 2 DELTA (9 sessions: second judge INFERRED $0.0029; review pass 1 $0.2550, pass 2 $0.3118, pass 3 $0.2506, pass 4 $0.3272) | | | 217 | | 797,233 | 20,180,480 | 656,065 | $1.1475 | | | |
 
 Cumulative with this table: 152 sessions, INFERRED USD $14.7520 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 2: 143 sessions, INFERRED USD $13.6045.
+
+## WP-5 step 3 (scored run, descriptive run, rerun, metrics, second judge, step-3 reviews), branch deepseek/lab01-wp5
+The generator runs and the metrics use no dsh session (local model, no model API). One session is Deepseek's blind second judge for the Q01-Q16 packets (`48358efa`, run in `/tmp/lab01-wp5s3-judge-1` holding only the committed Examiner packet). Review rows are added as the review passes run. Sessions ran through `/home/box/.local/bin/dsh` (0.2.2-rc.5); each stopped by its own exit.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5s3-judge-1 | 48358efa | deepseek-flash / high | 4 | 45 | 21,662 | 70,912 | 10,808 | $0.0199 | 3 | 0 | 0 |

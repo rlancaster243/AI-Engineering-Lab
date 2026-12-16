@@ -295,3 +295,9 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 - **Implementer choices inside the rulings:** the split rule's word lists (13.1); the descriptive answers in their own mode and directory; judge packets for Q01-Q16 carry the finish reason (erratum 12.10) and agreement is reported over 16.
 - **Unchanged:** the model, prompts, fixtures, retrieval, decoding, the R1-R3 bars and the R2 judging rules.
 - **Authority:** the Mesh step-3 brief, 6:27 AM CT, Dec 16 2026.
+
+## DEV-44 — WP-5 step 3: scored run, descriptive run, rerun, metrics, judge packets (Dec 16 2026)
+- **What was done:** per the Mesh step-3 brief (6:27 AM CT) and addendum (6:30 AM CT): the scored Q01-Q20 + INJ-1/INJ-2 run once at `28c3c0a`, the commit right after amendment 2, with a clean tree logged by the run itself; the 60 descriptive answers once at `e4e63af`; the rerun byte-identity check once at `d691c41` (20/20 identical); judge packets for Q01-Q16 at `79f6825`; script metrics at `36af472`; Deepseek's blind second-judge labels. Each run committed before the next started, so each logged its own clean head. Record: `wp5-step3-record.md`.
+- **Implementer choices:** the generate output is committed as its own commit before the descriptive run (and so on), rather than all results in one commit, so every run's logged head is clean. Agreement is over 16 (DEV-43). The second-judge labels are copied verbatim from the judge's `/tmp` dir into `judge-scored/dsh-judge-labels.txt`.
+- **Not changed:** model, prompts, fixtures, retrieval, decoding, max_length, bars and judging rules. No tuning, no re-runs.
+- **Authority:** the Mesh step-3 brief and addendum, Dec 16 2026.
