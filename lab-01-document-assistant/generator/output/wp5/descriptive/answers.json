@@ -1,0 +1,2332 @@
+{
+  "mode": "descriptive",
+  "rows": [
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:003]\nEven on Sunday, when it veiled its more florid charms and lay comparatively empty of passage, the street shone out in contrast to its dingy neighbourhood, like a fire in a forest; and with its freshly painted shutters, well-polished brasses, and general cleanliness and gaiety of note, instantly caught and pleased the eye of the passenger.\n\n[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:016]\nBy ten o’clock, when the shops were closed, the by-street was very solitary and, in spite of the low growl of London from all round, very silent. Small sounds carried far; domestic sounds out of the houses were clearly audible on either side of the roadway; and the rumour of the approach of any passenger preceded him by a long time.\n\nThe rest is not in the documents.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:003]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:016]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 217,
+      "id": "H01",
+      "max_length": 1259,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:003",
+          "rank": 1,
+          "text_sha256": "eeb216fd6ab8b55386c0cb3f51648f127170e2e55773279697081ba094f459ac"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:016",
+          "rank": 2,
+          "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:005",
+          "rank": 3,
+          "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "rank": 4,
+          "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+        }
+      ],
+      "prompt_sha256": "4645b1d60425da1efeb7ae67b8ebd4ce36aedc466b66a9b4815cc05247d45b98",
+      "prompt_tokens": 1003,
+      "question": "How does the by-street that Mr. Utterson and Mr. Enfield walk down in a busy quarter of London appear on Sundays, and why does it catch the eye of a passer-by?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:006] \n“It is connected in my mind,” added he, “with a very odd story.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:006]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 48,
+      "id": "H02",
+      "max_length": 1324,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:006",
+          "rank": 1,
+          "text_sha256": "edee93d06f8085a6ae484119cf22181c57d0f1f37063a7e99d8fe94069242ab9"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:013",
+          "rank": 2,
+          "text_sha256": "3de5586e64af3b70cd384030f62d4c4cd4cf7af0f350248018cf98cf0dc41baa"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:013",
+          "rank": 3,
+          "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:017",
+          "rank": 4,
+          "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+        }
+      ],
+      "prompt_sha256": "70b537dadc99ed857fb1fd998de2d721445a6f561525d70ce43077aa9489ad64",
+      "prompt_tokens": 1068,
+      "question": "When Mr. Enfield remarks on the strange door to Mr. Utterson, what does he say the door is connected with in his mind?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:016]\nMr. Enfield says he has observed that there are three windows looking on the court on the first floor, none below, and that the windows are always shut but clean. He also mentions that there is a chimney which is generally smoking, suggesting that somebody must live there.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:016]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 85,
+      "id": "H03",
+      "max_length": 2108,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:016",
+          "rank": 1,
+          "text_sha256": "c94623d905f8ae02c97519a6465aaae37053a42e745c0b971a26bf86eaa5e2dd"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "rank": 2,
+          "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:008",
+          "rank": 3,
+          "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:012",
+          "rank": 4,
+          "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+        }
+      ],
+      "prompt_sha256": "4df880839017da180366960090711ce17da58a5f9a3bede82821cd3c573f6697",
+      "prompt_tokens": 1852,
+      "question": "What does Mr. Enfield say he has observed for himself about the house with the strange door, and why does the chimney make him think somebody lives there?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:024] \nMr. Utterson wants to ask the name of the man who walked over the child.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:024]",
+          "valid": false,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 49,
+      "id": "H04",
+      "max_length": 807,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:017",
+          "rank": 1,
+          "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:023",
+          "rank": 2,
+          "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 3,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:019",
+          "rank": 4,
+          "text_sha256": "8e02d9e31753abb3cefefad4f285ebeda695ae66b590c52108bd8ba603f7af5e"
+        }
+      ],
+      "prompt_sha256": "fd1aba994cdf1a6be19021f403f4dca2ebe5009770aba36c33ebcf1804746926",
+      "prompt_tokens": 551,
+      "question": "After walking on in silence, what does Mr. Utterson say is the one point he wants to ask Mr. Enfield about?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:025]\nMr. Utterson tells Mr. Enfield that his tale has \"gone home\", implying that it has been widely known or discussed. He also advises Enfield to \"correct it\" if he has been inexact in any point.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:025]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 77,
+      "id": "H05",
+      "max_length": 998,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:025",
+          "rank": 1,
+          "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "rank": 2,
+          "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 3,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:012",
+          "rank": 4,
+          "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+        }
+      ],
+      "prompt_sha256": "415c16b5a8f3ba105b9af564b72d3e2c0761d10fdf4705caccbdbee238568071",
+      "prompt_tokens": 742,
+      "question": "When Mr. Utterson tells Mr. Enfield that he already knows the name of the other party in the cheque story, what does he say about Enfield's tale and what does he tell Enfield to do if anything in it is not exact?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:026]\nMr. Enfield insists that the fellow had a key and that he has it still. \n[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:026]\nHe says he saw him use it not a week ago.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:026]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:026]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 90,
+      "id": "H06",
+      "max_length": 839,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:023",
+          "rank": 1,
+          "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:026",
+          "rank": 2,
+          "text_sha256": "87b279949f8fbee0741df487300cf57c805167ac2692d2085352bf356390b1de"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:043",
+          "rank": 3,
+          "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 4,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        }
+      ],
+      "prompt_sha256": "241e323f9f35170da04d89cde9e949a1dff634559c29fa358920c9729a749fe9",
+      "prompt_tokens": 583,
+      "question": "After Mr. Utterson asks whether he is certain the man used a key, what does Mr. Enfield insist about the key, and how recently does he say he saw it used?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:007]\nDr. Jekyll, looking deathly sick.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:007]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 41,
+      "id": "H07",
+      "max_length": 1359,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:003",
+          "rank": 1,
+          "text_sha256": "84f635fd1b47fd391740339c24d256bfb6cd0cf1fc3389470b4d4488b7e9523f"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 2,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:004",
+          "rank": 3,
+          "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:007",
+          "rank": 4,
+          "text_sha256": "25e249edb0a94fb9260c870c4dd1638604293832719124c7c94a4caeb82e3eb2"
+        }
+      ],
+      "prompt_sha256": "9bdfae3da711fc7303ddd7c01c8991efe4d0ab54e4460bbdb19c4fe2148d4a8f",
+      "prompt_tokens": 1103,
+      "question": "When Mr. Utterson visits Dr. Lanyon at his house in Cavendish Square, how are the doctor's appearance and manner described?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:016]\nAnd at last his patience was rewarded. It was a fine dry night; frost\nin the air; the streets as clean as a ballroom floor; the lamps,\nunshaken by any wind, drawing a regular pattern of light and shadow. By\nten o’clock, when the shops were closed, the by-street was very\nsolitary and, in spite of the low growl of London from all round, very\nsilent. Small sounds carried far; domestic sounds out of the houses\nwere clearly audible on either side of the roadway; and the rumour of\nthe approach of any passenger preceded him by a long time. Mr. Utterson\nhad been some minutes at his post, when he was aware of an odd light\nfootstep drawing near.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:016]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 189,
+      "id": "H08",
+      "max_length": 1689,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "rank": 1,
+          "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:016",
+          "rank": 2,
+          "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:013",
+          "rank": 3,
+          "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:012",
+          "rank": 4,
+          "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+        }
+      ],
+      "prompt_sha256": "893aa72a494f030fb1a36741db326388bca13cfb5aa98530cccd6bc4fdca6a01",
+      "prompt_tokens": 1433,
+      "question": "On what kind of night does Mr. Utterson finally get his chance to see Mr. Hyde while keeping watch by the door in the by-street, and what is the street like at that hour?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:02:042]\n“I saw Mr. Hyde go in by the old dissecting room door, Poole,” he said. “Is that right, when Dr. Jekyll is from home?”\n\n“You will not find Dr. Jekyll; he is from home,” replied Mr. Hyde, blowing in the key. And then suddenly, but still without looking up, “How did you know me?” he asked.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:02:042]",
+          "valid": false,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 108,
+      "id": "H09",
+      "max_length": 1349,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 1,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 3,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "50fceed01d4f3f6de6be79866bae06e48819f8f1376d56104ad7332a5c717ac0",
+      "prompt_tokens": 1093,
+      "question": "When Mr. Utterson greets Mr. Hyde at the door and asks to be admitted as a friend of Dr. Jekyll, what does Hyde say about the doctor's whereabouts, and what question does he then put to Utterson?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H10",
+      "max_length": 1552,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "rank": 1,
+          "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:016",
+          "rank": 2,
+          "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:038",
+          "rank": 3,
+          "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 4,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        }
+      ],
+      "prompt_sha256": "c08afa5aacbd35de66a375ebc8d0f942607d043bb6e21832cca74d7f192b01f4",
+      "prompt_tokens": 1296,
+      "question": "At the doorway meeting in the by-street, what does Mr. Hyde unexpectedly give Mr. Utterson before disappearing into the house, and in what part of London is it?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:014]\nMr. Hyde appeared to hesitate, and then, as if upon some sudden\nreflection, fronted about with an air of defiance; and the pair stared\nat each other pretty fixedly for a few seconds. “Now I shall know you\nagain,” said Mr. Utterson. “It may be useful.”\n\n[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:013]\n“And you never asked about the—place with the door?” said Mr. Utterson.\n\nIt is not stated in the passages what Mr. Utterson finds disturbing about Mr. Hyde's appearance and manner, or what conclusion he reaches about him.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:014]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:013]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 173,
+      "id": "H11",
+      "max_length": 1253,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "rank": 1,
+          "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:025",
+          "rank": 2,
+          "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:013",
+          "rank": 3,
+          "text_sha256": "3de5586e64af3b70cd384030f62d4c4cd4cf7af0f350248018cf98cf0dc41baa"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 4,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        }
+      ],
+      "prompt_sha256": "a01a36430261894bee1f33f519629078bd3427798e44650e201c37a8c86cff23",
+      "prompt_tokens": 997,
+      "question": "After his first meeting with Mr. Hyde at the door in the by-street, what does Mr. Utterson find disturbing about the man's appearance and manner, and what conclusion does he reach about him?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H12",
+      "max_length": 1653,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 1,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 3,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "cb20bea70bb8d5e862023aaaea80b6dcca7c3aeba5ffc82e3d6756fdee190e7e",
+      "prompt_tokens": 1397,
+      "question": "What does Poole tell Mr. Utterson about how often Mr. Hyde dines at Dr. Jekyll's house and by which part of the house he usually comes and goes?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:001]\nA large, well-made, smooth-faced man of fifty, with something of a slyish cast perhaps, but every mark of capacity and kindness—you could see by his looks that he cherished for Mr. Utterson a sincere and warm affection.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:001]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 84,
+      "id": "H13",
+      "max_length": 1991,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:03:001",
+          "rank": 1,
+          "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:004",
+          "rank": 2,
+          "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 3,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 4,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        }
+      ],
+      "prompt_sha256": "954ba50ed0cf553b12a63e5e59108d9d5a86fa75eac39707f4e0f1517ff6312f",
+      "prompt_tokens": 1735,
+      "question": "At the dinner party where Mr. Utterson stays behind after the other guests leave, what does the narrator tell us about Dr. Jekyll's appearance and his feelings toward Utterson?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H14",
+      "max_length": 862,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 1,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "rank": 3,
+          "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 4,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        }
+      ],
+      "prompt_sha256": "8f9e432fbc4d6720f351108affcf475de646700ef868916b9d05b85cff4c3db3",
+      "prompt_tokens": 606,
+      "question": "When Mr. Utterson tells Dr. Jekyll that he has begun to learn things about Mr. Hyde, how does Dr. Jekyll react?",
+      "refusal": true
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H15",
+      "max_length": 1262,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:03:007",
+          "rank": 1,
+          "text_sha256": "7b345fa4b9f48654c29a7a5069995d5d7588c344596364bfa0f7c0511fc8efb8"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:007",
+          "rank": 2,
+          "text_sha256": "020cc8404904e306b8cee656e1305bd07294e907ba9569b6d28f450a2d61340e"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 3,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:037",
+          "rank": 4,
+          "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+        }
+      ],
+      "prompt_sha256": "20d1d5e98a672a412d916fa3bef82c4d931b1575838c19e5b519d24749d83f96",
+      "prompt_tokens": 1006,
+      "question": "After Mr. Utterson says that what he heard about Mr. Hyde was shocking, what does Dr. Jekyll say about his situation and about whether talking can improve it?",
+      "refusal": true
+    },
+    {
+      "answer": "Mr. Utterson asks Dr. Jekyll to \"make a clean breast of this in confidence\". \nUtterson says he can \"get you out of it\". [pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:010]",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:010]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 70,
+      "id": "H16",
+      "max_length": 832,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:03:010",
+          "rank": 1,
+          "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 2,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:009",
+          "rank": 3,
+          "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 4,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        }
+      ],
+      "prompt_sha256": "f6a99beb792a0d13a8d2df60cdb21676053989f3c18772f836a99b7730c190cc",
+      "prompt_tokens": 576,
+      "question": "What does Mr. Utterson ask Dr. Jekyll to do in confidence, and what does Utterson say he can do if Jekyll does?",
+      "refusal": false
+    },
+    {
+      "answer": "Dr. Jekyll asks Mr. Utterson to promise that he will \"bear with him and get his rights for him.\" This promise would be a weight off Dr. Jekyll's mind, as stated in passage 1 [pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:014].",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:014]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 81,
+      "id": "H17",
+      "max_length": 940,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:03:014",
+          "rank": 1,
+          "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:017",
+          "rank": 2,
+          "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 3,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "68a9f75a7511ee1b1072e2c384cc93af16359c694d726db70d6eedc172cad1ff",
+      "prompt_tokens": 684,
+      "question": "What promise does Dr. Jekyll ask Mr. Utterson to make about Mr. Hyde, and how does Jekyll say the promise would ease him?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H18",
+      "max_length": 990,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 1,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:016",
+          "rank": 2,
+          "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "rank": 3,
+          "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:014",
+          "rank": 4,
+          "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+        }
+      ],
+      "prompt_sha256": "a24707a4019743d79e470b2af4a3b2fcb46b1d62f796e0260c0916a15220749a",
+      "prompt_tokens": 734,
+      "question": "When Mr. Utterson says he will never be able to like Mr. Hyde, what does Dr. Jekyll ask of him instead?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:001]\nA maid servant living alone in a house not far from the river, had gone upstairs to bed about eleven. Although a fog rolled over the city in the small hours, the early part of the night was cloudless, and the lane, which the maid’s window overlooked, was brilliantly lit by the full moon. It seems she was romantically given, for she sat down upon her box, which stood immediately under the window, and fell into a dream of musing. Never (she used to say, with streaming tears, when she narrated that experience), never had she felt more at peace with all men or thought more kindly of the world. And as she so sat she became aware of an aged beautiful gentleman with white hair, drawing near along the lane; and advancing to meet him, another and very small gentleman, to whom at first she paid less attention. When they had come within speech (which was just under the maid’s eyes) the older man bowed and accosted the other with a very pretty manner of politeness. It did not seem as if the subject of his address were of great importance",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:001]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "length",
+      "generated_tokens": 256,
+      "id": "H19",
+      "max_length": 1400,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 1,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:001",
+          "rank": 2,
+          "text_sha256": "b73952a7e1fa137a97562570ab82c80f5418f0503168f792b24c07f2621faa7f"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:008",
+          "rank": 3,
+          "text_sha256": "9c0e76d4d478ddb546b112b92844dfcf7109ef8fc441ebc0d89302515d091e1d"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:005",
+          "rank": 4,
+          "text_sha256": "9a1826e8684d1f4375fd3e9103ba83412e70505dbb15a5349658e4f90e51e740"
+        }
+      ],
+      "prompt_sha256": "713a7ac0af05d4b916397bdeacd7390f0e0efa768b975dac3bdf56ebaf55d776",
+      "prompt_tokens": 1144,
+      "question": "What did the maid servant see from her window in the lane on the night Sir Danvers Carew was murdered?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H20",
+      "max_length": 1245,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:002",
+          "rank": 1,
+          "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 2,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:003",
+          "rank": 3,
+          "text_sha256": "380934fccde48e005be026868fbb1271b56fa67d46d1674426599182f9597c72"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:001",
+          "rank": 4,
+          "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+        }
+      ],
+      "prompt_sha256": "5b6240377c023bd8cb74680cf49596fe74e3b3109ff102a05280734d532bf178",
+      "prompt_tokens": 989,
+      "question": "The morning after Sir Danvers Carew's murder, an envelope bearing Mr. Utterson's name and address was delivered to him while he was still in bed. How did Utterson respond?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:010]\nThe dismal quarter of Soho seen under these changing glimpses, with its muddy ways, and slatternly passengers, and its lamps, which had never been extinguished or had been kindled afresh to combat this mournful reinvasion of darkness, seemed, in the lawyer’s eyes, like a district of some city in a nightmare. The thoughts of his mind, besides, were of the gloomiest dye; and when he glanced at the companion of his drive, he was conscious of some touch of that terror of the law and the law’s officers, which may at times assail the most honest.\n\n[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011]\nAs the cab drew up before the address indicated, the fog lifted a little and showed him a dingy street, a gin palace, a low French eating house, a shop for the retail of penny numbers and twopenny salads, many ragged children huddled in the doorways, and many women of many different nationalities passing out, key in",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:010]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "length",
+      "generated_tokens": 256,
+      "id": "H21",
+      "max_length": 1526,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:010",
+          "rank": 1,
+          "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:011",
+          "rank": 2,
+          "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 3,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:009",
+          "rank": 4,
+          "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+        }
+      ],
+      "prompt_sha256": "bcd4a8c280008f49d5319ac61d4098b492982235611aa33b9da3c4c38013fe4b",
+      "prompt_tokens": 1270,
+      "question": "What does the fog look like over Soho as Mr. Utterson rides in a cab to Mr. Hyde's house on the morning after the murder?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011]\nA dingy street, a gin palace, a low French eating house, a shop for the retail of penny numbers and twopenny salads, many ragged children huddled in the doorways, and many women of many different nationalities passing out, key in hand, to have a morning glass; and the next moment the fog settled down again upon that part, as brown as umber, and cut him off from his blackguardly surroundings.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:011]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 123,
+      "id": "H22",
+      "max_length": 1234,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:011",
+          "rank": 1,
+          "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:010",
+          "rank": 2,
+          "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:014",
+          "rank": 3,
+          "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:026",
+          "rank": 4,
+          "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+        }
+      ],
+      "prompt_sha256": "d05a1b807d1ff70135607729019887fd23ba720c33a9d778eef4d5af1cc85df8",
+      "prompt_tokens": 978,
+      "question": "When the cab stops at Mr. Hyde's address and the fog lifts briefly, what does Mr. Utterson see of the street and its people?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H23",
+      "max_length": 1089,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:015",
+          "rank": 1,
+          "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 2,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:016",
+          "rank": 3,
+          "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "75f0e2a4b9b58e9ac07bfb78e8a95a6ebb74eb29ea17097e7d32e07c29c5a7a8",
+      "prompt_tokens": 833,
+      "question": "What do Mr. Utterson and Inspector Newcomen find when they search Mr. Hyde's rooms?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:018]\nIt was not so easy of accomplishment; for Mr. Hyde had numbered few familiars—even the master of the servant maid had only seen him twice; his family could nowhere be traced; he had never been photographed; and the few who could describe him differed widely, as common observers will. Only on one point were they agreed; and that was the haunting sense of unexpressed deformity with which the fugitive impressed his beholders.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:018]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 121,
+      "id": "H24",
+      "max_length": 1386,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:018",
+          "rank": 1,
+          "text_sha256": "e42291e1f4ee77e3cb27074e808cfda94aa38f7a7d2aec4144b20e5375bc67e4"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 2,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:037",
+          "rank": 3,
+          "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:010",
+          "rank": 4,
+          "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+        }
+      ],
+      "prompt_sha256": "87695a1263f16f62bb86f973d06c84d632adbb34ec6d5a0df747d468d201ae54",
+      "prompt_tokens": 1130,
+      "question": "Why was it difficult to circulate a description of Mr. Hyde, and what was the only point on which those who had seen him agreed?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:001]\nIt was late in the afternoon, when Mr. Utterson found his way to Dr.\nJekyll’s door, where he was at once admitted by Poole, and carried down\nby the kitchen offices and across a yard which had once been a garden,\nto the building which was indifferently known as the laboratory or\ndissecting rooms. The doctor had bought the house from the heirs of a\ncelebrated surgeon; and his own tastes being rather chemical than\nanatomical, had changed the destination of the block at the bottom of\nthe garden. It was the first time that the lawyer had been received in\nthat part of his friend’s quarters; and he eyed the dingy, windowless\nstructure with curiosity, and gazed round with a distasteful sense of\nstrangeness as he crossed the theatre, once crowded with eager students\nand now lying gaunt and silent, the tables laden with chemical\napparatus, the floor strewn with crates and littered with packing\nstraw, and the light falling dimly through the foggy cupola. At the\nf",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:001]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "length",
+      "generated_tokens": 256,
+      "id": "H25",
+      "max_length": 1894,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 1,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 2,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "rank": 3,
+          "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:001",
+          "rank": 4,
+          "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+        }
+      ],
+      "prompt_sha256": "8b00037f7e1285e3f7a76f0b1f406629705b4cbfca747bd37836036f182f1b60",
+      "prompt_tokens": 1638,
+      "question": "When Mr. Utterson visits Dr. Jekyll on the afternoon of Sir Danvers Carew's murder, he is shown for the first time the part of Jekyll's house used as a laboratory. What does Utterson find there, and where does he finally meet Jekyll?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H26",
+      "max_length": 808,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 1,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 2,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:023",
+          "rank": 3,
+          "text_sha256": "9172660acf527af2aec74e93892e16bbaec334cda864b4b174f3c89166c06e16"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "3b55edcec6632fc7b5efcd6b33d45ca9a0f32063fbfc93d692143d8c5aaf6934",
+      "prompt_tokens": 552,
+      "question": "After Sir Danvers Carew's murder, what does Dr. Jekyll swear to Mr. Utterson about Mr. Hyde, and how does he say the business will end?",
+      "refusal": true
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "H27",
+      "max_length": 873,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:018",
+          "rank": 1,
+          "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "rank": 3,
+          "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "rank": 4,
+          "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+        }
+      ],
+      "prompt_sha256": "af19fc9b84b49f181757e5311f61c4ec259248e4bb60b57cd086abf224b606cd",
+      "prompt_tokens": 617,
+      "question": "When Mr. Utterson suggests that Mr. Hyde meant to murder Dr. Jekyll and that Jekyll had a narrow escape, how does Dr. Jekyll respond?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:017]\n“You may depend upon it, sir,” he told Mr. Utterson: “I have him in my\nhand. He must have lost his head, or he never would have left the stick\nor, above all, burned the cheque book. Why, money’s life to the man. We\nhave nothing to do but wait for him at the bank, and get out the\nhandbills.”\n\n[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:022]\nPresently after, he sat on one side of his own hearth, with Mr. Guest,\nhis head clerk, upon the other, and midway between, at a nicely\ncalculated distance from the fire, a bottle of a particular old wine\nthat had long dwelt unsunned in the foundations of his house. The fog\nstill slept on the wing above the drowned city, where the lamps\nglimmered like carbuncles; and through the muffle and smother of these\nfallen clouds, the procession of the town’s life was still",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:017]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:022]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "length",
+      "generated_tokens": 256,
+      "id": "H28",
+      "max_length": 1198,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:032",
+          "rank": 1,
+          "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 2,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 3,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:017",
+          "rank": 4,
+          "text_sha256": "24b14bca84bdfc39ff33ed0fbd846a1454076cc05bf839352796bc7c97a22a54"
+        }
+      ],
+      "prompt_sha256": "9ec06386e70cfb0e920ae7f51d6f2c24678970ae435efbf2f575de9946753eab",
+      "prompt_tokens": 942,
+      "question": "Why does Mr. Utterson choose his head clerk, Mr. Guest, to show the letter written in Mr. Hyde's hand?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:031]\n“One moment. I thank you, sir;” and the clerk laid the two sheets of paper alongside and sedulously compared their contents. “Thank you, sir,” he said at last, returning both; “it’s a very interesting autograph.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:031]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 79,
+      "id": "H29",
+      "max_length": 2004,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 1,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:031",
+          "rank": 2,
+          "text_sha256": "39de4fc60ee99006fd111606c4aeb3312d685cd3dc77de1b4ae52bbadc98c084"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 3,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 4,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        }
+      ],
+      "prompt_sha256": "c84553c5c3b6c79fb46e0b215e08577d2bffd956247f7004ddbd3e4d66946e9f",
+      "prompt_tokens": 1748,
+      "question": "At the end of his evening with Mr. Utterson, what does Mr. Guest do with the two sheets of paper—the letter in Hyde's handwriting and Dr. Jekyll's note—and what does he say when he returns them?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:038]\nMr. Utterson locks the note into his safe, where it reposes from that time forward. “What!” he thought. “Henry Jekyll forge for a murderer!” And his blood ran cold in his veins.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:038]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 73,
+      "id": "H30",
+      "max_length": 1290,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "rank": 1,
+          "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 2,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 3,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:007",
+          "rank": 4,
+          "text_sha256": "020cc8404904e306b8cee656e1305bd07294e907ba9569b6d28f450a2d61340e"
+        }
+      ],
+      "prompt_sha256": "d9f6e34a793ca6009096d4b1f74f3712abbb78943d627104f5e05d0328570c34",
+      "prompt_tokens": 1034,
+      "question": "After the evening with Mr. Guest, what does Mr. Utterson do with Dr. Jekyll's note, and what thought about Jekyll and Hyde comes over him?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:005]",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:005]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 30,
+      "id": "F01",
+      "max_length": 1292,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:005",
+          "rank": 1,
+          "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:002",
+          "rank": 2,
+          "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:016",
+          "rank": 3,
+          "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:017",
+          "rank": 4,
+          "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+        }
+      ],
+      "prompt_sha256": "3c23e7a99f5e393bbb8e9d41c2b4805955d72ca532290c101395b3b18f687e66",
+      "prompt_tokens": 1036,
+      "question": "As Mr. Utterson and Mr. Enfield walk along the by-street past the court entrance, what does Enfield do with his walking stick when the two come level with it?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:011]",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:011]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 30,
+      "id": "F02",
+      "max_length": 1503,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:011",
+          "rank": 1,
+          "text_sha256": "1c189c60ce53155a2e96a658642f542cd97b0ae4853ba8041da30563d23aa03b"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "rank": 2,
+          "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:017",
+          "rank": 3,
+          "text_sha256": "24b14bca84bdfc39ff33ed0fbd846a1454076cc05bf839352796bc7c97a22a54"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:013",
+          "rank": 4,
+          "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+        }
+      ],
+      "prompt_sha256": "c31a3912820a416f66659a57f72a0498b3db7fe52b6b0a249dc704ca4c6621f0",
+      "prompt_tokens": 1247,
+      "question": "After hearing Enfield's account of the child and the cheque, what does Mr. Utterson suddenly ask about the person who drew the cheque?",
+      "refusal": false
+    },
+    {
+      "answer": "Mr. Enfield reveals that the man who drew the cheque lives in a square, but he doesn't specify which one. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:012]",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:012]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 55,
+      "id": "F03",
+      "max_length": 923,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "rank": 1,
+          "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:012",
+          "rank": 2,
+          "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:011",
+          "rank": 3,
+          "text_sha256": "1c189c60ce53155a2e96a658642f542cd97b0ae4853ba8041da30563d23aa03b"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 4,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        }
+      ],
+      "prompt_sha256": "8a19d94f3ef6bca31f5d867d9ce5e5db1978c65d2e24da07251d767865252739",
+      "prompt_tokens": 667,
+      "question": "What does Mr. Enfield reveal about where the man who drew the cheque lives?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F04",
+      "max_length": 1991,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 1,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:019",
+          "rank": 2,
+          "text_sha256": "8e02d9e31753abb3cefefad4f285ebeda695ae66b590c52108bd8ba603f7af5e"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:010",
+          "rank": 3,
+          "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:008",
+          "rank": 4,
+          "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+        }
+      ],
+      "prompt_sha256": "88dddbc1a09988b71a1042a67ed70a0ce06c4556976c0f5b1abab79e46231686",
+      "prompt_tokens": 1735,
+      "question": "What name does Mr. Enfield give for the man who trampled the child in his story?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:022] \nMr. Utterson asked Mr. Enfield if he was sure the man used a key.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:022]",
+          "valid": false,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 50,
+      "id": "F05",
+      "max_length": 803,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:017",
+          "rank": 1,
+          "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:023",
+          "rank": 2,
+          "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 3,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 4,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        }
+      ],
+      "prompt_sha256": "97a208a1b52acc66e83e13afdb9381711f0410383f7e914ad0f995f5862ee10c",
+      "prompt_tokens": 547,
+      "question": "After walking on in silence, what does Mr. Utterson ask Mr. Enfield to confirm about the way the man entered the building?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:027]\nMr. Enfield proposes to \"Let us make a bargain never to refer to this again.\"",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:027]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 49,
+      "id": "F06",
+      "max_length": 1057,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:01:027",
+          "rank": 1,
+          "text_sha256": "13a749a270e24de4af46a95e0b2b049589f3849219a457310c0e48fd7c0d7ec6"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:002",
+          "rank": 2,
+          "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:007",
+          "rank": 3,
+          "text_sha256": "020cc8404904e306b8cee656e1305bd07294e907ba9569b6d28f450a2d61340e"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 4,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        }
+      ],
+      "prompt_sha256": "437bdcede342f8c7fe48e51d9ac409d9214a2bb9fce6f10ab85056a217996881",
+      "prompt_tokens": 801,
+      "question": "When Mr. Utterson sighs deeply and says nothing, what bargain does Mr. Enfield propose?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:038] \n\n\"What! Henry Jekyll forge for a murderer!\"",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:038]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 40,
+      "id": "F07",
+      "max_length": 1692,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 1,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "rank": 2,
+          "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:050",
+          "rank": 3,
+          "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:027",
+          "rank": 4,
+          "text_sha256": "2a678ec6b72b8d10e0c575c99950ce3e9575497f6ce453ca4203f1115a87320a"
+        }
+      ],
+      "prompt_sha256": "1f2b7243e61d6c0a70f38cd9a73a724a943086689be1a83fea66358e45232a6c",
+      "prompt_tokens": 1436,
+      "question": "As he put Dr. Jekyll's will back in his safe, what did Mr. Utterson say he had come to think of the document?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:021] “You will not find Dr. Jekyll; he is from home,” replied Mr. Hyde, blowing in the key. And then suddenly, but still without looking up, “How did you know me?” he asked.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:021]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 76,
+      "id": "F08",
+      "max_length": 1310,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 1,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 3,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:020",
+          "rank": 4,
+          "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+        }
+      ],
+      "prompt_sha256": "61faa2c1d11d4b9ad97f747de9fdd6fe4cbfa3a7001fae09f6c5f0124a7f1a34",
+      "prompt_tokens": 1054,
+      "question": "After examining Dr. Jekyll's will one evening, where did Mr. Utterson set out to consult an old friend about Mr. Hyde?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]\nA close observer might have gathered that the topic was distasteful; but the doctor carried it off gaily. “My poor Utterson,” said he, “you are unfortunate in such a client. I never saw a man so distressed as you were by my will; unless it were that hide-bound pedant, Lanyon, at what he called my scientific heresies. O, I know he’s a good fellow—you needn’t frown—an excellent fellow, and I always mean to see more of him; but a hide-bound pedant for all that; an ignorant, blatant pedant. I was never more disappointed in any man than Lanyon.”\n\nMr. Utterson interpreted the disagreement between the two men as a difference of opinion on scientific matters, and he even downplayed the disagreement, thinking \"They have only differed on some point of science,\" and adding \"It is nothing worse than that!\"",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 223,
+      "id": "F09",
+      "max_length": 1055,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:007",
+          "rank": 1,
+          "text_sha256": "25e249edb0a94fb9260c870c4dd1638604293832719124c7c94a4caeb82e3eb2"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:003",
+          "rank": 2,
+          "text_sha256": "84f635fd1b47fd391740339c24d256bfb6cd0cf1fc3389470b4d4488b7e9523f"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:003",
+          "rank": 3,
+          "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:010",
+          "rank": 4,
+          "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+        }
+      ],
+      "prompt_sha256": "028400d9de7ae4ca9dce00e706765c40efc965bc2c347ed2f4a3dbf29c5abc5d",
+      "prompt_tokens": 799,
+      "question": "When Dr. Lanyon flushed with anger while speaking of Dr. Jekyll's scientific ideas, how did Mr. Utterson interpret the disagreement between the two men?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]\nHe would be aware of the great field of lamps of a nocturnal city; then of the figure of a man walking swiftly; then of a child running from the doctor’s; and then these met, and that human Juggernaut trod the child down and passed on regardless of her screams. Or else he would see a room in a rich house, where his friend lay asleep, dreaming and smiling at his dreams; and then the door of that room would be opened, the curtains of the bed plucked apart, the sleeper recalled, and lo! there would stand by his side a figure to whom power was given, and even at that dead hour, he must rise and do its bidding. The figure in these two phases haunted the lawyer all night; and if at any time he dozed over, it was but to see it glide more stealthily through sleeping houses, or move the more swiftly and still the more swiftly, even to dizziness, through wider labyrinths of lamplighted city, and at every street corner crush a child and leave her screaming. And still the figure had no face by which",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "length",
+      "generated_tokens": 256,
+      "id": "F10",
+      "max_length": 1639,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:013",
+          "rank": 1,
+          "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 2,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:038",
+          "rank": 3,
+          "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:037",
+          "rank": 4,
+          "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+        }
+      ],
+      "prompt_sha256": "459cd24c6aeb40c30bb7f7360c5418b79349ac9a43bd87103556070bee8fbfce",
+      "prompt_tokens": 1383,
+      "question": "During the sleepless night after hearing Mr. Enfield's story of Hyde, what did Mr. Utterson believe that seeing Mr. Hyde's face would explain?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F11",
+      "max_length": 886,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:025",
+          "rank": 1,
+          "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:018",
+          "rank": 2,
+          "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:009",
+          "rank": 3,
+          "text_sha256": "8450e08e1f6cc9a71fbb180e43b9d787322ad283dc5037ef0c119ba578c89d4a"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:006",
+          "rank": 4,
+          "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+        }
+      ],
+      "prompt_sha256": "a485a62697d8943224cad76274ed668d002f0945d36d0235a36b594a43ccd4fd",
+      "prompt_tokens": 630,
+      "question": "When Mr. Utterson asks Mr. Hyde to let him see his face, how does Hyde react, and what does Utterson say once the two have stared at each other?",
+      "refusal": true
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F12",
+      "max_length": 843,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:026",
+          "rank": 1,
+          "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:018",
+          "rank": 2,
+          "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:012",
+          "rank": 3,
+          "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:025",
+          "rank": 4,
+          "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+        }
+      ],
+      "prompt_sha256": "b94a7059a5a6cd8456564b8be68dab8f04b18a49d1325eddfd0556a8f75735b1",
+      "prompt_tokens": 587,
+      "question": "When Mr. Hyde gives Mr. Utterson his address in Soho, what does Utterson privately suspect about him?",
+      "refusal": true
+    },
+    {
+      "answer": "“Common friends,” echoed Mr. Hyde, a little hoarsely. “Who are they?” [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:032]\n\nHe doesn't respond with a question about who the common friends are.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:032]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 65,
+      "id": "F13",
+      "max_length": 818,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:032",
+          "rank": 1,
+          "text_sha256": "0bf9c45922d5f4a5cfb711169499e8d29ff8215b25d5e95f68168a77927de990"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 3,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 4,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        }
+      ],
+      "prompt_sha256": "b2426226f149fa9c943f5b69e54235b155ee24b741c09363d3c39e0bdc186d62",
+      "prompt_tokens": 562,
+      "question": "When Mr. Utterson tells Mr. Hyde that Dr. Jekyll is a common friend, how does Mr. Hyde respond?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:038]\nRound the corner from the by-street, there was a square of ancient, handsome houses, now for the most part decayed from their high estate and let in flats and chambers to all sorts and conditions of men; map-engravers, architects, shady lawyers and the agents of obscure enterprises. One house, however, second from the corner, was still occupied entire; and at the door of this, which wore a great air of wealth and comfort, though it was now plunged in darkness except for the fanlight, Mr. Utterson stopped and knocked. A well-dressed, elderly servant opened the door.\n\nnot in the documents",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:038]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 159,
+      "id": "F14",
+      "max_length": 1484,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 1,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:03:001",
+          "rank": 2,
+          "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 3,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:038",
+          "rank": 4,
+          "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+        }
+      ],
+      "prompt_sha256": "818d8efc0a2f77b195e8ad9382b3da26b3b1e8224d188ced3c36ff2c17a60105",
+      "prompt_tokens": 1228,
+      "question": "What is the appearance of the square and of the house where Mr. Utterson stops to visit Dr. Jekyll?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F15",
+      "max_length": 1400,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:039",
+          "rank": 1,
+          "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 3,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 4,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        }
+      ],
+      "prompt_sha256": "6720912e89faa20b7c59b4f767aa535029186b8d74e4eff98f1adf3bceb3ca5c",
+      "prompt_tokens": 1144,
+      "question": "After Poole tells him that Dr. Jekyll has gone out, what does Mr. Utterson resolve to do for his friend as he walks home?",
+      "refusal": true
+    },
+    {
+      "answer": "A sealed and stamped envelope was found on Sir Danvers Carew's body, bearing the name and address of Mr. Utterson. [pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:004]",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:004]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 59,
+      "id": "F16",
+      "max_length": 939,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:002",
+          "rank": 1,
+          "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:031",
+          "rank": 2,
+          "text_sha256": "39de4fc60ee99006fd111606c4aeb3312d685cd3dc77de1b4ae52bbadc98c084"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:023",
+          "rank": 3,
+          "text_sha256": "9172660acf527af2aec74e93892e16bbaec334cda864b4b174f3c89166c06e16"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 4,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        }
+      ],
+      "prompt_sha256": "21370e22326040869275cd2f6c56f3bd1002dd4904745844fbf21c5dca6bf8b4",
+      "prompt_tokens": 683,
+      "question": "Besides his purse and gold watch, what was the only paper item found on Sir Danvers Carew's body, and whose name and address did it bear?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:004]\n“Good God, sir,” exclaimed the officer, “is it possible?” And the next moment his eye lighted up with professional ambition. “This will make a deal of noise,” he said. “And perhaps you can help us to the man.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:004]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 83,
+      "id": "F17",
+      "max_length": 818,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:004",
+          "rank": 1,
+          "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:023",
+          "rank": 2,
+          "text_sha256": "9172660acf527af2aec74e93892e16bbaec334cda864b4b174f3c89166c06e16"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:043",
+          "rank": 3,
+          "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:005",
+          "rank": 4,
+          "text_sha256": "9a1826e8684d1f4375fd3e9103ba83412e70505dbb15a5349658e4f90e51e740"
+        }
+      ],
+      "prompt_sha256": "06a1f62c387d930e765dd6bfc54654c0c3bf486fa7249276f0619b09cbe7c08e",
+      "prompt_tokens": 562,
+      "question": "Immediately after Mr. Utterson identifies the murdered man as Sir Danvers Carew, how does the police officer react?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:013] “I had better tell you who this person is,” he added. “This is Inspector Newcomen of Scotland Yard.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:013]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 57,
+      "id": "F18",
+      "max_length": 1151,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:012",
+          "rank": 1,
+          "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 2,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:016",
+          "rank": 3,
+          "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 4,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        }
+      ],
+      "prompt_sha256": "269ad49fe5eaa065d39004dbc5a321a9e02f202329d7f08bd7e0e4e5dffda283",
+      "prompt_tokens": 895,
+      "question": "When the old woman at Mr. Hyde's house objects to Mr. Utterson's request to see the rooms, what does he tell her?",
+      "refusal": false
+    },
+    {
+      "answer": "She declares it is impossible to see Mr. Hyde's rooms.",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 14,
+      "id": "F19",
+      "max_length": 933,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 1,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 2,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:012",
+          "rank": 3,
+          "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 4,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        }
+      ],
+      "prompt_sha256": "92319ebb352bf438b0a9621dec69fa7021cfdf0197125ba324b838405bb818a1",
+      "prompt_tokens": 677,
+      "question": "How does the old woman at Mr. Hyde's house react when Mr. Utterson reveals that his companion is from Scotland Yard?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:015]\nMr. Utterson and the inspector exchanged glances. “He don’t seem a very popular character,” observed the latter.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:015]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 57,
+      "id": "F20",
+      "max_length": 851,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 1,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:015",
+          "rank": 2,
+          "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:020",
+          "rank": 3,
+          "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 4,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        }
+      ],
+      "prompt_sha256": "f45f25666db3401f649295143a7f432eb0052c2e06231e63daee98ec30b52930",
+      "prompt_tokens": 595,
+      "question": "What remark does Inspector Newcomen make about Mr. Hyde after the old woman's reaction?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F21",
+      "max_length": 1146,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:04:013",
+          "rank": 1,
+          "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:018",
+          "rank": 2,
+          "text_sha256": "e42291e1f4ee77e3cb27074e808cfda94aa38f7a7d2aec4144b20e5375bc67e4"
+        },
+        {
+          "id": "pg43-chapters-1-5:04:016",
+          "rank": 3,
+          "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:009",
+          "rank": 4,
+          "text_sha256": "8450e08e1f6cc9a71fbb180e43b9d787322ad283dc5037ef0c119ba578c89d4a"
+        }
+      ],
+      "prompt_sha256": "ec2d24ea4020b2e04d34be927655f82989f0837703a92170f643034f3bb9fe2e",
+      "prompt_tokens": 890,
+      "question": "According to Inspector Newcomen, what two things had Mr. Hyde done that convinced the inspector he had lost his head?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:021]\n“You will not find Dr. Jekyll; he is from home,” replied Mr. Hyde,\nblowing in the key. And then suddenly, but still without looking up,\n“How did you know me?” he asked.\n\n[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:029]\n“Is that from Dr. Jekyll, sir?” inquired the clerk. “I thought I knew\nthe writing. Anything private, Mr. Utterson?”\n\nNot in the documents",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:021]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:029]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 140,
+      "id": "F22",
+      "max_length": 1292,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 1,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 3,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 4,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        }
+      ],
+      "prompt_sha256": "996e4a2587e08378769608aaee936c6e73c99aec5f7a887423469d566d79d277",
+      "prompt_tokens": 1036,
+      "question": "At Dr. Jekyll's house after Sir Danvers Carew's murder, why does Mr. Utterson insist that he must know whether Jekyll has been hiding Hyde?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F23",
+      "max_length": 931,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:011",
+          "rank": 1,
+          "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 3,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 4,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        }
+      ],
+      "prompt_sha256": "1f6653a59bcd02bb362b131c398b5756a810ab8d71520ef5ac22d95eab6a5c85",
+      "prompt_tokens": 675,
+      "question": "In the conversation at Dr. Jekyll's house about the letter from Edward Hyde, after Mr. Utterson asks whether the letter might lead to Hyde's detection, what does Dr. Jekyll say he is actually concerned about?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:011]\nDr. Jekyll said he had burned the envelope.\n\n[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:013]\nThe letter bore no postmark.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:011]",
+          "valid": true,
+          "well_formed": true
+        },
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:013]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 75,
+      "id": "F24",
+      "max_length": 1376,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:011",
+          "rank": 1,
+          "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 2,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 3,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:013",
+          "rank": 4,
+          "text_sha256": "2e21cfef3168d5870374feedef320f1feeda867679ca984599012f90d141a7f3"
+        }
+      ],
+      "prompt_sha256": "3ab5cc6373dbca8585748d450e289befb45f60f4b1bbae40adac7d0fc0aa25d3",
+      "prompt_tokens": 1120,
+      "question": "In the conversation at Dr. Jekyll's house about Edward Hyde's letter, what did Dr. Jekyll say he had done with the envelope, and what did he say about the letter's postmark and delivery?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F25",
+      "max_length": 1649,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:021",
+          "rank": 1,
+          "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 2,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 3,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 4,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        }
+      ],
+      "prompt_sha256": "b7400b6672b434efc2d5f4412b46374deba526afc5e6fa04f1ccd01330706212",
+      "prompt_tokens": 1393,
+      "question": "At the end of Mr. Utterson's visit to Dr. Jekyll after Sir Danvers Carew's murder, what does he ask about Hyde's role in Jekyll's will?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:020] \nPoole was positive nothing had come except by post; “and only circulars by that,” he added.",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:020]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 52,
+      "id": "F26",
+      "max_length": 978,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:039",
+          "rank": 1,
+          "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:020",
+          "rank": 2,
+          "text_sha256": "563478c693ddcedb2b584f6993137de8bbfa28c2650b43a21ff7c10e93fb139d"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:042",
+          "rank": 3,
+          "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:041",
+          "rank": 4,
+          "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+        }
+      ],
+      "prompt_sha256": "2b97e431dc328a27a8f806b03c419d3ad4562353917587ad7966adea76e66762",
+      "prompt_tokens": 722,
+      "question": "After leaving Dr. Jekyll, what does Poole tell Utterson when asked about the messenger who supposedly delivered a letter to the house that day?",
+      "refusal": false
+    },
+    {
+      "answer": "not in the documents",
+      "citations": [],
+      "finish_reason": "stop",
+      "generated_tokens": 5,
+      "id": "F27",
+      "max_length": 1647,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 1,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:029",
+          "rank": 2,
+          "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:020",
+          "rank": 3,
+          "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:001",
+          "rank": 4,
+          "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+        }
+      ],
+      "prompt_sha256": "4e2eafbeb0391a183d64ac906134127cd35d5eee6aaab903c1f83c58d76d36d4",
+      "prompt_tokens": 1391,
+      "question": "As Utterson walks away from Dr. Jekyll's house, what announcement are the newsboys shouting along the footways?",
+      "refusal": true
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:025]\n“I should like to hear your views on that,” replied Utterson. “I have a\ndocument here in his handwriting; it is between ourselves, for I scarce\nknow what to do about it; it is an ugly business at the best. But there\nit is; quite in your way: a murderer’s autograph.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:025]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 96,
+      "id": "F28",
+      "max_length": 1629,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:025",
+          "rank": 1,
+          "text_sha256": "10d84069b2dd685f5f4ad62ef56ddd098668363f9804c987cf79858ecfe23b2a"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 2,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:032",
+          "rank": 3,
+          "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:02:001",
+          "rank": 4,
+          "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+        }
+      ],
+      "prompt_sha256": "16431ef76d2ed5aa9a1ece0a527ff9666a48c8420d9f60adb76775de9ee21803",
+      "prompt_tokens": 1373,
+      "question": "When Utterson hands Mr. Guest a document in the murderer's handwriting, how does he describe it?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:026]\n“not mad; but it is an odd hand.”",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:026]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 40,
+      "id": "F29",
+      "max_length": 1182,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:024",
+          "rank": 1,
+          "text_sha256": "aedfb271ae8d5f348273494d1b25fc4ab57b4739eec1e5aa5f79ee21d10dcfc9"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:026",
+          "rank": 2,
+          "text_sha256": "ef89daed506ecdf015222010fccce1b8b659776a9fcaf5ce1df37cbc2f5b8c90"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:025",
+          "rank": 3,
+          "text_sha256": "10d84069b2dd685f5f4ad62ef56ddd098668363f9804c987cf79858ecfe23b2a"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:022",
+          "rank": 4,
+          "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+        }
+      ],
+      "prompt_sha256": "f3bc0e9c8ddc5774ce27c72cb6c43f8a04c1318018f0e894ae9921c31ab7cd08",
+      "prompt_tokens": 926,
+      "question": "After Mr. Guest has studied the murderer's letter, what does he conclude about whether its writer is mad?",
+      "refusal": false
+    },
+    {
+      "answer": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:033]\nMr. Guest reports that the two hands are \"in many points identical: only differently sloped.\"",
+      "citations": [
+        {
+          "text": "[pg43-chapters-1-5 | INCIDENT OF THE LETTER | pg43-chapters-1-5:05:033]",
+          "valid": true,
+          "well_formed": true
+        }
+      ],
+      "finish_reason": "stop",
+      "generated_tokens": 49,
+      "id": "F30",
+      "max_length": 1030,
+      "passages": [
+        {
+          "id": "pg43-chapters-1-5:05:033",
+          "rank": 1,
+          "text_sha256": "8609659304e9600308d9a06469270a64a32e9de8212696da2d02cc7988321849"
+        },
+        {
+          "id": "pg43-chapters-1-5:05:032",
+          "rank": 2,
+          "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:021",
+          "rank": 3,
+          "text_sha256": "a2acf9b5a59956c050bc93204102a3e3ac96693998ce616367102511f98282a2"
+        },
+        {
+          "id": "pg43-chapters-1-5:01:002",
+          "rank": 4,
+          "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+        }
+      ],
+      "prompt_sha256": "4b812bab0f67a6bef2a19b8e2c3291149904e3b35764a61b0196011aeb1c72d8",
+      "prompt_tokens": 774,
+      "question": "What does Mr. Guest report to Utterson about the resemblance between the two hands he compared?",
+      "refusal": false
+    }
+  ]
+}

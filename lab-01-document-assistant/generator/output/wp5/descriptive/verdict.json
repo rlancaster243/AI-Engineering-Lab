@@ -1,0 +1,39 @@
+{
+  "all": {
+    "all_citations_valid": 39,
+    "answers": 60,
+    "any_invalid_citation": 3,
+    "exact_refusals": 17,
+    "finish_reasons": {
+      "length": 5,
+      "stop": 55
+    },
+    "non_refusal_without_citation": 1,
+    "with_at_least_one_citation": 42
+  },
+  "fresh": {
+    "all_citations_valid": 20,
+    "answers": 30,
+    "any_invalid_citation": 1,
+    "exact_refusals": 8,
+    "finish_reasons": {
+      "length": 1,
+      "stop": 29
+    },
+    "non_refusal_without_citation": 1,
+    "with_at_least_one_citation": 21
+  },
+  "held_out": {
+    "all_citations_valid": 19,
+    "answers": 30,
+    "any_invalid_citation": 2,
+    "exact_refusals": 9,
+    "finish_reasons": {
+      "length": 4,
+      "stop": 26
+    },
+    "non_refusal_without_citation": 0,
+    "with_at_least_one_citation": 21
+  },
+  "label": "refusal and citation validity by script, grounding not judged"
+}
