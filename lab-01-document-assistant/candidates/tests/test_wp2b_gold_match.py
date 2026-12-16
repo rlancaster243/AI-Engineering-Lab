@@ -233,6 +233,7 @@ class EndToEndSmokeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(run_wp2b, "make_embedder", lambda _d: FakeEmbedder()), \
                 mock.patch.object(run_wp2b, "recorded_vectors", fake_recorded), \
+                mock.patch.object(run_wp2b, "git_head", lambda: "0" * 40), \
                 contextlib.redirect_stdout(io.StringIO()):
             args = argparse.Namespace(model_dir="/fake", out=tmp)
             self.assertEqual(run_wp2b.cmd_rechunk(args), 0)
@@ -252,6 +253,88 @@ class EndToEndSmokeTests(unittest.TestCase):
             self.assertEqual(results["tallies"]["seen46"]["n"], 46)
             with self.assertRaises(run_wp2b.DriverError):
                 run_wp2b.cmd_score(args)
+
+
+class CommittedRunLogTests(unittest.TestCase):
+    """Section 8 fields of the two committed run logs (offline; no model, no re-run)."""
+
+    OUT = os.path.join(str(_CANDIDATES_DIR), "output", "wp2b")
+
+    def load(self, name):
+        return _load(os.path.join(self.OUT, name))
+
+    def assert_runtime(self, log, calls):
+        self.assertEqual(log["status"], "RAN")
+        self.assertEqual(log["format"], run_wp2b.RUN_LOG_FORMAT)
+        self.assertRegex(log["git_head"], "^[0-9a-f]{40}$")
+        runtime = log["runtime"]
+        self.assertEqual(runtime["batch_size"], 1)
+        self.assertEqual(runtime["batch_sizes_observed"], [1])
+        self.assertEqual((runtime["intra_op_num_threads"], runtime["inter_op_num_threads"]), (1, 1))
+        self.assertEqual(runtime["providers"], ["CPUExecutionProvider"])
+        self.assertEqual(runtime["session_run_calls"], calls)
+        self.assertFalse(log["children_started"])
+        self.assertEqual(log["peak_rss_bytes"], max(log["rusage_self_bytes"], log["rusage_children_bytes"]))
+        self.assertGreater(log["peak_rss_bytes"], 0)
+        self.assertGreater(log["wall_seconds"], 0)
+        for package in ("onnxruntime", "tokenizers", "numpy"):
+            self.assertTrue(log["versions"][package])
+        model = log["inputs"]["model"]
+        self.assertEqual(model["revision"], "44e7d1d6caec8c883c2d4b207588504d519788d0")
+        self.assertEqual(model["manifest_sha256"], run_wp2b.sha256_file(run_wp2b.MANIFEST))
+
+    def assert_outputs(self, log, base):
+        self.assertTrue(log["outputs_sha256"])
+        for rel, digest in log["outputs_sha256"].items():
+            with self.subTest(output=rel):
+                self.assertEqual(run_wp2b.sha256_file(os.path.join(base, rel)), digest)
+
+    def assert_test_sets(self, log):
+        for name, digest in log["inputs"]["test_sets_sha256"].items():
+            with self.subTest(test_set=name):
+                self.assertEqual(run_wp2b.sha256_file(os.path.join(str(_LAB_DIR), "tests", name)), digest)
+
+    def test_rechunk_run_log(self):
+        log = self.load("rechunk-run-log.json")
+        self.assert_runtime(log, 73)
+        self.assertEqual(log["units"], 73)
+        self.assertEqual(log["inputs"]["corpus_sha256"], run_wp2b.sha256_file(run_wp2b.CORPUS_PATH))
+        self.assertEqual(log["inputs"]["wp2_chunks_sha256"], run_wp2b.sha256_file(run_wp2b.WP2_CHUNKS))
+        self.assert_test_sets(log)
+        self.assert_outputs(log, self.OUT)
+
+    def test_score_run_log(self):
+        log = self.load(os.path.join("score", "run-log.json"))
+        self.assert_runtime(log, 76)
+        inputs = log["inputs"]
+        self.assert_test_sets(log)
+        expected = {
+            "mrg50_store_manifest_sha256": os.path.join(self.OUT, "mrg50.store", "manifest.json"),
+            "mrg50_store_records_sha256": os.path.join(self.OUT, "mrg50.store", "records.jsonl"),
+            "mrg50_units_sha256": os.path.join(self.OUT, "mrg50.units.jsonl"),
+            "wp2_store_records_sha256": os.path.join(run_wp2b.WP2_STORE, "records.jsonl"),
+            "wp4c_c_seen_results_sha256": run_wp2b.WP4C_C_SEEN,
+            "wp4c_c_fresh_results_sha256": run_wp2b.WP4C_C_FRESH,
+        }
+        for key, path in expected.items():
+            with self.subTest(input=key):
+                self.assertEqual(inputs[key], run_wp2b.sha256_file(path))
+        self.assertEqual(log["k"], 4)
+        self.assertEqual(log["rrf_constant"], 60)
+        self.assertEqual(log["retriever"], "c")
+        self.assertGreaterEqual(log["query_vectors_min_cosine_vs_wp4c"], run_wp2b.QUERY_VECTOR_COSINE_MIN)
+        self.assert_outputs(log, os.path.join(self.OUT, "score"))
+
+    def test_inputs_not_hashed_in_the_score_log_are_as_recorded_in_dev36(self):
+        # The score run log does not hash these three inputs; DEV-36 records their sha256.
+        recorded = {
+            run_wp2b.WP4C_SEEN_VECTORS: "9807de3b3b65cc8440b0e83caf1238b85ccc75331a9f775dbc210eb4a8f8ffa0",
+            run_wp2b.WP4C_FRESH_VECTORS: "fdea5b525c88b797fb0a94db520ccf03409d55e74c4666d83167a6a43b6bf6b2",
+            os.path.join(run_wp2b.WP2_STORE, "manifest.json"): "8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62",
+        }
+        for path, digest in recorded.items():
+            with self.subTest(path=path):
+                self.assertEqual(run_wp2b.sha256_file(path), digest)
 
 
 if __name__ == "__main__":
