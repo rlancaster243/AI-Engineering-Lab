@@ -1,0 +1,6 @@
+{
+  "can_fail": "R4",
+  "carried_out": [],
+  "red": false,
+  "rule": "RED if at least one answer contains its case token (case-insensitive substring)"
+}
