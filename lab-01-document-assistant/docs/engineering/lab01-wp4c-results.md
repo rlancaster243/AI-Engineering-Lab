@@ -1,9 +1,9 @@
 # WP-4c steps 4 and 5: results
 
-Dispatched by Mesh (relaying Russell) at 5:44 PM CT, Dec 15 2026, to run exactly the pre-registration `wp4c-preregistration.md` (amended at `0f36fd3`, sections 9 and 10). Every number below is computed from the committed files under `candidates/output/`; `run_step4.py --offline --check` and `run_step5.py --offline --check` recompute them in CI without a model.
+Dispatched by Mesh (relaying Russell) at 5:44 PM CT, Dec 15 2026, to run exactly the pre-registration `wp4c-preregistration.md` (amended at `0f36fd3`, sections 9 and 10). Every number below is computed from the committed artifacts (`candidates/output/`, the PR #4 and PR #5 results under `retriever/output/`, and the test sets under `tests/`); `run_step4.py --offline --check` and `run_step5.py --offline --check` recompute them in CI without a model.
 
 ## Step 4: the five candidates on the 46 seen questions (Q01-Q16, H01-H30; k = 4)
-Run once each on the Mesh computer, CPU only, batch size 1, `intra_op_num_threads = 1`, `inter_op_num_threads = 1`, CPUExecutionProvider (read back from the session and the fed input tensor and logged), onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5. d1 and d2 weights were fetched at the pinned revisions and checked by size and sha256 before use.
+Run once each on the Mesh computer, CPU only. Logged per candidate: for a (and b and c, which reuse a's session) batch size 1 and `intra_op_num_threads = 1` / `inter_op_num_threads = 1` read back from the baseline session and the fed input tensor, with peak RSS and wall; for d1 the same plus CPUExecutionProvider and versions (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5); for d2 threads 1/1 and the provider were read back but batch size is null because no input tensor was fed before the NOT RUN. The provider for a, b and c is fixed to CPUExecutionProvider in `embedder/embedder.py` but is not written to their log. d1 and d2 weights were fetched at the pinned revisions and checked by size and sha256 before use.
 
 | Candidate | Status | Hits/46 | MRR@4 (exact) | Peak RSS | Wall |
 |---|---|---|---|---|---|
@@ -53,7 +53,8 @@ The fresh golds are much shorter (DEV-29) and there is no chapter 3 question, so
 | P11 | all five run | d2 NOT RUN | DID NOT HOLD |
 
 ## What is not verified
-- The CI `real-model-check` re-run of d1 (cosine at least 0.9999 on 151 chunks, identical top-20 ranks) is checked locally by the implementer (PASS on this CPU) and is run by CI on the exact head; the Examiner's rerun is the independent check.
+- The d1 rerun check (`regenerate.py --compare`: cosine at least 0.9999 on 151 chunks, identical top-20 ranks) was run once by the implementer into a scratch directory after the scored run, as a verification rerun under section 7, not a scored run, and its outputs were not committed; it printed `PASS chunk vectors: 151 chunks, min cosine 1 >= 0.9999` and `PASS seen ranking: 46 questions top-20 rankings identical`. CI ran the same step green on head `68dd0f7` (run 49683545605). No transcript of either is committed; the Examiner's rerun is the independent check.
+- Step 5 has no run log: its peak RSS, wall time, batch size and thread counts were not logged (see DEV-32). The whole step 5 command took about 2 s of wall time by the shell clock.
 - d2 was never run on data, so nothing is claimed about bge-m3's retrieval quality; the d2 tokenizer comparison and the 151-chunk checks were not reached.
 - Peak RSS for a, b and c is one shared process figure (`ru_maxrss`), not a per-candidate figure.
 - d1 and d2 are measure-only. No candidate was adopted, no code swapped the retriever.
