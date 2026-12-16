@@ -301,3 +301,9 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 - **Implementer choices:** the generate output is committed as its own commit before the descriptive run (and so on), rather than all results in one commit, so every run's logged head is clean. Agreement is over 16 (DEV-43). The second-judge labels are copied verbatim from the judge's `/tmp` dir into `judge-scored/dsh-judge-labels.txt`.
 - **Not changed:** model, prompts, fixtures, retrieval, decoding, max_length, bars and judging rules. No tuning, no re-runs.
 - **Authority:** the Mesh step-3 brief and addendum, Dec 16 2026.
+
+## DEV-45 — WP-5: Russell's rulings and the FU-10 ruling (8:37-8:38 AM CT, Dec 16 2026)
+- **What was decided:** (1) Q05 is UNGROUNDED, per Examiner's read; R2 is 7/16 UNGROUNDED and FAILS; R3 stays 3/12 and FAILS. (2) FU-8 / Pair A: the pre-registered 12.5 exact-string rule counts; the PO-3 can-fail is RED (red per 12.5, on wording) and R1 is validated as a check. (3) WP-6 is a go once WP-5 lands on main. (4) FU-10 (Mesh): grounding agreement is x/16 (Q01-Q16, judged); Q17-Q20 are scored by script and reported on their own line.
+- **What was done:** pre-registration 12.11 and `wp5-step3-record.md` section 10, one commit. Final verdict: "WP-5 FAIL: R2 7/16 ungrounded, R3 3/12; R1 validated; R4 NOT VALIDATED (can-fail not red)."
+- **Open follow-ups:** FU-4, FU-7, FU-11.
+- **Authority:** Russell's card answers (8:37 AM CT) and Mesh's FU-10 ruling, relayed in the Mesh brief of 8:38 AM CT, Dec 16 2026.
