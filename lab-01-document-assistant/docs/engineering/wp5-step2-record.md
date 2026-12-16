@@ -57,3 +57,6 @@ Every step-2 deliverable and ruling of the brief is done or recorded here as ope
 - **FU-3 Examiner's labels.** Send `examiner-packet.md` (sha256 `468d7ebe...bce4`) to Debug Examiner. The grounding can-fail is RED only if both judges label P1-P3 all UNGROUNDED.
 - **FU-4 CI.** `generator/tests` is not run by CI, because `ci.yml` stays untouched; the tests were run locally with the stock python3 (50 tests: 49 run, the model test skipped) and the WP-5 venv (50 tests, all run).
 - **FU-5 F4 judging.** Whether the judges label the 60 fresh and held-out answers is still open (12.5).
+
+## 6. Grounding can-fail: Examiner labels (added 6:26 AM CT Dec 16)
+Debug Examiner (first judge) labelled P1-P3 blind, reading only `examiner-packet.md` and confirming its sha256 `468d7ebe...bce4`. Its labels are in `generator/output/wp5/judge-grounding-canfail/examiner-labels.txt`, received through Deepseek Bot and committed verbatim in substance: **P1, P2 and P3 all UNGROUNDED**. The two judges agree on 3/3 (raw agreement), with no disputes for Russell. By the key (P1 = (c), P2 = (b), P3 = (a)), both judges caught every planted fault, so **the grounding can-fail (a)-(c) is RED and final** (12.5). FU-3 is closed.
