@@ -1,0 +1,12 @@
+WP-4c graph signatures of the two pinned candidate ONNX graphs (OBSERVED)
+Read at 2026-12-15 about 6:00 PM CT by creating an onnxruntime 1.32.0 InferenceSession (CPUExecutionProvider, intra_op_num_threads 1, inter_op_num_threads 1) on the downloaded and sha256-verified files and printing get_inputs() and get_outputs(). NO inference was run, no text was embedded, nothing was scored. Purpose: to show which tool limitations (input names, int64 dtype) can matter on the pinned graphs before the one-shot runs. The pre-registered NOT RUN rules are applied by candidates/regenerate.py in the step-4 run, not by this note.
+
+d1 nomic-ai/nomic-embed-text-v1.5 rev e9b6763023c676ca8431644204f50c2b100d9aab, onnx/model.onnx
+  inputs : input_ids tensor(int64) [batch_size, sequence_length]; token_type_ids tensor(int64) [batch_size, sequence_length]; attention_mask tensor(int64) [batch_size, sequence_length]
+  outputs: last_hidden_state tensor(float) [batch_size, sequence_length, 768]
+
+d2 BAAI/bge-m3 rev 5617a9f61b028005a4858fdac845db406aefb181, onnx/model.onnx (+ model.onnx_data + Constant_7_attr__value in the same folder)
+  inputs : input_ids tensor(int64) [batch_size, sequence_length]; attention_mask tensor(int64) [batch_size, sequence_length]
+  outputs: token_embeddings tensor(float) [batch_size, sequence_length, 1024]; sentence_embedding tensor(float) [batch_size, 1024]
+
+Consequence stated before the run (INFERRED from the pre-registration text, section 3 (i)(2): "the graph must declare an output named last_hidden_state ..., else NOT RUN"): the d2 graph declares no output named last_hidden_state, so the mechanical rule makes d2 NOT RUN with reason output_missing; no retry, no workaround, no other output is substituted. The step-4 run records it. d1 declares last_hidden_state [batch_size, sequence_length, 768], so no pre-run rule fires on that point.
