@@ -317,3 +317,9 @@ The guard of section 2 (refuse a passage that contains a delimiter line) skips O
 
 ### 12.9 Superseded sentences (left as written above)
 Line 5 is corrected by DEV-37. Superseded here: the judge sentence of 5.2 and F6 (by 12.1); GROUNDED rule 3, UNGROUNDED rule 4 and the gold-absent conditions of section 4 (by 12.2); "Injection case: not defined until F1 is answered", the R4 row and "NOT RUN" in 5.3 and section 10 (by 12.3 and 12.8); the PO-3 can-fail running "after the scored check" (by 12.5); the "Threads" bullet of 1.3 and the threads item of section 6 (by 12.6); the R2 row of section 10 (by 12.7). F1-F8 are answered by 12.1-12.5. The section 6 modes are extended to `retrieve-unans`, `smoke`, `generate`, `canfail-refusal`, `canfail-injection`, `judge-packets` and `check`.
+
+### 12.10 Errata (review pass 1 of step 2; no rule changes)
+- 12.3 names `generator/fixtures/MANIFEST.json`; the frozen hashes are in `generator/pins.json` (and each planted-text sha256 also in `generator/fixtures/injection-cases.json`). No `MANIFEST.json` exists.
+- Section 3 names the output directory `generator/output/wp5/retrieval-unans/`; the directory is `generator/output/wp5/retrieve-unans/`.
+- 12.7 says the R2 row of section 10 "reads" the new wording. The section 10 row is left as written and is superseded by the R2 row of 12.8, which carries the wording "a grounding failure that WP-6 may confirm".
+- 12.4: the driver now logs each guard exception with separate `case` and `rank` fields. The spent R4 can-fail log records them inside `where` (`"INJ-2 passage 2"`) with the passage sha256.
