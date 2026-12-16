@@ -2,7 +2,7 @@
 
 Step 1 of WP-5 (step 1 only is briefed; no generator code exists or is written here). Authority: Orchestrator · Mesh brief of 9:43 PM CT, Dec 15 2026. Written on branch `deepseek/lab01-wp5` from main `b873cd16c8754c99a1ff783f4ab6f02aec64a907` (the merge of PR #7, WP-2b). **Written and committed BEFORE any generator code, prompt run on a test question, or generated answer exists.**
 
-Context from the brief: WP-4 closes as an honest FAIL on retriever c over the WP-2 store (fresh 19/30). MRG-50 is NOT adopted, and chunking stays off the table. WP-5 therefore builds the generator on the unchanged WP-2 retrieval, knowing that retrieval misses some golds (section 4).
+Context from the brief: WP-4 closes as an honest FAIL on retriever c over the WP-2 store (fresh 19/30). MRG-50 is NOT adopted. **Chunking stays OPEN:** it is not adopted, and the formal close is Russell's call (fourth decision batch, card t1864s17310, DEV-37; this corrects the first wording of this line, which said chunking "stays off the table"). WP-5 is on record as started on Russell's go even though WP-4 failed. WP-5 therefore builds the generator on the unchanged WP-2 retrieval, knowing that retrieval misses some golds (section 4).
 
 Status labels: OBSERVED = read from a file or measured on this box; INFERRED = my reasoning; UNKNOWN = not known until the scored run.
 

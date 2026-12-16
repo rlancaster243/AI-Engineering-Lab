@@ -249,3 +249,9 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **`min_words` argument:** `group_units` and `build_units` in `chunker/mrg50.py` take a `min_words` argument (default and only value used: 50) so the synthetic tests can name it; the CLI and the driver have no option to change it, and no other value was run. The module docstring's "no option to change it" refers to the CLI and driver.
 - **Unchanged:** MRG-50, M = 50, retriever c, k = 4, the DEV-10 matching rule, every test set and gold, the WP-2 chunker and its output, the existing drivers and the sha256 path, `.github/workflows`.
 
+
+## DEV-37 — WP-5: grounding judges and chunking status (card t1864s17310, answered by Russell at 5:34 AM CT, Dec 16 2026)
+- **What was decided:** (1) WP-5 grounding is judged by two blind judges: Examiner (Debug Examiner) and Deepseek's dsh reviewer, the second judge standing in for the user. Each labels without seeing the other's labels and without knowing which run or prompt produced an answer; both see the 4 retrieved passages, the gold and `reference_answer_note`. Disagreements go to Russell; for R2, a disagreement on UNGROUNDED counts as UNGROUNDED until he rules. Raw agreement is reported as x/20. (2) Chunking stays OPEN: it is not adopted, and the formal close is Russell's call. WP-5 is on record as started on Russell's go even though WP-4 failed.
+- **What changed:** `decisions-after-plan.md` gets a fourth batch; line 5 of `wp5-preregistration.md` no longer says chunking "stays off the table". The judging rules themselves are written into the pre-registration by the amendment in DEV-38.
+- **Supersedes:** F6 of `wp5-preregistration.md` (implementer plus reviewers judge, disagreements to Mesh).
+- **Authority:** card t1864s17310, answered by Russell at 5:34 AM CT, Dec 16 2026, picking the recommended options; verified and relayed by Mesh in the WP-5 step-2 brief (5:34 AM CT).
