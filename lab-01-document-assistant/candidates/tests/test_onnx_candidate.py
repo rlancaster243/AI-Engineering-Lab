@@ -9,7 +9,9 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 _TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 _CANDIDATES_DIR = os.path.dirname(_TESTS_DIR)
@@ -257,8 +259,10 @@ class FakeSession:
         providers=("CPUExecutionProvider",),
         declare_last_hidden=True,
         last_hidden_shape=None,
+        run_error=None,
     ):
         self.np = np
+        self.run_error = run_error
         self.hidden = hidden
         self.pooling = pooling
         self.extra_output_mode = extra_output_mode
@@ -293,6 +297,8 @@ class FakeSession:
         return self._providers
 
     def run(self, output_names, feeds):
+        if self.run_error is not None:
+            raise self.run_error
         np = self.np
         ids_flat = np.asarray(feeds["input_ids"]).reshape(-1)
         ids = [int(value) for value in ids_flat]
@@ -352,6 +358,28 @@ class RecordingSessionFactory:
 
 class ManifestAndPreRunTests(unittest.TestCase):
     def test_real_manifests_match_pre_registration(self):
+        def assert_small_sha256(entry, label):
+            digest = entry.get("sha256")
+            self.assertIsInstance(digest, str, label)
+            self.assertEqual(len(digest), 64, label)
+            self.assertTrue(
+                all(char in "0123456789abcdef" for char in digest),
+                f"{label} sha256 is not lowercase hex: {digest!r}",
+            )
+            blob = entry.get("git_blob")
+            if blob is not None:
+                # When a git_blob id is pinned the manifest must carry a
+                # consistent entry: a 64-hex sha256, a 40-hex blob id and a
+                # pinned byte size.
+                self.assertIsInstance(blob, str, label)
+                self.assertEqual(len(blob), 40, label)
+                self.assertTrue(
+                    all(char in "0123456789abcdef" for char in blob),
+                    f"{label} git_blob is not lowercase hex: {blob!r}",
+                )
+                self.assertIsInstance(entry.get("bytes"), int, label)
+                self.assertGreaterEqual(entry.get("bytes"), 0, label)
+
         d1 = onnx_candidate.load_manifest(
             os.path.join(_LAB_DIR, "candidates", "manifests", "d1-nomic-embed-text-v1.5.json")
         )
@@ -388,7 +416,10 @@ class ManifestAndPreRunTests(unittest.TestCase):
             "785a8d58b3e2c47f9709d7ac87759a6ac96a106f",
         )
         self.assertEqual(d1["files"]["config.json"]["bytes"], 2538)
-        self.assertIsNone(d1["files"]["config.json"]["sha256"])
+        assert_small_sha256(d1["files"]["config.json"], "d1 config.json")
+        assert_small_sha256(
+            d1["files"]["1_Pooling/config.json"], "d1 1_Pooling/config.json"
+        )
         self.assertNotIn("comparison_tokenizer_file", d1)
 
         d2 = onnx_candidate.load_manifest(
@@ -425,6 +456,14 @@ class ManifestAndPreRunTests(unittest.TestCase):
             "3cdc05e5f550d8bd136f28efcea0ad5e6b4169c8",
         )
         self.assertEqual(d2["files"]["onnx/Constant_7_attr__value"]["bytes"], 65552)
+        assert_small_sha256(
+            d2["files"]["onnx/Constant_7_attr__value"],
+            "d2 onnx/Constant_7_attr__value",
+        )
+        assert_small_sha256(d2["files"]["config.json"], "d2 config.json")
+        assert_small_sha256(
+            d2["files"]["1_Pooling/config.json"], "d2 1_Pooling/config.json"
+        )
         self.assertEqual(
             d2["files"]["onnx/tokenizer.json"]["sha256"],
             "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790",
@@ -550,6 +589,57 @@ class ManifestAndPreRunTests(unittest.TestCase):
                     tokenizer_factory=forbidden_factory,
                 )
             self.assertEqual(ctx.exception.code, "sha256_mismatch")
+
+    def test_default_session_factory_propagates_ordinary_load_errors(self):
+        class FakeSessionOptions:
+            def __init__(self):
+                self.intra_op_num_threads = None
+                self.inter_op_num_threads = None
+
+        for error_type in (OSError, RuntimeError):
+            fake_module = types.ModuleType("onnxruntime")
+            fake_module.__version__ = "1.32.0"
+            fake_module.SessionOptions = FakeSessionOptions
+
+            def failing_inference_session(
+                *args, _error_type=error_type, **kwargs
+            ):
+                raise _error_type("synthetic session creation failure")
+
+            fake_module.InferenceSession = failing_inference_session
+            with self.subTest(error_type=error_type.__name__):
+                with mock.patch.dict(sys.modules, {"onnxruntime": fake_module}):
+                    with self.assertRaises(error_type) as ctx:
+                        onnx_candidate._default_session_factory(
+                            "model.onnx", 1, 1, ["CPUExecutionProvider"]
+                        )
+                    self.assertNotIsInstance(ctx.exception, NotRun)
+
+    def test_load_candidate_session_factory_errors_are_ordinary(self):
+        for error_type in (OSError, RuntimeError):
+            with tempfile.TemporaryDirectory() as tmp:
+                manifest_path, model_dir, _manifest = _create_candidate(tmp)
+
+                def failing_factory(*args, _error_type=error_type, **kwargs):
+                    raise _error_type("synthetic session creation failure")
+
+                with self.subTest(error_type=error_type.__name__):
+                    with self.assertRaises(error_type) as ctx:
+                        onnx_candidate.load_candidate(
+                            manifest_path,
+                            model_dir,
+                            session_factory=failing_factory,
+                            tokenizer_factory=lambda path: FakeTokenizer(),
+                            numpy_module=types.SimpleNamespace(
+                                __version__="2.5.5"
+                            ),
+                            runtime_versions={
+                                "onnxruntime": "1.32.0",
+                                "tokenizers": "0.23.3",
+                                "numpy": "2.5.5",
+                            },
+                        )
+                    self.assertNotIsInstance(ctx.exception, NotRun)
 
     def test_check_pre_run_hidden_size_and_pooling(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -911,6 +1001,24 @@ class CandidateEmbedderTests(unittest.TestCase):
             with self.assertRaises(NotRun) as ctx:
                 embedder.embed_document("abc")
             self.assertEqual(ctx.exception.code, "output_missing")
+
+    def test_session_run_errors_are_ordinary_not_not_run(self):
+        np = _get_numpy(self)
+        for error_type in (OSError, RuntimeError):
+            with tempfile.TemporaryDirectory() as tmp:
+                session = FakeSession(
+                    np,
+                    hidden=768,
+                    run_error=error_type("synthetic run failure"),
+                )
+                embedder, _m, _s, _t, _f = self._load(tmp, session=session)
+                with self.subTest(error_type=error_type.__name__):
+                    with self.assertRaises(RuntimeError) as ctx:
+                        embedder.embed_document("abc")
+                    self.assertNotIsInstance(ctx.exception, NotRun)
+                    self.assertIn(
+                        "ONNX session run failed", str(ctx.exception)
+                    )
 
     def test_unsupported_graph_inputs_raise(self):
         np = _get_numpy(self)

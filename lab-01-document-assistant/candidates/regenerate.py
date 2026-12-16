@@ -22,7 +22,8 @@ Exit codes:
     1  Examiner --compare found a FAIL
     2  usage
     3  any other error (traceback to stderr; no run-log claiming RAN)
-    5  refusal: OUTDIR/run-log.json already exists
+    5  refusal: OUTDIR already holds run-log.json or stale partial outputs
+       (store/, seen-results.json, seen-query-vectors.jsonl)
     6  NOT RUN (run-log written with code and reason; no store/results except
        for the two post-run ceilings, which keep what they already wrote)
 
@@ -262,7 +263,12 @@ def _seen_questions(seen_set: dict) -> list[dict]:
 def _check_chunk_token_limits(
     embedder: Any, manifest: dict, records: list[dict]
 ) -> list[int]:
-    """Count every chunk with the candidate document prefix; NotRun on excess."""
+    """Enforce the limit on prefixed text and return unprefixed token counts.
+
+    The pre-registered token limit applies to each chunk with its document
+    prefix.  The store record's ``tokens`` field follows WP-3 semantics and
+    counts the chunk's own paragraph text without any prefix.
+    """
     limit = manifest["max_tokens_limit"]
     prefix = manifest["document_prefix"]
     counts: list[int] = []
@@ -273,7 +279,11 @@ def _check_chunk_token_limits(
             raise ValueError(
                 f"baseline record {record.get('id')!r} has no string text"
             )
-        count = embedder.count_tokens(prefix + text)
+        prefixed_count = embedder.count_tokens(prefix + text)
+        if prefixed_count > limit:
+            offenders.append((str(record.get("id")), prefixed_count))
+            continue
+        count = embedder.count_tokens(text)
         counts.append(count)
         if count > limit:
             offenders.append((str(record.get("id")), count))
@@ -775,21 +785,51 @@ def main(
         return code if isinstance(code, int) else 2
 
     out_dir = os.fspath(args.out)
-    guard_path = os.path.join(out_dir, "run-log.json")
+    stale_names = (
+        "store",
+        "seen-results.json",
+        "seen-query-vectors.jsonl",
+        "run-log.json",
+    )
     try:
-        if os.path.lexists(guard_path):
-            print(
-                f"REFUSAL: output directory already holds run-log.json: {guard_path}",
-                file=sys.stderr,
-            )
-            return 5
-        if args.compare is not None and os.path.exists(out_dir):
-            if not os.path.isdir(out_dir):
-                raise RuntimeError(f"--out path is not a directory: {out_dir}")
-            if os.listdir(out_dir):
-                raise RuntimeError(
-                    "--compare requires a new or empty --out directory"
+        if args.compare is not None:
+            # Examiner mode writes into a new or empty directory only.
+            if os.path.lexists(out_dir):
+                if not os.path.isdir(out_dir):
+                    print(
+                        f"USAGE: --compare requires a new or empty --out "
+                        f"directory: {out_dir}",
+                        file=sys.stderr,
+                    )
+                    return 2
+                try:
+                    nonempty = bool(os.listdir(out_dir))
+                except OSError as exc:
+                    raise RuntimeError(
+                        f"cannot inspect output directory {out_dir}: {exc}"
+                    ) from exc
+                if nonempty:
+                    print(
+                        f"USAGE: --compare requires a new or empty --out "
+                        f"directory: {out_dir}",
+                        file=sys.stderr,
+                    )
+                    return 2
+        else:
+            # A crashed earlier run may have left partial outputs behind; never
+            # overwrite or mix with them.  The integrator decides.
+            stale = [
+                name
+                for name in stale_names
+                if os.path.lexists(os.path.join(out_dir, name))
+            ]
+            if stale:
+                print(
+                    f"REFUSAL: output directory already contains stale "
+                    f"output(s) {', '.join(stale)}: {out_dir}",
+                    file=sys.stderr,
                 )
+                return 5
         try:
             os.makedirs(out_dir, exist_ok=True)
         except OSError as exc:

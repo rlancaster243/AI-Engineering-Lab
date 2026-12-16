@@ -29,7 +29,7 @@ for _subpath in (
 import regenerate  # noqa: E402
 from onnx_candidate import NotRun  # noqa: E402
 from retriever import load_query_vectors  # noqa: E402
-from store import read_store, write_store  # noqa: E402
+from store import read_store, validate_record, write_store  # noqa: E402
 
 
 def _sha(data: bytes) -> str:
@@ -89,6 +89,7 @@ class FakeEmbedder:
         pooled_bad_texts=(),
         fail_embed_document=None,
         fail_embed_query=None,
+        fail_exception=RuntimeError,
     ):
         self.manifest = manifest
         self.model_dir = model_dir
@@ -104,6 +105,7 @@ class FakeEmbedder:
         self.pooled_bad_texts = set(pooled_bad_texts)
         self.fail_embed_document = fail_embed_document
         self.fail_embed_query = fail_embed_query
+        self.fail_exception = fail_exception
         self.count_calls = []
         self.pooled_checked = []
         self.embed_document_calls = []
@@ -146,10 +148,10 @@ class FakeEmbedder:
     def _embed(self, full_text, kind):
         if kind == "document" and self.fail_embed_document is not None:
             if self.fail_embed_document is True or self.fail_embed_document == full_text:
-                raise RuntimeError("synthetic document embed failure")
+                raise self.fail_exception("synthetic document embed failure")
         if kind == "query" and self.fail_embed_query is not None:
             if self.fail_embed_query is True or self.fail_embed_query == full_text:
-                raise RuntimeError("synthetic query embed failure")
+                raise self.fail_exception("synthetic query embed failure")
         seed = f"{self.vector_variant}:{kind}:{full_text}"
         return _synthetic_vector(self.dim, seed)
 
@@ -337,6 +339,7 @@ def _build_fixture(
     comparison=False,
     query_prefix=None,
     document_prefix=None,
+    max_tokens_limit=None,
 ):
     model_dir = os.path.join(tmp, "model")
     os.makedirs(model_dir, exist_ok=True)
@@ -386,7 +389,11 @@ def _build_fixture(
             if document_prefix is None
             else document_prefix
         ),
-        "max_tokens_limit": 2048 if dim == 768 else 8192,
+        "max_tokens_limit": (
+            (2048 if dim == 768 else 8192)
+            if max_tokens_limit is None
+            else max_tokens_limit
+        ),
         "files": files,
         "weights_file": "onnx/model.onnx",
         "tokenizer_file": "tokenizer.json",
@@ -612,6 +619,197 @@ class RegenerateRanTests(unittest.TestCase):
             with open(sentinel_path, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), "sentinel")
             self.assertFalse(os.path.exists(os.path.join(out_dir, "store")))
+
+    def test_store_tokens_are_unprefixed_while_limit_uses_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = _build_fixture(tmp)
+            out_dir = os.path.join(tmp, "out")
+            code, embedder = _run_main(fixture, out_dir)
+            self.assertEqual(code, 0)
+            store_manifest, records = read_store(os.path.join(out_dir, "store"))
+            prefix = fixture["manifest"]["document_prefix"]
+            expected_tokens = [
+                embedder.count_tokens(record["text"]) for record in records
+            ]
+            self.assertEqual(
+                [record["tokens"] for record in records], expected_tokens
+            )
+            self.assertEqual(
+                expected_tokens, [len(record["text"]) for record in records]
+            )
+            for record in records:
+                prefixed = embedder.count_tokens(prefix + record["text"])
+                self.assertEqual(
+                    record["tokens"], embedder.count_tokens(record["text"])
+                )
+                self.assertNotEqual(record["tokens"], prefixed)
+                self.assertEqual(
+                    validate_record(
+                        record,
+                        store_manifest["vector_dim"],
+                        store_manifest["embedder"]["max_tokens"],
+                    ),
+                    [],
+                )
+                self.assertLessEqual(
+                    record["tokens"], store_manifest["embedder"]["max_tokens"]
+                )
+            self.assertEqual(
+                store_manifest["max_tokens_observed"], max(expected_tokens)
+            )
+            self.assertIn("search_document: alpha chunk", embedder.count_calls)
+            self.assertIn("alpha chunk", embedder.count_calls)
+
+    def test_token_limit_still_enforced_on_prefixed_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # "search_document: alpha chunk" has 28 characters (> 20), while
+            # the unprefixed "alpha chunk" has 11 (<= 20).
+            fixture = _build_fixture(tmp, max_tokens_limit=20)
+            out_dir = os.path.join(tmp, "out")
+            stderr = io.StringIO()
+            with redirect_stderr(stderr):
+                code, _embedder = _run_main(fixture, out_dir)
+            self.assertEqual(code, 6)
+            with open(
+                os.path.join(out_dir, "run-log.json"), encoding="utf-8"
+            ) as handle:
+                run_log = json.load(handle)
+            self.assertEqual(run_log["status"], "NOT_RUN")
+            self.assertEqual(run_log["code"], "token_limit")
+            self.assertFalse(os.path.exists(os.path.join(out_dir, "store")))
+
+    def test_refusal_when_out_has_stale_outputs(self):
+        stale_names = (
+            "store",
+            "seen-results.json",
+            "seen-query-vectors.jsonl",
+            "run-log.json",
+        )
+        for stale_name in stale_names:
+            with self.subTest(stale=stale_name), tempfile.TemporaryDirectory() as tmp:
+                fixture = _build_fixture(tmp)
+                out_dir = os.path.join(tmp, "out")
+                os.makedirs(out_dir)
+                stale_path = os.path.join(out_dir, stale_name)
+                if stale_name == "store":
+                    os.makedirs(stale_path)
+                    sentinel_path = os.path.join(stale_path, "partial.txt")
+                else:
+                    sentinel_path = stale_path
+                with open(sentinel_path, "w", encoding="utf-8") as handle:
+                    handle.write("sentinel")
+                called = []
+
+                def factory(manifest, model_dir):
+                    called.append(True)
+                    raise AssertionError("must refuse before loading model")
+
+                stderr = io.StringIO()
+                with redirect_stderr(stderr):
+                    code = regenerate.main(
+                        [
+                            "--candidate",
+                            "d1",
+                            "--model-dir",
+                            fixture["model_dir"],
+                            "--out",
+                            out_dir,
+                            "--manifest",
+                            fixture["manifest_path"],
+                        ],
+                        embedder_factory=factory,
+                        baseline_store_dir=fixture["baseline_store"],
+                        seen_set=fixture["seen_set"],
+                    )
+                self.assertEqual(code, 5)
+                self.assertEqual(called, [])
+                self.assertIn("REFUSAL", stderr.getvalue())
+                with open(sentinel_path, encoding="utf-8") as handle:
+                    self.assertEqual(handle.read(), "sentinel")
+                self.assertFalse(
+                    os.path.exists(os.path.join(out_dir, "store", "manifest.json"))
+                )
+
+    def test_fresh_empty_out_dir_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = _build_fixture(tmp)
+            out_dir = os.path.join(tmp, "out")
+            os.makedirs(out_dir)
+            code, _embedder = _run_main(fixture, out_dir)
+            self.assertEqual(code, 0)
+            self.assertTrue(
+                os.path.isfile(os.path.join(out_dir, "run-log.json"))
+            )
+
+    def test_ordinary_load_and_run_errors_exit_3_no_not_run_log(self):
+        for error_type in (OSError, RuntimeError):
+            with tempfile.TemporaryDirectory() as tmp:
+                fixture = _build_fixture(tmp)
+                out_dir = os.path.join(tmp, "load-fail")
+
+                def failing_factory(manifest, model_dir, _error_type=error_type):
+                    raise _error_type("synthetic embedder load failure")
+
+                stderr = io.StringIO()
+                with self.subTest(stage="embedder_load", error_type=error_type.__name__):
+                    with redirect_stderr(stderr):
+                        code, _embedder = _run_main(
+                            fixture, out_dir, embedder_factory=failing_factory
+                        )
+                self.assertEqual(code, 3)
+                self.assertIn("Traceback", stderr.getvalue())
+                self.assertFalse(
+                    os.path.exists(os.path.join(out_dir, "run-log.json"))
+                )
+                self.assertFalse(os.path.exists(os.path.join(out_dir, "store")))
+            with tempfile.TemporaryDirectory() as tmp:
+                fixture = _build_fixture(tmp)
+                out_dir = os.path.join(tmp, "session-fail")
+
+                def failing_session_factory(
+                    weights, intra, inter, providers, _error_type=error_type
+                ):
+                    raise _error_type("synthetic session load failure")
+
+                stderr = io.StringIO()
+                with self.subTest(
+                    stage="session_load", error_type=error_type.__name__
+                ):
+                    with redirect_stderr(stderr):
+                        code, _embedder = _run_main(
+                            fixture,
+                            out_dir,
+                            session_factory=failing_session_factory,
+                        )
+                self.assertEqual(code, 3)
+                self.assertIn("Traceback", stderr.getvalue())
+                self.assertFalse(
+                    os.path.exists(os.path.join(out_dir, "run-log.json"))
+                )
+                self.assertFalse(os.path.exists(os.path.join(out_dir, "store")))
+            for stage, flag in (
+                ("document_run", "fail_embed_document"),
+                ("query_run", "fail_embed_query"),
+            ):
+                with tempfile.TemporaryDirectory() as tmp, self.subTest(
+                    stage=stage, error_type=error_type.__name__
+                ):
+                    fixture = _build_fixture(tmp)
+                    out_dir = os.path.join(tmp, stage)
+                    stderr = io.StringIO()
+                    with redirect_stderr(stderr):
+                        code, _embedder = _run_main(
+                            fixture,
+                            out_dir,
+                            fake_kwargs={
+                                flag: True,
+                                "fail_exception": error_type,
+                            },
+                        )
+                    self.assertEqual(code, 3)
+                    self.assertIn("Traceback", stderr.getvalue())
+                    log_path = os.path.join(out_dir, "run-log.json")
+                    self.assertFalse(os.path.exists(log_path))
 
     def test_error_exit_3_has_no_run_log(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -964,7 +1162,9 @@ class RegenerateCompareTests(unittest.TestCase):
             stderr = io.StringIO()
             with redirect_stderr(stderr):
                 code, _ = _run_main(fixture, out_dir, compare=committed)
-            self.assertEqual(code, 3)
+            self.assertEqual(code, 2)
+            with open(os.path.join(out_dir, "keep.txt"), encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "keep")
             self.assertFalse(
                 os.path.exists(os.path.join(out_dir, "run-log.json"))
             )

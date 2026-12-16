@@ -63,6 +63,18 @@ def _remove_if_exists(path: str) -> None:
         pass
 
 
+def _remove_stale_temp_files(directory: str, basename: str) -> None:
+    """Remove .<basename>.tmp-* files left by an interrupted download."""
+    prefix = f".{basename}.tmp-"
+    try:
+        entries = os.listdir(directory)
+    except OSError:
+        return
+    for entry in entries:
+        if entry.startswith(prefix):
+            _remove_if_exists(os.path.join(directory, entry))
+
+
 def _write_report(dest_dir: str, report: dict) -> None:
     path = os.path.join(dest_dir, REPORT_NAME)
     temp_path = os.path.join(dest_dir, f".{REPORT_NAME}.tmp-{os.getpid()}")
@@ -230,6 +242,10 @@ def fetch_candidate(
                 _write_report(dest, report)
                 print(f"ERROR {name}: {exc}", file=sys.stderr)
                 return 1
+
+        _remove_stale_temp_files(
+            parent or dest, os.path.basename(name)
+        )
 
         # A present file with a valid pin is skipped; a stale/bad one is
         # deleted before downloading again.

@@ -240,6 +240,32 @@ class FetchCandidateTests(unittest.TestCase):
             with open(target, "rb") as handle:
                 self.assertEqual(handle.read(), self.contents["config.json"])
 
+    def test_fetch_removes_stale_temp_files_for_same_target(self):
+        os.makedirs(os.path.join(self.dest, "onnx"), exist_ok=True)
+        stale_same = [
+            os.path.join(self.dest, ".config.json.tmp-111"),
+            os.path.join(self.dest, ".config.json.tmp-222"),
+            os.path.join(self.dest, "onnx", ".model.onnx.tmp-333"),
+        ]
+        unrelated = [
+            os.path.join(self.dest, ".other.json.tmp-444"),
+            os.path.join(self.dest, "onnx", ".config.json.tmp-555"),
+        ]
+        for path in stale_same + unrelated:
+            with open(path, "wb") as handle:
+                handle.write(b"partial")
+        with LocalFileServer(self.fixture) as server:
+            code = self._run(server)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(server.requests), 4)
+        for path in stale_same:
+            self.assertFalse(os.path.exists(path), path)
+        for path in unrelated:
+            self.assertTrue(os.path.exists(path), path)
+        for name, content in self.contents.items():
+            with open(os.path.join(self.dest, name), "rb") as handle:
+                self.assertEqual(handle.read(), content)
+
     def test_fetch_deletes_file_on_sha_mismatch(self):
         bad_fixture = dict(self.fixture)
         wrong = b"WRONG" + b"x" * (len(self.contents["onnx/model.onnx"]) - 5)
