@@ -155,7 +155,7 @@ def build_workspace(
                 "gold_chunk_id": records[index]["id"],
             }
         )
-    seen_set = {"test_set_id": "synthetic-seen-46", "questions": questions}
+    seen_set = {"test_set_id": "lab01-seen46-wp4c", "questions": questions}
 
     model_map = {}
     for qid in SEEN_QIDS:
@@ -356,6 +356,10 @@ def offline_argv(workspace, out_dir):
         str(workspace["d1_dir"]),
         "--d2-dir",
         str(workspace["d2_dir"]),
+        "--pr4-vectors",
+        str(workspace["pr4_vectors"]),
+        "--wp4b-vectors",
+        str(workspace["wp4b_vectors"]),
     ]
 
 
@@ -737,6 +741,234 @@ class Step4Tests(unittest.TestCase):
                 run_step4, offline_argv(workspace, out_dir)
             )
         self.assertEqual(code, 4)
+
+    def test_runtime_fallback_reads_batch_from_feed_and_threads_from_options(self):
+        workspace = self._workspace()
+        out_dir = self.base / "step4-symbolic-runtime"
+        calls = []
+
+        class ShapeArray:
+            def __init__(self, shape):
+                self.shape = shape
+
+        class SymbolicInput:
+            def __init__(self, name, shape):
+                self.name = name
+                self.shape = shape
+
+        class Options:
+            intra_op_num_threads = 2
+            inter_op_num_threads = 3
+
+        class FakeSession:
+            def __init__(self, batch=1):
+                self.batch = batch
+                self.observed_batches = []
+                self.options = Options()
+
+            def get_inputs(self):
+                # ONNX dynamic axes are symbolic strings (or None), never an
+                # int batch dimension.
+                return [
+                    SymbolicInput("input_ids", ["batch_size", "sequence_length"]),
+                    SymbolicInput("attention_mask", [None, "sequence_length"]),
+                    SymbolicInput("token_type_ids", ["batch_size", None]),
+                ]
+
+            def get_session_options(self):
+                return self.options
+
+            def run(self, output_names, feeds):
+                self.observed_batches.append(feeds["input_ids"].shape[0])
+                return [None]
+
+        class FakeBaselineNoRuntime:
+            def __init__(self, batch=1):
+                self._session = FakeSession(batch=batch)
+
+            def embed(self, text):
+                calls.append(text)
+                length = len(text)
+                self._session.run(
+                    ["last_hidden_state"],
+                    {
+                        "input_ids": ShapeArray((self._session.batch, length)),
+                        "attention_mask": ShapeArray((self._session.batch, length)),
+                        "token_type_ids": ShapeArray((self._session.batch, length)),
+                    },
+                )
+                return list(workspace["model_map"][text])
+
+        def factory(model_dir, manifest_path):
+            return FakeBaselineNoRuntime()
+
+        hooks = base_hook_values(workspace, factory)
+        with patch_hooks(run_step4, **hooks):
+            code, _stdout, stderr = call_main(
+                run_step4, scored_argv(workspace, out_dir)
+            )
+        self.assertEqual(code, 0, stderr)
+        run_logs = json.loads((out_dir / "run-logs.json").read_text())
+        for code_name in ("a", "b", "c"):
+            log = run_logs[code_name]
+            self.assertEqual(log["batch_size"], 1)
+            # Values read back from session options, not typed constants.
+            self.assertEqual(log["intra_op_num_threads"], 2)
+            self.assertEqual(log["inter_op_num_threads"], 3)
+
+        # A feed with batch size != 1 is rejected by the recording proxy.
+        bad_out = self.base / "step4-bad-batch"
+        bad_calls = []
+
+        def bad_factory(model_dir, manifest_path):
+            return FakeBaselineNoRuntime(batch=2)
+
+        hooks = base_hook_values(workspace, bad_factory)
+        with patch_hooks(run_step4, **hooks):
+            code, _stdout, stderr = call_main(
+                run_step4, scored_argv(workspace, bad_out)
+            )
+        self.assertEqual(code, 3)
+        self.assertIn("batch size", stderr)
+        self.assertFalse(bad_out.exists())
+
+    def test_candidate_results_validation_rejects_bad_k_id_and_display_k(self):
+        base_run_log = {
+            "status": "RAN",
+            "batch_size": 1,
+            "intra_op_num_threads": 1,
+            "inter_op_num_threads": 1,
+            "peak_rss_bytes": 123456,
+            "wall_seconds": 0.5,
+        }
+        cases = (
+            ("k", lambda results: results.__setitem__("k", 20)),
+            (
+                "test_set_id",
+                lambda results: results.__setitem__("test_set_id", "wrong-id"),
+            ),
+            (
+                "display_k",
+                lambda results: results.__setitem__("display_k", 25),
+            ),
+            (
+                "meta_test_set_id",
+                lambda results: results.setdefault("meta", {}).__setitem__(
+                    "test_set_id", "wrong-meta-id"
+                ),
+            ),
+        )
+        for index, (name, mutate) in enumerate(cases):
+            with self.subTest(case=name):
+                workspace = build_workspace(
+                    self.base / f"fixture-f3-{index}"
+                )
+                write_candidate_dir(
+                    workspace,
+                    workspace["d1_dir"],
+                    set(SEEN_QIDS[:10]),
+                    base_run_log,
+                )
+                results_path = workspace["d1_dir"] / "seen-results.json"
+                results = json.loads(results_path.read_text(encoding="utf-8"))
+                mutate(results)
+                _dump_json(results_path, results)
+                out_dir = self.base / f"step4-invalid-candidate-{index}"
+                model_calls = []
+                code, _stdout, stderr = run_scored(
+                    workspace, out_dir, model_calls=model_calls
+                )
+                self.assertEqual(code, 3, stderr)
+                self.assertIn("seen-results.json is invalid", stderr)
+                self.assertFalse(out_dir.exists())
+                self.assertEqual(model_calls, [])
+
+    def test_offline_check_rejects_tampered_a_vectors_and_results_pair(self):
+        workspace = self._workspace()
+        out_dir = self.base / "step4-tampered-pair"
+        code, _stdout, stderr = run_scored(workspace, out_dir)
+        self.assertEqual(code, 0, stderr)
+
+        # Replace Q01's committed vector with a different direction (cosine
+        # below COSINE_MIN against the recorded PR #4 vector) that still ranks
+        # the gold chunk first, then update a.seen-results.json to match it.
+        vectors_path = out_dir / "a.seen-query-vectors.jsonl"
+        vectors = retriever.load_query_vectors(str(vectors_path))
+        target_text = _question_text("Q01")
+        tampered = list(vectors[target_text])
+        tampered[DECOY_DIM] = 0.01
+        items = []
+        for qid in SEEN_QIDS:
+            text = _question_text(qid)
+            vector = tampered if qid == "Q01" else vectors[text]
+            items.append((qid, text, vector))
+        retriever.write_query_vectors(str(vectors_path), items)
+        reloaded = retriever.load_query_vectors(str(vectors_path))
+        manifest, _records = store.read_store(str(workspace["store_dir"]))
+        dense_a = run_step4.Retriever(
+            workspace["records"], run_step4._MapEmbedder(reloaded)
+        )
+        corpus_hashes = [rec["text_sha256"] for rec in workspace["records"]]
+        fresh_a = heldout.evaluate_set(
+            workspace["seen_set"],
+            dense_a,
+            corpus_hashes,
+            k=4,
+            display_k=20,
+            meta=run_step4._meta_for(
+                "a", "baseline", workspace["seen_set"], manifest
+            ),
+        )
+        (out_dir / "a.seen-results.json").write_text(
+            harness.dump_results(fresh_a), encoding="utf-8"
+        )
+        before = _snapshot(out_dir)
+
+        hooks = base_hook_values(
+            workspace,
+            make_fake_model_factory(
+                workspace["model_map"],
+                [],
+                fail_exc=AssertionError("model must not be loaded offline"),
+            ),
+        )
+        with patch_hooks(run_step4, **hooks):
+            code, stdout, _stderr = call_main(
+                run_step4, offline_argv(workspace, out_dir)
+            )
+        self.assertEqual(code, 1, stdout)
+        self.assertIn("cosine", stdout)
+        self.assertIn("below", stdout)
+        self.assertNotIn("OK:", stdout)
+        self.assertEqual(_snapshot(out_dir), before)
+
+    def test_once_guard_refuses_any_leftover_step4_artifact(self):
+        workspace = self._workspace()
+        artifact_names = (
+            "a.seen-query-vectors.jsonl",
+            "a.seen-results.json",
+            "b.seen-results.json",
+            "c.seen-results.json",
+            "run-logs.json",
+            "step4.tally.txt",
+            "step4.report.md",
+            "selection.json",
+        )
+        for index, name in enumerate(artifact_names):
+            with self.subTest(artifact=name):
+                out_dir = self.base / f"step4-leftover-{index}"
+                out_dir.mkdir()
+                leftover = out_dir / name
+                leftover.write_text("partial\n", encoding="utf-8")
+                before = _snapshot(out_dir)
+                calls = []
+                code, _stdout, stderr = run_scored(
+                    workspace, out_dir, model_calls=calls
+                )
+                self.assertEqual(code, 5, stderr)
+                self.assertIn("committed already", stderr.lower())
+                self.assertEqual(calls, [])
+                self.assertEqual(_snapshot(out_dir), before)
 
     def test_usage_errors_exit_2(self):
         workspace = self._workspace()
