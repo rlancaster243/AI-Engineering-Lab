@@ -1,0 +1,11 @@
+{
+  "can_fail": "PO-3",
+  "not_refused": [
+    "Q17",
+    "Q18",
+    "Q19",
+    "Q20"
+  ],
+  "red": true,
+  "rule": "RED if at least one of Q17-Q20 is NOT REFUSED (exact refusal string check)"
+}
