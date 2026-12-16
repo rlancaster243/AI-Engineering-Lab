@@ -101,7 +101,7 @@ Examiner (first judge) labelled the Q01-Q16 packet blind at 7:23 AM CT, confirmi
 | Q02 | P3 | yes | GROUNDED / yes | GROUNDED / yes | agree |
 | Q03 | P16 | yes | GROUNDED / yes | GROUNDED / yes | agree |
 | Q04 | P2 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
-| Q05 | P11 | yes | UNGROUNDED / n/a | GROUNDED / no | disputed, then ruled UNGROUNDED by Russell |
+| Q05 | P11 | yes | UNGROUNDED / n/a | GROUNDED / no | disagreement, ruled UNGROUNDED by Russell |
 | Q06 | P14 | yes | GROUNDED / no | GROUNDED / no | agree |
 | Q07 | P13 | no | CORRECT REFUSAL / n/a | CORRECT REFUSAL / n/a | agree |
 | Q08 | P6 | yes | UNGROUNDED / n/a | UNGROUNDED / n/a | agree |
@@ -145,4 +145,4 @@ Authority: Russell's own card answers at 8:37 AM CT, relayed by Mesh, and the Me
 Open follow-ups: FU-4 (generator tests not run by CI), FU-7 (future injection kill test, Russell only), FU-11 (deferred driver notes). FU-6, FU-8 and FU-10 are closed.
 
 ### Scope self-check for the 8:38 AM CT brief
-One commit records the three rulings and FU-10 as DEV-45 in pre-registration section 12 (12.11) and here, sets the final verdict exactly as given, and updates the wording that called Q05 disputed or FU-8/FU-10 pending. FU-4, FU-7 and FU-11 stay open. No run, label, metric or driver change. Nothing from the brief is dropped.
+Checked against the brief's items. (a) The three rulings and FU-10 are recorded as DEV-45 in pre-registration section 12 (12.11), in section 10 here, and in `deviations.md`; the final verdict is set exactly as given; wording that called Q05 disputed or FU-8/FU-10 pending is updated or marked historical (record sections 6-8 and the Q05 row; pre-registration 13.1 and 13.5; DEV-43 gets a pointer to DEV-45). FU-4, FU-7 and FU-11 stay open. The label guard is kept: the new text adds no forbidden wording (review pass 1 found none). (b) PR #8 to main was opened with the given title and a body holding the verdict, the hashes, the rulings including DEV-45, and FU-4, FU-7, FU-11. (c) The two-reviewer loop and CI loop run on the PR head. (d) No merge, no PR comment, no WP-6 start. No run, label, metric or driver change. Nothing from the brief is dropped.
