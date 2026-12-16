@@ -1,0 +1,142 @@
+{
+  "batch_size": 1,
+  "candidate": "d1",
+  "code": null,
+  "format": "lab01-candidate-regenerate-runlog/1",
+  "inter_op_num_threads": 1,
+  "intra_op_num_threads": 1,
+  "manifest": "/workspace/swarm/wt/deepseek/ai-eng-lab-wp4c/lab-01-document-assistant/candidates/manifests/d1-nomic-embed-text-v1.5.json",
+  "model_id": "nomic-ai/nomic-embed-text-v1.5",
+  "output_sha256": {
+    "seen-query-vectors.jsonl": "71fe22a7af777fca0ef80b62ca645c69a3eceaa89d56a3de13496dd97fc3b3c8",
+    "seen-results.json": "79bb7d02f99b44d316be197e16b5f0b8411a95b770550fbf0abdf72f8994ab3c",
+    "store/manifest.json": "78dc00ff81de67b5e531ed025a3bca84e0a5654c944815320f4d14185808686c",
+    "store/records.jsonl": "f43541123af9d99f8ab40c8e8a5a65670e769e9340c71ed6050fc730a3c681a3"
+  },
+  "peak_rss_bytes": 1182097408,
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "reason": null,
+  "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+  "runtime_info": {
+    "batch_size": 1,
+    "input_names": [
+      "input_ids",
+      "token_type_ids",
+      "attention_mask"
+    ],
+    "input_shapes": {
+      "attention_mask": [
+        "batch_size",
+        "sequence_length"
+      ],
+      "input_ids": [
+        "batch_size",
+        "sequence_length"
+      ],
+      "token_type_ids": [
+        "batch_size",
+        "sequence_length"
+      ]
+    },
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ]
+      },
+      {
+        "name": "token_type_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ]
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ]
+      }
+    ],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "output_names": [
+      "last_hidden_state"
+    ],
+    "output_shapes": {
+      "last_hidden_state": [
+        "batch_size",
+        "sequence_length",
+        768
+      ]
+    },
+    "outputs": [
+      {
+        "name": "last_hidden_state",
+        "shape": [
+          "batch_size",
+          "sequence_length",
+          768
+        ]
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "versions": {
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    }
+  },
+  "status": "RAN",
+  "verified_files": [
+    {
+      "bytes": 547310275,
+      "expected_sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "onnx/model.onnx",
+      "sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"
+    },
+    {
+      "bytes": 711396,
+      "expected_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "tokenizer.json",
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    },
+    {
+      "bytes": 2538,
+      "expected_sha256": "9ab00bd92cee80a569f708140b7b6c1661a65891ff3765b1519e181ba2f2c92b",
+      "git_blob": "785a8d58b3e2c47f9709d7ac87759a6ac96a106f",
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "config.json",
+      "sha256": "9ab00bd92cee80a569f708140b7b6c1661a65891ff3765b1519e181ba2f2c92b"
+    },
+    {
+      "bytes": 286,
+      "expected_sha256": "3d6180f7233df2f529d65ea60c8db4af614fb78cbe99fd81103dcfeb9f8166a5",
+      "git_blob": null,
+      "git_blob_computed": null,
+      "git_blob_verified": null,
+      "path": "1_Pooling/config.json",
+      "sha256": "3d6180f7233df2f529d65ea60c8db4af614fb78cbe99fd81103dcfeb9f8166a5"
+    }
+  ],
+  "versions": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "wall_seconds": 43.327535282995086
+}

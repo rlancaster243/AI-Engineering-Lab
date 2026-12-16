@@ -1,0 +1,6386 @@
+{
+ "display_k": 20,
+ "format": "lab01-wp4b-setresults/1",
+ "k": 4,
+ "meta": {
+  "candidate": "d1",
+  "dim": 768,
+  "display_k": 20,
+  "document_prefix": "search_document: ",
+  "embedder_tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+  "embedder_weights_sha256": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965",
+  "k": 4,
+  "manifest_sha256": "7187dab1a2e9ec947a4326f681872237c0834110c2efabab4460d878ec6736a7",
+  "max_tokens_limit": 2048,
+  "model_id": "nomic-ai/nomic-embed-text-v1.5",
+  "normalized": true,
+  "pooling": "mean",
+  "query_prefix": "search_query: ",
+  "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+  "similarity": "cosine",
+  "store_records_sha256": "f43541123af9d99f8ab40c8e8a5a65670e769e9340c71ed6050fc730a3c681a3",
+  "test_set_id": "lab01-seen46-wp4c",
+  "test_set_question_count": 46,
+  "tie_break": "id ascending"
+ },
+ "questions": [
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 20,
+    "line_start": 3,
+    "paragraph_in_chapter": 1,
+    "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+   },
+   "gold_rank": 3,
+   "gold_rank_display": 3,
+   "hit": true,
+   "id": "Q01",
+   "question": "What saying does Mr. Utterson use to describe his tolerance for others' misdeeds?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:05:018",
+     "rank": 1,
+     "score": 0.731375603,
+     "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 2,
+     "score": 0.726339928,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 3,
+     "score": 0.725821733,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:027",
+     "rank": 4,
+     "score": 0.719150978,
+     "text_sha256": "13a749a270e24de4af46a95e0b2b049589f3849219a457310c0e48fd7c0d7ec6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:017",
+     "rank": 5,
+     "score": 0.71218361,
+     "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 6,
+     "score": 0.710899375,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:031",
+     "rank": 7,
+     "score": 0.708582462,
+     "text_sha256": "67c5fd53b2334dc6c5508de42e420c097d8d16263d4f792c664a69d3932fd3fe"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:049",
+     "rank": 8,
+     "score": 0.701231754,
+     "text_sha256": "aaa230e256e78c470d9b64a9aea03329937c0f65d6918f3c5c47f43445d12301"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 9,
+     "score": 0.701009089,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:012",
+     "rank": 10,
+     "score": 0.693166105,
+     "text_sha256": "cd9145feb254fb034642ec6428c32d6a316a37ddbde35ffad23045b736e5ef1d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:009",
+     "rank": 11,
+     "score": 0.691915156,
+     "text_sha256": "360387887be40a7505f318deaa393794ce95d52e8cfdd013c0e117d212021e97"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:004",
+     "rank": 12,
+     "score": 0.684795783,
+     "text_sha256": "36fb43683f898fd8fd2ed2d57da71eae58eba718b6fdd5d35b9c541e50996478"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 13,
+     "score": 0.684272605,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:008",
+     "rank": 14,
+     "score": 0.683954988,
+     "text_sha256": "aaf5ae78ff9992f0589f662c2501b50c6e9c249e8ed3fd1a340738c949d73620"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 15,
+     "score": 0.681969307,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 16,
+     "score": 0.681688344,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:027",
+     "rank": 17,
+     "score": 0.680994939,
+     "text_sha256": "2a678ec6b72b8d10e0c575c99950ce3e9575497f6ce453ca4203f1115a87320a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 18,
+     "score": 0.672967986,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 19,
+     "score": 0.672104673,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:008",
+     "rank": 20,
+     "score": 0.672039399,
+     "text_sha256": "45a3bcfa87457232b8853cc8bb45cf77d9af16131790251c9193246d208ade1f"
+    }
+   ],
+   "rr": 0.333333333
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 38,
+    "line_start": 22,
+    "paragraph_in_chapter": 2,
+    "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q02",
+   "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 1,
+     "score": 0.753622154,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 2,
+     "score": 0.742031671,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 3,
+     "score": 0.723572248,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 4,
+     "score": 0.722429531,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 5,
+     "score": 0.709998673,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:031",
+     "rank": 6,
+     "score": 0.701398492,
+     "text_sha256": "67c5fd53b2334dc6c5508de42e420c097d8d16263d4f792c664a69d3932fd3fe"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 7,
+     "score": 0.700310329,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 8,
+     "score": 0.698645623,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 9,
+     "score": 0.694953421,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:004",
+     "rank": 10,
+     "score": 0.694885946,
+     "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 11,
+     "score": 0.692567198,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 12,
+     "score": 0.69243192,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 13,
+     "score": 0.690638844,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 14,
+     "score": 0.680199341,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 15,
+     "score": 0.678257254,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 16,
+     "score": 0.677394298,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 17,
+     "score": 0.676379353,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 18,
+     "score": 0.675718,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:022",
+     "rank": 19,
+     "score": 0.67323992,
+     "text_sha256": "639ac2f1ade204584a83847d2da12651f17c8c32830bba75d6db5d7a5ef678f7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 20,
+     "score": 0.672717151,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 64,
+    "line_start": 53,
+    "paragraph_in_chapter": 4,
+    "text_sha256": "4e661ba815c3467e3c37f4f0e89fe15fb44f941c01e2b305795c12a40df17e56"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q03",
+   "question": "What does the door of the sinister building in the by-street lack, and what condition is it in?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:004",
+     "rank": 1,
+     "score": 0.664737901,
+     "text_sha256": "4e661ba815c3467e3c37f4f0e89fe15fb44f941c01e2b305795c12a40df17e56"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 2,
+     "score": 0.659576403,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:003",
+     "rank": 3,
+     "score": 0.604191326,
+     "text_sha256": "eeb216fd6ab8b55386c0cb3f51648f127170e2e55773279697081ba094f459ac"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:016",
+     "rank": 4,
+     "score": 0.5977335,
+     "text_sha256": "c94623d905f8ae02c97519a6465aaae37053a42e745c0b971a26bf86eaa5e2dd"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 5,
+     "score": 0.593292905,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 6,
+     "score": 0.587805036,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 7,
+     "score": 0.587421233,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 8,
+     "score": 0.586380575,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 9,
+     "score": 0.579078203,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 10,
+     "score": 0.576346867,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:013",
+     "rank": 11,
+     "score": 0.572816365,
+     "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 12,
+     "score": 0.57089076,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 13,
+     "score": 0.56924546,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 14,
+     "score": 0.567925294,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 15,
+     "score": 0.566972946,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 16,
+     "score": 0.562238749,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:021",
+     "rank": 17,
+     "score": 0.560473749,
+     "text_sha256": "a6023caa44b607718d3637e19330e8be11aab07848cb42d79d8fccf6ee600ef9"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 18,
+     "score": 0.556651975,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 19,
+     "score": 0.556027547,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:036",
+     "rank": 20,
+     "score": 0.555525537,
+     "text_sha256": "7c2320a139489a8198238b1a645a12d4dd6b72932a188a864ca264e739381ffc"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 139,
+    "line_start": 77,
+    "paragraph_in_chapter": 8,
+    "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q04",
+   "question": "In Mr. Enfield's story, how much was the man made to pay for trampling the child, and how did he pay it?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 1,
+     "score": 0.741280222,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 2,
+     "score": 0.669685325,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 3,
+     "score": 0.662654813,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 4,
+     "score": 0.644261227,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 5,
+     "score": 0.637807109,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 6,
+     "score": 0.636727709,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 7,
+     "score": 0.634206266,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:001",
+     "rank": 8,
+     "score": 0.626533564,
+     "text_sha256": "b73952a7e1fa137a97562570ab82c80f5418f0503168f792b24c07f2621faa7f"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:024",
+     "rank": 9,
+     "score": 0.617303002,
+     "text_sha256": "02e134d2dee3b98bb12fb1bf72d3409be1ef2c025a1f324f0d7664789dc8f6d2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 10,
+     "score": 0.607133455,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 11,
+     "score": 0.606728286,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 12,
+     "score": 0.598816706,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 13,
+     "score": 0.597536235,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 14,
+     "score": 0.596765172,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:017",
+     "rank": 15,
+     "score": 0.58981037,
+     "text_sha256": "24b14bca84bdfc39ff33ed0fbd846a1454076cc05bf839352796bc7c97a22a54"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 16,
+     "score": 0.587260821,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 17,
+     "score": 0.584939788,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 18,
+     "score": 0.582932536,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 19,
+     "score": 0.582573712,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 20,
+     "score": 0.580345896,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 151,
+    "line_start": 143,
+    "paragraph_in_chapter": 10,
+    "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+   },
+   "gold_rank": 4,
+   "gold_rank_display": 4,
+   "hit": true,
+   "id": "Q05",
+   "question": "What does Mr. Enfield call the place with the door, and why?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 1,
+     "score": 0.751454209,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:016",
+     "rank": 2,
+     "score": 0.734963841,
+     "text_sha256": "c94623d905f8ae02c97519a6465aaae37053a42e745c0b971a26bf86eaa5e2dd"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 3,
+     "score": 0.714352338,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 4,
+     "score": 0.701741915,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:013",
+     "rank": 5,
+     "score": 0.698121295,
+     "text_sha256": "3de5586e64af3b70cd384030f62d4c4cd4cf7af0f350248018cf98cf0dc41baa"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 6,
+     "score": 0.687013429,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 7,
+     "score": 0.668137597,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:024",
+     "rank": 8,
+     "score": 0.665590425,
+     "text_sha256": "02e134d2dee3b98bb12fb1bf72d3409be1ef2c025a1f324f0d7664789dc8f6d2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 9,
+     "score": 0.66395468,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 10,
+     "score": 0.662129137,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 11,
+     "score": 0.659743563,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 12,
+     "score": 0.653716398,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 13,
+     "score": 0.651053344,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 14,
+     "score": 0.649166013,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 15,
+     "score": 0.648913603,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:004",
+     "rank": 16,
+     "score": 0.647502794,
+     "text_sha256": "4e661ba815c3467e3c37f4f0e89fe15fb44f941c01e2b305795c12a40df17e56"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 17,
+     "score": 0.647420683,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 18,
+     "score": 0.64719492,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 19,
+     "score": 0.645340211,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 20,
+     "score": 0.640467728,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    }
+   ],
+   "rr": 0.25
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 168,
+    "line_start": 161,
+    "paragraph_in_chapter": 14,
+    "text_sha256": "97b2ad0e0c96c93bc674a0d5fb26f31b508012ef63bdd5772c48e1f2294f54e2"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 6,
+   "hit": false,
+   "id": "Q06",
+   "question": "What rule does Mr. Enfield follow about asking questions?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 1,
+     "score": 0.761687575,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 2,
+     "score": 0.716864667,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:024",
+     "rank": 3,
+     "score": 0.709811097,
+     "text_sha256": "02e134d2dee3b98bb12fb1bf72d3409be1ef2c025a1f324f0d7664789dc8f6d2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 4,
+     "score": 0.702281151,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 5,
+     "score": 0.701124602,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:014",
+     "rank": 6,
+     "score": 0.684868765,
+     "text_sha256": "97b2ad0e0c96c93bc674a0d5fb26f31b508012ef63bdd5772c48e1f2294f54e2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 7,
+     "score": 0.672325509,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 8,
+     "score": 0.666245667,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 9,
+     "score": 0.66269898,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:025",
+     "rank": 10,
+     "score": 0.661921096,
+     "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 11,
+     "score": 0.659416989,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:045",
+     "rank": 12,
+     "score": 0.658816364,
+     "text_sha256": "37a3ca5923d948fa61da65af6706e64e77f6eba68ba69ece1214eacdbd282be4"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:018",
+     "rank": 13,
+     "score": 0.65478801,
+     "text_sha256": "da6fc05507c1e67361ace62e3ccdc3bcd8e72cacf151b5a4cb1b96b67214f92e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 14,
+     "score": 0.651280217,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 15,
+     "score": 0.647913727,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 16,
+     "score": 0.645239318,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 17,
+     "score": 0.640551136,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 18,
+     "score": 0.638569367,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 19,
+     "score": 0.638446679,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 20,
+     "score": 0.638092494,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": null,
+    "line_end": 202,
+    "line_start": 195,
+    "paragraph_in_chapter": 22,
+    "text_sha256": "323b7ed7c9d5c8a7fe389e960a7d75194072420ea648668ce9265ffab05c2039"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "Q07",
+   "question": "How does Mr. Enfield describe Mr. Hyde's appearance?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 1,
+     "score": 0.751839487,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 2,
+     "score": 0.728581015,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 3,
+     "score": 0.722127745,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 4,
+     "score": 0.719274214,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 5,
+     "score": 0.716129805,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:007",
+     "rank": 6,
+     "score": 0.709339155,
+     "text_sha256": "a83d3862f52d942105e2948b80e73a016b91e4043a58a4cac803270460930947"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:018",
+     "rank": 7,
+     "score": 0.700644041,
+     "text_sha256": "e42291e1f4ee77e3cb27074e808cfda94aa38f7a7d2aec4144b20e5375bc67e4"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 8,
+     "score": 0.699356345,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 9,
+     "score": 0.698462811,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 10,
+     "score": 0.695651392,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 11,
+     "score": 0.69010117,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 12,
+     "score": 0.689904129,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:024",
+     "rank": 13,
+     "score": 0.688484336,
+     "text_sha256": "02e134d2dee3b98bb12fb1bf72d3409be1ef2c025a1f324f0d7664789dc8f6d2"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 14,
+     "score": 0.687537487,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 15,
+     "score": 0.68228813,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 16,
+     "score": 0.679262119,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:015",
+     "rank": 17,
+     "score": 0.675048177,
+     "text_sha256": "1a93947897a186e2514b2a368a54ebd41887ace5626e9585f0a85f7ca86c55d0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 18,
+     "score": 0.673634178,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 19,
+     "score": 0.672782684,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 20,
+     "score": 0.669857369,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": null,
+    "line_end": 257,
+    "line_start": 229,
+    "paragraph_in_chapter": 1,
+    "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q08",
+   "question": "What does Dr. Jekyll's will provide about Edward Hyde?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.782564331,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:011",
+     "rank": 2,
+     "score": 0.781663401,
+     "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 3,
+     "score": 0.748481534,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 4,
+     "score": 0.731770726,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 5,
+     "score": 0.729811764,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 6,
+     "score": 0.721151927,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 7,
+     "score": 0.720183096,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 8,
+     "score": 0.701348591,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 9,
+     "score": 0.698021444,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 10,
+     "score": 0.697033183,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 11,
+     "score": 0.685916429,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:039",
+     "rank": 12,
+     "score": 0.683734185,
+     "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 13,
+     "score": 0.67809886,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 14,
+     "score": 0.677086013,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 15,
+     "score": 0.676219369,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:009",
+     "rank": 16,
+     "score": 0.676035142,
+     "text_sha256": "f0f7e6061486c996f38e1d4836f83c89cb38cca9d1c04e5b624dd923c8d2e191"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 17,
+     "score": 0.672773136,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:007",
+     "rank": 18,
+     "score": 0.672335333,
+     "text_sha256": "7b345fa4b9f48654c29a7a5069995d5d7588c344596364bfa0f7c0511fc8efb8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 19,
+     "score": 0.667255563,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:016",
+     "rank": 20,
+     "score": 0.664082367,
+     "text_sha256": "2e737672bb47a7762423fd7bf4ee7a8ae660811a2b32abda1192f33947d08d09"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": null,
+    "line_end": 295,
+    "line_start": 290,
+    "paragraph_in_chapter": 9,
+    "text_sha256": "f0f7e6061486c996f38e1d4836f83c89cb38cca9d1c04e5b624dd923c8d2e191"
+   },
+   "gold_rank": 3,
+   "gold_rank_display": 3,
+   "hit": true,
+   "id": "Q09",
+   "question": "Why does Dr. Lanyon say he has seen so little of Henry Jekyll?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:006",
+     "rank": 1,
+     "score": 0.757057253,
+     "text_sha256": "f5940f5c4a9dc154ddd4b9a1c6e14a04ca7e131a1d9dc8c22dfef997783330f6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:003",
+     "rank": 2,
+     "score": 0.729485458,
+     "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:009",
+     "rank": 3,
+     "score": 0.696853338,
+     "text_sha256": "f0f7e6061486c996f38e1d4836f83c89cb38cca9d1c04e5b624dd923c8d2e191"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:007",
+     "rank": 4,
+     "score": 0.692955377,
+     "text_sha256": "25e249edb0a94fb9260c870c4dd1638604293832719124c7c94a4caeb82e3eb2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:011",
+     "rank": 5,
+     "score": 0.687896348,
+     "text_sha256": "dfb137013f33c8bdfc4a4f81ea7a6645c159aa85026420770a218e6a798f7dd3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:003",
+     "rank": 6,
+     "score": 0.677513023,
+     "text_sha256": "84f635fd1b47fd391740339c24d256bfb6cd0cf1fc3389470b4d4488b7e9523f"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 7,
+     "score": 0.669916523,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:007",
+     "rank": 8,
+     "score": 0.666998091,
+     "text_sha256": "7b345fa4b9f48654c29a7a5069995d5d7588c344596364bfa0f7c0511fc8efb8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 9,
+     "score": 0.666708788,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 10,
+     "score": 0.662716871,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 11,
+     "score": 0.65969119,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 12,
+     "score": 0.657669672,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 13,
+     "score": 0.653121156,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 14,
+     "score": 0.643114187,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 15,
+     "score": 0.638173145,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:004",
+     "rank": 16,
+     "score": 0.631826831,
+     "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 17,
+     "score": 0.631797953,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 18,
+     "score": 0.630029242,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 19,
+     "score": 0.629015224,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:016",
+     "rank": 20,
+     "score": 0.626617948,
+     "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+    }
+   ],
+   "rr": 0.333333333
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": null,
+    "line_end": 351,
+    "line_start": 347,
+    "paragraph_in_chapter": 14,
+    "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 15,
+   "hit": false,
+   "id": "Q10",
+   "question": "After resolving to see Mr. Hyde's face, what does Mr. Utterson begin to do, and where?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 1,
+     "score": 0.827376984,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 2,
+     "score": 0.815291876,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 3,
+     "score": 0.79465276,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 4,
+     "score": 0.776127507,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 5,
+     "score": 0.773930464,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 6,
+     "score": 0.773050354,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 7,
+     "score": 0.765444363,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 8,
+     "score": 0.762301443,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 9,
+     "score": 0.757193318,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 10,
+     "score": 0.75717109,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 11,
+     "score": 0.750674823,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 12,
+     "score": 0.745052494,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 13,
+     "score": 0.742511777,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 14,
+     "score": 0.741366402,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 15,
+     "score": 0.737186561,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 16,
+     "score": 0.736162775,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 17,
+     "score": 0.735180549,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 18,
+     "score": 0.732368914,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 19,
+     "score": 0.728178638,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 20,
+     "score": 0.727802545,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": null,
+    "line_end": 378,
+    "line_start": 372,
+    "paragraph_in_chapter": 17,
+    "text_sha256": "ab51a9a0e7f78cab11296702586ab14bd237bd38cb599dab7fd3c3e6020a30e5"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "Q11",
+   "question": "How does the narrator describe Mr. Hyde when Utterson first sees him approaching the door?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 1,
+     "score": 0.788639641,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 2,
+     "score": 0.785011494,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 3,
+     "score": 0.783464686,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 4,
+     "score": 0.741967207,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 5,
+     "score": 0.7407686,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 6,
+     "score": 0.740273611,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 7,
+     "score": 0.736608831,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 8,
+     "score": 0.736100997,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 9,
+     "score": 0.735515223,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 10,
+     "score": 0.733820641,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 11,
+     "score": 0.731013226,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 12,
+     "score": 0.730809015,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 13,
+     "score": 0.724917748,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 14,
+     "score": 0.719681017,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 15,
+     "score": 0.715952226,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 16,
+     "score": 0.715356319,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 17,
+     "score": 0.714409771,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 18,
+     "score": 0.711510333,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 19,
+     "score": 0.711166421,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 20,
+     "score": 0.709979949,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": null,
+    "line_end": 557,
+    "line_start": 550,
+    "paragraph_in_chapter": 3,
+    "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q12",
+   "question": "What disparaging label does Dr. Jekyll repeatedly apply to Dr. Lanyon in chapter 3?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:03:003",
+     "rank": 1,
+     "score": 0.686992539,
+     "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:006",
+     "rank": 2,
+     "score": 0.679445606,
+     "text_sha256": "f5940f5c4a9dc154ddd4b9a1c6e14a04ca7e131a1d9dc8c22dfef997783330f6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:009",
+     "rank": 3,
+     "score": 0.647517896,
+     "text_sha256": "f0f7e6061486c996f38e1d4836f83c89cb38cca9d1c04e5b624dd923c8d2e191"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 4,
+     "score": 0.645801468,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 5,
+     "score": 0.637186149,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 6,
+     "score": 0.636076043,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:007",
+     "rank": 7,
+     "score": 0.634391236,
+     "text_sha256": "25e249edb0a94fb9260c870c4dd1638604293832719124c7c94a4caeb82e3eb2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:003",
+     "rank": 8,
+     "score": 0.632979232,
+     "text_sha256": "84f635fd1b47fd391740339c24d256bfb6cd0cf1fc3389470b4d4488b7e9523f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 9,
+     "score": 0.62928278,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:016",
+     "rank": 10,
+     "score": 0.628275996,
+     "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:033",
+     "rank": 11,
+     "score": 0.627413597,
+     "text_sha256": "c272f9d55a4dc5d62b3f64356c17379d28d791dbd28aa792faa2cf8a7f6f75a5"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:007",
+     "rank": 12,
+     "score": 0.62485584,
+     "text_sha256": "7b345fa4b9f48654c29a7a5069995d5d7588c344596364bfa0f7c0511fc8efb8"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 13,
+     "score": 0.623284393,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 14,
+     "score": 0.618092566,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 15,
+     "score": 0.614256354,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 16,
+     "score": 0.613094778,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 17,
+     "score": 0.607264859,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 18,
+     "score": 0.606191248,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:039",
+     "rank": 19,
+     "score": 0.605845419,
+     "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 20,
+     "score": 0.60261038,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": null,
+    "line_end": 591,
+    "line_start": 583,
+    "paragraph_in_chapter": 11,
+    "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 5,
+   "hit": false,
+   "id": "Q13",
+   "question": "What does Dr. Jekyll say he can do about Mr. Hyde the moment he chooses?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 1,
+     "score": 0.778581792,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 2,
+     "score": 0.759482556,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 3,
+     "score": 0.757862362,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 4,
+     "score": 0.755454861,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 5,
+     "score": 0.745973994,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 6,
+     "score": 0.73854822,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:016",
+     "rank": 7,
+     "score": 0.7323622,
+     "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 8,
+     "score": 0.724344124,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 9,
+     "score": 0.723956649,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 10,
+     "score": 0.723645876,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 11,
+     "score": 0.720713503,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:011",
+     "rank": 12,
+     "score": 0.70780096,
+     "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 13,
+     "score": 0.706859534,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 14,
+     "score": 0.705359464,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 15,
+     "score": 0.704191443,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:015",
+     "rank": 16,
+     "score": 0.702109755,
+     "text_sha256": "1a93947897a186e2514b2a368a54ebd41887ace5626e9585f0a85f7ca86c55d0"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:009",
+     "rank": 17,
+     "score": 0.699890774,
+     "text_sha256": "8450e08e1f6cc9a71fbb180e43b9d787322ad283dc5037ef0c119ba578c89d4a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 18,
+     "score": 0.699606815,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:009",
+     "rank": 19,
+     "score": 0.69953501,
+     "text_sha256": "f0f7e6061486c996f38e1d4836f83c89cb38cca9d1c04e5b624dd923c8d2e191"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 20,
+     "score": 0.698660192,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": null,
+    "line_end": 685,
+    "line_start": 682,
+    "paragraph_in_chapter": 6,
+    "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q14",
+   "question": "Whose stick did the murderer use, according to Mr. Utterson's recognition in chapter 4?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 1,
+     "score": 0.759761804,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 2,
+     "score": 0.758871034,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 3,
+     "score": 0.723162501,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:018",
+     "rank": 4,
+     "score": 0.720882792,
+     "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 5,
+     "score": 0.692299274,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:017",
+     "rank": 6,
+     "score": 0.69157909,
+     "text_sha256": "24b14bca84bdfc39ff33ed0fbd846a1454076cc05bf839352796bc7c97a22a54"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 7,
+     "score": 0.686226971,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 8,
+     "score": 0.684855547,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 9,
+     "score": 0.678732786,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 10,
+     "score": 0.678519798,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 11,
+     "score": 0.672782308,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 12,
+     "score": 0.67057209,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 13,
+     "score": 0.66983212,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 14,
+     "score": 0.668853676,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:025",
+     "rank": 15,
+     "score": 0.665662258,
+     "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 16,
+     "score": 0.663368161,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 17,
+     "score": 0.659637911,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 18,
+     "score": 0.656572296,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:025",
+     "rank": 19,
+     "score": 0.655678987,
+     "text_sha256": "10d84069b2dd685f5f4ad62ef56ddd098668363f9804c987cf79858ecfe23b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 20,
+     "score": 0.653944727,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": null,
+    "line_end": 729,
+    "line_start": 723,
+    "paragraph_in_chapter": 12,
+    "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q15",
+   "question": "What does the old woman at Mr. Hyde's address say about his habits?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 1,
+     "score": 0.758300363,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 2,
+     "score": 0.708206117,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 3,
+     "score": 0.704479085,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 4,
+     "score": 0.679108711,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 5,
+     "score": 0.677418711,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 6,
+     "score": 0.674763576,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 7,
+     "score": 0.672154579,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 8,
+     "score": 0.671974958,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 9,
+     "score": 0.669518328,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 10,
+     "score": 0.665598482,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:006",
+     "rank": 11,
+     "score": 0.655500593,
+     "text_sha256": "021dd3ac889ed6377b235475c49333fe802b0992c9d13988506f79b3b6b0612a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 12,
+     "score": 0.654477596,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 13,
+     "score": 0.654272514,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:016",
+     "rank": 14,
+     "score": 0.652019545,
+     "text_sha256": "2e737672bb47a7762423fd7bf4ee7a8ae660811a2b32abda1192f33947d08d09"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 15,
+     "score": 0.651636143,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 16,
+     "score": 0.64575967,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 17,
+     "score": 0.645144827,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 18,
+     "score": 0.645041331,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 19,
+     "score": 0.641805186,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:046",
+     "rank": 20,
+     "score": 0.639441918,
+     "text_sha256": "7d366a5b67f0cc803ef9408bdb47c313d30c63739732e8fcdc3af95e73847e16"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": null,
+    "line_end": 845,
+    "line_start": 839,
+    "paragraph_in_chapter": 11,
+    "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "Q16",
+   "question": "What does the letter signed Edward Hyde say?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:05:011",
+     "rank": 1,
+     "score": 0.815017773,
+     "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:016",
+     "rank": 2,
+     "score": 0.696229954,
+     "text_sha256": "2e737672bb47a7762423fd7bf4ee7a8ae660811a2b32abda1192f33947d08d09"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 3,
+     "score": 0.696032285,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 4,
+     "score": 0.691213356,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 5,
+     "score": 0.670187771,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 6,
+     "score": 0.668803201,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 7,
+     "score": 0.668349959,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 8,
+     "score": 0.668021392,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 9,
+     "score": 0.660898809,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 10,
+     "score": 0.660685049,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 11,
+     "score": 0.656639567,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:006",
+     "rank": 12,
+     "score": 0.656290988,
+     "text_sha256": "021dd3ac889ed6377b235475c49333fe802b0992c9d13988506f79b3b6b0612a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 13,
+     "score": 0.654627767,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 14,
+     "score": 0.653509134,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 15,
+     "score": 0.651503571,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 16,
+     "score": 0.645232956,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 17,
+     "score": 0.644236156,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 18,
+     "score": 0.639725162,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 19,
+     "score": 0.633945513,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:015",
+     "rank": 20,
+     "score": 0.629446134,
+     "text_sha256": "1a93947897a186e2514b2a368a54ebd41887ace5626e9585f0a85f7ca86c55d0"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:003",
+    "line_end": 51,
+    "line_start": 40,
+    "paragraph_in_chapter": 3,
+    "text_sha256": "eeb216fd6ab8b55386c0cb3f51648f127170e2e55773279697081ba094f459ac"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H01",
+   "question": "How does the by-street that Mr. Utterson and Mr. Enfield walk down in a busy quarter of London appear on Sundays, and why does it catch the eye of a passer-by?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 1,
+     "score": 0.732858845,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:003",
+     "rank": 2,
+     "score": 0.705802496,
+     "text_sha256": "eeb216fd6ab8b55386c0cb3f51648f127170e2e55773279697081ba094f459ac"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 3,
+     "score": 0.704854227,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 4,
+     "score": 0.700092915,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 5,
+     "score": 0.685690734,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 6,
+     "score": 0.682155237,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 7,
+     "score": 0.676760076,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 8,
+     "score": 0.672932431,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 9,
+     "score": 0.660524316,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 10,
+     "score": 0.648713711,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 11,
+     "score": 0.648682251,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 12,
+     "score": 0.647621535,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 13,
+     "score": 0.644972562,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 14,
+     "score": 0.640375902,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 15,
+     "score": 0.640050274,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 16,
+     "score": 0.640019698,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 17,
+     "score": 0.639999598,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 18,
+     "score": 0.638431321,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:010",
+     "rank": 19,
+     "score": 0.634260696,
+     "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 20,
+     "score": 0.632390371,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:006",
+    "line_end": 72,
+    "line_start": 70,
+    "paragraph_in_chapter": 6,
+    "text_sha256": "edee93d06f8085a6ae484119cf22181c57d0f1f37063a7e99d8fe94069242ab9"
+   },
+   "gold_rank": 4,
+   "gold_rank_display": 4,
+   "hit": true,
+   "id": "H02",
+   "question": "When Mr. Enfield remarks on the strange door to Mr. Utterson, what does he say the door is connected with in his mind?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 1,
+     "score": 0.755424401,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 2,
+     "score": 0.745672769,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 3,
+     "score": 0.742375303,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:006",
+     "rank": 4,
+     "score": 0.74044936,
+     "text_sha256": "edee93d06f8085a6ae484119cf22181c57d0f1f37063a7e99d8fe94069242ab9"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 5,
+     "score": 0.737998702,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 6,
+     "score": 0.735719262,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 7,
+     "score": 0.734856661,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 8,
+     "score": 0.734015831,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 9,
+     "score": 0.732394464,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 10,
+     "score": 0.730036221,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 11,
+     "score": 0.729517533,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 12,
+     "score": 0.725717239,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 13,
+     "score": 0.716808086,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 14,
+     "score": 0.715005897,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 15,
+     "score": 0.710836695,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 16,
+     "score": 0.710241376,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:027",
+     "rank": 17,
+     "score": 0.707962669,
+     "text_sha256": "2a678ec6b72b8d10e0c575c99950ce3e9575497f6ce453ca4203f1115a87320a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 18,
+     "score": 0.707039385,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 19,
+     "score": 0.705960417,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 20,
+     "score": 0.705200094,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    }
+   ],
+   "rr": 0.25
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:016",
+    "line_end": 180,
+    "line_start": 172,
+    "paragraph_in_chapter": 16,
+    "text_sha256": "c94623d905f8ae02c97519a6465aaae37053a42e745c0b971a26bf86eaa5e2dd"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H03",
+   "question": "What does Mr. Enfield say he has observed for himself about the house with the strange door, and why does the chimney make him think somebody lives there?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 1,
+     "score": 0.743657068,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:016",
+     "rank": 2,
+     "score": 0.736250466,
+     "text_sha256": "c94623d905f8ae02c97519a6465aaae37053a42e745c0b971a26bf86eaa5e2dd"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 3,
+     "score": 0.720447211,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 4,
+     "score": 0.71399634,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 5,
+     "score": 0.699616557,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 6,
+     "score": 0.697026991,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 7,
+     "score": 0.69606982,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 8,
+     "score": 0.678037277,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 9,
+     "score": 0.676864142,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 10,
+     "score": 0.676762016,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 11,
+     "score": 0.673267306,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 12,
+     "score": 0.671414088,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 13,
+     "score": 0.670955931,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 14,
+     "score": 0.670145028,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 15,
+     "score": 0.669062131,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 16,
+     "score": 0.666088449,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 17,
+     "score": 0.664981687,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 18,
+     "score": 0.662619464,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 19,
+     "score": 0.660057085,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 20,
+     "score": 0.65961917,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:019",
+    "line_end": 188,
+    "line_start": 187,
+    "paragraph_in_chapter": 19,
+    "text_sha256": "8e02d9e31753abb3cefefad4f285ebeda695ae66b590c52108bd8ba603f7af5e"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H04",
+   "question": "After walking on in silence, what does Mr. Utterson say is the one point he wants to ask Mr. Enfield about?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 1,
+     "score": 0.767296793,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 2,
+     "score": 0.727469443,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 3,
+     "score": 0.722759823,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 4,
+     "score": 0.71228461,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 5,
+     "score": 0.70677304,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 6,
+     "score": 0.705949188,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 7,
+     "score": 0.703950841,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 8,
+     "score": 0.703265984,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 9,
+     "score": 0.702942967,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:025",
+     "rank": 10,
+     "score": 0.693608717,
+     "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:027",
+     "rank": 11,
+     "score": 0.692046329,
+     "text_sha256": "13a749a270e24de4af46a95e0b2b049589f3849219a457310c0e48fd7c0d7ec6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 12,
+     "score": 0.691603594,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 13,
+     "score": 0.687383236,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 14,
+     "score": 0.684399532,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 15,
+     "score": 0.683077066,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 16,
+     "score": 0.679920049,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 17,
+     "score": 0.677801655,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 18,
+     "score": 0.677601524,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 19,
+     "score": 0.677577479,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:017",
+     "rank": 20,
+     "score": 0.675777267,
+     "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:025",
+    "line_end": 213,
+    "line_start": 210,
+    "paragraph_in_chapter": 25,
+    "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H05",
+   "question": "When Mr. Utterson tells Mr. Enfield that he already knows the name of the other party in the cheque story, what does he say about Enfield's tale and what does he tell Enfield to do if anything in it is not exact?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 1,
+     "score": 0.744741279,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:025",
+     "rank": 2,
+     "score": 0.742152233,
+     "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 3,
+     "score": 0.718164299,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:010",
+     "rank": 4,
+     "score": 0.713063524,
+     "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:017",
+     "rank": 5,
+     "score": 0.707683084,
+     "text_sha256": "24b14bca84bdfc39ff33ed0fbd846a1454076cc05bf839352796bc7c97a22a54"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:011",
+     "rank": 6,
+     "score": 0.703781317,
+     "text_sha256": "1c189c60ce53155a2e96a658642f542cd97b0ae4853ba8041da30563d23aa03b"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 7,
+     "score": 0.701213698,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 8,
+     "score": 0.695235356,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 9,
+     "score": 0.690192292,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 10,
+     "score": 0.68980483,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 11,
+     "score": 0.687038313,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 12,
+     "score": 0.686365289,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 13,
+     "score": 0.684467066,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 14,
+     "score": 0.681490148,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 15,
+     "score": 0.678704213,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 16,
+     "score": 0.678540999,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:027",
+     "rank": 17,
+     "score": 0.67779078,
+     "text_sha256": "13a749a270e24de4af46a95e0b2b049589f3849219a457310c0e48fd7c0d7ec6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 18,
+     "score": 0.677780477,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 19,
+     "score": 0.67587566,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:018",
+     "rank": 20,
+     "score": 0.673711985,
+     "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 1,
+    "chunk_id": "pg43-chapters-1-5:01:026",
+    "line_end": 218,
+    "line_start": 215,
+    "paragraph_in_chapter": 26,
+    "text_sha256": "87b279949f8fbee0741df487300cf57c805167ac2692d2085352bf356390b1de"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 7,
+   "hit": false,
+   "id": "H06",
+   "question": "After Mr. Utterson asks whether he is certain the man used a key, what does Mr. Enfield insist about the key, and how recently does he say he saw it used?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 1,
+     "score": 0.809987166,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 2,
+     "score": 0.783604318,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:017",
+     "rank": 3,
+     "score": 0.752124037,
+     "text_sha256": "5856faea93ec02ca70f995ba388f103e5ddd67e5cc40c8027aaede95f2cd4c66"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 4,
+     "score": 0.738094923,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 5,
+     "score": 0.731314206,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 6,
+     "score": 0.728910904,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:026",
+     "rank": 7,
+     "score": 0.728073057,
+     "text_sha256": "87b279949f8fbee0741df487300cf57c805167ac2692d2085352bf356390b1de"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 8,
+     "score": 0.722658756,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 9,
+     "score": 0.717691102,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 10,
+     "score": 0.715140501,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 11,
+     "score": 0.708852531,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 12,
+     "score": 0.706406491,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 13,
+     "score": 0.705955822,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 14,
+     "score": 0.705779217,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:012",
+     "rank": 15,
+     "score": 0.70335118,
+     "text_sha256": "9057820abf43ecb839bb874d04051a3859b9cae521df529266cae5f9f1748f67"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 16,
+     "score": 0.697303765,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 17,
+     "score": 0.696768308,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 18,
+     "score": 0.695660603,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 19,
+     "score": 0.694615918,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 20,
+     "score": 0.69196515,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:004",
+    "line_end": 277,
+    "line_start": 267,
+    "paragraph_in_chapter": 4,
+    "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H07",
+   "question": "When Mr. Utterson visits Dr. Lanyon at his house in Cavendish Square, how are the doctor's appearance and manner described?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:003",
+     "rank": 1,
+     "score": 0.77079855,
+     "text_sha256": "84f635fd1b47fd391740339c24d256bfb6cd0cf1fc3389470b4d4488b7e9523f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:004",
+     "rank": 2,
+     "score": 0.725722543,
+     "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:003",
+     "rank": 3,
+     "score": 0.71610562,
+     "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 4,
+     "score": 0.709303457,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 5,
+     "score": 0.692902312,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 6,
+     "score": 0.675687634,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 7,
+     "score": 0.673795221,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 8,
+     "score": 0.653313479,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 9,
+     "score": 0.650694623,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 10,
+     "score": 0.648144373,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 11,
+     "score": 0.647887725,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 12,
+     "score": 0.64708386,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 13,
+     "score": 0.645634685,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 14,
+     "score": 0.645503081,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 15,
+     "score": 0.645227507,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 16,
+     "score": 0.644640845,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 17,
+     "score": 0.638086028,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 18,
+     "score": 0.637737,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 19,
+     "score": 0.634249249,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 20,
+     "score": 0.634055075,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:016",
+    "line_end": 370,
+    "line_start": 355,
+    "paragraph_in_chapter": 16,
+    "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H08",
+   "question": "On what kind of night does Mr. Utterson finally get his chance to see Mr. Hyde while keeping watch by the door in the by-street, and what is the street like at that hour?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 1,
+     "score": 0.769360936,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 2,
+     "score": 0.761059388,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 3,
+     "score": 0.727894219,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 4,
+     "score": 0.722477335,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 5,
+     "score": 0.715047318,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 6,
+     "score": 0.709127194,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 7,
+     "score": 0.706774858,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 8,
+     "score": 0.696551197,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 9,
+     "score": 0.696190473,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 10,
+     "score": 0.696061599,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 11,
+     "score": 0.69455007,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 12,
+     "score": 0.691606519,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 13,
+     "score": 0.691382562,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 14,
+     "score": 0.68963425,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:010",
+     "rank": 15,
+     "score": 0.68678269,
+     "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 16,
+     "score": 0.685863744,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 17,
+     "score": 0.679740298,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 18,
+     "score": 0.679178027,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 19,
+     "score": 0.677862712,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 20,
+     "score": 0.676640509,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:021",
+    "line_end": 393,
+    "line_start": 391,
+    "paragraph_in_chapter": 21,
+    "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 10,
+   "hit": false,
+   "id": "H09",
+   "question": "When Mr. Utterson greets Mr. Hyde at the door and asks to be admitted as a friend of Dr. Jekyll, what does Hyde say about the doctor's whereabouts, and what question does he then put to Utterson?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 1,
+     "score": 0.813619303,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 2,
+     "score": 0.808027257,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 3,
+     "score": 0.80657457,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 4,
+     "score": 0.795230627,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 5,
+     "score": 0.794566812,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 6,
+     "score": 0.793415844,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 7,
+     "score": 0.790260474,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 8,
+     "score": 0.78739429,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 9,
+     "score": 0.785452049,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 10,
+     "score": 0.781588992,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 11,
+     "score": 0.775956339,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 12,
+     "score": 0.767964645,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 13,
+     "score": 0.766550758,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 14,
+     "score": 0.765683596,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 15,
+     "score": 0.761732261,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 16,
+     "score": 0.75488366,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 17,
+     "score": 0.753178991,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 18,
+     "score": 0.745736583,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 19,
+     "score": 0.738583968,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 20,
+     "score": 0.736682774,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:026",
+    "line_end": 407,
+    "line_start": 406,
+    "paragraph_in_chapter": 26,
+    "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 9,
+   "hit": false,
+   "id": "H10",
+   "question": "At the doorway meeting in the by-street, what does Mr. Hyde unexpectedly give Mr. Utterson before disappearing into the house, and in what part of London is it?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 1,
+     "score": 0.733438793,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 2,
+     "score": 0.727515647,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 3,
+     "score": 0.722345305,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 4,
+     "score": 0.717206554,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 5,
+     "score": 0.717195435,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 6,
+     "score": 0.712568839,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 7,
+     "score": 0.706715034,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 8,
+     "score": 0.706148308,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 9,
+     "score": 0.705743666,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 10,
+     "score": 0.702373038,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 11,
+     "score": 0.699285837,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 12,
+     "score": 0.689061845,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 13,
+     "score": 0.68820612,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 14,
+     "score": 0.685302047,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 15,
+     "score": 0.683700846,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 16,
+     "score": 0.679883889,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:005",
+     "rank": 17,
+     "score": 0.676316948,
+     "text_sha256": "9969329e0c420aab246782b7b9b4dce01c9bd85fcb172d9a865b438bb22d8c77"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 18,
+     "score": 0.669481506,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 19,
+     "score": 0.666555399,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 20,
+     "score": 0.664820931,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:037",
+    "line_end": 451,
+    "line_start": 434,
+    "paragraph_in_chapter": 37,
+    "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H11",
+   "question": "After his first meeting with Mr. Hyde at the door in the by-street, what does Mr. Utterson find disturbing about the man's appearance and manner, and what conclusion does he reach about him?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.773893849,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 2,
+     "score": 0.77183332,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 3,
+     "score": 0.770469415,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 4,
+     "score": 0.761006546,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 5,
+     "score": 0.759252846,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 6,
+     "score": 0.757995666,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 7,
+     "score": 0.751734531,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 8,
+     "score": 0.750520751,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 9,
+     "score": 0.747454351,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 10,
+     "score": 0.744263486,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 11,
+     "score": 0.740919473,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 12,
+     "score": 0.740467299,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 13,
+     "score": 0.738668067,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 14,
+     "score": 0.73649852,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 15,
+     "score": 0.736220427,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 16,
+     "score": 0.7285691,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 17,
+     "score": 0.72447983,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 18,
+     "score": 0.715402506,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 19,
+     "score": 0.714403277,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 20,
+     "score": 0.709196469,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 2,
+    "chunk_id": "pg43-chapters-1-5:02:047",
+    "line_end": 498,
+    "line_start": 496,
+    "paragraph_in_chapter": 47,
+    "text_sha256": "09c3240e6eaef1f1f1d8590b645a0985274afd262869462b7a091ea2ead12f37"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H12",
+   "question": "What does Poole tell Mr. Utterson about how often Mr. Hyde dines at Dr. Jekyll's house and by which part of the house he usually comes and goes?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 1,
+     "score": 0.814518205,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 2,
+     "score": 0.804863501,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 3,
+     "score": 0.794533006,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 4,
+     "score": 0.788129755,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:039",
+     "rank": 5,
+     "score": 0.762333296,
+     "text_sha256": "3d1af6c1f73598ab6cfdc43a5d03bc38dc9b8f528d39764a94fb02be4c6b9bf0"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 6,
+     "score": 0.75935443,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 7,
+     "score": 0.743945294,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 8,
+     "score": 0.743197678,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 9,
+     "score": 0.74291587,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 10,
+     "score": 0.740081115,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 11,
+     "score": 0.732546541,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 12,
+     "score": 0.729006365,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 13,
+     "score": 0.728606763,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 14,
+     "score": 0.725242971,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 15,
+     "score": 0.722811353,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 16,
+     "score": 0.715886803,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 17,
+     "score": 0.71587377,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 18,
+     "score": 0.715501984,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 19,
+     "score": 0.713935183,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 20,
+     "score": 0.711615227,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:001",
+    "line_end": 545,
+    "line_start": 531,
+    "paragraph_in_chapter": 1,
+    "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H13",
+   "question": "At the dinner party where Mr. Utterson stays behind after the other guests leave, what does the narrator tell us about Dr. Jekyll's appearance and his feelings toward Utterson?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 1,
+     "score": 0.799599931,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 2,
+     "score": 0.784090747,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 3,
+     "score": 0.78364733,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 4,
+     "score": 0.768043448,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 5,
+     "score": 0.73284556,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 6,
+     "score": 0.726072525,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 7,
+     "score": 0.724479867,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 8,
+     "score": 0.721767332,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:004",
+     "rank": 9,
+     "score": 0.716160553,
+     "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 10,
+     "score": 0.715409066,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 11,
+     "score": 0.706392046,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:001",
+     "rank": 12,
+     "score": 0.705586536,
+     "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 13,
+     "score": 0.705468646,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 14,
+     "score": 0.705112846,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 15,
+     "score": 0.704821022,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:025",
+     "rank": 16,
+     "score": 0.702579419,
+     "text_sha256": "4e10179add787bcccd9eea401e1874abfcd217147365fbae2957765100ba09c5"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 17,
+     "score": 0.702541035,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 18,
+     "score": 0.697730538,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 19,
+     "score": 0.69673439,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 20,
+     "score": 0.689651312,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:007",
+    "line_end": 570,
+    "line_start": 568,
+    "paragraph_in_chapter": 7,
+    "text_sha256": "7b345fa4b9f48654c29a7a5069995d5d7588c344596364bfa0f7c0511fc8efb8"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H14",
+   "question": "When Mr. Utterson tells Dr. Jekyll that he has begun to learn things about Mr. Hyde, how does Dr. Jekyll react?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.828014468,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 2,
+     "score": 0.799404843,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 3,
+     "score": 0.798130337,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 4,
+     "score": 0.796953446,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 5,
+     "score": 0.789340431,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 6,
+     "score": 0.785842831,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 7,
+     "score": 0.779928241,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 8,
+     "score": 0.774955247,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 9,
+     "score": 0.772606483,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 10,
+     "score": 0.769556029,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 11,
+     "score": 0.766199015,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 12,
+     "score": 0.76006392,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 13,
+     "score": 0.759481527,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 14,
+     "score": 0.757721413,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 15,
+     "score": 0.754119068,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 16,
+     "score": 0.751651155,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 17,
+     "score": 0.746721727,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 18,
+     "score": 0.744416276,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 19,
+     "score": 0.735766519,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 20,
+     "score": 0.731053311,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:009",
+    "line_end": 577,
+    "line_start": 574,
+    "paragraph_in_chapter": 9,
+    "text_sha256": "972cdbafbee1bf265f52f34d641750a3ebd7ac99975596d9c7dd7a0bb3c80842"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 18,
+   "hit": false,
+   "id": "H15",
+   "question": "After Mr. Utterson says that what he heard about Mr. Hyde was shocking, what does Dr. Jekyll say about his situation and about whether talking can improve it?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 1,
+     "score": 0.783894185,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 2,
+     "score": 0.777272326,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 3,
+     "score": 0.76863425,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 4,
+     "score": 0.767317869,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 5,
+     "score": 0.76424736,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 6,
+     "score": 0.756128149,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 7,
+     "score": 0.755460572,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 8,
+     "score": 0.745845806,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 9,
+     "score": 0.740703273,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 10,
+     "score": 0.737887051,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 11,
+     "score": 0.733956212,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 12,
+     "score": 0.732634827,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 13,
+     "score": 0.726998284,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 14,
+     "score": 0.715916112,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:027",
+     "rank": 15,
+     "score": 0.713116349,
+     "text_sha256": "13a749a270e24de4af46a95e0b2b049589f3849219a457310c0e48fd7c0d7ec6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 16,
+     "score": 0.710235558,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 17,
+     "score": 0.704504697,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:009",
+     "rank": 18,
+     "score": 0.703852231,
+     "text_sha256": "972cdbafbee1bf265f52f34d641750a3ebd7ac99975596d9c7dd7a0bb3c80842"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 19,
+     "score": 0.700147366,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 20,
+     "score": 0.69955703,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:010",
+    "line_end": 581,
+    "line_start": 579,
+    "paragraph_in_chapter": 10,
+    "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H16",
+   "question": "What does Mr. Utterson ask Dr. Jekyll to do in confidence, and what does Utterson say he can do if Jekyll does?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 1,
+     "score": 0.837722979,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 2,
+     "score": 0.785540108,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 3,
+     "score": 0.784857503,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 4,
+     "score": 0.783189128,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 5,
+     "score": 0.778551486,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 6,
+     "score": 0.778239957,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 7,
+     "score": 0.77751766,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 8,
+     "score": 0.77170608,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 9,
+     "score": 0.760853001,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 10,
+     "score": 0.759402842,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 11,
+     "score": 0.75122651,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 12,
+     "score": 0.751097207,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 13,
+     "score": 0.745364838,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:017",
+     "rank": 14,
+     "score": 0.744979555,
+     "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 15,
+     "score": 0.744797232,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 16,
+     "score": 0.744759534,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 17,
+     "score": 0.744064803,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 18,
+     "score": 0.739356984,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:022",
+     "rank": 19,
+     "score": 0.73791699,
+     "text_sha256": "639ac2f1ade204584a83847d2da12651f17c8c32830bba75d6db5d7a5ef678f7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:027",
+     "rank": 20,
+     "score": 0.730412724,
+     "text_sha256": "2a678ec6b72b8d10e0c575c99950ce3e9575497f6ce453ca4203f1115a87320a"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:014",
+    "line_end": 605,
+    "line_start": 598,
+    "paragraph_in_chapter": 14,
+    "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+   },
+   "gold_rank": 3,
+   "gold_rank_display": 3,
+   "hit": true,
+   "id": "H17",
+   "question": "What promise does Dr. Jekyll ask Mr. Utterson to make about Mr. Hyde, and how does Jekyll say the promise would ease him?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.800425775,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 2,
+     "score": 0.790266826,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 3,
+     "score": 0.782654633,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 4,
+     "score": 0.777535925,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 5,
+     "score": 0.769543631,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 6,
+     "score": 0.767948926,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 7,
+     "score": 0.763858877,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:017",
+     "rank": 8,
+     "score": 0.760909424,
+     "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 9,
+     "score": 0.754946855,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 10,
+     "score": 0.749549692,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 11,
+     "score": 0.746357446,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 12,
+     "score": 0.746022615,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 13,
+     "score": 0.741180511,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 14,
+     "score": 0.740374969,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 15,
+     "score": 0.738349834,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 16,
+     "score": 0.737220813,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 17,
+     "score": 0.735395589,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 18,
+     "score": 0.734949204,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 19,
+     "score": 0.732683254,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 20,
+     "score": 0.721713186,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    }
+   ],
+   "rr": 0.333333333
+  },
+  {
+   "gold": {
+    "chapter": 3,
+    "chunk_id": "pg43-chapters-1-5:03:016",
+    "line_end": 611,
+    "line_start": 609,
+    "paragraph_in_chapter": 16,
+    "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 20,
+   "hit": false,
+   "id": "H18",
+   "question": "When Mr. Utterson says he will never be able to like Mr. Hyde, what does Dr. Jekyll ask of him instead?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.811730378,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 2,
+     "score": 0.803397998,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 3,
+     "score": 0.790770039,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 4,
+     "score": 0.789333835,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 5,
+     "score": 0.784207484,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 6,
+     "score": 0.783017644,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 7,
+     "score": 0.780299993,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 8,
+     "score": 0.77779418,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 9,
+     "score": 0.764883779,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 10,
+     "score": 0.764499813,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 11,
+     "score": 0.76317256,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 12,
+     "score": 0.762580151,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 13,
+     "score": 0.762047121,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 14,
+     "score": 0.762024207,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 15,
+     "score": 0.761039527,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 16,
+     "score": 0.760740338,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:046",
+     "rank": 17,
+     "score": 0.743841209,
+     "text_sha256": "7d366a5b67f0cc803ef9408bdb47c313d30c63739732e8fcdc3af95e73847e16"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 18,
+     "score": 0.742638565,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 19,
+     "score": 0.740131385,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:016",
+     "rank": 20,
+     "score": 0.735062571,
+     "text_sha256": "085c337a676e12b3a020bbf65bcd288c3af179fa562652d72fcbea4f9fef5621"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:001",
+    "line_end": 652,
+    "line_start": 617,
+    "paragraph_in_chapter": 1,
+    "text_sha256": "b73952a7e1fa137a97562570ab82c80f5418f0503168f792b24c07f2621faa7f"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H19",
+   "question": "What did the maid servant see from her window in the lane on the night Sir Danvers Carew was murdered?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:001",
+     "rank": 1,
+     "score": 0.722159761,
+     "text_sha256": "b73952a7e1fa137a97562570ab82c80f5418f0503168f792b24c07f2621faa7f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 2,
+     "score": 0.643520719,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:004",
+     "rank": 3,
+     "score": 0.627466633,
+     "text_sha256": "70926a5fa2d210d07eafd4ee745199abbaa4d14dd96edb11e827e77f09452ea5"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 4,
+     "score": 0.62547832,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:010",
+     "rank": 5,
+     "score": 0.612243484,
+     "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 6,
+     "score": 0.609008149,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 7,
+     "score": 0.608841667,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:004",
+     "rank": 8,
+     "score": 0.604728298,
+     "text_sha256": "ee3c242a4856ab8d72b24817b7ebfc4a8235f3306ed2bc80ca5ccfc37a1e8916"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 9,
+     "score": 0.601841908,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 10,
+     "score": 0.601321203,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 11,
+     "score": 0.600002909,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:013",
+     "rank": 12,
+     "score": 0.596544133,
+     "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 13,
+     "score": 0.59443049,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:038",
+     "rank": 14,
+     "score": 0.593483523,
+     "text_sha256": "3aa86e5b9e5fa154bb8e3b5023ed89da11995c9c14a5d2171858191c9546582d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 15,
+     "score": 0.592483608,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:008",
+     "rank": 16,
+     "score": 0.589751413,
+     "text_sha256": "c6ccce1d953c4a34410b2c7b55c48b259c9c4cde3d3d830516bd94ac8e96ce73"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:003",
+     "rank": 17,
+     "score": 0.588096224,
+     "text_sha256": "eeb216fd6ab8b55386c0cb3f51648f127170e2e55773279697081ba094f459ac"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 18,
+     "score": 0.587810461,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 19,
+     "score": 0.586946278,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:004",
+     "rank": 20,
+     "score": 0.586920963,
+     "text_sha256": "4e661ba815c3467e3c37f4f0e89fe15fb44f941c01e2b305795c12a40df17e56"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:003",
+    "line_end": 671,
+    "line_start": 665,
+    "paragraph_in_chapter": 3,
+    "text_sha256": "380934fccde48e005be026868fbb1271b56fa67d46d1674426599182f9597c72"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H20",
+   "question": "The morning after Sir Danvers Carew's murder, an envelope bearing Mr. Utterson's name and address was delivered to him while he was still in bed. How did Utterson respond?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 1,
+     "score": 0.74972654,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 2,
+     "score": 0.737918257,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 3,
+     "score": 0.722070941,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 4,
+     "score": 0.71274417,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 5,
+     "score": 0.711916599,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 6,
+     "score": 0.711752622,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 7,
+     "score": 0.711646119,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:018",
+     "rank": 8,
+     "score": 0.703988025,
+     "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 9,
+     "score": 0.702364355,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:004",
+     "rank": 10,
+     "score": 0.696446086,
+     "text_sha256": "7f8f3eac2dc344a98187800026d540717a1e29b7902ed42fa0bfb291a2db87f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 11,
+     "score": 0.695294535,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 12,
+     "score": 0.694564034,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 13,
+     "score": 0.693114935,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 14,
+     "score": 0.691081674,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 15,
+     "score": 0.690397384,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 16,
+     "score": 0.689077966,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 17,
+     "score": 0.688047741,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:027",
+     "rank": 18,
+     "score": 0.68759889,
+     "text_sha256": "2a678ec6b72b8d10e0c575c99950ce3e9575497f6ce453ca4203f1115a87320a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 19,
+     "score": 0.687260031,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:017",
+     "rank": 20,
+     "score": 0.686643947,
+     "text_sha256": "cd295e81e519ce710b344d0e7150538ccf9f5208c5ccea31fb4723bd0cf28e9b"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:010",
+    "line_end": 711,
+    "line_start": 695,
+    "paragraph_in_chapter": 10,
+    "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H21",
+   "question": "What does the fog look like over Soho as Mr. Utterson rides in a cab to Mr. Hyde's house on the morning after the murder?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:010",
+     "rank": 1,
+     "score": 0.799860838,
+     "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 2,
+     "score": 0.743029829,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 3,
+     "score": 0.728365739,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 4,
+     "score": 0.719635154,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 5,
+     "score": 0.719391071,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 6,
+     "score": 0.718206052,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 7,
+     "score": 0.714319855,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 8,
+     "score": 0.706329134,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 9,
+     "score": 0.700403907,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 10,
+     "score": 0.697864762,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 11,
+     "score": 0.688039491,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 12,
+     "score": 0.687878401,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 13,
+     "score": 0.687845395,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 14,
+     "score": 0.687837365,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 15,
+     "score": 0.686938469,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:001",
+     "rank": 16,
+     "score": 0.685742436,
+     "text_sha256": "b73952a7e1fa137a97562570ab82c80f5418f0503168f792b24c07f2621faa7f"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 17,
+     "score": 0.684591732,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:011",
+     "rank": 18,
+     "score": 0.682663113,
+     "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 19,
+     "score": 0.681902816,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 20,
+     "score": 0.676763707,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:011",
+    "line_end": 721,
+    "line_start": 713,
+    "paragraph_in_chapter": 11,
+    "text_sha256": "4dea71dc8c697ca563491a4dd0a100fa0d9b0e35333a8a41770590644e785f23"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H22",
+   "question": "When the cab stops at Mr. Hyde's address and the fog lifts briefly, what does Mr. Utterson see of the street and its people?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 1,
+     "score": 0.754957967,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 2,
+     "score": 0.750262508,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:010",
+     "rank": 3,
+     "score": 0.740480293,
+     "text_sha256": "dc5fcd6a1f3502edf51c323592cb7276a258d713fabde6984e854ee295babf43"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:009",
+     "rank": 4,
+     "score": 0.738517323,
+     "text_sha256": "36a8ce06cf55634b8e431ad02d9b7ce9bc5f89d8977aa948cce0bc2fd11a87dc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 5,
+     "score": 0.729536899,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 6,
+     "score": 0.725095049,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 7,
+     "score": 0.722433199,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 8,
+     "score": 0.711870174,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 9,
+     "score": 0.709396283,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 10,
+     "score": 0.708993426,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 11,
+     "score": 0.704337885,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 12,
+     "score": 0.702719119,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 13,
+     "score": 0.699821116,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 14,
+     "score": 0.698972048,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 15,
+     "score": 0.696597341,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 16,
+     "score": 0.69596874,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 17,
+     "score": 0.69473175,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 18,
+     "score": 0.686315918,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 19,
+     "score": 0.68332667,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:012",
+     "rank": 20,
+     "score": 0.682625259,
+     "text_sha256": "cd9145feb254fb034642ec6428c32d6a316a37ddbde35ffad23045b736e5ef1d"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:016",
+    "line_end": 758,
+    "line_start": 743,
+    "paragraph_in_chapter": 16,
+    "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+   },
+   "gold_rank": 4,
+   "gold_rank_display": 4,
+   "hit": true,
+   "id": "H23",
+   "question": "What do Mr. Utterson and Inspector Newcomen find when they search Mr. Hyde's rooms?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 1,
+     "score": 0.773735586,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 2,
+     "score": 0.746839906,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 3,
+     "score": 0.737646429,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 4,
+     "score": 0.723820351,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 5,
+     "score": 0.722195745,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 6,
+     "score": 0.721770835,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 7,
+     "score": 0.718337791,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 8,
+     "score": 0.717754812,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 9,
+     "score": 0.710397699,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 10,
+     "score": 0.709117824,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 11,
+     "score": 0.707677812,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 12,
+     "score": 0.706535228,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:013",
+     "rank": 13,
+     "score": 0.702078941,
+     "text_sha256": "18e035dec2f7b2ad3584eef2bb1282f32d0531a639e6e243514f19c5900eeeb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 14,
+     "score": 0.699457479,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 15,
+     "score": 0.694246097,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:014",
+     "rank": 16,
+     "score": 0.692791316,
+     "text_sha256": "2c14711a96662787d62e6dd28f6fbc78156d8bf32bfb26608e327196560db37b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 17,
+     "score": 0.689074801,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 18,
+     "score": 0.688774805,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:016",
+     "rank": 19,
+     "score": 0.682996941,
+     "text_sha256": "3bd67023fc77d00590511ac101d9beb2f37ae13da3476f57d827028be3b69673"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 20,
+     "score": 0.682687773,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    }
+   ],
+   "rr": 0.25
+  },
+  {
+   "gold": {
+    "chapter": 4,
+    "chunk_id": "pg43-chapters-1-5:04:018",
+    "line_end": 772,
+    "line_start": 766,
+    "paragraph_in_chapter": 18,
+    "text_sha256": "e42291e1f4ee77e3cb27074e808cfda94aa38f7a7d2aec4144b20e5375bc67e4"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H24",
+   "question": "Why was it difficult to circulate a description of Mr. Hyde, and what was the only point on which those who had seen him agreed?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:04:018",
+     "rank": 1,
+     "score": 0.75484171,
+     "text_sha256": "e42291e1f4ee77e3cb27074e808cfda94aa38f7a7d2aec4144b20e5375bc67e4"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 2,
+     "score": 0.744474934,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 3,
+     "score": 0.737074302,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 4,
+     "score": 0.736631601,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 5,
+     "score": 0.724350142,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 6,
+     "score": 0.717680633,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 7,
+     "score": 0.713334946,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 8,
+     "score": 0.712698273,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 9,
+     "score": 0.710243598,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:019",
+     "rank": 10,
+     "score": 0.707104652,
+     "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:011",
+     "rank": 11,
+     "score": 0.700939709,
+     "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 12,
+     "score": 0.700260014,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:002",
+     "rank": 13,
+     "score": 0.695027598,
+     "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 14,
+     "score": 0.69457297,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:020",
+     "rank": 15,
+     "score": 0.694317451,
+     "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:026",
+     "rank": 16,
+     "score": 0.691147695,
+     "text_sha256": "ce877bc5b37f4b4c8222ca5c4664e5444d1ec6706dd567b863567442b26705f0"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:016",
+     "rank": 17,
+     "score": 0.689770709,
+     "text_sha256": "2e737672bb47a7762423fd7bf4ee7a8ae660811a2b32abda1192f33947d08d09"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:012",
+     "rank": 18,
+     "score": 0.689118582,
+     "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:034",
+     "rank": 19,
+     "score": 0.688381344,
+     "text_sha256": "c2b097d9894453c6f80863981e3a1a78b14ea0e52513f03587e7861b2082b60f"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:022",
+     "rank": 20,
+     "score": 0.685683729,
+     "text_sha256": "323b7ed7c9d5c8a7fe389e960a7d75194072420ea648668ce9265ffab05c2039"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:001",
+    "line_end": 799,
+    "line_start": 776,
+    "paragraph_in_chapter": 1,
+    "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+   },
+   "gold_rank": 1,
+   "gold_rank_display": 1,
+   "hit": true,
+   "id": "H25",
+   "question": "When Mr. Utterson visits Dr. Jekyll on the afternoon of Sir Danvers Carew's murder, he is shown for the first time the part of Jekyll's house used as a laboratory. What does Utterson find there, and where does he finally meet Jekyll?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 1,
+     "score": 0.839641176,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 2,
+     "score": 0.788034376,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 3,
+     "score": 0.773001857,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 4,
+     "score": 0.759769861,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 5,
+     "score": 0.73512439,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 6,
+     "score": 0.734991218,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 7,
+     "score": 0.734265842,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 8,
+     "score": 0.727102188,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 9,
+     "score": 0.719917634,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:042",
+     "rank": 10,
+     "score": 0.710157581,
+     "text_sha256": "a1c40c24e0542b1317fdf87b9255173bf0b1b9ebb5964023d73a87a4f6b99828"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 11,
+     "score": 0.70514116,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 12,
+     "score": 0.703707598,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 13,
+     "score": 0.702424394,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 14,
+     "score": 0.698976887,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 15,
+     "score": 0.698590735,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 16,
+     "score": 0.693122372,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 17,
+     "score": 0.684540924,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:002",
+     "rank": 18,
+     "score": 0.683911656,
+     "text_sha256": "b4cafbb91abbd5632453a1b72634ffff5b4ac66b311e4370493af40947495c8e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:040",
+     "rank": 19,
+     "score": 0.682567206,
+     "text_sha256": "37ee56f222d8475c6d1ac675ea3271a7e18b8abb4612d3030ee77ce5988608c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 20,
+     "score": 0.681579222,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    }
+   ],
+   "rr": 1.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:005",
+    "line_end": 815,
+    "line_start": 811,
+    "paragraph_in_chapter": 5,
+    "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+   },
+   "gold_rank": null,
+   "gold_rank_display": 8,
+   "hit": false,
+   "id": "H26",
+   "question": "After Sir Danvers Carew's murder, what does Dr. Jekyll swear to Mr. Utterson about Mr. Hyde, and how does he say the business will end?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.784366573,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 2,
+     "score": 0.760179459,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 3,
+     "score": 0.746343322,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 4,
+     "score": 0.740086608,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 5,
+     "score": 0.739487515,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 6,
+     "score": 0.727530029,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 7,
+     "score": 0.723483466,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:005",
+     "rank": 8,
+     "score": 0.72265614,
+     "text_sha256": "44bbf9f4bf1cfa5e3f9064228dfb6652125c2d043e3054dda41d9978ac2f3f9d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 9,
+     "score": 0.720900894,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 10,
+     "score": 0.720747636,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 11,
+     "score": 0.720290916,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 12,
+     "score": 0.717893903,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 13,
+     "score": 0.713009105,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 14,
+     "score": 0.711020867,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 15,
+     "score": 0.708875988,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 16,
+     "score": 0.707990831,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 17,
+     "score": 0.706114374,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 18,
+     "score": 0.705888429,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 19,
+     "score": 0.704888161,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:009",
+     "rank": 20,
+     "score": 0.698658502,
+     "text_sha256": "8450e08e1f6cc9a71fbb180e43b9d787322ad283dc5037ef0c119ba578c89d4a"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:019",
+    "line_end": 869,
+    "line_start": 867,
+    "paragraph_in_chapter": 19,
+    "text_sha256": "5d1a89c1d590f3fe994f547ed8b6b59dd2996cdfa13b77a2ead307ec2169392a"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H27",
+   "question": "When Mr. Utterson suggests that Mr. Hyde meant to murder Dr. Jekyll and that Jekyll had a narrow escape, how does Dr. Jekyll respond?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.823089517,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 2,
+     "score": 0.808683708,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 3,
+     "score": 0.789264343,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 4,
+     "score": 0.788880931,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 5,
+     "score": 0.780362035,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 6,
+     "score": 0.779937237,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 7,
+     "score": 0.778262419,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 8,
+     "score": 0.776593387,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 9,
+     "score": 0.775709362,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:018",
+     "rank": 10,
+     "score": 0.775289492,
+     "text_sha256": "53bf4c042ba3cf654c0d4d4043b3e9495b5c004cb2fb888574769421864d038b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 11,
+     "score": 0.772511388,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 12,
+     "score": 0.763662584,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 13,
+     "score": 0.761077133,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 14,
+     "score": 0.75831239,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 15,
+     "score": 0.757489255,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 16,
+     "score": 0.755204391,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:050",
+     "rank": 17,
+     "score": 0.751400867,
+     "text_sha256": "1f926bcbe74e2978ce7ccb17ed9ded2350204d74da522c89ba702e9b70d41dc8"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 18,
+     "score": 0.74745862,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 19,
+     "score": 0.740022179,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 20,
+     "score": 0.738381064,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:022",
+    "line_end": 911,
+    "line_start": 889,
+    "paragraph_in_chapter": 22,
+    "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+   },
+   "gold_rank": 2,
+   "gold_rank_display": 2,
+   "hit": true,
+   "id": "H28",
+   "question": "Why does Mr. Utterson choose his head clerk, Mr. Guest, to show the letter written in Mr. Hyde's hand?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 1,
+     "score": 0.804507431,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 2,
+     "score": 0.77892494,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 3,
+     "score": 0.774902422,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 4,
+     "score": 0.754500484,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 5,
+     "score": 0.745943698,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 6,
+     "score": 0.745530282,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 7,
+     "score": 0.743188394,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 8,
+     "score": 0.736298997,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 9,
+     "score": 0.735093826,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 10,
+     "score": 0.72842993,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 11,
+     "score": 0.728229114,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 12,
+     "score": 0.727430238,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 13,
+     "score": 0.726036461,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 14,
+     "score": 0.721371452,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 15,
+     "score": 0.720564613,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 16,
+     "score": 0.719209378,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:01:023",
+     "rank": 17,
+     "score": 0.718967521,
+     "text_sha256": "05768e89b6bf3242aafa8a1ab5b0c881a019854241df6288c8488b034183f3c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:010",
+     "rank": 18,
+     "score": 0.718061922,
+     "text_sha256": "a2bbfe8dbe0ceb31ab6a505ce0b6bbecd7475ead14e9dad3965e24e413d3d9df"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:025",
+     "rank": 19,
+     "score": 0.714835606,
+     "text_sha256": "10d84069b2dd685f5f4ad62ef56ddd098668363f9804c987cf79858ecfe23b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 20,
+     "score": 0.713519239,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    }
+   ],
+   "rr": 0.5
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:031",
+    "line_end": 938,
+    "line_start": 935,
+    "paragraph_in_chapter": 31,
+    "text_sha256": "39de4fc60ee99006fd111606c4aeb3312d685cd3dc77de1b4ae52bbadc98c084"
+   },
+   "gold_rank": null,
+   "gold_rank_display": null,
+   "hit": false,
+   "id": "H29",
+   "question": "At the end of his evening with Mr. Utterson, what does Mr. Guest do with the two sheets of paper—the letter in Hyde's handwriting and Dr. Jekyll's note—and what does he say when he returns them?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.811824711,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 2,
+     "score": 0.765190668,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 3,
+     "score": 0.761709125,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 4,
+     "score": 0.760861494,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 5,
+     "score": 0.75509561,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 6,
+     "score": 0.753977974,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:016",
+     "rank": 7,
+     "score": 0.742325026,
+     "text_sha256": "820f17fef977852a15e0e848c4c0823991f3a356ad5fd151aaeae18baf618b2a"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 8,
+     "score": 0.737249424,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 9,
+     "score": 0.73666639,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 10,
+     "score": 0.736625327,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 11,
+     "score": 0.733343519,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 12,
+     "score": 0.733273365,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:011",
+     "rank": 13,
+     "score": 0.731057673,
+     "text_sha256": "f156bf95468cc9d8e2c3c14dd27b8080e54a64d27bec7272fbce23cfdf0268f8"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 14,
+     "score": 0.730087367,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 15,
+     "score": 0.723777764,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 16,
+     "score": 0.717577021,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:007",
+     "rank": 17,
+     "score": 0.717264609,
+     "text_sha256": "2ae699f997412e29b8b6f0cd47eb0a607aff7b5263e28894b2a6bb8a2426616b"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:021",
+     "rank": 18,
+     "score": 0.71314375,
+     "text_sha256": "b296869dbb8701c6df1115139ee337ff5b318c5a74aa3fcdcffdd82716ef648e"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 19,
+     "score": 0.710936459,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 20,
+     "score": 0.709495127,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    }
+   ],
+   "rr": 0.0
+  },
+  {
+   "gold": {
+    "chapter": 5,
+    "chunk_id": "pg43-chapters-1-5:05:038",
+    "line_end": 958,
+    "line_start": 955,
+    "paragraph_in_chapter": 38,
+    "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+   },
+   "gold_rank": 4,
+   "gold_rank_display": 4,
+   "hit": true,
+   "id": "H30",
+   "question": "After the evening with Mr. Guest, what does Mr. Utterson do with Dr. Jekyll's note, and what thought about Jekyll and Hyde comes over him?",
+   "ranking": [
+    {
+     "id": "pg43-chapters-1-5:02:001",
+     "rank": 1,
+     "score": 0.827827011,
+     "text_sha256": "35cc585c72bfa2b69293d8f13093f49d33e9538465bcbf2a88a44f700a6fc6b2"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:001",
+     "rank": 2,
+     "score": 0.782456839,
+     "text_sha256": "dd4a2b987c7b8c79331f382a3535813af19347995f4563f592f1af911c6fad4d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:041",
+     "rank": 3,
+     "score": 0.780935837,
+     "text_sha256": "411aa84dc792e570d2570c441a9d36c5415a97c90534702b5317ccf3c6b4e9e6"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:038",
+     "rank": 4,
+     "score": 0.780096741,
+     "text_sha256": "7f20065cd77bf028cdf77280a71127975372728edd251af26b81037c77d3b4d7"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:001",
+     "rank": 5,
+     "score": 0.777055846,
+     "text_sha256": "fdfad71b0aa825f21b1ec86169880f21789075e52eabd8485894defab16257ce"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:022",
+     "rank": 6,
+     "score": 0.762971328,
+     "text_sha256": "9e6f0dfc51774cee7a845a695f185dcfc4e9e78aa98c26b47d7234fd01752f9e"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:006",
+     "rank": 7,
+     "score": 0.74806575,
+     "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:032",
+     "rank": 8,
+     "score": 0.743678584,
+     "text_sha256": "b461d198b34ee36d4e16a1a4a50738f7439416d03c32a333e43b46f2bcaa9eb5"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:018",
+     "rank": 9,
+     "score": 0.742937013,
+     "text_sha256": "cb0e9a96074242883dd4b96dda93a58be164f505a0e317e014c885b04be50595"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:025",
+     "rank": 10,
+     "score": 0.741743201,
+     "text_sha256": "cd7cc33a7dfa8493dc22ce3849e787b2c08b2401bdc60f746e9cc50ee647ebeb"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:011",
+     "rank": 11,
+     "score": 0.73785649,
+     "text_sha256": "e85da8ddf40472a5f3361b8d50380e1c4e1b321ca85ec359436337024bfb1ce3"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:029",
+     "rank": 12,
+     "score": 0.734047009,
+     "text_sha256": "be5c6ab21a9bff4a3f0f0747ce1e33fdd8e1af697d0c6d883f48d26c8b2af07f"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:043",
+     "rank": 13,
+     "score": 0.733436846,
+     "text_sha256": "5a997ea162342af98cf19b05de83fb2c0c6be523f14c78d437a72b51d558c51a"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:020",
+     "rank": 14,
+     "score": 0.726216186,
+     "text_sha256": "13b51b71769a55570b05aba902e1d850bdb0680c2829a49601cd5ffa040aa796"
+    },
+    {
+     "id": "pg43-chapters-1-5:04:015",
+     "rank": 15,
+     "score": 0.725732531,
+     "text_sha256": "6aefefd8e56531a0d7e97d9fb73e88242376ffee9ef382a3e6ee588b5e2ea0c6"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:014",
+     "rank": 16,
+     "score": 0.725100202,
+     "text_sha256": "4f64cbd0b29fc4c4d35831aed5134e6345bf57c92982d888d66a9e66a92f0c22"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:013",
+     "rank": 17,
+     "score": 0.720756768,
+     "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+    },
+    {
+     "id": "pg43-chapters-1-5:02:037",
+     "rank": 18,
+     "score": 0.720060845,
+     "text_sha256": "63cd4ccdc90ff5c3a17d444e522e5689153204adfd29b52c9bb7795f736e8457"
+    },
+    {
+     "id": "pg43-chapters-1-5:05:010",
+     "rank": 19,
+     "score": 0.719399342,
+     "text_sha256": "ae1bb6fd4e1e898a57f014194e8f0dacdbb45df53adddfb1db7b52f21889d16f"
+    },
+    {
+     "id": "pg43-chapters-1-5:03:010",
+     "rank": 20,
+     "score": 0.718464479,
+     "text_sha256": "b9839376507648fe1f9a80917135f908f847c47775b6f5c0a9dcc87f5bd2285a"
+    }
+   ],
+   "rr": 0.25
+  }
+ ],
+ "tally": {
+  "hit_rate": 0.608695652,
+  "hits": 28,
+  "info_bar": 35,
+  "info_verdict": "BELOW",
+  "mrr": 0.423913043,
+  "mrr_display": 0.446040373,
+  "n": 46
+ },
+ "test_set_id": "lab01-seen46-wp4c"
+}
