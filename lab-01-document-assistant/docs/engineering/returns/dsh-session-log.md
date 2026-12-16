@@ -217,3 +217,21 @@ Sessions logged here: the 12 question sessions (6 writers, 6 auditors, isolated 
 | WP-4c DELTA (16 sessions logged up to the last commit of this file; the review sessions are in the PR body) | | | 198 | | 268,451 | 6,240,512 | 414,367 | $0.6152 | | | |
 
 Cumulative before WP-4c: 101 sessions, INFERRED USD $9.7537 (all earlier tables plus the WP-4b review sessions in the PR #5 body). Cumulative with this table: 117 sessions, INFERRED USD $10.3689.
+
+## WP-4c steps 4 and 5 (tools w21 to w25 and review passes 1 and 2 of the tools; later review passes are in the PR body)
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp4c45-rev-A | 115c2893 | deepseek-flash / high | 45 | 373 | 167,164 | 6,173,952 | 85,539 | $0.1898 | 62 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-A | 28e47e5e | deepseek-flash / high | 4 | 5 | 14,959 | 26,752 | 896 | $0.0057 | 8 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-A | e623c969 | deepseek-flash / high | 36 | 304 | 178,047 | 5,543,296 | 70,020 | $0.1707 | 65 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-B | 09089d50 | deepseek-flash / high | 31 | 353 | 135,641 | 4,226,432 | 83,381 | $0.1661 | 53 | 0 | 0 |
+| tmp:lab01-wp4c45-rev-B | ddb32925 | deepseek-flash / high | 72 | 363 | 178,589 | 10,521,344 | 79,225 | $0.2118 | 71 | 0 | 0 |
+| ai-eng-lab-wp4c-w21 | 8c8b2057 | deepseek-flash / high | 16 | 133 | 41,891 | 949,376 | 41,874 | $0.0685 | 22 | 0 | 0 |
+| ai-eng-lab-wp4c-w22 | edbd8b11 | deepseek-flash / high | 30 | 512 | 118,682 | 5,438,848 | 154,538 | $0.2537 | 47 | 30 | 0 |
+| ai-eng-lab-wp4c-w23 | fd2942a5 | deepseek-flash / high | 25 | 390 | 104,840 | 3,643,648 | 123,390 | $0.2014 | 37 | 0 | 0 |
+| ai-eng-lab-wp4c-w24 | 72299849 | deepseek-flash / high | 62 | 334 | 119,699 | 7,722,752 | 77,949 | $0.1758 | 71 | 4 | 0 |
+| ai-eng-lab-wp4c-w25 | 08ff6e31 | deepseek-flash / high | 45 | 181 | 90,361 | 4,304,512 | 36,710 | $0.0970 | 52 | 48 | 0 |
+| WP-4c steps 4-5 DELTA (10 sessions; one reviewer A session was killed and relaunched, both counted) | | | 366 | | 1,149,873 | 48,550,912 | 753,522 | $1.5405 | | | |
+
+Cumulative with this table: 127 sessions, INFERRED USD $11.9094 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). The scored runs and regenerate commands use no model API.
