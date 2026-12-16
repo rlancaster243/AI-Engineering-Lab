@@ -317,6 +317,6 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 ## WP6-DEV-2 — WP-6 refusal-phrase matching uses whole-sentence exact match instead of WP-5 13.1 substring match (11:30 AM CT, Dec 16 2026)
 - **What was decided:** Keep the whole-sentence exact match rule in `wp6-preregistration.md` section 1.4 for classifying `refusal_phrase_sentence` (`non_claim`) units against the closed refusal list (20 phrases copied verbatim from WP-5 section 13.1 item 2 plus 1 WP-6-only phrase, `"the rest is not in the documents"`).
 - **Named difference from WP-5 section 13.1:** WP-5 section 13.1 item 2 counted `"Absence stated"` if the lower-cased answer **contains** one of the 20 phrases anywhere in the answer; WP-6 requires the normalised **whole sentence** (`norm(stripped_sentence)`) to equal one of the 21 closed-list strings.
-- **Direction:** Fails closed — it can only turn more sentences into `claim` units, never fewer, so it cannot raise citation coverage.
+- **Direction:** The rule is fail-closed on classification (no sentence escapes the claim check by matching a phrase inside it); its effect on coverage can go either way.
 - **What was done:** Recorded in `wp6-preregistration.md` sections 1.4, 5 (item 2), and 14, and logged here as `WP6-DEV-2`.
 - **Authority:** Mesh Addendum 3 Q1 and Q3 (11:30 AM CT, Dec 16 2026).
