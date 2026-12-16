@@ -254,3 +254,18 @@ The first six sessions reviewed the pre-registration: reviewer A passes 1 and 2,
 | WP-2b DELTA (10 sessions: 6 pre-registration reviews, INFERRED $0.4703; 4 step-3 reviews, INFERRED $0.3887) | | | 190 | | 705,051 | 13,998,976 | 469,543 | $0.8590 | | | |
 
 Cumulative with this table: 137 sessions, INFERRED USD $12.7684 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). The re-chunk and the one scored run use no model API.
+
+## WP-5 step 1 (generator design and pre-registration reviews, passes 1 to 3), branch deepseek/lab01-wp5
+The six sessions are the two-reviewer dsh reviews of `wp5-preregistration.md`: reviewer A and reviewer B, passes 1, 2 and 3. Pass 1 was NOT CLEAN from both reviewers (A: 1 BLOCKER, 2 MAJOR; B: 1 BLOCKER, 2 MAJOR), fixed in `0924f19`. Pass 2 was CLEAN from both reviewers, with minors and nits only, which were fixed in `d92847f`. Pass 3 was CLEAN from both reviewers, with minors and nits only, left open. The doc writing, the fixes and this session-log commit used no dsh session. The `/workspace` references in the reviewers' tool arguments were to the plan file (`/workspace/ai-eng-lab/lab01-plan-from-muse.txt`) and the model folder (`/workspace/ai-eng-lab-models/wp5/`), which the review prompts allowed. The sessions ran via `node /home/box/.local/lib/node_modules/@deepseek-ai/dsh/lib/bin.js` (dsh 0.2.2-rc.5) while the launcher symlink `/home/box/.local/bin/dsh` was missing after the box restart; two earlier launches failed with exit 127 before any session started and are not counted.
+
+| session label (cwd) | session id | model / effort (request header) | steps | runtime s | miss | hit | out | INFERRED USD | tool calls | /workspace refs in tool args | web helper calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tmp:lab01-wp5-rev-A | d68a9804 | deepseek-flash / high | 23 | 211 | 124,874 | 1,799,680 | 54,853 | $0.1141 | 60 | 27 | 0 |
+| tmp:lab01-wp5-rev-B | 8f529673 | deepseek-flash / high | 33 | 289 | 100,179 | 3,022,080 | 77,258 | $0.1409 | 62 | 25 | 0 |
+| tmp:lab01-wp5-rev-A2 | f8a179e9 | deepseek-flash / high | 29 | 339 | 102,921 | 2,506,112 | 76,809 | $0.1381 | 64 | 33 | 0 |
+| tmp:lab01-wp5-rev-B2 | 4abefbd0 | deepseek-flash / high | 29 | 433 | 114,662 | 3,035,648 | 109,842 | $0.1844 | 51 | 26 | 0 |
+| tmp:lab01-wp5-rev-A3 | d93304eb | deepseek-flash / high | 21 | 264 | 110,500 | 1,576,832 | 67,202 | $0.1233 | 51 | 30 | 0 |
+| tmp:lab01-wp5-rev-B3 | 3e5ba38d | deepseek-flash / high | 23 | 297 | 91,389 | 1,736,960 | 81,227 | $0.1353 | 55 | 20 | 0 |
+| WP-5 DELTA (6 sessions: step 1 review passes 1 to 3) | | | 158 | | 644,525 | 13,677,312 | 467,191 | $0.8361 | | | |
+
+Cumulative with this table: 143 sessions, INFERRED USD $13.6045 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5: 137 sessions, INFERRED USD $12.7684. The generator smoke test uses no model API.
