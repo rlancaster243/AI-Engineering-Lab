@@ -2,7 +2,7 @@
 
 Authority: Mesh step-3 brief, 6:27 AM CT Dec 16 2026, and the Mesh addendum of 6:30 AM CT (the scored run logs `dirty_tree` and `git status --porcelain` at its own head, the commit right after the doc amendment, with a clean tree). Branch `deepseek/lab01-wp5` from `a4adf40`. Pre-registration: `wp5-preregistration.md` with amendment 2 (section 13, DEV-43), committed before any scored generation. Status labels as in the pre-registration: OBSERVED, INFERRED, UNKNOWN. Times are CT.
 
-**Verdict vocabulary (13.4):** the best possible overall verdict of this check is "not a validated pass (R4 can-fail not red)". Section 10's "R4 NOT RUN" row does not apply.
+**Verdict vocabulary (13.4):** the best possible overall verdict of this check is "not a validated pass (R4 can-fail not red)". The pre-registration's section 10 "R4 NOT RUN" row does not apply.
 
 ## 1. Commits (one per step)
 | Step | Commit |
@@ -20,7 +20,9 @@ Authority: Mesh step-3 brief, 6:27 AM CT Dec 16 2026, and the Mesh addendum of 6
 | Examiner labels Q01-Q16, two-judge result, review pass 2 record fixes, session-log rows | `e58794f` |
 | Review pass 3 record wording fixes | `d3938fa` |
 | Review passes 3 and 4 rows, session-log rows | `9e61af9` |
-| Russell's rulings, FU-10, final verdict (DEV-45, pre-registration 12.11) | the commit after `9e61af9` |
+| Russell's rulings, FU-10, final verdict (DEV-45, pre-registration 12.11) | `db85a02` |
+| Rulings review pass 1 wording fixes | `3d919a9` |
+| Rulings review pass 2 wording fixes, review rows | the commit after `3d919a9` |
 
 ## 2. Addendum check: git state of the scored run (OBSERVED)
 The scored `generate` run's started marker (06:31:21) and run log record `git_head` `28c3c0a4b8cbca7dd5f2bd7e88a3745b4fd44200`, `dirty_tree` false and `git status --porcelain` empty. `28c3c0a` is the commit right after the amendment commit `860cc1c` (it holds only the step-3 driver and tests; no doc change). The run log was written by this run; no earlier run log was reused. Every other step-3 run also logged its own head with a clean tree: `descriptive` at `e4e63af`, `rerun` at `d691c41`, `judge-scored` at `79f6825`, `metrics` at `36af472`, each committed before the next run started. The scored run's marker was written at 06:31:21, after the 06:31:14 driver commit, so the run started after the 06:30 addendum; it logged its own clean head `28c3c0a`, as the addendum requires. (Review pass 2 corrected this note: an earlier version said the run had been launched before the addendum, which the timestamps contradict.)
