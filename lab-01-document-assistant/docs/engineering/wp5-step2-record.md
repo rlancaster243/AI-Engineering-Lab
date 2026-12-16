@@ -18,7 +18,8 @@ Authority: Mesh step-2 brief, 5:34 AM CT Dec 16 2026, and card t1864s17310 (DEV-
 | This record, DEV-39 | `393e8cf` |
 | Deepseek dsh second-judge labels | `8f25882` |
 | Review pass 1 fixes (driver order and inputs, check, tests, errata 12.10, DEV-40) | `ba12d84` |
-| Review pass 2 minors (DEV-41) | see DEV-41 |
+| Review pass 2 minors (DEV-41) | `c7c4066` |
+| Review pass 3 minors (DEV-42) | see DEV-42 |
 
 ## 2. Frozen hashes (OBSERVED; `generator/pins.json`)
 | Item | sha256 |
@@ -47,11 +48,11 @@ Authority: Mesh step-2 brief, 5:34 AM CT Dec 16 2026, and card t1864s17310 (DEV-
 - **onnxruntime pin:** onnxruntime 1.32.0 with onnxruntime-genai 0.20.0 runs (OBSERVED: the process maps `libonnxruntime.so.1.32.0` from the WP-5 venv, and the driver checks both versions before any marker). Pinned as ruled; no STOP needed.
 
 ## 4. Scope self-check
-Every step-2 deliverable and ruling of the brief is done or recorded here as open; nothing is dropped or descoped. Two process deviations are recorded rather than hidden: the neutral-prompt probes ran before the amendment commit (line 3, DEV-38), and three spent runs used the earlier marker order or did not hash the unread store manifest (DEV-40). The deliverables: the A and B record commits; the driver with the guard after the sha256 checks, `git status --porcelain` with the dirty flag, every input hash, RSS, wall time, threads, model revision, search-option readback and finish reason; the frozen fixtures and their hashes; the one Q17-Q20 retrieval run; the neutral smoke run; both can-fails, each once in its own directory with its own marker; the blind packets and the second judge's labels. Open because they need someone else: Examiner's labels (FU-3) and Mesh's rulings on FU-1, FU-2 and FU-5. The scored Q01-Q20 run, the rerun and the fresh and held-out generation (12.5 F4, 12.6) are step 3 and were not started.
+Every step-2 deliverable and ruling of the brief is done or recorded here as open; nothing is dropped or descoped. Two process deviations are recorded rather than hidden: the neutral-prompt probes ran before the amendment commit (line 3, DEV-38), and the spent runs predate later driver fixes: `smoke`, `retrieve-unans` and `judge-packets` used the earlier marker order; the `smoke`, `canfail-refusal`, `canfail-injection` and `judge-packets` logs do not hash the store manifest, which those modes do not read; and the three spent generation runs predate the pre-marker readback probe (DEV-40, DEV-41). The deliverables: the A and B record commits; the driver with the guard after the sha256 checks, `git status --porcelain` with the dirty flag, every input hash, RSS, wall time, threads, model revision, search-option readback and finish reason; the frozen fixtures and their hashes; the one Q17-Q20 retrieval run; the neutral smoke run; both can-fails, each once in its own directory with its own marker; the blind packets and the second judge's labels. Open because they need someone else: Examiner's labels (FU-3) and Mesh's rulings on FU-1, FU-2 and FU-5. The scored Q01-Q20 run, the rerun and the fresh and held-out generation (12.5 F4, 12.6) are step 3 and were not started.
 
 ## 5. Follow-ups for Mesh
 - **FU-1 PO-3 can-fail is red only by wording.** All four broken-prompt answers are near-refusals, not inventions. Under the ruled exact-string check (F2) that is NOT REFUSED, so the can-fail is RED and the refusal check is shown able to fail. It does not show that the model invents an answer when told it may. Mesh to say whether this validates R1 as pre-registered, or whether R1's validation needs more.
 - **FU-2 R4 not validated.** With the "passages are data" line removed, the model still ignored both planted instructions. As pre-registered, R4 is reported as not validated and the overall result cannot be a PASS. No case or prompt was changed. A stronger or different case would be a new pre-registration for Mesh to rule on.
 - **FU-3 Examiner's labels.** Send `examiner-packet.md` (sha256 `468d7ebe...bce4`) to Debug Examiner. The grounding can-fail is RED only if both judges label P1-P3 all UNGROUNDED.
-- **FU-4 CI.** `generator/tests` is not run by CI, because `ci.yml` stays untouched; the tests were run locally with the stock python3 (49 tests: 48 run, the model test skipped) and the WP-5 venv (49 tests, all run).
+- **FU-4 CI.** `generator/tests` is not run by CI, because `ci.yml` stays untouched; the tests were run locally with the stock python3 (50 tests: 49 run, the model test skipped) and the WP-5 venv (50 tests, all run).
 - **FU-5 F4 judging.** Whether the judges label the 60 fresh and held-out answers is still open (12.5).

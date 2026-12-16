@@ -298,6 +298,27 @@ class GuardOrderTests(unittest.TestCase):
             self.assertEqual(w.main(["retrieve-unans", "--out-root", self.root, "--jina-dir", self.root]), 2)
         self.assertEqual(os.listdir(self.root), [])
 
+    def test_retrieve_unans_embed_or_readback_failure_leaves_no_marker(self):
+        import types
+        class Emb:
+            _session = None
+
+            def embed(self, _text):
+                raise w.DriverError("embed")
+        fake = types.SimpleNamespace(make_embedder=lambda _d: Emb(), wrap_session=lambda e: None,
+                                     round9=lambda x: x, runtime_readback=lambda s: None)
+        with mock.patch.dict(sys.modules, {"run_wp2b": fake}), \
+                mock.patch.object(w, "verify_runtime_versions", return_value={}):
+            self.assertEqual(w.main(["retrieve-unans", "--out-root", self.root, "--jina-dir", self.root]), 2)
+        def bad_readback(_s):
+            raise w.DriverError("readback")
+        Emb.embed = lambda self, _t: [0.0]
+        fake.runtime_readback = bad_readback
+        with mock.patch.dict(sys.modules, {"run_wp2b": fake}), \
+                mock.patch.object(w, "verify_runtime_versions", return_value={}):
+            self.assertEqual(w.main(["retrieve-unans", "--out-root", self.root, "--jina-dir", self.root]), 2)
+        self.assertEqual(os.listdir(self.root), [])
+
     def test_readback_probe_failure_leaves_no_marker(self):
         with self._preflight(), mock.patch.object(w, "GenaiBackend", lambda *a, **k: FakeBackend([9], do_sample=True)):
             self.assertEqual(w.main(["canfail-injection", "--out-root", self.root]), 2)

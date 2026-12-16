@@ -563,12 +563,14 @@ def cmd_retrieve_unans(args: argparse.Namespace) -> int:
         text = items[qid]["question"]
         vectors[text] = [run_wp2b.round9(x) for x in embedder_obj.embed(text)]
     embedder_runtime = run_wp2b.runtime_readback(session)  # batch 1, threads 1, CPU only, or it raises
+    jina_model = run_wp2b.model_inputs(args.jina_dir, embedder_obj)
     git = git_state()
+    base = base_log("retrieve-unans", git, input_hashes, pins)
     claim_out_dir(out_dir, "retrieve-unans", git)
-    log = RunLog(out_dir, base_log("retrieve-unans", git, input_hashes, pins))
+    log = RunLog(out_dir, base)
     log.data.update({"retriever": "c: jina-v2-small-en 44e7d1d6 dense + BM25 (k1 1.2, b 0.75), RRF constant 60",
                      "k": K, "display_k": DISPLAY_K, "rrf_constant": run_wp2b.RRF_CONSTANT,
-                     "jina_model": run_wp2b.model_inputs(args.jina_dir, embedder_obj),
+                     "jina_model": jina_model,
                      "versions": dict(run_wp2b.package_versions(), **versions),
                      "embedder_runtime": embedder_runtime,
                      "baseline_query_vectors_read": False})
@@ -609,8 +611,9 @@ def cmd_smoke(args: argparse.Namespace) -> int:
         {"model": {"decoder": {"session_options": {"intra_op_num_threads": 1, "inter_op_num_threads": 1}}}}, sort_keys=True))
     preflight_backend(backend, [prompt])
     preflight_backend(contrast_backend, [prompt])
+    base = base_log("smoke", git, input_hashes, pins)
     claim_out_dir(out_dir, "smoke", git)
-    log = RunLog(out_dir, base_log("smoke", git, input_hashes, pins))
+    log = RunLog(out_dir, base)
     log.data["model"] = model_log(model_hashes, versions, THREAD_OVERLAY)
     log.save()
     first = answer_one(backend, prompt)
@@ -653,8 +656,9 @@ def _generate_rows(mode: str, out_dir: str, args: argparse.Namespace, system_key
     preflight_backend(backend, prompts)
     input_hashes = dict(input_hashes, **extra_hashes)
     system_prompt_log = {"file": PROMPTS[system_key], "sha256": input_hashes[PROMPTS[system_key]]}
+    base = base_log(mode, git, input_hashes, pins)
     claim_out_dir(out_dir, mode, git)
-    log = RunLog(out_dir, base_log(mode, git, input_hashes, pins))
+    log = RunLog(out_dir, base)
     log.data["model"] = model_log(model_hashes, versions, THREAD_OVERLAY)
     log.data["system_prompt"] = system_prompt_log
     log.data["delimiter_guard_exceptions"] = exceptions
@@ -802,13 +806,15 @@ def cmd_rerun(args: argparse.Namespace) -> int:
     if not os.path.isfile(os.path.join(scored_dir, "run-log.json")) or not os.path.isfile(scored_answers):
         raise DriverError("rerun needs the completed scored run (generate/run-log.json and answers.json)")
     scored_log = load_json(os.path.join(scored_dir, "run-log.json"))
-    if scored_log.get("status") != "RAN" or sha256_file(scored_answers) != scored_log["outputs_sha256"]["answers.json"]:
+    if scored_log.get("mode") != "generate" or scored_log.get("status") != "RAN" or sha256_file(scored_answers) != scored_log["outputs_sha256"]["answers.json"]:
         raise DriverError("rerun needs a completed scored run whose answers.json matches its run log")
     scored_rows = load_json(scored_answers)["rows"]
     result = _generate_rows("rerun", out_dir, args, "system", names,
                             lambda r, c: _scored_tasks(r, c, include_extra=False), _scored_label,
                             rerun_verdict(scored_rows),
-                            lambda: {os.path.relpath(scored_answers, _REPO_DIR): sha256_file(scored_answers)})
+                            lambda: {os.path.relpath(scored_answers, _REPO_DIR): sha256_file(scored_answers),
+                                     os.path.relpath(os.path.join(scored_dir, "run-log.json"), _REPO_DIR):
+                                         sha256_file(os.path.join(scored_dir, "run-log.json"))})
     print(dumps(result["log"]["verdict"]))
     return 0
 
@@ -886,8 +892,9 @@ def cmd_judge_packets(args: argparse.Namespace) -> int:
     text, key = build_judge_packets(planted, load_store_records(), load_items(TEST_SET), top4_from_results(C_SEEN),
                                     planted["shuffle_seed"])
     git = git_state()
+    base = base_log("judge-packets", git, input_hashes, pins)
     claim_out_dir(out_dir, "judge-packets", git)
-    log = RunLog(out_dir, base_log("judge-packets", git, input_hashes, pins))
+    log = RunLog(out_dir, base)
     write_atomic(os.path.join(out_dir, "examiner-packet.md"), text)
     write_atomic(os.path.join(out_dir, "packet-key.json"), dumps({"packet_to_case": key,
                  "note": "not given to either judge"}))
@@ -900,7 +907,8 @@ def cmd_judge_packets(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------- check
 
 def cmd_check(args: argparse.Namespace) -> int:
-    out_dir = args.mode_dir if os.path.isdir(args.mode_dir) else os.path.join(args.out_root, args.mode_dir)
+    is_path = os.path.isabs(args.mode_dir) or os.sep in args.mode_dir
+    out_dir = args.mode_dir if is_path else os.path.join(args.out_root, args.mode_dir)
     log_path = os.path.join(out_dir, "run-log.json")
     if not os.path.isfile(log_path):
         raise DriverError(f"no run log at {log_path}")
@@ -931,6 +939,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     jina = log.get("jina_model")
     if jina:
         same(repo_path(EMBEDDER_MANIFEST), jina.get("manifest_sha256"), "embedder manifest")
+        logged = log.get("versions") or {}
+        for name, expected in RETRIEVAL_RUNTIME_VERSIONS.items():
+            if logged.get(name) != expected:
+                problems.append(f"logged retrieval runtime {name} {logged.get(name)} != pinned {expected}")
         if args.jina_dir:
             if not os.path.isdir(args.jina_dir):
                 problems.append(f"--jina-dir {args.jina_dir} is not a directory")
