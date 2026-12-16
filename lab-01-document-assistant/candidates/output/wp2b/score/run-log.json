@@ -1,0 +1,60 @@
+{
+ "children_started": false,
+ "command": "score",
+ "format": "lab01-wp2b-runlog/1",
+ "git_head": "078049eaaf088943b79a5d79e08f8dcc94b9f65a",
+ "inputs": {
+  "model": {
+   "manifest_sha256": "2a8c3ac005554e0006bd7fd372231848c64ddb3459b407e0cc4abbd0fd02d0da",
+   "model_dir": "jina-v2-small-en",
+   "model_id": "jinaai/jina-embeddings-v2-small-en",
+   "revision": "44e7d1d6caec8c883c2d4b207588504d519788d0",
+   "tokenizer_sha256": "e9f999ac74497843ed9f4303246a8f43d9f100ee8aab8e133667903f447ceb48",
+   "weights_sha256": "974fdefe71fc9889258f569132b35acae6278874c8d09dbdf7806d23ad0b4497"
+  },
+  "mrg50_store_manifest_sha256": "c4c67ba0e6a96f976f0bc9df4ee455e789752f5888d354ba173730fc63fa00e2",
+  "mrg50_store_records_sha256": "d4311ed37db39a781222625e189701f2474efee0ff7005972834035230399dc4",
+  "mrg50_units_sha256": "b087275b1fa9dc675c313dd9913bf41b4f77279ca145ad484ec366912d9c3545",
+  "test_sets_sha256": {
+   "test-set-fresh.json": "f38c932b1ecc72091a5849713e662a5e9a87016597e8e862110dfbc057df7465",
+   "test-set-heldout.json": "9a44ae4f8191e51830bfe0a192208caa6bd8b548efca8a1a0bcabf1789198fad",
+   "test-set.json": "5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4"
+  },
+  "wp2_store_records_sha256": "eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1",
+  "wp4c_c_fresh_results_sha256": "706a35aa2935fb48e903c48510f1e967d3baeaf10fbefe630a229a30709a18e1",
+  "wp4c_c_seen_results_sha256": "ab9d27653a2977a5568749fc6e85c1335053b3c0d2bb79bd4c5f91ff8e670e77"
+ },
+ "k": 4,
+ "outputs_sha256": {
+  "context-budget.json": "61d3e74df977ada7c63ff0d6f6c3261fc954e76ea0f544710867500509ebeaa9",
+  "query-vectors.jsonl": "a19b0838478aa63a5aa52b936f6af832f101b011bbe1bf1cda06b2379bb0f4df",
+  "results.json": "adab978fac93115ed962741add1ffa895c5f9333075391eb2ae74db341534770",
+  "started.json": "23ce22189f1f6283ea1b743723d0c8b5ed690525a5630ac3f404a880ea91b312",
+  "tally.txt": "6482ab3a79a1038133119a68621e7bf766160ebc0ff672993cb5459b5955be92"
+ },
+ "peak_rss_bytes": 271970304,
+ "query_vectors_min_cosine_vs_wp4c": 1.0,
+ "retriever": "c",
+ "rrf_constant": 60,
+ "runtime": {
+  "batch_size": 1,
+  "batch_sizes_observed": [
+   1
+  ],
+  "inter_op_num_threads": 1,
+  "intra_op_num_threads": 1,
+  "providers": [
+   "CPUExecutionProvider"
+  ],
+  "session_run_calls": 76
+ },
+ "rusage_children_bytes": 0,
+ "rusage_self_bytes": 271970304,
+ "status": "RAN",
+ "versions": {
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0",
+  "tokenizers": "0.23.3"
+ },
+ "wall_seconds": 1.904578
+}
