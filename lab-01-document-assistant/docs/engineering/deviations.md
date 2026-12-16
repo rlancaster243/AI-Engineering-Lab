@@ -216,3 +216,13 @@ approved plan, each matching its manifest sha256. They are not edited. Deviation
 - **Why it is safe:** no MRG-50 code existed, the rule had not been run, and no score under any new chunking existed at either commit. Review pass 2 of `b4be283` was CLEAN from both reviewers (minors and nits only, left as they are).
 - **Open minors left as they are (pass 2):** no explicit statement that units have no maximum size or that an empty section gives no units; `member_ordinals` left optional; the started-marker wording of the once-guard; the committed WP-4c outputs not named in the "Never changed" list; `eval/heldout.py` called a driver. None changes a rule or a number.
 - **Authority:** the Mesh brief of 8:29 PM CT, Dec 15 2026.
+
+## DEV-34 — WP-2b: Mesh's rulings on the pre-registration (8:45 PM CT, Dec 15 2026), recorded in the pre-registration
+- **Rulings (they take effect once the SA room has reviewed):**
+  1. The scoring driver is allowed as new step code, in a new file under the lab-01 scoring/candidates area. The existing 151-chunk drivers and the sha256 matching path must keep their behaviour unchanged. A unit test must show that line-range matching gives the same gold as the sha256 path on the current 151 chunks, for all 76 questions.
+  2. CI: no change. `ci.yml` stays untouched.
+  3. Stop dsh sessions only by one's own exact PIDs, never with `pkill -f`.
+- **What was done:** record-only change, one commit on `deepseek/lab01-wp2b` after `b4132dc`. In `wp2b-preregistration.md` section 5, the write list now names the planned driver `candidates/run_wp2b.py` and the planned unit test `candidates/tests/test_wp2b_gold_match.py` (paths proposed here, not yet created); the "Never changed" clause now says `ci.yml` stays untouched and that the existing drivers and the sha256 matching path keep their behaviour; the open scope question became "Scoring driver (follow-up 1, closed ...)" with the 76-question equivalence test as a requirement before scoring; and "CI (follow-up 2, closed): no CI change" was added. Predictions, the rule MRG-50, the pass line and the kill rule are unchanged. No driver code, re-chunk, scoring or PR.
+- **Process note:** ruling 3 follows my use of `pkill -f "dsh headless"` at about 8:38 PM CT when relaunching review pass 2; it was meant for my own two sessions, and whether it touched another agent's session is unknown.
+- **Why it is safe:** no MRG-50 code exists, the rule has not been run, and no score under any new chunking exists.
+- **Authority:** Mesh's rulings of 8:45 PM CT, Dec 15 2026.
