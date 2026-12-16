@@ -17,7 +17,9 @@ Authority: Mesh step-3 brief, 6:27 AM CT Dec 16 2026, and the Mesh addendum of 6
 | Deepseek dsh second-judge labels Q01-Q16 | `620bad4` |
 | This record, DEV-44, dsh session-log rows | `1477a46` |
 | Review pass 1 record fixes (FU-9 denominator, cut-off scope, FU-10, FU-11) | `13f80e1` |
-| Examiner labels Q01-Q16, two-judge result, review pass 2 record fixes, session-log rows | the commit after `13f80e1` |
+| Examiner labels Q01-Q16, two-judge result, review pass 2 record fixes, session-log rows | `e58794f` |
+| Review pass 3 record wording fixes | `d3938fa` |
+| Review passes 3 and 4 rows, session-log rows | the commit after `d3938fa` |
 
 ## 2. Addendum check: git state of the scored run (OBSERVED)
 The scored `generate` run's started marker (06:31:21) and run log record `git_head` `28c3c0a4b8cbca7dd5f2bd7e88a3745b4fd44200`, `dirty_tree` false and `git status --porcelain` empty. `28c3c0a` is the commit right after the amendment commit `860cc1c` (it holds only the step-3 driver and tests; no doc change). The run log was written by this run; no earlier run log was reused. Every other step-3 run also logged its own head with a clean tree: `descriptive` at `e4e63af`, `rerun` at `d691c41`, `judge-scored` at `79f6825`, `metrics` at `36af472`, each committed before the next run started. The scored run's marker was written at 06:31:21, after the 06:31:14 driver commit, so the run started after the 06:30 addendum; it logged its own clean head `28c3c0a`, as the addendum requires. (Review pass 2 corrected this note: an earlier version said the run had been launched before the addendum, which the timestamps contradict.)
@@ -127,3 +129,5 @@ Examiner (first judge) labelled the Q01-Q16 packet blind at 7:23 AM CT, confirmi
 |---|---|---|---|
 | 1 | CLEAN (1 MINOR, 4 NIT) | NOT CLEAN (1 BLOCKER: FU-9 said "3 of 16 scored answers"; 2 MINOR, 2 NIT) | fixed in `13f80e1` (docs only) |
 | 2 | CLEAN (1 MINOR, 2 NIT) | CLEAN (3 MINOR, 1 NIT) | no BLOCKER or MAJOR |
+| 3 (after the two-judge result) | CLEAN (2 MINOR, 3 NIT) | CLEAN (1 MINOR, 5 NIT) | no BLOCKER or MAJOR; wording fixes in `d3938fa` |
+| 4 | CLEAN (1 MINOR, 2 NIT) | CLEAN (2 MINOR) | no BLOCKER or MAJOR; minors were only unlogged pass-3 rows, added afterwards (docs only) |

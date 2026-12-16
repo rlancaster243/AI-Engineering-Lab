@@ -298,6 +298,10 @@ The generator runs and the metrics use no dsh session (local model, no model API
 | tmp:lab01-wp5s3-rev-B | 3668fabd | deepseek-flash / high | 53 | 388 | 134,108 | 6,333,952 | 92,445 | $0.1892 | 97 | 7 | 0 |
 | tmp:lab01-wp5s3-rev-A2 | 3c8946df | deepseek-flash / high | 25 | 201 | 102,451 | 2,074,880 | 43,772 | $0.0957 | 42 | 3 | 0 |
 | tmp:lab01-wp5s3-rev-B2 | d7071643 | deepseek-flash / high | 57 | 429 | 155,204 | 8,089,728 | 98,395 | $0.2132 | 114 | 16 | 0 |
-| WP-5 step 3 DELTA (5 sessions so far: second judge INFERRED $0.0199; review pass 1 $0.3373; review pass 2 $0.3089) | | | 173 | | 543,446 | 20,514,816 | 316,655 | $0.6661 | | | |
+| tmp:lab01-wp5s3-rev-A3 | d536e021 | deepseek-flash / high | 27 | 297 | 101,163 | 2,461,440 | 72,475 | $0.1321 | 38 | 6 | 0 |
+| tmp:lab01-wp5s3-rev-B3 | b8e0917b | deepseek-flash / high | 34 | 312 | 126,242 | 4,484,608 | 76,008 | $0.1560 | 50 | 5 | 0 |
+| tmp:lab01-wp5s3-rev-A4 | 9cf25f34 | deepseek-flash / high | 29 | 317 | 133,721 | 3,746,048 | 70,368 | $0.1470 | 45 | 4 | 0 |
+| tmp:lab01-wp5s3-rev-B4 | ab31be53 | deepseek-flash / high | 38 | 390 | 128,716 | 4,075,264 | 99,198 | $0.1821 | 75 | 9 | 0 |
+| WP-5 step 3 DELTA (9 sessions: second judge INFERRED $0.0199; review pass 1 $0.3373, pass 2 $0.3089, pass 3 $0.2881, pass 4 $0.3291) | | | 301 | | 1,033,288 | 35,282,176 | 634,704 | $1.2833 | | | |
 
-Cumulative with this table: 157 sessions, INFERRED USD $15.4181 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 3: 152 sessions, INFERRED USD $14.7520. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed. Pass 1: A CLEAN, B NOT CLEAN (1 BLOCKER), fixed in `13f80e1`. Pass 2: both CLEAN (minors and nits only).
+Cumulative with this table: 161 sessions, INFERRED USD $16.0353 (USD is UNKNOWN; rates $0.30/M miss, $0.006/M hit, $1.20/M out). Before WP-5 step 3: 152 sessions, INFERRED USD $14.7520. The reviewers' `/workspace` references were to the plan file and the WP-5 model folder, which the prompts allowed. Pass 1: A CLEAN, B NOT CLEAN (1 BLOCKER), fixed in `13f80e1`. Pass 2: both CLEAN. Pass 3 (after Examiner's labels and the two-judge result): both CLEAN, minors fixed in `d3938fa`. Pass 4: both CLEAN; their only minors were the pass-3 rows and commits not yet logged, added in the commit after `d3938fa`. No review session was killed; the two pass-2 sessions interrupted at about 7:22 AM CT ran to their own exit and their outputs were kept.
