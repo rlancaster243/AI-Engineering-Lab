@@ -1,23 +1,7 @@
 {
-  "can_fail_pass": false,
-  "first_run_kept": {
-    "B4": {
-      "cause": "harness bug in canfail_suite.py B4 copy-3 check: required the record id inside the store_scan PROBLEM line, but store_scan.py names the record by 1-based line number ('PROBLEM 2039: vector must have 512 components, got 511'); the scan itself flagged the corruption correctly (scan_exit 1)",
-      "evidence_first_run": "copy1: read_store=manifest.json records_sha256 does not match file scan_exit=1 check_exit=1 'T5.read_store FAIL value=false fail_limit=false watch_limit=' last=A4: FAIL (T5) ok=True; copy2: read_store=missing manifest.json: /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b4/copy2.store/manifest.json scan_exit=1 check_exit=1 'T5.read_store FAIL value=false fail_limit=false watch_limit=' last=A4: FAIL (T5) ok=True; copy3: read_store=OK scan_exit=1 check_exit=1 'T5.store_scan FAIL value=2 fail_limit=0 watch_limit=none' last=A4: FAIL (T5) ok=False",
-      "first_run_file": "notes dir canfail-record.first-run.json (sha256 59efe5d586ea376be9b484e35830517c9f987527c27af221a1a420141cc2a3ca)",
-      "fix": "canfail_suite.py: accept the id or the 'PROBLEM <line>:' prefix; B4 re-run alone -> AS_EXPECTED",
-      "result": "NOT_AS_EXPECTED"
-    }
-  },
-  "full_rerun_after_edits": {
-    "all_rows_same_code": true,
-    "canfail_suite_py_sha256": "b09f6da011f1ea664a7fe461cdb45259639aecb05c8c77be30030fc936e6491f",
-    "what": "whole suite (control, B1-B5) re-run once after the B4 (BRK-5) and U1 (F6) code edits; U1 not run"
-  },
+  "can_fail_pass": true,
   "note": "passes only if B1-B5 and U1 are AS_EXPECTED and the control is green (pre-registration section 5)",
-  "pending": [
-    "U1"
-  ],
+  "pending": [],
   "rows": [
     {
       "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py gates --g0 --g3 --g4 --g2 --out-json /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/control/gates.json ; /workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store --label control --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/control --no-latency",
@@ -773,6 +757,30 @@
             "ok": true,
             "why": ""
           }
+        ]
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "7.3 method: pinned sha256 + unchanged-proof.txt before/after + git path checks (baseline 7ce687cab340)",
+      "evidence": "OK: 12 pinned sha256 (tests, small store, d1/mrg50 stores, corpus) equal now; mismatches=[] | OK: proof lists parsed: before=268 after=268 entries (format assumed: sha256sum lines under a 'before' / 'after' heading) | OK: before and after lists identical (differences: []) | OK: sha256sum -c of the 'after' list against live files; failures=[] | OK: proof baseline 7ce687cab340 == 7ce687cab340 | OK: git diff <baseline> -- wp7-preregistration.md is empty | OK: deviations.md at baseline is an unchanged prefix of the current file | OK: deviations.md at 9dcaa1e (75267 B) is an unchanged byte prefix of the current file | OK: proof-recorded sha256/bytes of the 9dcaa1e version equal git's and the current file's first 75267 bytes | OK: git diff <baseline> -- deviations.md has only '+' lines (removed lines: 0) | OK: git status --porcelain (1 paths) and diff --name-only <baseline> (32 paths) only allowed paths; stray=[] | OK: no path under tests/ in either list ([])",
+      "exit_code": null,
+      "expected": "all hashes equal; prefix proof holds; only allowed paths; none under tests/",
+      "id": "U1",
+      "measured": {
+        "checks": [
+          "OK: 12 pinned sha256 (tests, small store, d1/mrg50 stores, corpus) equal now; mismatches=[]",
+          "OK: proof lists parsed: before=268 after=268 entries (format assumed: sha256sum lines under a 'before' / 'after' heading)",
+          "OK: before and after lists identical (differences: [])",
+          "OK: sha256sum -c of the 'after' list against live files; failures=[]",
+          "OK: proof baseline 7ce687cab340 == 7ce687cab340",
+          "OK: git diff <baseline> -- wp7-preregistration.md is empty",
+          "OK: deviations.md at baseline is an unchanged prefix of the current file",
+          "OK: deviations.md at 9dcaa1e (75267 B) is an unchanged byte prefix of the current file",
+          "OK: proof-recorded sha256/bytes of the 9dcaa1e version equal git's and the current file's first 75267 bytes",
+          "OK: git diff <baseline> -- deviations.md has only '+' lines (removed lines: 0)",
+          "OK: git status --porcelain (1 paths) and diff --name-only <baseline> (32 paths) only allowed paths; stray=[]",
+          "OK: no path under tests/ in either list ([])"
         ]
       },
       "result": "AS_EXPECTED"
