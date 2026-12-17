@@ -365,4 +365,17 @@ Section 9 locks (ruling 5):
 
 No other rule, parameter or threshold changes.
 
+## 11. Amendment A2 (2026-12-17): reranker file pins (after the fetch, before any scoring)
+
+Fetched 2026-12-17 11:45 AM CT from upstream Hugging Face `cross-encoder/ms-marco-MiniLM-L-6-v2` at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a` (no mirror; Russell's download approval t130u) into `/workspace/ai-eng-lab-models/wp8/ms-marco-MiniLM-L-6-v2/`. OBSERVED by `sha256sum`:
+
+| File | Bytes | sha256 |
+|---|---|---|
+| `onnx/model.onnx` | 91,011,230 | `5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a` (equals the 3.1 pin) |
+| `tokenizer.json` | 711,396 | `d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66` |
+| `config.json` | 794 | `380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc` |
+| `tokenizer_config.json` | 1,330 | `a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8` |
+
+These pins are also in `wp8/output/reranker-pins.json` (with the onnxruntime version and CPU flags) and are checked before every model load. No benchmark question has been re-ranked at this commit.
+
 *End of pre-registration.*
