@@ -2,3 +2,16 @@
 output/pg500.store/
 corpus/raw/
 canfail/
+# WP7-DEV-3: bulky text kept on disk, hashes in output/untracked-artifacts.sha256
+corpus/pg43.txt
+corpus/pg74.txt
+corpus/pg2814.txt
+output/scores.small.json
+output/scores.scaled.json
+output/absence-scan.json
+output/score-comparison.json
+output/breakage-log.json
+output/breakage-diagnostic.json
+output/gates.json
+output/check.json
+output/cf4-stepd.scaled.json

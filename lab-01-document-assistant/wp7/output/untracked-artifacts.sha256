@@ -1,0 +1,15 @@
+# WP-7 Step 2: files kept on disk but untracked (WP7-DEV-3; PR size cap 7,500 added lines).
+# Paths relative to lab-01-document-assistant/wp7/. Verify from wp7/ with: grep -v "^#" output/untracked-artifacts.sha256 | awk "{print \$1\"  \"\$2}" | sha256sum -c
+# The cleaned corpus is reproducible byte-exactly from the pinned raw hashes: scale_harness.py corpus --build, then compare with corpus-manifest.tsv.
+f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a  corpus/pg43.txt  bytes=141045 lines=2522
+2916861ef4ef54817daf06703575026ed69888dd9925cdef674515819c5ccaa8  corpus/pg74.txt  bytes=405472 lines=8730
+f1d4b190b758c9cd0570f3d739d69f387607bb0bb5f9026d4ae48a4df8950749  corpus/pg2814.txt  bytes=377955 lines=7823
+33eb0d3926ee39032d699d774257c5107f17ad7f7474404bca69455663a9dce8  output/scores.small.json  bytes=604484 lines=16702
+8e3a46e641dfbad0bf87d1df78e707edd5897379f1324a339f86819c29152aed  output/scores.scaled.json  bytes=553794 lines=16702
+bc10cef75a49e93fee3ec2c8724b267c04c3a576626a8a38111e2037e3471354  output/absence-scan.json  bytes=19998 lines=1170
+21f69f06671ca9ffca9f4f8f810016447e42e8e7016a18312de5264fdb712679  output/score-comparison.json  bytes=25258 lines=1108
+bc74b59d0f88952de5dd676ede66bc5c0647e5d1b0b4ad4c5ee649bffb1fa2ed  output/breakage-log.json  bytes=33058 lines=1106
+ef8ec433af0b700ba0b05ba9946d932dedb59bd0450507a258054856fb2e0ee9  output/breakage-diagnostic.json  bytes=15564 lines=704
+e0f0d9bbf30595b1a81d37a8cd7ad6541e63de39b11b5661ad1e928580f207d0  output/gates.json  bytes=14666 lines=615
+f6dfee817e719827bcc2ce0ca87d77bb0ee5071339fd89aaf949b76d74ba9245  output/check.json  bytes=15178 lines=533
+3e11ef139939c30e74b0e2d4ac917bee4bc8253ea5e577febac2847c98702fbc  output/cf4-stepd.scaled.json  bytes=7246 lines=232
