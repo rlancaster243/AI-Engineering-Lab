@@ -169,6 +169,9 @@ def cmd_stepd(a):
         pq[e["id"]] = e
     for k, v in (scores.get("cf4_step_d") or {}).items():
         pq.setdefault(k, v)
+    # harness `score --cf4-step-d` output (cf4-stepd.NAME.json): {"questions": [{"id", "top4": [{"id", ...}]}]}
+    for e in scores.get("questions", []) if isinstance(scores.get("questions"), list) else []:
+        pq.setdefault(e["id"], {"id": e["id"], "ranking_top4": [t["id"] for t in e["top4"]]})
     anchor_res = {n: anchor_re(n) for n in ANCHORS}
     out = {"questions": {}, "flagged": [], "tom_sawyer_list_chunks": []}
     for qid in QIDS:

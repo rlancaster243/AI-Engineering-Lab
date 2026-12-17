@@ -536,7 +536,9 @@ def run_b4(ctx):
         scan_ok = True
         if n == 3:
             probs = [ln for ln in scan_out.splitlines() if ln.startswith("PROBLEM")]
-            scan_ok = any("vector must have 512 components, got 511" in ln and rec["id"] in ln for ln in probs)
+            # store_scan.py names a record by its 1-based line number ("PROBLEM 2039: ..."), not by id
+            scan_ok = any("vector must have 512 components, got 511" in ln
+                          and (rec["id"] in ln or ln.startswith(f"PROBLEM {k + 1}:")) for ln in probs)
             info["scan_problem"] = probs[0][:200] if probs else None
         # harness check on the copy
         chk = os.path.join(d, f"copy{n}.check.json")
