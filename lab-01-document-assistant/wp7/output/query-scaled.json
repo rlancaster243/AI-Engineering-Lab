@@ -1,0 +1,60 @@
+{
+  "label": "scaled",
+  "modifiers": {},
+  "no_latency": false,
+  "query": {
+    "latency_ms": {
+      "embed_n": 76,
+      "embed_p50": 8.548349,
+      "max": 241.306383,
+      "min": 123.037962,
+      "n": 380,
+      "p50": 138.05511,
+      "p95": 201.67896,
+      "passes_timed": 5,
+      "retrieve_only_n": 76,
+      "retrieve_only_p50": 123.032223,
+      "warmup_passes": 1
+    },
+    "live_vs_recorded_mismatch_detail": [],
+    "live_vs_recorded_top4_mismatches": 0,
+    "load_breakdown": {
+      "read_store_seconds": 0.42049569700611755,
+      "retriever_build_seconds": 0.5044941239902982
+    },
+    "load_seconds": 0.9249898209964158,
+    "peak_rss_bytes": 375017472,
+    "record_count": 4076,
+    "state_before": {
+      "loadavg": [
+        1.7646484375,
+        1.18798828125,
+        1.021484375
+      ],
+      "mem_available_kib": 11752084
+    }
+  },
+  "query_vector_files": [
+    "lab-01-document-assistant/candidates/output/step4/a.seen-query-vectors.jsonl",
+    "lab-01-document-assistant/candidates/output/step5/c.fresh-query-vectors.jsonl",
+    "lab-01-document-assistant/retriever/output/pg43-chapters-1-5.query-vectors.jsonl"
+  ],
+  "runtime": {
+    "batch_size_by_construction": 1,
+    "batch_sizes_observed": [
+      1
+    ],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "store": "/workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store",
+  "versions": {
+    "numpy": "2.5.4",
+    "onnxruntime": "1.31.1",
+    "python": "3.13.5",
+    "tokenizers": "0.23.3"
+  }
+}

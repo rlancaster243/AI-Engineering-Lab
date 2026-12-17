@@ -1,0 +1,1107 @@
+{
+ "format": "wp7 breakage log (pre-registration section 6)",
+ "nothing_broke": false,
+ "entries": [
+  {
+   "id": "BRK-1",
+   "stage": "retrieve",
+   "symptom": "scaled run scores.scaled.json: 40/76 hits, MRR@4 53/152 = 0.3487 (small 54/76, 75/152): class DEGRADED; 14 questions lost, 0 gained (score-comparison.json). Lost questions in this entry: Q14, H06, H07.",
+   "threshold": "DEGRADED (2.7: x <= 48 and M < 0.44)",
+   "root_cause": "NEW-CHUNK DISPLACEMENT by #43 chapters 6-10 (tag IN-BOOK) and original chunks: in the scaled fused ranking the gold is still within the top 4 among the 151 original chunks (rank 4, 4, 3 for Q14, H06, H07: breakage-diagnostic.json `rank_among_original_151_chunks`), so the gold left the top 4 only because 1, 1 and 3 new chunks from #43 chapters 6-10 (pg43:08:032; pg43:08:077; pg43:06:002, pg43:06:003, pg43:09:020) took top-4 slots. Dense order among original chunks is unchanged (same cosines). No Tom Sawyer or Dubliners chunk and no TS list fragment is in any of these top 4s (all top-4 chunks are #43). INFERRED from the diagnostic; not a store defect: T5 PASS.",
+   "cls": "EXPLAINED-NOT-A-DEFECT",
+   "fix": "none (class EXPLAINED-NOT-A-DEFECT)",
+   "verification": "none",
+   "files_touched": "none",
+   "questions": [
+    {
+     "id": "Q14",
+     "small_gold_rank": 3,
+     "gold_rank_display": 5,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 6 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:002",
+       "rank": 1,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:05:038",
+       "rank": 2,
+       "section": 5,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "INCIDENT OF THE LETTER"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:032",
+       "rank": 3,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:017",
+       "rank": 4,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      }
+     ],
+     "displacing_text": "1:pg43:04:002[IN-BOOK-CH1-5]; 2:pg43:05:038[IN-BOOK-CH1-5]; 3:pg43:08:032[IN-BOOK]; 4:pg43:04:017[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 3,
+      "fused_rank_large": 5,
+      "dense_rank small->large": [
+       4,
+       4
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       5,
+       20,
+       4
+      ],
+      "bm25_positive_chunks small->large": [
+       139,
+       2857
+      ],
+      "fused_rank_among_original_151_chunks": 4,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 3,
+       "PG43-CH6-10": 1
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 3,
+       "OTHER-BOOK-pg2814": 6,
+       "OTHER-BOOK-pg74": 2,
+       "PG43-CH6-10": 2,
+       "TS-LIST-FRAGMENT": 6
+      }
+     }
+    },
+    {
+     "id": "H06",
+     "small_gold_rank": 2,
+     "gold_rank_display": 5,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:023",
+       "rank": 1,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:043",
+       "rank": 2,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:077",
+       "rank": 3,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:021",
+       "rank": 4,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      }
+     ],
+     "displacing_text": "1:pg43:01:023[IN-BOOK-CH1-5]; 2:pg43:02:043[IN-BOOK-CH1-5]; 3:pg43:08:077[IN-BOOK]; 4:pg43:01:021[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 2,
+      "fused_rank_large": 5,
+      "dense_rank small->large": [
+       2,
+       2
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       3,
+       10,
+       5
+      ],
+      "bm25_positive_chunks small->large": [
+       148,
+       3348
+      ],
+      "fused_rank_among_original_151_chunks": 4,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 3,
+       "PG43-CH6-10": 1
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 4,
+       "OTHER-BOOK-pg2814": 4,
+       "PG43-CH6-10": 1
+      }
+     }
+    },
+    {
+     "id": "H07",
+     "small_gold_rank": 3,
+     "gold_rank_display": 6,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:003",
+       "rank": 1,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:002",
+       "rank": 2,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:003",
+       "rank": 3,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:09:020",
+       "rank": 4,
+       "section": 9,
+       "tag": "IN-BOOK",
+       "title": "DR. LANYON\u2019S NARRATIVE"
+      }
+     ],
+     "displacing_text": "1:pg43:02:003[IN-BOOK-CH1-5]; 2:pg43:06:002[IN-BOOK]; 3:pg43:06:003[IN-BOOK]; 4:pg43:09:020[IN-BOOK]",
+     "diagnostic": {
+      "fused_rank_small": 3,
+      "fused_rank_large": 6,
+      "dense_rank small->large": [
+       6,
+       9
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       3,
+       9,
+       4
+      ],
+      "bm25_positive_chunks small->large": [
+       142,
+       2958
+      ],
+      "fused_rank_among_original_151_chunks": 3,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 2,
+       "PG43-CH6-10": 3
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 3,
+       "PG43-CH6-10": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "BRK-2",
+   "stage": "retrieve",
+   "symptom": "same scaled run, 10 further lost questions: Q06, Q12, H04, H18, H20, H23, H29, F09, F10, F14; each has gold_rank_display 5-14 in the scaled top 20 (score-comparison.json).",
+   "threshold": "DEGRADED (2.7)",
+   "root_cause": "BM25 CORPUS-STATISTICS SHIFT plus dilution of the BM25 and dense lists (the pre-registered 'BM25 statistics shifting a previous hit'): the number of chunks with a positive BM25 score for these questions rose from 88-149 (small store) to 1,152-3,280 (scaled), and the gold's BM25 rank among the 151 ORIGINAL chunks alone also worsened (e.g. Q06 2 -> 6, F10 3 -> 17, H23 7 -> 17, H18 3 -> 11, H20 4 -> 10), while the dense order among the original chunks is identical (breakage-diagnostic.json `dense_rank_among_original_151` equals the small-store dense rank for every lost question). So IDF and average-length changes from the added text reordered the original chunks, and new #43 chapters 6-10 chunks took further slots (H18, H23 and F10 have no new chunk in their top 4: original chunks only; 36 of the 56 pooled displacing top-4 chunks over all 14 lost questions are original chapters 1-5 chunks, 20 are chapters 6-10; none is from another book and none is a Tom Sawyer list fragment). The split between IDF and average-length changes was NOT isolated (UNKNOWN); the BM25 reorder itself is OBSERVED, the IDF/avgdl attribution is INFERRED.",
+   "cls": "EXPLAINED-NOT-A-DEFECT",
+   "fix": "none (class EXPLAINED-NOT-A-DEFECT)",
+   "verification": "none",
+   "files_touched": "none",
+   "questions": [
+    {
+     "id": "Q06",
+     "small_gold_rank": 2,
+     "gold_rank_display": 10,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 1 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:017",
+       "rank": 1,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:07:014",
+       "rank": 2,
+       "section": 7,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT AT THE WINDOW"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:020",
+       "rank": 3,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:07:009",
+       "rank": 4,
+       "section": 7,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT AT THE WINDOW"
+      }
+     ],
+     "displacing_text": "1:pg43:01:017[IN-BOOK-CH1-5]; 2:pg43:07:014[IN-BOOK]; 3:pg43:01:020[IN-BOOK-CH1-5]; 4:pg43:07:009[IN-BOOK]",
+     "diagnostic": {
+      "fused_rank_small": 2,
+      "fused_rank_large": 10,
+      "dense_rank small->large": [
+       9,
+       13
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       2,
+       23,
+       6
+      ],
+      "bm25_positive_chunks small->large": [
+       88,
+       1152
+      ],
+      "fused_rank_among_original_151_chunks": 6,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 5,
+       "PG43-CH6-10": 4
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 5,
+       "OTHER-BOOK-pg2814": 8,
+       "OTHER-BOOK-pg74": 3,
+       "PG43-CH6-10": 5,
+       "TS-LIST-FRAGMENT": 1
+      }
+     }
+    },
+    {
+     "id": "Q12",
+     "small_gold_rank": 3,
+     "gold_rank_display": 14,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 4 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:09:020",
+       "rank": 1,
+       "section": 9,
+       "tag": "IN-BOOK",
+       "title": "DR. LANYON\u2019S NARRATIVE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:006",
+       "rank": 2,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:007",
+       "rank": 3,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:003",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:09:020[IN-BOOK]; 2:pg43:06:006[IN-BOOK]; 3:pg43:02:007[IN-BOOK-CH1-5]; 4:pg43:02:003[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 3,
+      "fused_rank_large": 14,
+      "dense_rank small->large": [
+       3,
+       6
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       11,
+       44,
+       14
+      ],
+      "bm25_positive_chunks small->large": [
+       99,
+       2177
+      ],
+      "fused_rank_among_original_151_chunks": 8,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 7,
+       "PG43-CH6-10": 6
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 13,
+       "OTHER-BOOK-pg2814": 3,
+       "OTHER-BOOK-pg74": 5,
+       "PG43-CH6-10": 18,
+       "TS-LIST-FRAGMENT": 4
+      }
+     }
+    },
+    {
+     "id": "H04",
+     "small_gold_rank": 4,
+     "gold_rank_display": 9,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:017",
+       "rank": 1,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:07:014",
+       "rank": 2,
+       "section": 7,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT AT THE WINDOW"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:07:010",
+       "rank": 3,
+       "section": 7,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT AT THE WINDOW"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:07:001",
+       "rank": 4,
+       "section": 7,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT AT THE WINDOW"
+      }
+     ],
+     "displacing_text": "1:pg43:01:017[IN-BOOK-CH1-5]; 2:pg43:07:014[IN-BOOK]; 3:pg43:07:010[IN-BOOK]; 4:pg43:07:001[IN-BOOK]",
+     "diagnostic": {
+      "fused_rank_small": 4,
+      "fused_rank_large": 9,
+      "dense_rank small->large": [
+       17,
+       26
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       3,
+       14,
+       5
+      ],
+      "bm25_positive_chunks small->large": [
+       148,
+       3158
+      ],
+      "fused_rank_among_original_151_chunks": 5,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 4,
+       "OTHER-BOOK-pg2814": 1,
+       "PG43-CH6-10": 3
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 4,
+       "OTHER-BOOK-pg2814": 5,
+       "PG43-CH6-10": 4
+      }
+     }
+    },
+    {
+     "id": "H18",
+     "small_gold_rank": 2,
+     "gold_rank_display": 9,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:021",
+       "rank": 1,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:006",
+       "rank": 2,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:05:029",
+       "rank": 3,
+       "section": 5,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "INCIDENT OF THE LETTER"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:015",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:02:021[IN-BOOK-CH1-5]; 2:pg43:04:006[IN-BOOK-CH1-5]; 3:pg43:05:029[IN-BOOK-CH1-5]; 4:pg43:02:015[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 2,
+      "fused_rank_large": 9,
+      "dense_rank small->large": [
+       9,
+       12
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       3,
+       19,
+       11
+      ],
+      "bm25_positive_chunks small->large": [
+       139,
+       2853
+      ],
+      "fused_rank_among_original_151_chunks": 7,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 6,
+       "PG43-CH6-10": 2
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 10,
+       "OTHER-BOOK-pg2814": 4,
+       "PG43-CH6-10": 4
+      }
+     }
+    },
+    {
+     "id": "H20",
+     "small_gold_rank": 3,
+     "gold_rank_display": 14,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:001",
+       "rank": 1,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:088",
+       "rank": 2,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:002",
+       "rank": 3,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:004",
+       "rank": 4,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      }
+     ],
+     "displacing_text": "1:pg43:06:001[IN-BOOK]; 2:pg43:08:088[IN-BOOK]; 3:pg43:04:002[IN-BOOK-CH1-5]; 4:pg43:04:004[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 3,
+      "fused_rank_large": 14,
+      "dense_rank small->large": [
+       6,
+       11
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       4,
+       54,
+       10
+      ],
+      "bm25_positive_chunks small->large": [
+       147,
+       3256
+      ],
+      "fused_rank_among_original_151_chunks": 5,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 4,
+       "OTHER-BOOK-pg2814": 1,
+       "OTHER-BOOK-pg74": 1,
+       "PG43-CH6-10": 7
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 9,
+       "OTHER-BOOK-pg2814": 17,
+       "OTHER-BOOK-pg74": 14,
+       "PG43-CH6-10": 13
+      }
+     }
+    },
+    {
+     "id": "H23",
+     "small_gold_rank": 3,
+     "gold_rank_display": 7,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:015",
+       "rank": 1,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:013",
+       "rank": 2,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:021",
+       "rank": 3,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:046",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:04:015[IN-BOOK-CH1-5]; 2:pg43:04:013[IN-BOOK-CH1-5]; 3:pg43:01:021[IN-BOOK-CH1-5]; 4:pg43:02:046[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 3,
+      "fused_rank_large": 7,
+      "dense_rank small->large": [
+       4,
+       4
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       7,
+       42,
+       17
+      ],
+      "bm25_positive_chunks small->large": [
+       120,
+       2540
+      ],
+      "fused_rank_among_original_151_chunks": 7,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 6
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 16,
+       "OTHER-BOOK-pg2814": 12,
+       "OTHER-BOOK-pg74": 1,
+       "PG43-CH6-10": 12
+      }
+     }
+    },
+    {
+     "id": "H29",
+     "small_gold_rank": 2,
+     "gold_rank_display": 7,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:05:022",
+       "rank": 1,
+       "section": 5,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "INCIDENT OF THE LETTER"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:035",
+       "rank": 2,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:05:038",
+       "rank": 3,
+       "section": 5,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "INCIDENT OF THE LETTER"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:001",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:05:022[IN-BOOK-CH1-5]; 2:pg43:08:035[IN-BOOK]; 3:pg43:05:038[IN-BOOK-CH1-5]; 4:pg43:02:001[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 2,
+      "fused_rank_large": 7,
+      "dense_rank small->large": [
+       5,
+       8
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       4,
+       19,
+       8
+      ],
+      "bm25_positive_chunks small->large": [
+       148,
+       3280
+      ],
+      "fused_rank_among_original_151_chunks": 6,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 5,
+       "PG43-CH6-10": 1
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 7,
+       "OTHER-BOOK-pg2814": 5,
+       "OTHER-BOOK-pg74": 1,
+       "PG43-CH6-10": 5
+      }
+     }
+    },
+    {
+     "id": "F09",
+     "small_gold_rank": 4,
+     "gold_rank_display": 9,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:09:020",
+       "rank": 1,
+       "section": 9,
+       "tag": "IN-BOOK",
+       "title": "DR. LANYON\u2019S NARRATIVE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:007",
+       "rank": 2,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:003",
+       "rank": 3,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:002",
+       "rank": 4,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      }
+     ],
+     "displacing_text": "1:pg43:09:020[IN-BOOK]; 2:pg43:02:007[IN-BOOK-CH1-5]; 3:pg43:02:003[IN-BOOK-CH1-5]; 4:pg43:06:002[IN-BOOK]",
+     "diagnostic": {
+      "fused_rank_small": 4,
+      "fused_rank_large": 9,
+      "dense_rank small->large": [
+       3,
+       8
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       13,
+       34,
+       14
+      ],
+      "bm25_positive_chunks small->large": [
+       142,
+       2769
+      ],
+      "fused_rank_among_original_151_chunks": 6,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 5,
+       "PG43-CH6-10": 3
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 13,
+       "OTHER-BOOK-pg2814": 7,
+       "PG43-CH6-10": 13
+      }
+     }
+    },
+    {
+     "id": "F10",
+     "small_gold_rank": 1,
+     "gold_rank_display": 5,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:01:020",
+       "rank": 1,
+       "section": 1,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "STORY OF THE DOOR"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:018",
+       "rank": 2,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:046",
+       "rank": 3,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:049",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:01:020[IN-BOOK-CH1-5]; 2:pg43:02:018[IN-BOOK-CH1-5]; 3:pg43:02:046[IN-BOOK-CH1-5]; 4:pg43:02:049[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 1,
+      "fused_rank_large": 5,
+      "dense_rank small->large": [
+       1,
+       1
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       3,
+       28,
+       17
+      ],
+      "bm25_positive_chunks small->large": [
+       143,
+       2901
+      ],
+      "fused_rank_among_original_151_chunks": 5,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 4
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 16,
+       "OTHER-BOOK-pg2814": 8,
+       "PG43-CH6-10": 3
+      }
+     }
+    },
+    {
+     "id": "F14",
+     "small_gold_rank": 4,
+     "gold_rank_display": 8,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:05:029",
+       "rank": 1,
+       "section": 5,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "INCIDENT OF THE LETTER"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:042",
+       "rank": 2,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:03:001",
+       "rank": 3,
+       "section": 3,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "DR. JEKYLL WAS QUITE AT EASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:043",
+       "rank": 4,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      }
+     ],
+     "displacing_text": "1:pg43:05:029[IN-BOOK-CH1-5]; 2:pg43:02:042[IN-BOOK-CH1-5]; 3:pg43:03:001[IN-BOOK-CH1-5]; 4:pg43:08:043[IN-BOOK]",
+     "diagnostic": {
+      "fused_rank_small": 4,
+      "fused_rank_large": 8,
+      "dense_rank small->large": [
+       7,
+       8
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       5,
+       18,
+       11
+      ],
+      "bm25_positive_chunks small->large": [
+       149,
+       3150
+      ],
+      "fused_rank_among_original_151_chunks": 7,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 6,
+       "PG43-CH6-10": 1
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 10,
+       "OTHER-BOOK-pg74": 1,
+       "PG43-CH6-10": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "BRK-3",
+   "stage": "retrieve",
+   "symptom": "same scaled run, lost question F17 (small gold rank 4, scaled gold_rank_display 10).",
+   "threshold": "DEGRADED (2.7)",
+   "root_cause": "RRF RANK-GAP SHIFT (no change in the gold's relative order among original chunks in either list): the gold's dense rank among the 151 original chunks is 16 -> 16 and its BM25 rank among them 4 -> 4, but in the full lists 19 new chunks rank above it in the dense list and 7 in the BM25 list (dense rank 16 -> 35, BM25 4 -> 11), and RRF's 1/(60+rank) is non-linear, so inserting new chunks between two original chunks changes their fused order. In the fused ranking 4 new chunks (all #43 chapters 6-10) and 5 original chunks sit above the gold. OBSERVED from the diagnostic; the mechanism statement is INFERRED.",
+   "cls": "EXPLAINED-NOT-A-DEFECT",
+   "fix": "none (class EXPLAINED-NOT-A-DEFECT)",
+   "verification": "none",
+   "files_touched": "none",
+   "questions": [
+    {
+     "id": "F17",
+     "small_gold_rank": 4,
+     "gold_rank_display": 10,
+     "t5_status": "PASS",
+     "tags": [
+      "IN-BOOK",
+      "IN-BOOK-CH1-5"
+     ],
+     "ts_list_fragment_tag": "TS-LIST-FRAGMENT: none among the displacing top-4 chunks; 0 list fragment(s) ranked above the gold in the BM25 list only, 0 in the dense list, 0 in the fused ranking",
+     "displacing_chunks": [
+      {
+       "book": "43",
+       "chunk_id": "pg43:04:004",
+       "rank": 1,
+       "section": 4,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "THE CAREW MURDER CASE"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:08:026",
+       "rank": 2,
+       "section": 8,
+       "tag": "IN-BOOK",
+       "title": "THE LAST NIGHT"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:06:001",
+       "rank": 3,
+       "section": 6,
+       "tag": "IN-BOOK",
+       "title": "INCIDENT OF DR. LANYON"
+      },
+      {
+       "book": "43",
+       "chunk_id": "pg43:02:043",
+       "rank": 4,
+       "section": 2,
+       "tag": "IN-BOOK-CH1-5",
+       "title": "SEARCH FOR MR. HYDE"
+      }
+     ],
+     "displacing_text": "1:pg43:04:004[IN-BOOK-CH1-5]; 2:pg43:08:026[IN-BOOK]; 3:pg43:06:001[IN-BOOK]; 4:pg43:02:043[IN-BOOK-CH1-5]",
+     "diagnostic": {
+      "fused_rank_small": 4,
+      "fused_rank_large": 10,
+      "dense_rank small->large": [
+       16,
+       35
+      ],
+      "bm25_rank small->large(all)->large(among original 151)": [
+       4,
+       11,
+       4
+      ],
+      "bm25_positive_chunks small->large": [
+       145,
+       2559
+      ],
+      "fused_rank_among_original_151_chunks": 6,
+      "fused_above_gold_by_kind": {
+       "ORIG-151": 5,
+       "PG43-CH6-10": 4
+      },
+      "bm25_above_gold_by_kind": {
+       "ORIG-151": 3,
+       "OTHER-BOOK-pg2814": 2,
+       "PG43-CH6-10": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "BRK-4",
+   "stage": "harness",
+   "symptom": "cf4_scan.py stepd could not read the harness output cf4-stepd.scaled.json (scores.scaled.json holds only Q/H/F per_question; the Q17-Q20 top 4 are in the harness's own questions[].top4[] format).",
+   "threshold": "none",
+   "root_cause": "integration mismatch between lane H's output format and lane F's Step D input contract (cf4_scan.py cmd_stepd read only per_question / cf4_step_d).",
+   "cls": "FIXED",
+   "fix": "cf4_scan.py cmd_stepd: +3 lines mapping questions[].top4[].id to ranking_top4 (path lab-01-document-assistant/wp7/cf4_scan.py; before sha256 e9d068d0f358526f80b235371b2b628eebc3fc183fb957dd7947aff63f98723b, after sha256 30742c3ec75625e3831e42ef429cda69f5da1f5c0e83a41fa31342b2143990d9); the reader now sees the same ids the harness recorded.",
+   "verification": "cf4_scan.py stepd ... exit 0 'stepD: flagged=0 tomsawyer_list=0'",
+   "files_touched": "lab-01-document-assistant/wp7/cf4_scan.py"
+  },
+  {
+   "id": "BRK-5",
+   "stage": "can-fail",
+   "symptom": "first canfail run: B4 NOT_AS_EXPECTED (copy 3: scan_ok False) although store_scan.py exited 1 and printed 'PROBLEM 2039: vector must have 512 components, got 511' (first result kept in wp7-canfail-record.json first_run_kept and notes canfail-record.first-run.json).",
+   "threshold": "none",
+   "root_cause": "harness bug in canfail_suite.py: the B4 copy-3 check required the record id in the PROBLEM line, but store_scan.py names a record by its 1-based line number (2039 = the corrupted record's line); the corruption itself was detected (check exit 1, T5.store_scan FAIL, A4: FAIL (T5)).",
+   "cls": "FIXED",
+   "fix": "canfail_suite.py B4: accept the record id or the 'PROBLEM <line>:' prefix, still requiring the 511-component message (path lab-01-document-assistant/wp7/canfail_suite.py; before sha256 dfe75bcf56f9ef7dab8e83ecd8af8f00c1f7f1e33bd87a445b765d02a87879fb, after sha256 7b9d61115ae318c8eccb06c9b3fdec484940984b51a481457a54f4dc10ad164f); no rule, limit or expected value changed.",
+   "verification": "canfail run --only B4 -> B4 AS_EXPECTED (all three copies: harness exit non-zero, T5 FAIL on the named item, A4: FAIL (T5))",
+   "files_touched": "lab-01-document-assistant/wp7/canfail_suite.py"
+  }
+ ],
+ "scaled_class": {
+  "class": "DEGRADED",
+  "h_s": 54,
+  "m_s": 0.4934,
+  "mrr_at_4": 0.34868421052631576,
+  "x_hits": 40
+ },
+ "lost_count": 14,
+ "gained_count": 0,
+ "deviation_note": "Scratch stores under wp7/output/canfail/ stay on disk (git-ignored by wp7/.gitignore per SA ruling 3), replacing 7.1's 'deleted before commit'; a deviation from 7.1, logged here and in lane-R.md.",
+ "p10": "DID NOT HOLD: 20 of 56 pooled displacing chunks are not from #43 chapters 1-5, all 20 are #43 chapters 6-10 (none from another book, none a TS list fragment)",
+ "ts_list_fragment_summary": "0 of the 14 lost questions has a TS list fragment among its displacing top-4 chunks; fragments rank above the gold in the BM25 list only for Q06 (1), Q12 (4), Q14 (6)"
+}

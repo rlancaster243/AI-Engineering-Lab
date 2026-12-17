@@ -1,0 +1,705 @@
+{
+ "F09": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:02:010",
+  "gold_chunk_small": "pg43-chapters-1-5:02:010",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 13,
+    "OTHER-BOOK-pg2814": 7,
+    "PG43-CH6-10": 13
+   },
+   "bm25_new_above_gold": 20,
+   "bm25_rank": 34,
+   "bm25_rank_among_original_151": 14,
+   "bm25_ranked_chunks": 2769,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 2,
+    "PG43-CH6-10": 5
+   },
+   "dense_new_above_gold": 5,
+   "dense_rank": 8,
+   "dense_rank_among_original_151": 3,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 3
+   },
+   "fused_rank": 9,
+   "new_chunks_above_gold_fused": 3,
+   "rank_among_original_151_chunks": 6,
+   "top4_kinds": [
+    "PG43-CH6-10",
+    "ORIG-151",
+    "ORIG-151",
+    "PG43-CH6-10"
+   ],
+   "top4_new_corpus": [
+    "pg43:09:020",
+    "pg43:06:002"
+   ],
+   "top4_original_chunks": [
+    "pg43:02:007",
+    "pg43:02:003"
+   ]
+  },
+  "small": {
+   "bm25_rank": 13,
+   "bm25_ranked_chunks": 142,
+   "dense_rank": 3,
+   "fused_rank": 4
+  }
+ },
+ "F10": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:02:013",
+  "gold_chunk_small": "pg43-chapters-1-5:02:013",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 16,
+    "OTHER-BOOK-pg2814": 8,
+    "PG43-CH6-10": 3
+   },
+   "bm25_new_above_gold": 11,
+   "bm25_rank": 28,
+   "bm25_rank_among_original_151": 17,
+   "bm25_ranked_chunks": 2901,
+   "dense_above_gold_by_kind": {},
+   "dense_new_above_gold": 0,
+   "dense_rank": 1,
+   "dense_rank_among_original_151": 1,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 4
+   },
+   "fused_rank": 5,
+   "new_chunks_above_gold_fused": 0,
+   "rank_among_original_151_chunks": 5,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [],
+   "top4_original_chunks": [
+    "pg43:01:020",
+    "pg43:02:018",
+    "pg43:02:046",
+    "pg43:02:049"
+   ]
+  },
+  "small": {
+   "bm25_rank": 3,
+   "bm25_ranked_chunks": 143,
+   "dense_rank": 1,
+   "fused_rank": 1
+  }
+ },
+ "F14": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:02:038",
+  "gold_chunk_small": "pg43-chapters-1-5:02:038",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 10,
+    "OTHER-BOOK-pg74": 1,
+    "PG43-CH6-10": 6
+   },
+   "bm25_new_above_gold": 7,
+   "bm25_rank": 18,
+   "bm25_rank_among_original_151": 11,
+   "bm25_ranked_chunks": 3150,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 6,
+    "PG43-CH6-10": 1
+   },
+   "dense_new_above_gold": 1,
+   "dense_rank": 8,
+   "dense_rank_among_original_151": 7,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 6,
+    "PG43-CH6-10": 1
+   },
+   "fused_rank": 8,
+   "new_chunks_above_gold_fused": 1,
+   "rank_among_original_151_chunks": 7,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151",
+    "PG43-CH6-10"
+   ],
+   "top4_new_corpus": [
+    "pg43:08:043"
+   ],
+   "top4_original_chunks": [
+    "pg43:05:029",
+    "pg43:02:042",
+    "pg43:03:001"
+   ]
+  },
+  "small": {
+   "bm25_rank": 5,
+   "bm25_ranked_chunks": 149,
+   "dense_rank": 7,
+   "fused_rank": 4
+  }
+ },
+ "F17": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:04:005",
+  "gold_chunk_small": "pg43-chapters-1-5:04:005",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 3,
+    "OTHER-BOOK-pg2814": 2,
+    "PG43-CH6-10": 5
+   },
+   "bm25_new_above_gold": 7,
+   "bm25_rank": 11,
+   "bm25_rank_among_original_151": 4,
+   "bm25_ranked_chunks": 2559,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 15,
+    "OTHER-BOOK-pg2814": 6,
+    "OTHER-BOOK-pg74": 2,
+    "PG43-CH6-10": 11
+   },
+   "dense_new_above_gold": 19,
+   "dense_rank": 35,
+   "dense_rank_among_original_151": 16,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 4
+   },
+   "fused_rank": 10,
+   "new_chunks_above_gold_fused": 4,
+   "rank_among_original_151_chunks": 6,
+   "top4_kinds": [
+    "ORIG-151",
+    "PG43-CH6-10",
+    "PG43-CH6-10",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:08:026",
+    "pg43:06:001"
+   ],
+   "top4_original_chunks": [
+    "pg43:04:004",
+    "pg43:02:043"
+   ]
+  },
+  "small": {
+   "bm25_rank": 4,
+   "bm25_ranked_chunks": 145,
+   "dense_rank": 16,
+   "fused_rank": 4
+  }
+ },
+ "H04": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:01:019",
+  "gold_chunk_small": "pg43-chapters-1-5:01:019",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 4,
+    "OTHER-BOOK-pg2814": 5,
+    "PG43-CH6-10": 4
+   },
+   "bm25_new_above_gold": 9,
+   "bm25_rank": 14,
+   "bm25_rank_among_original_151": 5,
+   "bm25_ranked_chunks": 3158,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 16,
+    "PG43-CH6-10": 9
+   },
+   "dense_new_above_gold": 9,
+   "dense_rank": 26,
+   "dense_rank_among_original_151": 17,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 4,
+    "OTHER-BOOK-pg2814": 1,
+    "PG43-CH6-10": 3
+   },
+   "fused_rank": 9,
+   "new_chunks_above_gold_fused": 4,
+   "rank_among_original_151_chunks": 5,
+   "top4_kinds": [
+    "ORIG-151",
+    "PG43-CH6-10",
+    "PG43-CH6-10",
+    "PG43-CH6-10"
+   ],
+   "top4_new_corpus": [
+    "pg43:07:014",
+    "pg43:07:010",
+    "pg43:07:001"
+   ],
+   "top4_original_chunks": [
+    "pg43:01:017"
+   ]
+  },
+  "small": {
+   "bm25_rank": 3,
+   "bm25_ranked_chunks": 148,
+   "dense_rank": 17,
+   "fused_rank": 4
+  }
+ },
+ "H06": {
+  "cause_class": "NEW-CHUNKS-OCCUPY-TOP4",
+  "gold_chunk_large": "pg43:01:026",
+  "gold_chunk_small": "pg43-chapters-1-5:01:026",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 4,
+    "OTHER-BOOK-pg2814": 4,
+    "PG43-CH6-10": 1
+   },
+   "bm25_new_above_gold": 5,
+   "bm25_rank": 10,
+   "bm25_rank_among_original_151": 5,
+   "bm25_ranked_chunks": 3348,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 1
+   },
+   "dense_new_above_gold": 0,
+   "dense_rank": 2,
+   "dense_rank_among_original_151": 2,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 3,
+    "PG43-CH6-10": 1
+   },
+   "fused_rank": 5,
+   "new_chunks_above_gold_fused": 1,
+   "rank_among_original_151_chunks": 4,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "PG43-CH6-10",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:08:077"
+   ],
+   "top4_original_chunks": [
+    "pg43:01:023",
+    "pg43:02:043",
+    "pg43:01:021"
+   ]
+  },
+  "small": {
+   "bm25_rank": 3,
+   "bm25_ranked_chunks": 148,
+   "dense_rank": 2,
+   "fused_rank": 2
+  }
+ },
+ "H07": {
+  "cause_class": "NEW-CHUNKS-OCCUPY-TOP4",
+  "gold_chunk_large": "pg43:02:004",
+  "gold_chunk_small": "pg43-chapters-1-5:02:004",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 3,
+    "PG43-CH6-10": 5
+   },
+   "bm25_new_above_gold": 5,
+   "bm25_rank": 9,
+   "bm25_rank_among_original_151": 4,
+   "bm25_ranked_chunks": 2958,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 3
+   },
+   "dense_new_above_gold": 3,
+   "dense_rank": 9,
+   "dense_rank_among_original_151": 6,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 2,
+    "PG43-CH6-10": 3
+   },
+   "fused_rank": 6,
+   "new_chunks_above_gold_fused": 3,
+   "rank_among_original_151_chunks": 3,
+   "top4_kinds": [
+    "ORIG-151",
+    "PG43-CH6-10",
+    "PG43-CH6-10",
+    "PG43-CH6-10"
+   ],
+   "top4_new_corpus": [
+    "pg43:06:002",
+    "pg43:06:003",
+    "pg43:09:020"
+   ],
+   "top4_original_chunks": [
+    "pg43:02:003"
+   ]
+  },
+  "small": {
+   "bm25_rank": 3,
+   "bm25_ranked_chunks": 142,
+   "dense_rank": 6,
+   "fused_rank": 3
+  }
+ },
+ "H18": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:03:016",
+  "gold_chunk_small": "pg43-chapters-1-5:03:016",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 10,
+    "OTHER-BOOK-pg2814": 4,
+    "PG43-CH6-10": 4
+   },
+   "bm25_new_above_gold": 8,
+   "bm25_rank": 19,
+   "bm25_rank_among_original_151": 11,
+   "bm25_ranked_chunks": 2853,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 8,
+    "PG43-CH6-10": 3
+   },
+   "dense_new_above_gold": 3,
+   "dense_rank": 12,
+   "dense_rank_among_original_151": 9,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 6,
+    "PG43-CH6-10": 2
+   },
+   "fused_rank": 9,
+   "new_chunks_above_gold_fused": 2,
+   "rank_among_original_151_chunks": 7,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [],
+   "top4_original_chunks": [
+    "pg43:02:021",
+    "pg43:04:006",
+    "pg43:05:029",
+    "pg43:02:015"
+   ]
+  },
+  "small": {
+   "bm25_rank": 3,
+   "bm25_ranked_chunks": 139,
+   "dense_rank": 9,
+   "fused_rank": 2
+  }
+ },
+ "H20": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:04:003",
+  "gold_chunk_small": "pg43-chapters-1-5:04:003",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 9,
+    "OTHER-BOOK-pg2814": 17,
+    "OTHER-BOOK-pg74": 14,
+    "PG43-CH6-10": 13
+   },
+   "bm25_new_above_gold": 44,
+   "bm25_rank": 54,
+   "bm25_rank_among_original_151": 10,
+   "bm25_ranked_chunks": 3256,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 5
+   },
+   "dense_new_above_gold": 5,
+   "dense_rank": 11,
+   "dense_rank_among_original_151": 6,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 4,
+    "OTHER-BOOK-pg2814": 1,
+    "OTHER-BOOK-pg74": 1,
+    "PG43-CH6-10": 7
+   },
+   "fused_rank": 14,
+   "new_chunks_above_gold_fused": 9,
+   "rank_among_original_151_chunks": 5,
+   "top4_kinds": [
+    "PG43-CH6-10",
+    "PG43-CH6-10",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:06:001",
+    "pg43:08:088"
+   ],
+   "top4_original_chunks": [
+    "pg43:04:002",
+    "pg43:04:004"
+   ]
+  },
+  "small": {
+   "bm25_rank": 4,
+   "bm25_ranked_chunks": 147,
+   "dense_rank": 6,
+   "fused_rank": 3
+  }
+ },
+ "H23": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:04:016",
+  "gold_chunk_small": "pg43-chapters-1-5:04:016",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 16,
+    "OTHER-BOOK-pg2814": 12,
+    "OTHER-BOOK-pg74": 1,
+    "PG43-CH6-10": 12
+   },
+   "bm25_new_above_gold": 25,
+   "bm25_rank": 42,
+   "bm25_rank_among_original_151": 17,
+   "bm25_ranked_chunks": 2540,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 3
+   },
+   "dense_new_above_gold": 0,
+   "dense_rank": 4,
+   "dense_rank_among_original_151": 4,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 6
+   },
+   "fused_rank": 7,
+   "new_chunks_above_gold_fused": 0,
+   "rank_among_original_151_chunks": 7,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [],
+   "top4_original_chunks": [
+    "pg43:04:015",
+    "pg43:04:013",
+    "pg43:01:021",
+    "pg43:02:046"
+   ]
+  },
+  "small": {
+   "bm25_rank": 7,
+   "bm25_ranked_chunks": 120,
+   "dense_rank": 4,
+   "fused_rank": 3
+  }
+ },
+ "H29": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:05:031",
+  "gold_chunk_small": "pg43-chapters-1-5:05:031",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 7,
+    "OTHER-BOOK-pg2814": 5,
+    "OTHER-BOOK-pg74": 1,
+    "PG43-CH6-10": 5
+   },
+   "bm25_new_above_gold": 11,
+   "bm25_rank": 19,
+   "bm25_rank_among_original_151": 8,
+   "bm25_ranked_chunks": 3280,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 4,
+    "OTHER-BOOK-pg2814": 1,
+    "PG43-CH6-10": 2
+   },
+   "dense_new_above_gold": 3,
+   "dense_rank": 8,
+   "dense_rank_among_original_151": 5,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 1
+   },
+   "fused_rank": 7,
+   "new_chunks_above_gold_fused": 1,
+   "rank_among_original_151_chunks": 6,
+   "top4_kinds": [
+    "ORIG-151",
+    "PG43-CH6-10",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:08:035"
+   ],
+   "top4_original_chunks": [
+    "pg43:05:022",
+    "pg43:05:038",
+    "pg43:02:001"
+   ]
+  },
+  "small": {
+   "bm25_rank": 4,
+   "bm25_ranked_chunks": 148,
+   "dense_rank": 5,
+   "fused_rank": 2
+  }
+ },
+ "Q06": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:01:014",
+  "gold_chunk_small": "pg43-chapters-1-5:01:014",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "OTHER-BOOK-pg2814": 8,
+    "OTHER-BOOK-pg74": 3,
+    "PG43-CH6-10": 5,
+    "TS-LIST-FRAGMENT": 1
+   },
+   "bm25_new_above_gold": 17,
+   "bm25_rank": 23,
+   "bm25_rank_among_original_151": 6,
+   "bm25_ranked_chunks": 1152,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 8,
+    "PG43-CH6-10": 4
+   },
+   "dense_new_above_gold": 4,
+   "dense_rank": 13,
+   "dense_rank_among_original_151": 9,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 5,
+    "PG43-CH6-10": 4
+   },
+   "fused_rank": 10,
+   "new_chunks_above_gold_fused": 4,
+   "rank_among_original_151_chunks": 6,
+   "top4_kinds": [
+    "ORIG-151",
+    "PG43-CH6-10",
+    "ORIG-151",
+    "PG43-CH6-10"
+   ],
+   "top4_new_corpus": [
+    "pg43:07:014",
+    "pg43:07:009"
+   ],
+   "top4_original_chunks": [
+    "pg43:01:017",
+    "pg43:01:020"
+   ]
+  },
+  "small": {
+   "bm25_rank": 2,
+   "bm25_ranked_chunks": 88,
+   "dense_rank": 9,
+   "fused_rank": 2
+  }
+ },
+ "Q12": {
+  "cause_class": "CORPUS-STATISTICS-AND-RANK-GAP-SHIFT-AMONG-ORIGINAL-CHUNKS",
+  "gold_chunk_large": "pg43:03:003",
+  "gold_chunk_small": "pg43-chapters-1-5:03:003",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 13,
+    "OTHER-BOOK-pg2814": 3,
+    "OTHER-BOOK-pg74": 5,
+    "PG43-CH6-10": 18,
+    "TS-LIST-FRAGMENT": 4
+   },
+   "bm25_new_above_gold": 30,
+   "bm25_rank": 44,
+   "bm25_rank_among_original_151": 14,
+   "bm25_ranked_chunks": 2177,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 2,
+    "PG43-CH6-10": 3
+   },
+   "dense_new_above_gold": 3,
+   "dense_rank": 6,
+   "dense_rank_among_original_151": 3,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 7,
+    "PG43-CH6-10": 6
+   },
+   "fused_rank": 14,
+   "new_chunks_above_gold_fused": 6,
+   "rank_among_original_151_chunks": 8,
+   "top4_kinds": [
+    "PG43-CH6-10",
+    "PG43-CH6-10",
+    "ORIG-151",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:09:020",
+    "pg43:06:006"
+   ],
+   "top4_original_chunks": [
+    "pg43:02:007",
+    "pg43:02:003"
+   ]
+  },
+  "small": {
+   "bm25_rank": 11,
+   "bm25_ranked_chunks": 99,
+   "dense_rank": 3,
+   "fused_rank": 3
+  }
+ },
+ "Q14": {
+  "cause_class": "NEW-CHUNKS-OCCUPY-TOP4",
+  "gold_chunk_large": "pg43:04:006",
+  "gold_chunk_small": "pg43-chapters-1-5:04:006",
+  "large": {
+   "bm25_above_gold_by_kind": {
+    "ORIG-151": 3,
+    "OTHER-BOOK-pg2814": 6,
+    "OTHER-BOOK-pg74": 2,
+    "PG43-CH6-10": 2,
+    "TS-LIST-FRAGMENT": 6
+   },
+   "bm25_new_above_gold": 16,
+   "bm25_rank": 20,
+   "bm25_rank_among_original_151": 4,
+   "bm25_ranked_chunks": 2857,
+   "dense_above_gold_by_kind": {
+    "ORIG-151": 3
+   },
+   "dense_new_above_gold": 0,
+   "dense_rank": 4,
+   "dense_rank_among_original_151": 4,
+   "fused_above_gold_by_kind": {
+    "ORIG-151": 3,
+    "PG43-CH6-10": 1
+   },
+   "fused_rank": 5,
+   "new_chunks_above_gold_fused": 1,
+   "rank_among_original_151_chunks": 4,
+   "top4_kinds": [
+    "ORIG-151",
+    "ORIG-151",
+    "PG43-CH6-10",
+    "ORIG-151"
+   ],
+   "top4_new_corpus": [
+    "pg43:08:032"
+   ],
+   "top4_original_chunks": [
+    "pg43:04:002",
+    "pg43:05:038",
+    "pg43:04:017"
+   ]
+  },
+  "small": {
+   "bm25_rank": 5,
+   "bm25_ranked_chunks": 139,
+   "dense_rank": 4,
+   "fused_rank": 3
+  }
+ }
+}

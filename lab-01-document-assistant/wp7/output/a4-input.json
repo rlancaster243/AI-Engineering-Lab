@@ -1,0 +1,197 @@
+{
+  "baseline": {
+    "query": {
+      "latency_ms": {
+        "p50": 15.344791
+      }
+    }
+  },
+  "ingest": {
+    "exit_code": 0,
+    "failed_inputs": [],
+    "harness_peak_rss_bytes": 271486976,
+    "peak_rss_bytes": 642609152,
+    "rebuild_identical": true,
+    "summary": "SUMMARY: files=3 chunks=4076 stored=4076 max_tokens=1042 dropped=0 errors=0",
+    "wall_seconds": 68.85120233400085
+  },
+  "query": {
+    "latency_ms": {
+      "embed_n": 76,
+      "embed_p50": 8.548349,
+      "max": 241.306383,
+      "min": 123.037962,
+      "n": 380,
+      "p50": 138.05511,
+      "p95": 201.67896,
+      "passes_timed": 5,
+      "retrieve_only_n": 76,
+      "retrieve_only_p50": 123.032223,
+      "warmup_passes": 1
+    },
+    "live_vs_recorded_mismatch_detail": [],
+    "live_vs_recorded_top4_mismatches": 0,
+    "load_breakdown": {
+      "read_store_seconds": 0.42049569700611755,
+      "retriever_build_seconds": 0.5044941239902982
+    },
+    "load_seconds": 0.9249898209964158,
+    "peak_rss_bytes": 375017472,
+    "record_count": 4076,
+    "state_before": {
+      "loadavg": [
+        1.7646484375,
+        1.18798828125,
+        1.021484375
+      ],
+      "mem_available_kib": 11752084
+    }
+  },
+  "scores": {
+    "scaled": {
+      "hits": 40,
+      "mrr_at_4": 0.34868421052631576
+    }
+  },
+  "store": {
+    "bytes_per_record": 8028.958047105005,
+    "distinct_ids": 4076,
+    "manifest_bytes": 708,
+    "record_count": 4076,
+    "records_bytes": 32725325,
+    "total_bytes": 32726033
+  },
+  "t5": {
+    "books_without_records": 0,
+    "read_store_error": null,
+    "read_store_ok": true,
+    "record_rule_failures": 0,
+    "records_lines": 4076,
+    "records_per_book": {
+      "pg2814": 1675,
+      "pg43": 339,
+      "pg74": 2062
+    },
+    "runtime": {
+      "batch_size_by_construction": 1,
+      "batch_sizes_observed": [
+        1
+      ],
+      "inter_op_num_threads": 1,
+      "intra_op_num_threads": 1,
+      "providers": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "sample_below_count": 0,
+    "sample_ids": [
+      "pg2814:01:001",
+      "pg2814:02:038",
+      "pg2814:03:003",
+      "pg2814:04:003",
+      "pg2814:05:006",
+      "pg2814:06:020",
+      "pg2814:07:037",
+      "pg2814:07:077",
+      "pg2814:08:025",
+      "pg2814:09:034",
+      "pg2814:09:074",
+      "pg2814:09:114",
+      "pg2814:10:025",
+      "pg2814:10:065",
+      "pg2814:12:001",
+      "pg2814:13:004",
+      "pg2814:13:044",
+      "pg2814:13:084",
+      "pg2814:13:124",
+      "pg2814:13:164",
+      "pg2814:13:204",
+      "pg2814:14:011",
+      "pg2814:14:051",
+      "pg2814:15:007",
+      "pg2814:15:047",
+      "pg2814:15:087",
+      "pg2814:15:127",
+      "pg2814:15:167",
+      "pg2814:15:207",
+      "pg2814:15:247",
+      "pg2814:15:287",
+      "pg2814:16:021",
+      "pg2814:16:061",
+      "pg2814:16:101",
+      "pg2814:16:141",
+      "pg2814:16:181",
+      "pg2814:16:221",
+      "pg2814:16:261",
+      "pg2814:16:301",
+      "pg2814:16:341",
+      "pg2814:16:381",
+      "pg2814:16:421",
+      "pg43:01:006",
+      "pg43:02:018",
+      "pg43:03:008",
+      "pg43:05:013",
+      "pg43:07:002",
+      "pg43:08:028",
+      "pg43:08:068",
+      "pg43:09:009",
+      "pg43:10:015",
+      "pg74:02:025",
+      "pg74:03:030",
+      "pg74:03:070",
+      "pg74:03:110",
+      "pg74:03:150",
+      "pg74:05:024",
+      "pg74:05:064",
+      "pg74:05:104",
+      "pg74:06:034",
+      "pg74:07:027",
+      "pg74:08:039",
+      "pg74:10:008",
+      "pg74:10:048",
+      "pg74:10:088",
+      "pg74:10:128",
+      "pg74:11:010",
+      "pg74:11:050",
+      "pg74:12:012",
+      "pg74:13:017",
+      "pg74:13:057",
+      "pg74:14:029",
+      "pg74:14:069",
+      "pg74:15:032",
+      "pg74:17:003",
+      "pg74:17:043",
+      "pg74:18:021",
+      "pg74:20:009",
+      "pg74:20:049",
+      "pg74:22:005",
+      "pg74:22:045",
+      "pg74:22:085",
+      "pg74:24:008",
+      "pg74:25:016",
+      "pg74:27:013",
+      "pg74:27:053",
+      "pg74:29:013",
+      "pg74:29:053",
+      "pg74:29:093",
+      "pg74:30:024",
+      "pg74:30:064",
+      "pg74:31:010",
+      "pg74:32:018",
+      "pg74:33:026",
+      "pg74:34:020",
+      "pg74:34:060",
+      "pg74:35:019",
+      "pg74:35:059",
+      "pg74:37:015",
+      "pg74:37:055"
+    ],
+    "sample_min_cosine": 1.0,
+    "sample_n": 100,
+    "small_below_count": 0,
+    "small_checked": 151,
+    "store_scan_problem_lines": [],
+    "store_scan_problems": 0,
+    "unparseable_lines": []
+  }
+}

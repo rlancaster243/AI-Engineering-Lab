@@ -1,0 +1,59 @@
+{
+  "child_system_cpu_seconds": 0.479965,
+  "child_user_cpu_seconds": 69.145663,
+  "command": [
+    "/workspace/wenv/bin/python",
+    "-B",
+    "lab-01-document-assistant/store/ingest.py",
+    "--model-dir",
+    "/workspace/ai-eng-lab-models/jina-v2-small-en",
+    "--out",
+    "lab-01-document-assistant/wp7/output/pg500.store",
+    "lab-01-document-assistant/wp7/corpus/pg43.txt",
+    "lab-01-document-assistant/wp7/corpus/pg74.txt",
+    "lab-01-document-assistant/wp7/corpus/pg2814.txt"
+  ],
+  "cwd": "/workspace/swarm/wt/claude/lab01-wp7",
+  "exit_code": 0,
+  "failed_inputs": [],
+  "harness_peak_rss_bytes": 271486976,
+  "inputs": {
+    "pg2814.txt": "f1d4b190b758c9cd0570f3d739d69f387607bb0bb5f9026d4ae48a4df8950749",
+    "pg43.txt": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
+    "pg74.txt": "2916861ef4ef54817daf06703575026ed69888dd9925cdef674515819c5ccaa8"
+  },
+  "log": "/workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/ingest.log",
+  "log_sha256": "1356a999b916f304b6bfcaaf2250b1c9133e620b7cf87ebf9a2f727c4c700683",
+  "machine_state_before": {
+    "loadavg": [
+      0.3056640625,
+      0.7919921875,
+      0.8857421875
+    ],
+    "mem_available_kib": 11673180
+  },
+  "out": "/workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store",
+  "outputs": {
+    "manifest.json": "18ec97f9944359dd1fa8eb493355e5ef9b28f013954880823b48a9996c137411",
+    "records.jsonl": "9dc5516061a0209cace73f91060704fdefcee8d3a6a0a708a4746de4b7fd5d1b"
+  },
+  "peak_rss_bytes": 642609152,
+  "summary": "SUMMARY: files=3 chunks=4076 stored=4076 max_tokens=1042 dropped=0 errors=0",
+  "thread_readback": {
+    "batch_size_by_construction": 1,
+    "batch_sizes_observed": [],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "thread_readback_note": "read from a harness-side LocalOnnxEmbedder of the same class (the child store/ingest.py builds its own embedder with the same hard-coded 1/1 settings)",
+  "versions": {
+    "numpy": "2.5.4",
+    "onnxruntime": "1.31.1",
+    "python": "3.13.5",
+    "tokenizers": "0.23.3"
+  },
+  "wall_seconds": 68.85120233400085
+}

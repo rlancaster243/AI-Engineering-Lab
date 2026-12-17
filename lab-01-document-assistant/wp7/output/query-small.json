@@ -1,0 +1,59 @@
+{
+  "label": "small",
+  "modifiers": {},
+  "no_latency": false,
+  "query": {
+    "latency_ms": {
+      "embed_n": 76,
+      "embed_p50": 8.452453,
+      "max": 25.447926,
+      "min": 8.931982,
+      "n": 380,
+      "p50": 15.344791,
+      "p95": 20.430694,
+      "passes_timed": 5,
+      "retrieve_only_n": 76,
+      "retrieve_only_p50": 4.40676,
+      "warmup_passes": 1
+    },
+    "live_vs_recorded_mismatch_detail": [],
+    "live_vs_recorded_top4_mismatches": 0,
+    "load_breakdown": {
+      "read_store_seconds": 0.017737839996698312,
+      "retriever_build_seconds": 0.019959678989835083
+    },
+    "load_seconds": 0.037697518986533396,
+    "peak_rss_bytes": 277159936,
+    "record_count": 151,
+    "state_before": {
+      "loadavg": [
+        1.7216796875,
+        1.15966796875,
+        1.0107421875
+      ],
+      "mem_available_kib": 11993308
+    }
+  },
+  "query_vector_files": [
+    "lab-01-document-assistant/candidates/output/step4/a.seen-query-vectors.jsonl",
+    "lab-01-document-assistant/candidates/output/step5/c.fresh-query-vectors.jsonl"
+  ],
+  "runtime": {
+    "batch_size_by_construction": 1,
+    "batch_sizes_observed": [
+      1
+    ],
+    "inter_op_num_threads": 1,
+    "intra_op_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "store": "/workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/store/output/pg43-chapters-1-5.store",
+  "versions": {
+    "numpy": "2.5.4",
+    "onnxruntime": "1.31.1",
+    "python": "3.13.5",
+    "tokenizers": "0.23.3"
+  }
+}
