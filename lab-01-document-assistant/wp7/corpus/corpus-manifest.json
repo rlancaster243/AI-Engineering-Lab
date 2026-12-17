@@ -1,0 +1,54 @@
+{
+  "books": [
+    {
+      "chunks": 339,
+      "cleaned_bytes": 141045,
+      "cleaned_sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
+      "file": "pg43.txt",
+      "id": 43,
+      "lines": 2523,
+      "raw_bytes": 163495,
+      "raw_sha256": "b43448a88391591f9cf82b25553df00faf47a2752a873185fcdd1156eebdb990",
+      "sections": 10,
+      "skipped_paragraphs": 13,
+      "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+      "words": 25631,
+      "words_in_chunks": 25531
+    },
+    {
+      "chunks": 2062,
+      "cleaned_bytes": 405472,
+      "cleaned_sha256": "2916861ef4ef54817daf06703575026ed69888dd9925cdef674515819c5ccaa8",
+      "file": "pg74.txt",
+      "id": 74,
+      "lines": 8731,
+      "raw_bytes": 434357,
+      "raw_sha256": "74d77384b123a6360db9ab58463cff8b38df8525fbdc6000c81ee388e1f3cf10",
+      "sections": 40,
+      "skipped_paragraphs": 0,
+      "title": "The Adventures of Tom Sawyer",
+      "words": 70800,
+      "words_in_chunks": 70721
+    },
+    {
+      "chunks": 1675,
+      "cleaned_bytes": 377955,
+      "cleaned_sha256": "f1d4b190b758c9cd0570f3d739d69f387607bb0bb5f9026d4ae48a4df8950749",
+      "file": "pg2814.txt",
+      "id": 2814,
+      "lines": 7824,
+      "raw_bytes": 405706,
+      "raw_sha256": "6be7d8400ac2549459307d1c1a20a25c86a736984269d3e9d989c817814be60c",
+      "sections": 16,
+      "skipped_paragraphs": 1,
+      "title": "Dubliners",
+      "words": 67559,
+      "words_in_chunks": 67524
+    }
+  ],
+  "corpus_hash": "b87fc57ca7ae19994ad6651557ac953cfcd84536e9f1b6586ef04e3b08432129",
+  "format": "wp7-corpus-manifest/1",
+  "section_table_sha256": "64cacaa144599fd57d30e77805c1078e9ff718bfa5f2338e1b5b38ca13c6fde6",
+  "total_chunks": 4076,
+  "total_words": 163990
+}
