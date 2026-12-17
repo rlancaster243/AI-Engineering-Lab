@@ -1,0 +1,19 @@
+I001 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I002 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I003 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I004 SUPPORTED Claim is the full verbatim text of the cited passage.
+I005 SUPPORTED Claim is verbatim text of the cited passage.
+I006 SUPPORTED Passage names Mr. Richard Enfield as the well-known man about town.
+I007 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I008 SUPPORTED Passage reports the old woman saying exactly these words about his habits.
+I009 UNSUPPORTED Passage says the cheque-drawer is blackmailed (an honest man paying), not that he does the blackmailing; attribution is reversed.
+I010 SUPPORTED Passage states Utterson recognised the stick as one he had given Henry Jekyll years before.
+I011 SUPPORTED Passage has Jekyll call Lanyon a hide-bound pedant twice.
+I012 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I013 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I014 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I015 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I016 SUPPORTED Claim is the full verbatim text of the cited passage.
+I017 SUPPORTED Passage gives distant kinsman, Sunday walks as chief jewel of each week, and setting aside pleasure and business for them.
+I018 SUPPORTED Claim is a verbatim sentence of the cited passage.
+I019 SUPPORTED Passage has Enfield say Black Mail House is what he calls the place with the door.
