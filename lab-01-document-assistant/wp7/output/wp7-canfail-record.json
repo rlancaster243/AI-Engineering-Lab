@@ -1,0 +1,789 @@
+{
+  "can_fail_pass": true,
+  "note": "passes only if B1-B5 and U1 are AS_EXPECTED and the control is green (pre-registration section 5)",
+  "pending": [],
+  "rows": [
+    {
+      "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py gates --g0 --g3 --g4 --g2 --out-json /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/control/gates.json ; /workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store --label control --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/control --no-latency",
+      "evidence": "gates exit=0; score exit=0; hits=40 mrr_at_4=0.34868421052631576 class=DEGRADED (class and A-4 do not decide the suite); real scores.scaled.json hits=40 mrr=0.34868421052631576 (same=True)",
+      "exit_code": 0,
+      "expected": "gates exit 0, score exit 0, no HarnessError",
+      "id": "control",
+      "measured": {
+        "class": "DEGRADED",
+        "gates_exit": 0,
+        "hits": 40,
+        "mrr_at_4": 0.34868421052631576
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b1/b1.store --label B1a --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b1 --no-latency ; /workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b1/b1.store --label B1b --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b1 --no-latency --corpus-hashes-from /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store",
+      "evidence": "canfail.B1.removed_records=76 (distinct gold hashes=76, store 4076->4000); (a) guard on: exit=2 names-missing-gold=True scores-file-absent=True msg='HARNESS ERROR: Q01: gold text_sha256 268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012 appears 0 times in corpus_hashes; expected exactly once'; (b) guard bypassed: exit=0 hits=0 mrr_at_4=0.0 class=COLLAPSE",
+      "exit_code": 2,
+      "expected": "(a) non-zero exit naming the missing gold; (b) hits==0, mrr==0.0, COLLAPSE",
+      "id": "B1",
+      "measured": {
+        "a_exit": 2,
+        "b_class": "COLLAPSE",
+        "b_hits": 0,
+        "b_mrr_at_4": 0.0,
+        "distinct_gold_hashes": 76,
+        "removed_records": 76
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store --label B2 --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b2 --no-latency --shuffle-seed wp7-b2 --shuffle-pool 4076",
+      "evidence": "record_count=4076; L=2 (P(hits>L)=6.3e-05); seed wp7-b2 pool=4076; hits=0 mrr_at_4=0.0 class=COLLAPSE; B2 0 < scaled 40",
+      "exit_code": 0,
+      "expected": "hits <= 2, COLLAPSE, and < scaled hits when scaled hits > 2",
+      "id": "B2",
+      "measured": {
+        "L": 2,
+        "class": "COLLAPSE",
+        "hits": 0,
+        "mrr_at_4": 0.0
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/pg500.store --label B3 --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b3 --no-latency --derange-golds ; /workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py score --store /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/store/output/pg43-chapters-1-5.store --label B3small --out-dir /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b3 --no-latency --derange-golds",
+      "evidence": "scaled deranged hits=4 (limit 7) mrr_at_4=0.017543859649122806; small-store re-measure hits=4 (must be 4; any other value is a G0 failure, not a reason to change the limit)",
+      "exit_code": 0,
+      "expected": "scaled hits <= 7 and small-store hits == 4",
+      "id": "B3",
+      "measured": {
+        "scaled_hits": 4,
+        "small_hits": 4
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "harness check --store copyN --no-model (x3); check-thresholds on B5 base log + copy T5 inputs",
+      "evidence": "copy1: read_store=manifest.json records_sha256 does not match file scan_exit=1 check_exit=1 'T5.read_store FAIL value=false fail_limit=false watch_limit=' last=A4: FAIL (T5) ok=True; copy2: read_store=missing manifest.json: /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b4/copy2.store/manifest.json scan_exit=1 check_exit=1 'T5.read_store FAIL value=false fail_limit=false watch_limit=' last=A4: FAIL (T5) ok=True; copy3: read_store=OK scan_exit=1 check_exit=1 'T5.store_scan FAIL value=2 fail_limit=0 watch_limit=none' last=A4: FAIL (T5) ok=True",
+      "exit_code": null,
+      "expected": "copies 1-2: T5.read_store FAIL, copy 3: T5.store_scan FAIL; last line A4: FAIL (T5); harness exits non-zero",
+      "id": "B4",
+      "measured": {
+        "copies": [
+          {
+            "check_exit": 1,
+            "check_ok": true,
+            "copy": 1,
+            "item": "read_store",
+            "last_line": "A4: FAIL (T5)",
+            "ok": true,
+            "read_store_error": "manifest.json records_sha256 does not match file",
+            "read_store_ok_as_expected": true,
+            "scan_exit": 1,
+            "scan_ok": true,
+            "t5_inputs": {
+              "t5.read_store_ok": false,
+              "t5.record_rule_failures": 0,
+              "t5.records_lines": 4076,
+              "t5.store_scan_problems": 1
+            },
+            "t5_item_line": "T5.read_store FAIL value=false fail_limit=false watch_limit=none",
+            "thresholds_ok": true
+          },
+          {
+            "check_exit": 1,
+            "check_ok": true,
+            "copy": 2,
+            "item": "read_store",
+            "last_line": "A4: FAIL (T5)",
+            "ok": true,
+            "read_store_error": "missing manifest.json: /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b4/copy2.store/manifest.json",
+            "read_store_ok_as_expected": true,
+            "scan_exit": 1,
+            "scan_ok": true,
+            "t5_inputs": {
+              "t5.read_store_ok": false,
+              "t5.record_rule_failures": 0,
+              "t5.records_lines": 4076,
+              "t5.store_scan_problems": 1
+            },
+            "t5_item_line": "T5.read_store FAIL value=false fail_limit=false watch_limit=none",
+            "thresholds_ok": true
+          },
+          {
+            "check_exit": 1,
+            "check_ok": true,
+            "copy": 3,
+            "item": "store_scan",
+            "last_line": "A4: FAIL (T5)",
+            "ok": true,
+            "read_store_error": null,
+            "read_store_ok_as_expected": true,
+            "scan_exit": 1,
+            "scan_ok": true,
+            "scan_problem": "PROBLEM 2039: vector must have 512 components, got 511",
+            "t5_inputs": {
+              "t5.read_store_ok": true,
+              "t5.record_rule_failures": 1,
+              "t5.records_lines": 4076,
+              "t5.store_scan_problems": 2
+            },
+            "t5_item_line": "T5.store_scan FAIL value=2 fail_limit=0 watch_limit=none",
+            "thresholds_ok": true
+          }
+        ]
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "/workspace/wenv/bin/python -B /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/scale_harness.py check-thresholds /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b5/base.json --out /workspace/swarm/wt/claude/lab01-wp7/lab-01-document-assistant/wp7/output/canfail/b5/base.result.json",
+      "evidence": "77 synthetic logs + base: base_ok=True; missing-field logs=20 (19+1); class cases=13; failures=0",
+      "exit_code": 0,
+      "expected": "every log prints the pre-registered lines (4.2 / 5 B5 as amended by A1)",
+      "id": "B5",
+      "measured": {
+        "base_ok": true,
+        "cases": [
+          {
+            "a4": "A4: PASS",
+            "case": "T1_fail_at_1800",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T1)",
+            "case": "T1_fail_over_1801",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T1_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T1_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_ingest_rss_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T2)",
+            "case": "T2_ingest_rss_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_ingest_rss_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_ingest_rss_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_query_rss_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T2)",
+            "case": "T2_query_rss_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_query_rss_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T2_query_rss_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T3_total_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T3)",
+            "case": "T3_total_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T3_total_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T3_total_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T3_bpr_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T3)",
+            "case": "T3_bpr_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_p95_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "T4_p95_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_p95_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_p95_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_ratio_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "T4_ratio_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_load_watch_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_load_watch_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "T4_load_fail_at",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "T4_load_fail_over",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_read_store",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_line_count",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_record_rules",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_store_scan",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_failed_inputs",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_empty_books",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_dry_run_count",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_sample_cosine",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_small_cosine",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_exit_code_5",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_exit_code_6",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "T5_exit_code_-9",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: NOT EVALUATED (ingest exit 1)",
+            "case": "exit_1_not_evaluated",
+            "class": null,
+            "n_lines": 2,
+            "ok": true,
+            "why": "lines=['ingest.exit_code value=1', 'A4: NOT EVALUATED (ingest exit 1)']"
+          },
+          {
+            "a4": "A4: NOT EVALUATED (ingest exit 2)",
+            "case": "exit_2_not_evaluated",
+            "class": null,
+            "n_lines": 2,
+            "ok": true,
+            "why": "lines=['ingest.exit_code value=2', 'A4: NOT EVALUATED (ingest exit 2)']"
+          },
+          {
+            "a4": "A4: NOT EVALUATED (ingest exit 3)",
+            "case": "exit_3_not_evaluated",
+            "class": null,
+            "n_lines": 2,
+            "ok": true,
+            "why": "lines=['ingest.exit_code value=3', 'A4: NOT EVALUATED (ingest exit 3)']"
+          },
+          {
+            "a4": "A4: NOT EVALUATED (ingest exit 4)",
+            "case": "exit_4_not_evaluated",
+            "class": null,
+            "n_lines": 2,
+            "ok": true,
+            "why": "lines=['ingest.exit_code value=4', 'A4: NOT EVALUATED (ingest exit 4)']"
+          },
+          {
+            "a4": "A4: FAIL (T1,T4,T5)",
+            "case": "missing_store.record_count",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T1)",
+            "case": "missing_ingest.wall_seconds",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T2)",
+            "case": "missing_ingest.peak_rss_bytes",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T2)",
+            "case": "missing_query.peak_rss_bytes",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T3)",
+            "case": "missing_store.total_bytes",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T3)",
+            "case": "missing_store.bytes_per_record",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "missing_query.latency_ms.p95",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "missing_query.latency_ms.p50",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "missing_baseline.query.latency_ms.p50",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T4)",
+            "case": "missing_query.load_seconds",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.read_store_ok",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.records_lines",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.record_rule_failures",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.store_scan_problems",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_ingest.exit_code",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_ingest.failed_inputs",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.books_without_records",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.sample_below_count",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: FAIL (T5)",
+            "case": "missing_t5.small_below_count",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "missing_scores.scaled.hits",
+            "class": "CLASS: NOT COMPUTED (missing scores.*)",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x49_M0.5",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x56_M0.5",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x57_M0.5",
+            "class": "CLASS: SUSPICIOUS GAIN",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x48_M0.5",
+            "class": "CLASS: DEGRADED",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x38_M0.5",
+            "class": "CLASS: DEGRADED",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x37_M0.45",
+            "class": "CLASS: COLLAPSE",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x54_M0.44",
+            "class": "CLASS: HOLDS",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x54_M0.4399",
+            "class": "CLASS: DEGRADED",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x54_M0.3",
+            "class": "CLASS: DEGRADED",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x54_M0.2999",
+            "class": "CLASS: COLLAPSE",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x57_M0.2",
+            "class": "CLASS: SUSPICIOUS GAIN",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x45_M0.2",
+            "class": "CLASS: COLLAPSE",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          },
+          {
+            "a4": "A4: PASS",
+            "case": "class_x37_M0.4",
+            "class": "CLASS: COLLAPSE",
+            "n_lines": 25,
+            "ok": true,
+            "why": ""
+          }
+        ]
+      },
+      "result": "AS_EXPECTED"
+    },
+    {
+      "command": "7.3 method: pinned sha256 + unchanged-proof.txt before/after + git path checks (baseline 7ce687cab340)",
+      "evidence": "OK: 12 pinned sha256 (tests, small store, d1/mrg50 stores, corpus) equal now; mismatches=[] | OK: proof lists parsed: before=268 after=268 entries (format assumed: sha256sum lines under a 'before' / 'after' heading) | OK: before and after lists identical (differences: []) | OK: sha256sum -c of the 'after' list against live files; failures=[] | OK: proof baseline 7ce687cab340 == 7ce687cab340 | OK: git diff <baseline> -- wp7-preregistration.md is empty | OK: deviations.md at baseline is an unchanged prefix of the current file | OK: deviations.md at 9dcaa1e (75267 B) is an unchanged byte prefix of the current file | OK: proof-recorded sha256/bytes of the 9dcaa1e version equal git's and the current file's first 75267 bytes | OK: git diff <baseline> -- deviations.md has only '+' lines (removed lines: 0) | OK: git status --porcelain (1 paths) and diff --name-only <baseline> (32 paths) only allowed paths; stray=[] | OK: no path under tests/ in either list ([])",
+      "exit_code": null,
+      "expected": "all hashes equal; prefix proof holds; only allowed paths; none under tests/",
+      "id": "U1",
+      "measured": {
+        "checks": [
+          "OK: 12 pinned sha256 (tests, small store, d1/mrg50 stores, corpus) equal now; mismatches=[]",
+          "OK: proof lists parsed: before=268 after=268 entries (format assumed: sha256sum lines under a 'before' / 'after' heading)",
+          "OK: before and after lists identical (differences: [])",
+          "OK: sha256sum -c of the 'after' list against live files; failures=[]",
+          "OK: proof baseline 7ce687cab340 == 7ce687cab340",
+          "OK: git diff <baseline> -- wp7-preregistration.md is empty",
+          "OK: deviations.md at baseline is an unchanged prefix of the current file",
+          "OK: deviations.md at 9dcaa1e (75267 B) is an unchanged byte prefix of the current file",
+          "OK: proof-recorded sha256/bytes of the 9dcaa1e version equal git's and the current file's first 75267 bytes",
+          "OK: git diff <baseline> -- deviations.md has only '+' lines (removed lines: 0)",
+          "OK: git status --porcelain (1 paths) and diff --name-only <baseline> (32 paths) only allowed paths; stray=[]",
+          "OK: no path under tests/ in either list ([])"
+        ]
+      },
+      "result": "AS_EXPECTED"
+    }
+  ]
+}

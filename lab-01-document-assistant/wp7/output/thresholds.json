@@ -1,0 +1,31 @@
+{
+  "a4": "PASS",
+  "class": "DEGRADED",
+  "lines": [
+    "T1.ingest_wall PASS value=68.85120233400085 fail_limit=1800 watch_limit=485.88079470198676",
+    "T2.ingest_rss PASS value=642609152 fail_limit=8589934592 watch_limit=2147483648",
+    "T2.query_rss PASS value=375017472 fail_limit=8589934592 watch_limit=2147483648",
+    "T3.total_bytes PASS value=32726033 fail_limit=268435456 watch_limit=67108864",
+    "T3.bytes_per_record PASS value=8028.958047105005 fail_limit=16392 watch_limit=none",
+    "T4.p95 PASS value=201.67896 fail_limit=2000 watch_limit=500",
+    "T4.p50_ratio PASS value=8.99687131613588 fail_limit=53.98675496688742 watch_limit=none",
+    "T4.load_seconds PASS value=0.9249898209964158 fail_limit=300 watch_limit=60",
+    "T5.read_store PASS value=true fail_limit=false watch_limit=none",
+    "T5.line_count PASS value=4076 fail_limit=!=4076 watch_limit=none",
+    "T5.record_rules PASS value=0 fail_limit=0 watch_limit=none",
+    "T5.store_scan PASS value=0 fail_limit=0 watch_limit=none",
+    "T5.exit_code PASS value=0 fail_limit=5_or_outside_0-5 watch_limit=none",
+    "T5.failed_inputs PASS value=0 fail_limit=0 watch_limit=none",
+    "T5.empty_books PASS value=0 fail_limit=0 watch_limit=none",
+    "T5.dry_run_count PASS value=4076 fail_limit=!=4076 watch_limit=none",
+    "T5.sample_cosine PASS value=0 fail_limit=0 watch_limit=none",
+    "T5.small_cosine PASS value=0 fail_limit=0 watch_limit=none",
+    "T1 PASS",
+    "T2 PASS",
+    "T3 PASS",
+    "T4 PASS",
+    "T5 PASS",
+    "CLASS: DEGRADED",
+    "A4: PASS"
+  ]
+}

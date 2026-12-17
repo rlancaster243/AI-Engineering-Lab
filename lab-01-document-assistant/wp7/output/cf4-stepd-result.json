@@ -1,0 +1,205 @@
+{
+ "questions": {
+  "Q17": {
+   "top4": [
+    {
+     "rank": 1,
+     "chunk_id": "pg43:02:039",
+     "book": "43",
+     "section": "SEARCH FOR MR. HYDE",
+     "line_start": 489,
+     "line_end": 489,
+     "anchors": [
+      "Poole",
+      "Jekyll"
+     ]
+    },
+    {
+     "rank": 2,
+     "chunk_id": "pg43:08:032",
+     "book": "43",
+     "section": "THE LAST NIGHT",
+     "line_start": 1321,
+     "line_end": 1325,
+     "anchors": [
+      "Poole",
+      "Jekyll",
+      "Utterson"
+     ]
+    },
+    {
+     "rank": 3,
+     "chunk_id": "pg43:08:070",
+     "book": "43",
+     "section": "THE LAST NIGHT",
+     "line_start": 1516,
+     "line_end": 1517,
+     "anchors": [
+      "Poole",
+      "Jekyll",
+      "Hyde",
+      "Utterson"
+     ]
+    },
+    {
+     "rank": 4,
+     "chunk_id": "pg43:02:042",
+     "book": "43",
+     "section": "SEARCH FOR MR. HYDE",
+     "line_start": 508,
+     "line_end": 509,
+     "anchors": [
+      "Poole",
+      "Jekyll",
+      "Hyde"
+     ]
+    }
+   ]
+  },
+  "Q18": {
+   "top4": [
+    {
+     "rank": 1,
+     "chunk_id": "pg74:27:032",
+     "book": "74",
+     "section": "CHAPTER XXIII",
+     "line_start": 5845,
+     "line_end": 5848,
+     "anchors": []
+    },
+    {
+     "rank": 2,
+     "chunk_id": "pg74:27:001",
+     "book": "74",
+     "section": "CHAPTER XXIII",
+     "line_start": 5709,
+     "line_end": 5720,
+     "anchors": []
+    },
+    {
+     "rank": 3,
+     "chunk_id": "pg43:10:020",
+     "book": "43",
+     "section": "HENRY JEKYLL\u2019S FULL STATEMENT OF THE CASE",
+     "line_start": 2324,
+     "line_end": 2330,
+     "anchors": [
+      "Jekyll",
+      "Hyde"
+     ]
+    },
+    {
+     "rank": 4,
+     "chunk_id": "pg74:26:011",
+     "book": "74",
+     "section": "CHAPTER XXII",
+     "line_start": 5661,
+     "line_end": 5662,
+     "anchors": []
+    }
+   ]
+  },
+  "Q19": {
+   "top4": [
+    {
+     "rank": 1,
+     "chunk_id": "pg43:04:013",
+     "book": "43",
+     "section": "THE CAREW MURDER CASE",
+     "line_start": 757,
+     "line_end": 760,
+     "anchors": [
+      "Newcomen",
+      "Scotland Yard"
+     ]
+    },
+    {
+     "rank": 2,
+     "chunk_id": "pg43:01:020",
+     "book": "43",
+     "section": "STORY OF THE DOOR",
+     "line_start": 216,
+     "line_end": 217,
+     "anchors": [
+      "Hyde"
+     ]
+    },
+    {
+     "rank": 3,
+     "chunk_id": "pg2814:07:015",
+     "book": "2814",
+     "section": "TWO GALLANTS",
+     "line_start": 1391,
+     "line_end": 1409,
+     "anchors": []
+    },
+    {
+     "rank": 4,
+     "chunk_id": "pg43:04:008",
+     "book": "43",
+     "section": "THE CAREW MURDER CASE",
+     "line_start": 715,
+     "line_end": 716,
+     "anchors": []
+    }
+   ]
+  },
+  "Q20": {
+   "top4": [
+    {
+     "rank": 1,
+     "chunk_id": "pg43:05:029",
+     "book": "43",
+     "section": "INCIDENT OF THE LETTER",
+     "line_start": 956,
+     "line_end": 957,
+     "anchors": [
+      "Jekyll",
+      "Utterson"
+     ]
+    },
+    {
+     "rank": 2,
+     "chunk_id": "pg43:05:022",
+     "book": "43",
+     "section": "INCIDENT OF THE LETTER",
+     "line_start": 915,
+     "line_end": 937,
+     "anchors": [
+      "Poole",
+      "Guest",
+      "Hyde",
+      "Utterson"
+     ]
+    },
+    {
+     "rank": 3,
+     "chunk_id": "pg43:01:021",
+     "book": "43",
+     "section": "STORY OF THE DOOR",
+     "line_start": 219,
+     "line_end": 219,
+     "anchors": [
+      "Utterson"
+     ]
+    },
+    {
+     "rank": 4,
+     "chunk_id": "pg43:05:032",
+     "book": "43",
+     "section": "INCIDENT OF THE LETTER",
+     "line_start": 966,
+     "line_end": 967,
+     "anchors": [
+      "Guest",
+      "Utterson"
+     ]
+    }
+   ]
+  }
+ },
+ "flagged": [],
+ "tom_sawyer_list_chunks": [],
+ "any_flagged_other_book_anchor": false,
+ "any_tom_sawyer_list_chunk": false
+}
