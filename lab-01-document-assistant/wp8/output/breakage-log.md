@@ -41,3 +41,10 @@ BRK-4
   fix:             removed the override; the margin is reported separately as equivalence_words_allowed
   verification:    second can-fail run: C1-C12 all AS_EXPECTED; unit tests cover the case
   files touched:   wp8/harness.py
+
+## Lane B2 (scoring + record: smoke, Option 1, Option 2, combined, determinism, latency/RSS, statistics)
+
+No new breakage met in lane B2: every command ran to completion on the first attempt (smoke, score opt1/opt2, orth, score opt12, overlap, determinism, latency, stats, can-fail re-run, pytest). "nothing broke" is NOT claimed for the whole run (BRK-1..4 above). Observations that are not breakage:
+- NOTE: RSS is not like-for-like with WP-7. WP-7's 375,017,472 B was measured with the live jina embedder loaded; WP-8 uses recorded query vectors, so the measured 374,697,984 B (2-alone) has the reranker but no embedder. A full live system peak RSS is UNKNOWN (INFERRED to be higher).
+- NOTE: the unit-test `ModelGated.test_onnx_scorer` (wp8/tests/test_wp8.py) is an unconditional skip placeholder; the real model check is `run_options.py smoke` (reranker-smoke.json).
+- NOTE: `run_options.py` was added (not named in 7.1; same `wp8/` isolation, no frozen rule touched). 7.1's file list is a layout, not a closed set.
