@@ -12,17 +12,17 @@ Option 2  2-alone (c, rerank on, pool 20): 43/76  Delta_hit +0.0395 [-0.0395, +0
 Combined  1+2 (H-S pool, rerank on):      42/76  Delta_hit +0.0263 [-0.0526, +0.1053]  MRR@4 +0.0800 [+0.0121, +0.1535]  POSSIBLE GAIN, can't tell
 DEV-9 (read-only): best arm 1-alone 45/76 -> "Partial recovery of the 14 lost hits; below the small store and below 75%"; Q01-Q16 10/16 (12/16 bar not met)
 Gates G0-G4, G1b: PASS. Can-fail C1-C12: all AS_EXPECTED (re-run after scoring). Determinism: identical (2 fresh processes, equal to committed).
-Latency (2-alone, added): p50 502 ms, p95 772 ms, max 905 ms; peak RSS 374,697,984 B: inside every budget.
+Latency (added re-rank): 2-alone p50 502 ms, p95 772 ms, max 905 ms, peak RSS 374,697,984 B; 1+2 p50 551 ms, p95 820 ms, max 989 ms, peak RSS 392,327,168 B: inside every budget. Recorded query vectors, no live embedder, so the RSS is not like-for-like with WP-7's 375,017,472 B (section 10).
 U1 / after-proof / review: PENDING (ClaudeBot fills). No push, no PR opened.
 ```
 
-Reading (INFERRED): no arm distinguishes itself from 0 on hits at n = 76 (every hit interval contains 0). All three arms move MRR@4 up with an interval that excludes 0, because many gold ranks improve inside the top 4, but that is a finding, not a reclassification (5.4). Option 1 is the best arm; combining it with the re-ranker is worse than Option 1 alone (interaction -6 hits).
+Reading (INFERRED): no arm distinguishes itself from 0 on hits at n = 76 (every hit interval contains 0). All three arms move MRR@4 up with an interval that excludes 0, because many gold ranks improve inside the top 4, but that is a finding, not a reclassification (5.4). The MRR@4 intervals are descriptive, not a pre-registered test, and are uncorrected for multiple subsets and arms (5 subsets x 3 arms); do not quote them as "MRR gain, CI excludes 0". Option 1 is the best arm; combining it with the re-ranker is worse than Option 1 alone (interaction -6 hits).
 
 ## 1. Status and authority
 
 - **Step:** WP-8 Step 2 (execution), branch `claude/lab01-wp8`, base `origin/main` `cd8e5774df8f610412289dbe0ed0fe833d90d160` (WP-7 merged, PR #10). Pre-registration `docs/engineering/wp8-preregistration.md` with amendments A1 (Commit 2) and A2 (reranker pins). Nothing is pushed; no PR is opened (brief push rule).
 - **Authority:** ClaudeBot Brief 2 (`/workspace/briefs/claude-lab01-wp8/brief-2.md`, 35 lines, sha256 `0954d1ee6f7c03712c0a2dda65a9dfc2b0092d6ad4a0cff5fa4dc53b1f1b8220`, OBSERVED by `sha256sum` Dec 17 2026), under Russell t1910u, Dec 17 2026 10:50 AM CT ("Yes but plan a sonnet-5-5-medium swarm") [REPORTED by Mesh]; reranker download approved by Russell t130u, Dec 17 2026 11:08 AM CT [REPORTED by Mesh; quoted in pre-registration 3.1]; `WP7-DEV-2` merged in PR #10 at `cd8e5774` on Russell's t1907u merge go [REPORTED]. Swarm lock: `claude-sonnet-5-5` medium, at most 2 internal review rounds.
-- **Commits so far (local, OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring). The B2 lane's files (section 14) are uncommitted at the time of writing; ClaudeBot commits them.
+- **Commits so far (local, OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring); `41bdbc1` Option 1, Option 2, combined arm, stats, determinism, latency/RSS and the first record draft; and the round-1 fix commit (this commit). At `41bdbc1` the branch adds 4,745 lines against `origin/main` (`check_pr_size.py`, OK; limit 7,500).
 - **What was run:** `/workspace/wenv/bin/python -B` (Python 3.13.5, onnxruntime 1.31.1 CPU, tokenizers 0.23.3, numpy 2.5.4, intra_op = inter_op = 1). No network, no Gemini/GCP/provider call, no live embedder (recorded query vectors), no download in this lane. The 76 questions and 4,076 chunks are those of WP-7; no question was added, dropped or edited.
 
 ## 2. Gates (before any score) and run validity
@@ -42,7 +42,7 @@ Reranker gates (OBSERVED, lane B2, `W8/reranker-smoke.json`): `onnx/model.onnx` 
 
 ## 3. Can-fail suite (re-run after scoring; `W8/wp8-canfail-record.json`)
 
-OBSERVED: `canfail_suite.py run` after all scores; all 13 rows AS_EXPECTED, and the record file is byte-identical to the one committed in `9e97a85` (git shows no change).
+OBSERVED: `canfail_suite.py run` after all scores; all 14 rows (C1-C12 with C3a-c) AS_EXPECTED. The record file was first committed in `bb2c2da` and was byte-identical after the post-scoring re-run. It was re-run once more in the round-1 fix commit (this commit) after two can-fail rows were strengthened (C3b also compares the hit endpoints, C4(a) also compares `Engine.hybrid_rows("none")` with `c`); all 14 rows are still AS_EXPECTED and the record file changed only in those two detail strings (OBSERVED, `git diff`).
 
 | Row | What is broken | Measured |
 |---|---|---|
@@ -77,8 +77,9 @@ L14 = the 14 lost questions of WP-7; `R` = L14 golds in the arm's top 4; `D` = o
 | A5 stats shifted, dilution removed | 4 | 34 | 44 |
 | A5g gaps kept, dilution removed | 3 | 36 | 43 |
 | A6 dense on the 151 originals | 6 | 23 | 41 |
+| A6 BM25 (natural) on the 151 originals | 3 | n/a | 43 (`hits_bm25_only_orig`) |
 
-`E_stats = R(A4) = 7`, `E_dil = R(A5g) = 3`, `E_gap = |R(A5) \ R(A5g)| = 1` (H20). `E_max = 7 >= 5`, margin to the second count 4 > 1: label **STATS** (not MIXED); chosen change **H-S** (per-source BM25 statistics, k1 1.2, b 0.75, RRF constant 60, all else unchanged). The other two changes (H-D list-depth cutoff, H-G constant 120) were never run (follow-up). INFERRED secondary split: A3l (frozen average length alone) recovers 1, A3i (frozen idf alone) recovers 0 and A3b 0, so the stats effect shows only when the BM25 list is fused with the dense list (A4), not on BM25 alone. Limit (INFERRED): the counts overlap and the 14 questions are the questions later scored, so the label is a screening decision, not proof of cause.
+`E_stats = R(A4) = 7`, `E_dil = R(A5g) = 3`, `E_gap = |R(A5) \ R(A5g)| = 1` (H20). `E_max = 7 >= 5`, margin to the second count 4 > 1: label **STATS** (not MIXED); chosen change **H-S** (per-source BM25 statistics, k1 1.2, b 0.75, RRF constant 60, all else unchanged). The other two changes (H-D list-depth cutoff, H-G constant 120) were never run (follow-up). INFERRED secondary split: A3l (frozen average length alone) recovers 1, A3i (frozen idf alone) recovers 0 and A3b 0, so the stats effect shows only when the BM25 list is fused with the dense list (A4), not on BM25 alone. A6 against A1/A2 (secondary split of 2.1, OBSERVED): the dense order among the originals recovers 6 of the 14 when the 151 are ranked alone (A6) against 4 on the full store (A1, which also ranks the 3,925 new chunks); BM25 on the originals recovers 3 against 0 on the full store (A2). Per-question gold ranks of the 14 for A1, A2, A3b, A4, A5 and A5g are in `W8/diagnostic.json` (`L14_gold_full_ranks`). Limit (INFERRED): the counts overlap and the 14 questions are the questions later scored, so the label is a screening decision, not proof of cause.
 
 ## 5. Option 1 (1-alone): H-S, rerank off
 
@@ -95,16 +96,16 @@ OBSERVED `W8/rank.opt2.jsonl`; logits in git-ignored `W8/raw/logits.opt2.hex` (s
 - **Headline:** 43/76 (0.566; Wilson [0.454, 0.671]). Delta_hit **+0.0395** (+3), bootstrap **[-0.0395, +0.1184]**, Newcombe [-0.1162, +0.1925]. Delta_MRR@4 **+0.0822** [+0.0154, +0.1546] (MRR@4 131/304 = 0.4309). McNemar b = 3, c = 6, p = 0.5078; d = 9. Low power: yes (interval contains 0; half-width 0.0790). Class **POSSIBLE GAIN**: "gain of +3 hits, can't tell".
 - **Gained (6):** Q10, Q14, H07, H23, F10, F14. **Lost (3):** H09, F18, F24. L14 recovered 5 of 14 (Q14, H07, H23, F10, F14); Q10 is outside L14.
 - Gold-rank distribution **26/8/6/3/33**. Status counts: GAINED 6, LOST 3, UP 13, DOWN 8, DISPLAY-DOWN 12, DISPLAY-UP 2, SAME 32. Pool ceiling 62 (the pool is the baseline top 20); 43 of the 62 reachable golds end in the top 4 (INFERRED: the re-ranker puts 22 reachable golds that c had at rank 5-20 into the top 4 for only 6 of them, and moves 3 of the 40 baseline hits out).
-- **Truncation (3.3):** 32 of 1,520 pairs (2.1%) exceeded 512 tokens and were cut at the tail; of the 62 questions with the gold in the pool, 3 had the gold chunk itself truncated (Q04, H19, F10; the gold's position in the pool was 4, 2, 5). Whether truncation changed those ranks is UNKNOWN (Q04 went UP to rank 3, H19 UP to rank 1 and F10 GAINED to rank 1, so truncation did not stop them).
+- **Truncation (3.3):** 32 of 1,520 pairs (2.1%) exceeded 512 tokens and were cut at the tail; of the 62 questions with the gold in the pool, 3 had the gold chunk itself truncated (Q04, H19, F10; the gold's position in the pool was 4, 2, 5). Whether truncation changed those ranks is UNKNOWN (Q04 went UP to rank 3, H19 UP to rank 1 and F10 GAINED to rank 1 under 2-alone, so truncation did not stop them there; Q04 is LOST under 1-alone, display rank 5, where there is no re-ranking and no truncation). **1+2 (OBSERVED `W8/rerank-digests.json`):** 40 of 1,520 pairs truncated; 3 of the 65 golds in the pool were truncated (Q04 at pool position 3, H19 at 1, F10 at 1). 1-alone scores no pair, so 0 truncated.
 
 ## 7. Combined arm (1+2) and orthogonality (section 4)
 
-OBSERVED `W8/orthogonality.json`: (a) the switches are separate parameters of `HybridRetriever(hybrid_change)` and `rerank(mode)`, and a constant scorer makes rerank-on equal rerank-off for both `none` and H-S on all 76: PASS; (b) the scorer's signature is `score(query, text)`, `rerank(mode, ids, texts, query, scorer, ...)` has no first-stage score argument: PASS; (c) rerank off reproduces `rank.opt1.jsonl` exactly and hybrid `none` with the 2-alone logits replayed reproduces `rank.opt2.jsonl` exactly on all 76 (ids, display ranks, top 20): PASS. Supplementary: 1,123 (question, chunk) pairs scored in both arms have byte-identical logits (0 different), so a pair's logit depends only on (query, chunk text). The combined arm is therefore REPORTED. It is a measurement of the two chosen options together, not a third hardening option.
+OBSERVED `W8/orthogonality.json`: (a) the switches are separate parameters of `HybridRetriever(hybrid_change)` and `rerank(mode)` (as committed; round-1 review R1a M3 noted that scoring does not go through `HybridRetriever`, see the corrected check below), and a constant scorer makes rerank-on equal rerank-off for both `none` and H-S on all 76: PASS; (b) the scorer's signature is `score(query, text)`, `rerank(mode, ids, texts, query, scorer, ...)` has no first-stage score argument: PASS; (c) rerank off reproduces `rank.opt1.jsonl` exactly and hybrid `none` with the 2-alone logits replayed reproduces `rank.opt2.jsonl` exactly on all 76 (ids, display ranks, top 20): PASS. Supplementary: 1,123 (question, chunk) pairs scored in both arms have byte-identical logits (0 different), so a pair's logit depends only on (query, chunk text). **Corrected check (a), round 1 (OBSERVED, not written to `orthogonality.json`, which is unchanged):** `run_options.orth_result()` now inspects the code path actually used for scoring, `run_arm(ctx, c, change, mode, scorer)` -> `first_stage(ctx, c, change, text)` -> `Engine.hybrid_rows(change, ...)`: `change` is a parameter of those and not of `rerank`, `mode` is a parameter of `rerank` and `run_arm` and not of `first_stage` or `Engine.hybrid_rows`; the constant scorer still makes on equal off for `none` and H-S (true, true); (b) and (c) pass again, and (c) is byte-identical to the committed `rank.opt1.jsonl` and `rank.opt2.jsonl` (ids, display ranks, top 20; nothing re-scored or rewritten). PASS for a, b, c. The same hybrid arithmetic is also compared with the unmodified retriever in C4(a) and G0b. The combined arm is therefore REPORTED. It is a measurement of the two chosen options together, not a third hardening option.
 
 - **Headline:** 42/76 (0.553; Wilson [0.441, 0.659]). Delta_hit **+0.0263** (+2), bootstrap **[-0.0526, +0.1053]**, Newcombe [-0.1292, +0.1800]. Delta_MRR@4 **+0.0800** [+0.0121, +0.1535] (MRR@4 391/912 = 0.4287). McNemar b = 4, c = 6, p = 0.7539; d = 10. Low power: yes. Class **POSSIBLE GAIN**: "gain of +2 hits, can't tell".
 - **Gained (6):** Q14, H07, H23, F10, F12, F14. **Lost (4):** H09, F18, F20, F24. L14 recovered 5 of 14. Gold-rank distribution **26/8/7/1/34**. Status counts: GAINED 6, LOST 4, UP 13, DOWN 7, DISPLAY-UP 8, DISPLAY-DOWN 11, SAME 27.
 - **Interaction:** `Delta(1+2) - Delta(1) - Delta(2) = 2 - 5 - 3 = -6` hits (descriptive; no additivity claim). **Gained-set overlap** `|G1 ∩ G2| / min(|G1|, |G2|) = 3/6 = 0.50` (shared: Q14, H23, F10). **Pool ceiling of 1+2:** 65 (from the 1-alone display ranks); 1+2 reaches 42 of 65, 1-alone's top 4 reaches 45 of the same 65.
-- INFERRED reading (not tested): after H-S the dense/BM25 fusion already puts many golds at ranks 1-3, and the re-ranker (trained on MS MARCO web queries, applied to 19th-century fiction) reorders those as often as it helps (F18, F20 and F24 are top-4 hits under both the baseline and 1-alone and miss after the re-rank). 1+2 has 4 losses against 1-alone's 2 and 6 gains against its 7.
+- INFERRED reading (not tested): after H-S the dense/BM25 fusion already puts many golds at ranks 1-3, and the re-ranker (trained on MS MARCO web queries, applied to 19th-century fiction) reorders those as often as it helps (F18 and F24 are top-4 hits under both the baseline and 1-alone and miss under both re-ranked arms; F20 is a hit under 2-alone, rank 4, and misses under 1+2 only). 1+2 has 4 losses against 1-alone's 2 and 6 gains against its 7.
 
 ## 8. Per-subset results (OBSERVED `W8/stats.json`; Delta_hit with paired bootstrap 95%; MRR delta in brackets after it)
 
@@ -202,8 +203,8 @@ The 76 questions are a fixed regression benchmark, not a held-out set, and the 1
 ## 17. Tests
 
 OBSERVED, Dec 17 2026, `PYTHONDONTWRITEBYTECODE=1 /workspace/swarm/gemini-venv/bin/python -B -m pytest -p no:cacheprovider`:
-- `wp8/tests`: **29 passed, 1 skipped, 0 failed** (24 + 5 in `test_run_options.py`; the skip is the model-gated placeholder).
-- Full lab run the way WP-7 did it (`checker/tests tests/harness tests/fresh chunker embedder store eval retriever candidates wp8/tests`, no model): **803 passed, 21 skipped, 0 failed** (1,824 subtests passed; WP-7's run was 774 passed, 20 skipped; the difference is the 29 passed + 1 skipped of `wp8/tests`). Skips: `zstandard` not importable (1), `LAB01_MODEL_DIR` not set (7), numpy absent in the gemini venv (12), wp8 model-gated placeholder (1). `generator/tests` is not in the WP-7 list and was not run.
+- `wp8/tests`: **29 passed, 1 skipped, 0 failed** (24 + 5 in `test_run_options.py`). The skip is the model-gated smoke test `ModelGated.test_onnx_scorer`: it prints "SKIPPED: model absent" when the model file is absent and "SKIPPED: runtime absent (numpy)" in the stdlib-only gemini venv (no numpy/onnxruntime). With `/workspace/wenv/bin/python -B -m unittest test_wp8.ModelGated` it runs for real and passes (loads the model, checks the three input names, output shape (1,1) and a 5-pair synthetic bitwise repeatability check; no benchmark text).
+- Full lab run the way WP-7 did it (`checker/tests tests/harness tests/fresh chunker embedder store eval retriever candidates wp8/tests`, no model): **803 passed, 21 skipped, 0 failed** (1,824 subtests passed; WP-7's run was 774 passed, 20 skipped; the difference is the 29 passed + 1 skipped of `wp8/tests`). Skips: `zstandard` not importable (1), `LAB01_MODEL_DIR` not set (7), numpy absent in the gemini venv (12), wp8 model-gated smoke test (1, runtime absent). `generator/tests` is not in the WP-7 list and was not run.
 
 ## 18. After-proof, U1 and review status
 
@@ -211,8 +212,8 @@ OBSERVED, Dec 17 2026, `PYTHONDONTWRITEBYTECODE=1 /workspace/swarm/gemini-venv/b
 |---|---|
 | `unchanged-proof.txt` after-snapshot | PENDING (ClaudeBot) |
 | U1 (inputs unchanged, prefix proof, porcelain) | PENDING (ClaudeBot runs last) |
-| `check_pr_size.py` final | PENDING (see run-end report for the lane figure) |
-| Internal review rounds (max 2, sonnet-5-5 medium) | PENDING |
+| `check_pr_size.py` final | 4,745 added lines at `41bdbc1` (OK); final figure PENDING (filled by ClaudeBot at close) |
+| Internal review rounds (max 2, sonnet-5-5 medium) | Round 1 done (section 20); round 2 PENDING (filled by ClaudeBot at close) |
 | Push / draft PR #11 | NOT DONE (needs Russell's explicit approval) |
 
 ## 19. Scope Self-Check (every file touched in Step 2)
@@ -226,3 +227,28 @@ Inside the allowed set only (`wp8/`, `docs/engineering/wp8-preregistration.md`, 
 - **Not touched:** `.github/`, `candidates/`, `retriever/`, `store/`, `tests/`, `wp7/`, the WP-7 worktree (read-only) and every protected-set file (U1 PENDING confirms).
 
 Out-of-scope items became follow-ups (section 16).
+
+## 20. Review rounds
+
+Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b record: 0 MAJOR, 6 MINOR, 3 NIT). All findings were fixed or dispositioned in the round-1 fix commit (this commit). No frozen rule, score, ranking, statistic or committed rank/diff/stats/digest file changed (checked with `sha256sum -c` before and after; no arm was re-scored).
+
+| Finding | Disposition |
+|---|---|
+| R1a M1 model-gated test unconditionally skipped | Fixed: real smoke test (graph inputs, shape [1,1], 5-pair synthetic repeatability); skips with "SKIPPED: model absent" when the model is absent (section 17) |
+| R1a M2 `P1 holds` hard-coded | Fixed in `run_options.py` (`holds` computed from the observed label); `stats.json` was not regenerated; the observed label STATS satisfies it |
+| R1a M3 orthogonality (a) inspected `HybridRetriever` | Fixed in code; corrected result in section 7; `orthogonality.json` unchanged |
+| R1a M4 C4(a) tautological | Fixed: C4(a) also compares `Engine.hybrid_rows("none")` with `c`; suite re-run, all AS_EXPECTED |
+| R1a N1 C3b MRR endpoints only | Fixed: hit endpoints compared too |
+| R1a N2 sabotage hooks in production code | No code change; noted here: C4(c) and C8 test the hooks, backed by direct production checks (A5/A5g subset, A3b equals small-store BM25) |
+| R1a N3 section 6 wording partly hand-written | No change; not applicable to this run (45/76) |
+| R1a N4 dead code | Removed `harness.latency_budget`, `harness.cmd_stats` and its `stats` subcommand (no test or evidence used them); importlib workaround kept |
+| R1a N5 `cmd_score` could overwrite an arm | Fixed: refuses unless `--rescore` (verified by running `score opt1`, which refused) |
+| R1b MINOR-1 can-fail row count | Fixed (14 rows, section 3) |
+| R1b MINOR-2 wrong commit for can-fail record | Fixed (`bb2c2da`) |
+| R1b MINOR-3 stale status | Fixed (section 1); U1, after-proof, final size and round 2 stay PENDING until close |
+| R1b MINOR-4 1+2 truncation | Added (section 6) |
+| R1b MINOR-5 RSS caveat and 1+2 latency in verdict block | Added |
+| R1b MINOR-6 A6 BM25, A6 vs A1/A2, pointer | Added (section 4) |
+| R1b NIT-1 F20 | Fixed (section 7) |
+| R1b NIT-2 MRR interval caveat | Added (reading paragraph) |
+| R1b NIT-3 F10 / Q04 wording | Added (section 6) |

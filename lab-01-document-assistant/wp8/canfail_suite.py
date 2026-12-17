@@ -131,14 +131,15 @@ def c3():
     ss = H.load_score_stats()
     gold = indep_boot(dh, dr)
     same_as_lib = tuple(ss.paired_bootstrap(dh, dr)[1]) == gold[1]
+    same_hit = tuple(ss.paired_bootstrap(dh, dr)[0]) == gold[0]  # R1a N1: hit endpoints too, not only MRR
     flipped = indep_boot([-x for x in dh], [-x for x in dr])[1] != gold[1]
     shifted = indep_boot(dh, dr, 251, 9750)[1] != gold[1]
     r = random.Random(70001)
     indep_boot(dh, dr, rng=r)  # no re-seeding between subsets: the second call continues the stream
     unseeded = indep_boot(dh, dr, rng=r)[1] != gold[1]
     swapped = H.option_stats(opt, base)["all 76"]["delta_hit"] == -5 / 76
-    rb = row("C3b", same_as_lib and flipped and shifted and unseeded and swapped, "each sabotage (swap, idx 251/9750, no reseed) changes the result and is caught",
-             f"lib==indep {same_as_lib}; swap flips sign {swapped}/{flipped}; idx shift caught {shifted}; no-reseed caught {unseeded}")
+    rb = row("C3b", same_as_lib and same_hit and flipped and shifted and unseeded and swapped, "each sabotage (swap, idx 251/9750, no reseed) changes the result and is caught",
+             f"lib==indep mrr {same_as_lib} hit {same_hit}; swap flips sign {swapped}/{flipped}; idx shift caught {shifted}; no-reseed caught {unseeded}")
     same = H.option_stats(base, base)["all 76"]
     rc = row("C3c", same["delta_hit"] == 0 and same["lost"] == 0 and same["gained"] == 0 and same["mcnemar_p"] == 1.0 and same["class"]["class"] == "NO DELTA",
              "identical arms: delta 0, b=c=0, p=1, NO DELTA", f"delta {same['delta_hit']} b={same['lost']} c={same['gained']} p={same['mcnemar_p']} class {same['class']['class']}")
@@ -153,6 +154,10 @@ def c4(ctx):
     c = sh.fusion.RrfRetriever(ctx["dense"], sh.lexical.Bm25Retriever(ctx["records"]))
     none = V.HybridRetriever(ctx["engine"], ctx["dense"], "none")
     same_a = all(none.retrieve(t, 20) == c.retrieve(t, 20) for t in ctx["qtext"].values())
+    # R1a M4: HybridRetriever("none") delegates to an RrfRetriever, so also compare the path scoring uses (Engine.hybrid_rows "none")
+    def eng_top(t):
+        return [(rid, float(format(f, ".9g"))) for f, rid, _r, _w in ctx["engine"].hybrid_rows("none", t, ctx["dense"]._raw_cosines(t))[:20]]
+    same_a = same_a and all(eng_top(t) == [(h["id"], h["score"]) for h in c.retrieve(t, 20)] for t in ctx["qtext"].values())
     g0b = H.gate_g0b(ctx)["pass"]
     # (b) each change differs from none on the fixture; frozen stats == small-store BM25 exactly on the 151-only store
     ranks = {ch: [ids20(eng.hybrid_rows(ch, q, dense._raw_cosines(q))) for q in qs] for ch in V.CHANGES}

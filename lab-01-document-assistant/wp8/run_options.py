@@ -173,8 +173,11 @@ def cmd_smoke():
 
 
 # ----------------------------------------------------------------------------- scoring
-def cmd_score(arm):
+def cmd_score(arm, rescore=False):
     label, mode, uses = ARMS[arm]
+    if os.path.exists(rank_path(arm)) and not rescore:
+        print(f"rank.{arm}.jsonl exists: single-run policy, refusing to re-score (pass --rescore to override)")
+        return 1
     change = selected_change() if uses else "none"
     if arm == "opt12":
         o = json.load(open(os.path.join(OUT, "orthogonality.json"), encoding="utf-8"))
@@ -219,7 +222,8 @@ def same_rows(x, y):
            [(r["id"], r["gold_rank"], r["gold_rank_display"], r["gold_full_rank"], r["top20"]) for r in y]
 
 
-def cmd_orth():
+def orth_result():
+    """Section 4 checks (a)-(c) computed from the code path used for scoring (first_stage / run_arm); no file is written."""
     change = selected_change()
     ctx = H.load_ctx()
     c = H.build_c(ctx)
@@ -227,7 +231,10 @@ def cmd_orth():
     out = {"change": change}
     # (a) the two switches are independent config fields: separate signatures; every combination runs; a constant scorer
     #     (ties -> first-stage order) makes rerank=on equal rerank=off for each hybrid_change.
-    p_h = set(inspect.signature(V.HybridRetriever.__init__).parameters)
+    # R1a M3: the scoring path is first_stage(ctx, c, change, text) -> Engine.hybrid_rows, then run_arm(..., change, mode, scorer);
+    # the signatures of those functions (not of HybridRetriever, which scoring does not use) are inspected.
+    p_h = set(inspect.signature(first_stage).parameters) | set(inspect.signature(V.Engine.hybrid_rows).parameters)
+    p_a = set(inspect.signature(run_arm).parameters)
     p_r = set(inspect.signature(R.rerank).parameters)
     const = R.StubScorer(lambda _q, _t, _n: 0.0)
     combos, ok_combo = {}, True
@@ -237,8 +244,11 @@ def cmd_orth():
         eq = same_rows(off, on)
         combos[ch] = eq
         ok_combo &= eq
-    out["a"] = {"pass": bool("hybrid_change" in p_h and "rerank" not in p_h and "mode" in p_r and "hybrid_change" not in p_r and ok_combo),
-                "hybrid_params": sorted(p_h), "rerank_params": sorted(p_r), "constant_scorer_on_equals_off": combos}
+    out["a"] = {"pass": bool("change" in p_h and "mode" not in p_h and "mode" in p_r and "change" not in p_r
+                             and {"change", "mode"} <= p_a and ok_combo),
+                "scoring_path": "run_arm -> first_stage -> Engine.hybrid_rows",
+                "hybrid_params": sorted(p_h), "run_arm_params": sorted(p_a), "rerank_params": sorted(p_r),
+                "constant_scorer_on_equals_off": combos}
     # (b) the reranker reads only the pool: ids + texts (+ the query); no first-stage score argument anywhere
     sig_s = list(inspect.signature(R.OnnxCrossEncoder.score).parameters)
     out["b"] = {"pass": bool(sig_s == ["self", "query", "text"] and not [p for p in p_r if "score" in p and p != "scorer"]),
@@ -259,6 +269,11 @@ def cmd_orth():
     out["c"] = {"pass": bool(c1 and c2), "off_equals_1alone": c1, "none_equals_2alone": c2}
     out["pass"] = all(out[k]["pass"] for k in "abc")
     out["failed"] = [k for k in "abc" if not out[k]["pass"]]
+    return out
+
+
+def cmd_orth():
+    out = orth_result()
     H.dump1(os.path.join(OUT, "orthogonality.json"), out)
     print({k: out[k]["pass"] for k in "abc"}, "pass", out["pass"])
     return 0 if out["pass"] else 1
@@ -444,7 +459,7 @@ def cmd_stats():
             "baseline_wilson": list(ss.wilson(40, 76)), "dev9_edited": False}
     preds = {}
     s1, s2 = arms["opt1"], arms["opt2"]
-    preds["P1"] = {"predicted": "STATS or DIL", "observed": json.load(open(os.path.join(OUT, "selection.json")))["label"], "holds": True}
+    preds["P1"] = {"predicted": "STATS or DIL", "observed": json.load(open(os.path.join(OUT, "selection.json")))["label"], "holds": json.load(open(os.path.join(OUT, "selection.json")))["label"] in ("STATS", "DIL")}
     preds["P2"] = {"predicted": 42, "band": [38, 48], "observed": s1["stats"]["all 76"]["opt_hits"], "in_band": 38 <= s1["stats"]["all 76"]["opt_hits"] <= 48}
     preds["P3"] = {"predicted": 46, "band": [36, 56], "observed": s2["stats"]["all 76"]["opt_hits"], "in_band": 36 <= s2["stats"]["all 76"]["opt_hits"] <= 56}
     g1, l1 = len(s1["gained"]), len(s1["lost"])
@@ -473,7 +488,7 @@ def main(argv=None):
     if cmd == "smoke":
         return cmd_smoke()
     if cmd == "score":
-        return cmd_score(a[1])
+        return cmd_score(a[1], "--rescore" in a[2:])
     if cmd == "orth":
         return cmd_orth()
     if cmd == "overlap":

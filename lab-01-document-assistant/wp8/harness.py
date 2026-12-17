@@ -699,43 +699,15 @@ def determinism(run1, run2, committed=None):
     return {"identical": ok}
 
 
-def latency_budget(samples_ms, peak_rss, baseline_p50=138.06):
-    s = sorted(samples_ms)
-    p50, p95 = sh.nearest_rank(s, 50), sh.nearest_rank(s, 95)
-    return {"p50_ms": p50, "p95_ms": p95, "peak_rss": peak_rss, "p50_ok": p50 <= 1000, "p95_ok": p95 <= 2000,
-            "rss_ok": peak_rss <= 1073741824}
-
-
-def cmd_stats(a):
-    if not a.allow_real:
-        print("refusing: stats on benchmark rank files needs --allow-real (B1 lane runs stats on synthetic data only)")
-        return 2
-    base = {r["id"]: r for r in read_jsonl(a.base)}
-    opt = {r["id"]: r for r in read_jsonl(a.arm)}
-    st = option_stats(base, opt)
-    rows = diff_rows(base, opt, set(l14_ids()))
-    dump1(os.path.join(a.outdir, f"stats.{a.name}.json"), st)
-    dump_jsonl(os.path.join(a.outdir, f"diff.{a.name}.jsonl"), rows)
-    open(os.path.join(a.outdir, f"diff.{a.name}.md"), "w", encoding="utf-8").write(diff_md(a.name, rows, rank_dist(base.values()), rank_dist(opt.values())))
-    print(json.dumps(st["all 76"]["class"]))
-    return 0
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for n in ("proof-before", "proof-after", "gates", "diagnostic"):
         sub.add_parser(n)
-    s = sub.add_parser("stats")
-    s.add_argument("--base", required=True)
-    s.add_argument("--arm", required=True)
-    s.add_argument("--name", required=True)
-    s.add_argument("--outdir", required=True)
-    s.add_argument("--allow-real", action="store_true")
     a = ap.parse_args(argv)
     try:
         return {"proof-before": lambda: cmd_proof("before"), "proof-after": lambda: cmd_proof("after"),
-                "gates": lambda: cmd_gates(a), "diagnostic": lambda: cmd_diagnostic(a), "stats": lambda: cmd_stats(a)}[a.cmd]()
+                "gates": lambda: cmd_gates(a), "diagnostic": lambda: cmd_diagnostic(a)}[a.cmd]()
     except sh.HarnessError as exc:
         print("STOP:", exc)
         return 1

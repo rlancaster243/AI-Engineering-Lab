@@ -1,6 +1,7 @@
 """WP-8 unit tests (stdlib unittest; pure logic on fixtures; no model, no network, no benchmark data)."""
 import importlib.util
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -168,10 +169,28 @@ class Switches(unittest.TestCase):
 
 
 class ModelGated(unittest.TestCase):
+    """3.4 smoke check: graph inputs, output shape [1,1], 5-pair synthetic repeatability (nothing from the benchmark)."""
+
+    PAIRS = [("what is the capital of france", "Paris is the capital and largest city of France."),
+             ("what is the capital of france", "Bananas are rich in potassium."),
+             ("how do plants make food", "Photosynthesis converts light, water and carbon dioxide into sugar."),
+             ("how do plants make food", "The stock market closed lower on Tuesday."),
+             ("who wrote hamlet", "Hamlet is a tragedy written by William Shakespeare.")]
+
     def test_onnx_scorer(self):
         if not os.path.isfile(os.path.join(R.MODEL_DIR, "onnx", "model.onnx")):
             self.skipTest("SKIPPED: model absent")
-        self.skipTest("SKIPPED: model-gated smoke check is run by the Option 2 lane, not by unit tests")
+        try:
+            import numpy, onnxruntime, tokenizers  # noqa: F401,E401
+        except ImportError as exc:  # the stdlib-only pytest venv: a different condition from "model absent"
+            self.skipTest(f"SKIPPED: runtime absent ({exc.name}); run with /workspace/wenv/bin/python")
+        sc = R.OnnxCrossEncoder(require_pins=False)  # also checks the model sha256 and the three input names
+        self.assertEqual(sorted(sc.input_names), ["attention_mask", "input_ids", "token_type_ids"])
+        first = [sc.score(q, t) for q, t in self.PAIRS]  # score() raises on an output shape other than (1, 1)
+        second = [sc.score(q, t) for q, t in self.PAIRS]
+        self.assertEqual([struct.pack(">f", x) for x in first], [struct.pack(">f", x) for x in second])
+        self.assertGreater(first[0], first[1])
+        self.assertEqual(sc.truncated, 0)
 
 
 if __name__ == "__main__":
