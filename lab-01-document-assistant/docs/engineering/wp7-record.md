@@ -8,7 +8,7 @@ PO-5:  small 54/76 (MRR@4 0.4934) -> scaled 40/76 (MRR@4 0.3487); class DEGRADED
        paired bootstrap Delta_hit -0.184 [-0.276, -0.105]; every break named; no UNDIAGNOSED entry
        PO-5 SUPPORTED (DEGRADED, named causes), PROVISIONAL: U1 and the can-fail pass rule are PENDING
 CF-4:  Q17-Q20 STILL UNANSWERABLE on the first read only; the blind second read is PENDING
-Can-fail: control + B1-B5 AS_EXPECTED (B4 only after one harness fix); U1 | PENDING (run last)
+Can-fail: control + B1-B5 AS_EXPECTED (B4 only after one harness fix; whole suite re-run afterwards); U1 | PENDING (run last)
 Predictions: P1-P9 HELD, P10 DID NOT HOLD, P11 pending the CF-4 second read
 ```
 
@@ -20,6 +20,7 @@ This is the record's reading of `wp7-preregistration.md` 2.7 and 2.8. The DEGRAD
 - **Authority:** ClaudeBot Brief 2 (`/workspace/briefs/claude-lab01-wp7/brief-2.md`, sha256 `83157adfa83cd91c8c4d4a5e6eab0845f8781a1ff07af30eb589e057c9c65e00`, re-hashed by lane W). Russell t1901u: Sonnet 5.5 swarm (`claude-sonnet-5-5`, medium effort, parallel lanes) with a cap of 2 internal review rounds [REPORTED]. This record was written by lane W of that swarm (`claude-sonnet-5-5`).
 - **Solutions Architecture rulings applied before any ingest (Brief 2):** (1) DRE #1: B5 20th log wording, Amendment A1 in `wp7-preregistration.md` (commit `7ce687c`, the `<baseline>`). (2) DRE #2: `WP7-DEV-2`, no new ER-3 bar, DEV-9 revisit deferred to WP-8 pending Russell's sign-off. (3) `wp7/.gitignore` ignoring `output/pg500.store/`, `corpus/raw/` and `canfail/`. (4) Tom Sawyer list-fragment tagging in the breakage log and here. (5) CF-4 blind packet for a second reader.
 - **Later instruction (PR cap):** at most 7,500 added lines per PR, relayed by Mesh's orchestrator, Dec 17 2026 8:35 AM CT [REPORTED]. Recorded as `WP7-DEV-3`: the three cleaned books and nine bulky JSON outputs are on disk, git-ignored and hash-pinned in `wp7/output/untracked-artifacts.sha256`.
+- **Compact evidence copies (review F4, `WP7-DEV-4`):** one-line copies of `gates.json`, `check.json`, `absence-scan.json`, `breakage-diagnostic.json` and `cf4-stepd.scaled.json` are committed under `O/compact/`, so the G0-G4, CF-4 and breakage numbers can be read from the PR. `scores.*.json` stay hash-pinned only, so `score_stats.py` cannot be re-run from the PR alone. `breakage-log.json` was edited for F2 (BRK-1 wording); `untracked-artifacts.sha256` was re-pinned to its new sha256 (32a2c385...; earlier bc74b59d...).
 - **Labels:** OBSERVED = read from a named output file or a command logged in a lane log. INFERRED = arithmetic or reasoning from OBSERVED values. UNKNOWN = not established. REPORTED = relayed to the swarm and not checkable here. Paths are relative to `lab-01-document-assistant/`. `O` = `wp7/output/`. **A dagger (†) marks a file that is on disk, git-ignored and hash-pinned in `O/untracked-artifacts.sha256`** (not in the PR). Lane logs are in the notes dir `/workspace/swarm/wt/claude/lab01-wp7-step2-notes/` (outside the repo, not committed).
 - **Machine and software (OBSERVED):** the Mesh computer of the pre-registration (4.1: 8 CPUs, 16,002 MiB RAM, 0 swap, Linux; lane logs do not re-record those figures). Query MemAvailable before the scaled run was 11,752,084 KiB, load average 1.76 (`O/query-scaled.json`). Python 3.13.5 (`/workspace/wenv/bin/python`), numpy 2.5.4, onnxruntime 1.31.1, tokenizers 0.23.3, CPUExecutionProvider, intra-op 1, inter-op 1, batch 1 (`O/ingest-run.json`, `O/query-scaled.json`). Model dir `/workspace/ai-eng-lab-models/jina-v2-small-en` (local ONNX; no Gemini, no GCP, no live provider, no key).
 - **What was run, in order (lane R log, steps [1]-[24]):** `guard` pre -> corpus verify (`corpus --require-raw`) -> `gates --g4 --g3` -> `guard` -> `gates --g2 --g0` -> scored ingest -> byte-identity rebuild -> `guard --post` -> `check` -> small-store `score` (latency pass) -> scaled `score` -> CF-4 Step A, D, C -> `score_stats.py` -> `breakage-diagnostic.py` -> `merge-a4` -> `check-thresholds` -> `canfail` (control, B1-B5) -> B4 re-run after the fix -> breakage log. Not yet run: U1, the after-proof, `pytest`, push, run-end report.
@@ -69,7 +70,7 @@ Other measured figures (OBSERVED): `records.jsonl` 32,725,325 B, `manifest.json`
 - A-4 ("a file-backed store is enough for 500 pages at lab scale") is **not contradicted** at this size: the 4,076-chunk store (163,990 words, about 410-547 pages at the brief's 300-400 words per page) was written, read back, scanned and queried well inside every limit, with no WATCH. Because all five thresholds pass, the store choice does **not** reopen and no managed vector DB is considered.
 - Scope limit: this tests one corpus of three books at 27x the small store. It says nothing about a larger corpus, concurrent users or the 328 vs 547 page basis question (UNKNOWN which basis Russell meant).
 - Growth shape (INFERRED, arithmetic only): retrieve-only time grew 4.41 -> 123.03 ms (27.9x for S = 26.99), which fits the exact linear scan of `_raw_cosines`. If that stays linear, the T4 p95 FAIL limit of 2,000 ms would be reached at roughly 10x the present store (about 40,000 chunks). That extrapolation is an estimate, not a measurement.
-- The pre-registered estimates were pessimistic on time (162 s expected, 68.85 s observed; the 162 s figure included model load) and close on size (8,196 B/record expected, 8,029 observed). T4's p50 estimate (0.15-0.5 s) held (0.138 s).
+- The pre-registered estimates were pessimistic on time (162 s expected, 68.85 s observed; the 162 s figure included model load) and close on size (8,196 B/record expected, 8,029 observed). T4's p50 came in just under the estimated band of 0.15-0.5 s (0.138 s, faster than estimated).
 - A score drop is not an A-4 failure (2.7). The T5 fidelity items passed, so the drop below is not a store-fidelity failure.
 
 ## PO-5: scores, intervals, class, predictions
@@ -97,7 +98,7 @@ Method (as frozen in 2.1-2.8; `O/score-comparison.md`, `O/score-comparison.json`
 | all 76 | -0.1842 | [-0.3269, -0.0298] | no | no | interval excludes 0 |
 
 - Reading (INFERRED): on all 76 and on seen-46, both intervals exclude zero, so a loss in hits is supported. For H and F alone the two methods disagree on zero, so the record says **"can't tell"** for those two subsets, and Q01-Q16 (n = 16) cannot separate a drop from no change. Gained questions (c) = 0 in every subset, so the McNemar p-values rest on b alone and are descriptive.
-- **Gold-rank distribution, all 76 (rank 1 / 2 / 3 / 4 / miss):** small 27 / 12 / 9 / 6 / 22; scaled 17 / 13 / 6 / 4 / 36. Of the 36 scaled misses, 22 have the gold at rank 5-20 and 14 are outside the top 20 (`O/score-comparison.md`). 13 further questions stayed hits with a worse rank (for example Q04 1 -> 4, F05 2 -> 4, F16 1 -> 3); one question moved up (H09 4 -> 3).
+- **Gold-rank distribution, all 76 (rank 1 / 2 / 3 / 4 / miss):** small 27 / 12 / 9 / 6 / 22; scaled 17 / 13 / 6 / 4 / 36. Of the 36 scaled misses, 22 have the gold at rank 5-20 and 14 are outside the top 20 (`O/score-comparison.md`). 12 further questions stayed hits with a worse rank (for example Q04 1 -> 4, F05 2 -> 4, F16 1 -> 3); H09 moved up (4 -> 3); 13 rank changes in all.
 - **Score class (2.7), shown:** x = 40, M = 0.3487. Row 1: x >= 57? no. Row 2: x <= 37 or M < 0.30? no (40 > 37 and 0.3487 >= 0.30), so not COLLAPSE. Row 3: x <= 48 or M < 0.44? yes (both). **Class = DEGRADED.** The run sits 3 hits above the COLLAPSE line of 37. `check-thresholds` prints the same line (`thresholds.json`).
 
 **Predictions (2.6; `O/score-comparison.md`):**
@@ -116,7 +117,7 @@ Method (as frozen in 2.1-2.8; `O/score-comparison.md`, `O/score-comparison.json`
 | P10 | >= half of pooled displacing chunks not from #43 ch 1-5 | 20 of 56 (needs >= 28): 36 are ch 1-5, 20 are ch 6-10, 0 from other books | **DID NOT HOLD** |
 | P11 | Q17-Q20 still UNANSWERABLE after the manual read | first read: yes; second read pending | PENDING (CF-4 below) |
 
-INFERRED: P1, P3 and P5 held at the edge of their bands, so the pre-registered point values (46, 20, 0.41) were too optimistic and the bands were right to be wide; the 27x dilution (planned for 16-21x, see 2.6) sits in the lower half, as 2.6 said it would. P10 failed because **no lost question has any chunk from Tom Sawyer or Dubliners in its top 4**: the damage came from #43's own chapters 1-10 (see the breakage log), not from the other two books.
+INFERRED: P1 and P3 held exactly at their bounds and P5 (0.3487 against a 0.34 bound) near the lower edge of its band, so the pre-registered point values (46, 20, 0.41) were too optimistic and the bands were right to be wide; the 27x dilution (planned for 16-21x, see 2.6) sits in the lower half, as 2.6 said it would. P10 failed because **no lost question has any chunk from Tom Sawyer or Dubliners in its top 4**: the damage came from #43's own chapters 1-10 (see the breakage log), not from the other two books.
 
 **Dilution, not coverage (restated, INFERRED).** All 76 golds are in #43 chapters 1-5, the same text as the small store. The re-run measures retrieval against 27x more candidates (including #43 chapters 6-10 as in-book hard distractors). It does **not** measure whether the system finds content in the added books or in chapters 6-10: no question has a gold there. A DEGRADED score on this benchmark therefore cannot be read as "the system cannot retrieve from 500 pages"; it says "c loses 14 of 54 known hits when the store grows".
 
@@ -137,7 +138,7 @@ INFERRED: P1, P3 and P5 held at the edge of their bands, so the pre-registered p
 BRK-1  stage: retrieve   threshold: DEGRADED (2.7)   class: EXPLAINED-NOT-A-DEFECT   fix: none   verification: none   files touched: none
   symptom:    scaled run 40/76, MRR@4 53/152 = 0.3487 (small 54/76, 75/152); 14 lost, 0 gained
   root cause: NEW-CHUNK DISPLACEMENT (Q14, H06, H07): among the 151 original chunks the gold is still in the top 4 (rank 4, 4, 3;
-              breakage-diagnostic.json `rank_among_original_151_chunks`), so it left only because 1, 1 and 3 new #43 ch 6-10 chunks took top-4 slots
+              breakage-diagnostic.json `rank_among_original_151_chunks`), so the dominant mechanism is 1, 1 and 3 new #43 ch 6-10 chunks entering the top 4. For Q14 and H06 a BM25 statistics shift also moved the gold down 1 and 2 places among the originals (small-store rank 3 -> 4 and 2 -> 4; H06 BM25 rank among originals 3 -> 5); the gold would still be in the top 4 among the originals alone (rank 4, 4, 3)
 BRK-2  stage: retrieve   threshold: DEGRADED (2.7)   class: EXPLAINED-NOT-A-DEFECT   fix: none   verification: none   files touched: none
   symptom:    10 more lost questions (Q06 Q12 H04 H18 H20 H23 H29 F09 F10 F14), gold_rank_display 5-14
   root cause: BM25 CORPUS-STATISTICS SHIFT plus list dilution. Chunks with a positive BM25 score per question rose from 88-149 (small) to
@@ -182,7 +183,7 @@ BRK-5  stage: can-fail   threshold: none   class: FIXED   files touched: wp7/can
 - **SA ruling 4, stated explicitly (OBSERVED):** for **each of the 14 lost questions the Tom Sawyer list-fragment tag result is "none among the displacing top-4 chunks"**, and no Tom Sawyer or Dubliners chunk of any kind is in any of the 14 top-4 lists. The pooled 56 displacing chunks split 36 ch 1-5, 20 ch 6-10, 0 other books, 0 TSLF. The 196 list fragments (35 CONTENTS + 161 ILLUSTRATIONS) were identified and counted exactly (`ts_list_fragment_check` OK).
 - **BM25-list observation for Q06, Q12, Q14 (OBSERVED):** in the BM25 list alone, 1 (Q06), 4 (Q12) and 6 (Q14) list fragments outrank the gold; for those three questions 0 fragments are above the gold in the dense list and 0 in the fused ranking. So the "short list fragment gaming BM25" effect exists in one of the two ranked lists, but RRF fusion kept every fragment out of the top 4 above the gold. INFERRED: removing the 196 fragments would not have changed any of the 14 outcomes (not re-run; UNKNOWN by measurement).
 - Distinction asked for by ruling 4 (INFERRED from the table): the degradation is attributed to **in-book distractors (#43 ch 6-10) and BM25 statistics shifts**, not to a distractor book and not to list fragments.
-- The scratch stores under `O/canfail/` stay on disk, git-ignored (SA ruling 3), instead of being deleted before commit (7.1): a deviation note with no effect on any number.
+- The scratch stores under `O/canfail/` stay on disk, git-ignored (SA ruling 3), instead of being deleted before commit: this is the alternative 7.1 itself names (`wp7/.gitignore`), not a departure, and has no effect on any number.
 
 ## CF-4: Q17-Q20 across the 500-page corpus
 
@@ -216,7 +217,7 @@ Commands: `cf4_scan.py scan --corpus-dir wp7/corpus` (Step A, exit 0), `cf4_scan
 
 ## Can-fail suite (B1-B5 + control)
 
-Source: `O/wp7-canfail-record.json` (`can_fail_pass` is `false` only because U1 is pending). Run once as `scale_harness.py canfail` (about 2 min, exit 0), plus one B4 re-run after BRK-5. Scratch under `O/canfail/` (git-ignored).
+Source: `O/wp7-canfail-record.json` (`can_fail_pass` is `false` only because U1 is pending). First run as `scale_harness.py canfail`, then one B4-only re-run after BRK-5, then (review round 1, F1) the **whole suite (control, B1-B5) re-run once more** with the final `canfail_suite.py` (sha256 `b09f6da011f1ea664a7fe461cdb45259639aecb05c8c77be30030fc936e6491f`, after the BRK-5 B4 edit and the F6 U1 edit; U1 not run): about 1.1 min, exit 0, all rows `AS_EXPECTED`. Every row in `O/wp7-canfail-record.json` now comes from that one code version (`full_rerun_after_edits`); `first_run_kept` is unchanged. The earlier mixed-version record (control, B1-B3, B5 by sha `dfe75bcf`, B4 by `7b9d6111`) is superseded. Scratch under `O/canfail/` (git-ignored).
 
 | Id | Planted breakage | Result | Evidence |
 |---|---|---|---|
@@ -224,16 +225,17 @@ Source: `O/wp7-canfail-record.json` (`can_fail_pass` is `false` only because U1 
 | B1 | 76 gold-bearing chunks removed (store 4,076 -> 4,000) | AS_EXPECTED | (a) guard on: exit 2, `HARNESS ERROR: Q01: gold text_sha256 268d5c10... appears 0 times in corpus_hashes`, no scores file; (b) guard bypassed: 0/76, MRR 0.0, COLLAPSE; `removed_records` 76 = distinct gold hashes 76 |
 | B2 | whole-store shuffled ranking (seed `wp7-b2`, pool 4,076) | AS_EXPECTED | 0 hits, COLLAPSE; chance limit L = 2 (P(hits > L) = 6.3e-5); 0 < scaled 40 |
 | B3 | gold hashes deranged across questions | AS_EXPECTED | scaled 4 hits (limit 7), MRR 0.0175; small-store re-measure 4 (must be 4) |
-| B4 | 3 corrupted scratch copies (flipped byte; missing manifest; 511-float vector with fixed `records_sha256`) | AS_EXPECTED (second run) | all 3: harness exit non-zero, `T5.read_store FAIL` (copies 1, 2) or `T5.store_scan FAIL` (copy 3, `PROBLEM 2039: vector must have 512 components, got 511`), last line `A4: FAIL (T5)` |
+| B4 | 3 corrupted scratch copies (flipped byte; missing manifest; 511-float vector with fixed `records_sha256`) | AS_EXPECTED (re-run) | all 3: harness exit non-zero, `T5.read_store FAIL` (copies 1, 2) or `T5.store_scan FAIL` (copy 3, `PROBLEM 2039: vector must have 512 components, got 511`), last line `A4: FAIL (T5)` |
 | B5 | evaluator forced over each limit | AS_EXPECTED | 77 synthetic logs plus base: base all PASS; 20 missing-field logs (19 + 1 for `scores.scaled.hits`, ends `CLASS: NOT COMPUTED (missing scores.*)` then `A4: PASS`); 13 score-class cases; 0 failures |
 | U1 | PENDING (run last; row added after the after-proof) | - | - |
 
-- **B4's first run was `NOT_AS_EXPECTED`** (copy 3 `scan_ok False`). Cause: BRK-5, a harness false negative (the scan did report the corruption). The first result is kept (`wp7-canfail-record.json` `first_run_kept`, notes file `canfail-record.first-run.json` sha256 `59efe5d586ea376be9b484e35830517c9f987527c27af221a1a420141cc2a3ca`). After the fix B4 was re-run alone and passed. Per 2.8 and 5, the suite is only reported as passing once the re-run and U1 are both `AS_EXPECTED`.
+- **B4's first run was `NOT_AS_EXPECTED`** (copy 3 `scan_ok False`). Cause: BRK-5, a harness false negative (the scan did report the corruption). The first result is kept (`wp7-canfail-record.json` `first_run_kept`, notes file `canfail-record.first-run.json` sha256 `59efe5d586ea376be9b484e35830517c9f987527c27af221a1a420141cc2a3ca`). After the fix B4 was re-run alone and passed, and the whole suite was then re-run (see above). Per 2.8 and 5, the suite is only reported as passing once the re-run and U1 are both `AS_EXPECTED`.
 - INFERRED limit of the evidence: B2 and B3 each ran a single seeded or fixed case; the harness-fix did not change any limit or expected value (BRK-5).
 
 ## Unchanged-proof summary (7.3)
 
-- **Before (OBSERVED, `O/unchanged-proof.txt`, written by lane R before the first Step 2 harness command):** HEAD `be8bc53`, baseline `7ce687c`; `git diff 7ce687c -- docs/engineering/wp7-preregistration.md` empty; `deviations.md` at `7ce687c` sha256 `9a41fb0a...6b09`, 76,152 B, equal to the working tree; 268 sha256 lines (209 protected-set files plus 59 `*.py` code files); porcelain snapshot `?? wp7/output/` only (the directory created to hold the file).
+- **Scope of `guard --post` (OBSERVED, F7):** the 7.2 post-ingest check (`scale_harness.py check_pinned_hashes`) verifies the explicit 7.3 pins (3 test files, 6 small-store files); the full protected list is covered by lane R's manual `sha256sum -c` (lane R log [24], re-run by the reviewer, 0 non-OK) and by U1.
+- **Before (OBSERVED, `O/unchanged-proof.txt`, written by lane R before the first Step 2 harness command):** HEAD `be8bc53`, baseline `7ce687c`; `git diff 7ce687c -- docs/engineering/wp7-preregistration.md` empty; `deviations.md` at `7ce687c` sha256 `9a41fb0a...6b09`, 76,152 B, equal to the working tree; 268 sha256 lines (the 209-line harness protected list, which includes the 6 `wp7/corpus` files, plus the 59 code `*.py` files not already in it); porcelain snapshot `?? wp7/output/` only (the directory created to hold the file).
 - **Sanity check by lane R (OBSERVED, lane R log [24]):** `sha256sum -c` over the 209-line protected list (notes dir `protected-before.sha256`) gave 0 non-OK after the run; the CF-4 packet hash was unchanged. Small store and all WP-1..WP-6 artifacts were only read.
 - **After: PENDING.** The after-proof is taken after the last command above (this record included) with the heading `## after: sha256sum list ...` in the same format (U1's parser reads headings containing "before" and "after"). U1 is then run last and its row added here and in `wp7-canfail-record.json`.
 
@@ -243,14 +245,14 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 
 1. **Extra subcommands and flags (lane H):** `corpus [--build] [--require-raw]`, `gates`, `merge-a4`, plus `guard --list-protected`, `ingest --json/--compare-to/--model-dir`, `--model-dir` on `check`/`score`/`gates`. 7.1 names six subcommands; these three are additive.
 2. **Extra outputs not named in 7.1:** `gates.json`†, `cf4-stepd.scaled.json`†, `cf4-stepd-result.json`, `cf4-verify43.json`, `score-comparison.{json†,md}`, `breakage-log.{json†,md}`, `breakage-diagnostic.{py,json†}`, `ingest.log`, `untracked-artifacts.sha256`.
-3. **Scratch stores:** `O/canfail/` (and `pg500.store/`) are git-ignored, not deleted before commit (SA ruling 3 over 7.1 text).
+3. **Scratch stores:** `O/canfail/` (and `pg500.store/`) are git-ignored, not deleted before commit (SA ruling 3; the `wp7/.gitignore` alternative of 7.1).
 4. **The two integration fixes:** BRK-4 (`cf4_scan.py`) and BRK-5 (`canfail_suite.py`), both small, both logged with before/after sha256 above. Both files were created in this same Step 2, so neither is in the protected set.
 5. **Lane H dev-only runs (OBSERVED, lane H log):** before the official sequence, lane H ran G2, G0, `score` (full latency on the small store: p50 15.2 ms, p95 20.8 ms, 54/76), shuffle, derange, `check` on the small store and `cf4-step-d` smoke tests, with outputs in the notes dir `dev-H/`, never in the repo. It exercised the ingest machinery only with a stubbed embedder and `--model-dir /nonexistent` (child exit 3, 0.06 s); no real ingest and no embedding of the added books ran outside lane R. **Accidental run:** lane H ran `scale_harness.py canfail` with no arguments to test delegation, which started lane C's suite and created `wp7/output/canfail/control/gates.json`; lane H then deleted the whole uncommitted `wp7/output/` tree (it contained only its own dev outputs; the directory did not exist when lane R started). Nothing in that tree was committed or protected. Raw corpus downloads used the network (brief-allowed), nothing else.
 6. **Literal readings chosen (lane logs):** `check` computes `t5.small_below_count` from stored vectors with no model (4.2 says exactly this) and `sample_below_count` with the local embedder; `check-thresholds` exits 0 after a successful evaluation (FAIL is in the text); `failed_inputs` and `empty_books` FAIL regardless of exit code; the 20th missing-field log removes `scores.scaled.hits`; the control also runs G2; T5 `fail_limit` text is the harness's wording (4.2 fixes none); `load_seconds` excludes embedder construction; ingest thread read-back comes from a harness-side embedder of the same class (the child hard-codes 1/1).
 7. **`score_stats.py` choices:** P10 pools all 4 top chunks of each lost question (literal), with an extra tag `IN-BOOK-CH1-5` to evaluate it; P7 uses the integer test `n34 * 10 >= 6 * b`; P8 uses the small-store rank-1 questions; P11 is "not evaluated here". Bootstrap reciprocal rank is exactly 1/gold_rank (not the rounded field).
 8. **CF-4 sequencing:** SA ruling 5 asks for the blind second read "before finalizing `wp7-record.md`". This record is written with the second read PENDING (as instructed to lane W); it must be amended by a dated note when the read arrives.
 9. **Corpus text:** the cleaned text is untracked per `WP7-DEV-3`. The Step C check reads `tests/corpus/pg43-cleaned-full.txt`, not the untracked copy; lane H verified the two are byte-identical.
-10. **No `WP7-DEV-4` is appended by lane W.** Nothing found in the lane logs departs from the plan or pre-registration in a way not already covered by `WP7-DEV-1..3`, SA rulings 1-5 or the items above. Mesh may disagree for items 1-2 (an additive layout change) and add the entry.
+10. **`WP7-DEV-4` appended (review round 1, F3):** item 8 is a departure from SA ruling 5's order, logged in `deviations.md` as `WP7-DEV-4` together with the unconfirmed Mesh notification (the packet was reported to the orchestrating agent per Russell's instruction [REPORTED]; whether Mesh received it is UNKNOWN). A dated note will be added when the second read arrives. Nothing else found departs from the plan beyond `WP7-DEV-1..4`, SA rulings 1-5 and the items above.
 
 ## Scope Self-Check
 
@@ -262,7 +264,7 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 | R2 | SA 2: `WP7-DEV-2` | `deviations.md`; status section | Done (Russell sign-off pending) |
 | R3 | SA 3: `wp7/.gitignore`, corpus custody | `wp7/.gitignore`; `WP7-DEV-3` | Done, with the stated departure for the cleaned text |
 | R4 | SA 4: Tom Sawyer list-fragment tags | breakage log (per question) | Done: 0 of 14 |
-| R5 | SA 5: CF-4 blind packet | CF-4 section | Packet written; second read PENDING |
+| R5 | SA 5: CF-4 blind packet | CF-4 section; `WP7-DEV-4` | Packet written; second read PENDING; sequencing departure logged |
 | 8.1 (Brief step 2) | Verify hashes, G4, G3, `guard`, unchanged-proof (before) | corpus and gates; unchanged-proof | Done |
 | 8.2 | G2, then G0 | gates table | Done, PASS |
 | 8.3 | Scored ingest, byte-identity rebuild | A-4 section | Done, exit 0, identical |
@@ -271,6 +273,8 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 | Br5 | `pytest` (`checker/tests` + no-model tests), clean `git status` | not in any lane log | **PENDING** |
 | Br6 | Push and draft PR (not ready, not merged) | no lane log shows a push; `git ls-remote` was refused for lack of credentials (UNKNOWN whether pushed) | **PENDING** |
 | Br7 | Run-end report to the Principal Architect with a copy to Mesh | not a repo file | **PENDING** |
+| - | WP-7 exclusions: no new pipeline piece, no tuning, no new retriever or index, no WP-8 hardening, no silent managed vector DB | `git diff 7ce687c` outside `wp7/`, this record and `deviations.md` is empty (reviewer-verified, round 1); follow-up 10 | Held |
+| - | Small-store latency/RSS pass (Brief step 2) | A-4 table T2/T4; `O/query-small.json` | Done (small store p50 15.34 ms, p95 20.43 ms, query RSS 277,159,936 B; read-only) |
 | - | Rollback invariant (small store, WP-1..WP-6, `.github/` untouched) | unchanged-proof; lane R [24] | Held so far; the after-proof is the closing check |
 | - | Breakage log, `nothing broke` rule | breakage log | Done (not claimed) |
 | - | Cost and review-round count in the run-end report | not known to lane W | UNKNOWN here |
@@ -278,7 +282,7 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 **Files touched in the repo (`git diff --name-only 9dcaa1e` at HEAD `93b33fe`, plus this record):**
 
 ```text
-lab-01-document-assistant/docs/engineering/deviations.md          (append-only: WP7-DEV-2, WP7-DEV-3)
+lab-01-document-assistant/docs/engineering/deviations.md          (append-only: WP7-DEV-2, WP7-DEV-3, WP7-DEV-4)
 lab-01-document-assistant/docs/engineering/wp7-preregistration.md (Amendment A1)
 lab-01-document-assistant/docs/engineering/wp7-record.md          (NEW, lane W)
 lab-01-document-assistant/wp7/.gitignore
@@ -287,6 +291,7 @@ lab-01-document-assistant/wp7/corpus/corpus-manifest.json  corpus-manifest.tsv  
 lab-01-document-assistant/wp7/output/: a4-input.json  breakage-diagnostic.py  breakage-log.md  cf4-stepd-result.json
   cf4-verify43.json  ingest-run.json  ingest.log  query-scaled.json  query-small.json  score-comparison.md
   scores.scaled.txt  scores.small.txt  thresholds.json  unchanged-proof.txt  untracked-artifacts.sha256  wp7-canfail-record.json
+lab-01-document-assistant/wp7/output/compact/: gates.json  check.json  absence-scan.json  breakage-diagnostic.json  cf4-stepd.scaled.json  (one-line copies, F4)
 ```
 
 On disk but not in the diff (git-ignored or untracked): `wp7/corpus/pg43.txt`, `pg74.txt`, `pg2814.txt`† and nine JSON outputs† (all hash-pinned in `untracked-artifacts.sha256`), `wp7/corpus/raw/`, `O/pg500.store/`, `O/canfail/`. Nothing outside `wp7/` and `docs/engineering/` was touched; no file under `tests/`, `store/`, `checker/` or `.github/` appears in the list. Lane notes (outside the repo): `/workspace/swarm/wt/claude/lab01-wp7-step2-notes/`. The CF-4 packet is outside the repo.

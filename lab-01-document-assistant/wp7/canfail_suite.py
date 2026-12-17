@@ -592,6 +592,8 @@ def _parse_proof(text):
             elif cur == "after":
                 after[m.group(2)] = m.group(1)
             continue
+        if not ln.startswith("## "):
+            continue
         low = ln.lower()
         if "before" in low and "after" not in low:
             cur = "before"
@@ -664,6 +666,20 @@ def run_u1(ctx):
     rc, base_dev, _ = run(["git", "show", f"{BASELINE}:{dev}"], cwd=ROOT)
     cur = open(os.path.join(LAB, "docs", "engineering", "deviations.md"), encoding="utf-8").read()
     note(rc == 0 and cur.startswith(base_dev), "deviations.md at baseline is an unchanged prefix of the current file")
+    # Step 1 bytes (9dcaa1e), as recorded in the proof's own 'deviations.md prefix proof' section
+    step1_commit = "9dcaa1e"
+    pm = re.search(r"deviations\.md at %s sha256=([0-9a-f]{64}) bytes=(\d+)" % step1_commit,
+                   open(proof, encoding="utf-8").read() if os.path.isfile(proof) else "")
+    p1 = subprocess.run(["git", "show", f"{step1_commit}:{dev}"], cwd=ROOT, capture_output=True)
+    cur_b = open(os.path.join(LAB, "docs", "engineering", "deviations.md"), "rb").read()
+    if p1.returncode != 0 or not pm:
+        note(False, f"Step 1 deviations.md ({step1_commit}) or its proof record not available")
+    else:
+        n1 = len(p1.stdout)
+        note(cur_b.startswith(p1.stdout), f"deviations.md at {step1_commit} ({n1} B) is an unchanged byte prefix of the current file")
+        note(hashlib.sha256(p1.stdout).hexdigest() == pm.group(1) and n1 == int(pm.group(2))
+             and hashlib.sha256(cur_b[:n1]).hexdigest() == pm.group(1),
+             f"proof-recorded sha256/bytes of the {step1_commit} version equal git's and the current file's first {pm.group(2)} bytes")
     rc, out, _ = git("diff", BASELINE, "--", dev)
     minus = [ln for ln in out.splitlines() if ln.startswith("-") and not ln.startswith("---")]
     note(rc == 0 and not minus, f"git diff <baseline> -- deviations.md has only '+' lines (removed lines: {len(minus)})")
