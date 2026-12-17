@@ -6,17 +6,18 @@
 A-4:   A4: PASS (T1-T5 PASS, no WATCH; rebuild_identical = true)                      [a4-input.json, thresholds.json]
 PO-5:  small 54/76 (MRR@4 0.4934) -> scaled 40/76 (MRR@4 0.3487); class DEGRADED; 14 lost, 0 gained
        paired bootstrap Delta_hit -0.184 [-0.276, -0.105]; every break named; no UNDIAGNOSED entry
-       PO-5 SUPPORTED (DEGRADED, named causes); run valid (G0-G4 PASS, can-fail control + B1-B5 + U1 AS_EXPECTED); CF-4 second blind read still PENDING
-CF-4:  Q17-Q20 STILL UNANSWERABLE on the first read only; the blind second read is PENDING
+       PO-5 SUPPORTED (DEGRADED, named causes); run valid (G0-G4 PASS, can-fail control + B1-B5 + U1 AS_EXPECTED); CF-4 second blind read DONE (outcome agrees 5 of 5; sub-labels agree 0 of 5)
+CF-4:  Q17-Q20 STILL UNANSWERABLE on both reads: 0/5 SAME-ENTITY-ANSWER on the first read and 0/5 on the Examiner's blind second read (outcome agrees 5 of 5)
+       the sub-labels agree on 0 of 5 (NOISE and DIFFERENT-ENTITY swapped in both directions); WP7-DEV-5, pending Russell's sign-off at merge
 Can-fail: control + B1-B5 + U1 AS_EXPECTED (B4 only after one harness fix; whole suite re-run afterwards; U1 run last); `can_fail_pass` true
-Predictions: P1-P9 HELD, P10 DID NOT HOLD, P11 pending the CF-4 second read
+Predictions: P1-P9 HELD, P10 DID NOT HOLD, P11 HELD under binary answerability (0/5 SAME-ENTITY-ANSWER on both reads; sub-labels agree 0 of 5, WP7-DEV-5)
 ```
 
 This is the record's reading of `wp7-preregistration.md` 2.7 and 2.8. The DEGRADED run is a valid PO-5 outcome ("the system still measures, and degradation is X with cause Y"). It is **not** a pass against ER-3's 75%: WP-7 sets no such bar (`WP7-DEV-2`). The 76 questions are a regression benchmark, not a held-out test (CF-3, 2.5).
 
 ## Status, authority, run metadata
 
-- **Status:** WP-7 Step 2 record. HEAD when written: `93b33fe` on `claude/lab01-wp7`. This file is new and is the only file added by lane W. `deviations.md` got no new entry from this lane (see "Deviations and implementation notes").
+- **Status:** WP-7 Step 2 record. Written at `93b33fe` on `claude/lab01-wp7` (HEAD when written), then updated by the docs-only CF-4 follow-up commit on top of `06b2dd3` (this record and `deviations.md` only; the new commit's sha is not stated here). This file is new and was the only file added by lane W. `deviations.md` got no new entry from lane W at `93b33fe`; entries were appended later in Step 2: `WP7-DEV-2` (already in `7ce687c`, before the run), `WP7-DEV-3` and `WP7-DEV-4` (Step 2 review commits), and `WP7-DEV-5` (this follow-up). See "Deviations and implementation notes".
 - **Authority:** ClaudeBot Brief 2 (`/workspace/briefs/claude-lab01-wp7/brief-2.md`, sha256 `83157adfa83cd91c8c4d4a5e6eab0845f8781a1ff07af30eb589e057c9c65e00`, re-hashed by lane W). Russell t1901u: Sonnet 5.5 swarm (`claude-sonnet-5-5`, medium effort, parallel lanes) with a cap of 2 internal review rounds [REPORTED]. This record was written by lane W of that swarm (`claude-sonnet-5-5`).
 - **Solutions Architecture rulings applied before any ingest (Brief 2):** (1) DRE #1: B5 20th log wording, Amendment A1 in `wp7-preregistration.md` (commit `7ce687c`, the `<baseline>`). (2) DRE #2: `WP7-DEV-2`, no new ER-3 bar, DEV-9 revisit deferred to WP-8 pending Russell's sign-off. (3) `wp7/.gitignore` ignoring `output/pg500.store/`, `corpus/raw/` and `canfail/`. (4) Tom Sawyer list-fragment tagging in the breakage log and here. (5) CF-4 blind packet for a second reader.
 - **Later instruction (PR cap):** at most 7,500 added lines per PR, relayed by Mesh's orchestrator, Dec 17 2026 8:35 AM CT [REPORTED]. Recorded as `WP7-DEV-3`: the three cleaned books and nine bulky JSON outputs are on disk, git-ignored and hash-pinned in `wp7/output/untracked-artifacts.sha256`.
@@ -115,9 +116,9 @@ Method (as frozen in 2.1-2.8; `O/score-comparison.md`, `O/score-comparison.json`
 | P8 | >= 23 of 27 rank-1 hits stay in top 4 | 26 of 27 (F10 left) | HELD |
 | P9 | bootstrap upper bound of Delta_hit < 0 | -0.184 [-0.276, -0.105] | HELD |
 | P10 | >= half of pooled displacing chunks not from #43 ch 1-5 | 20 of 56 (needs >= 28): 36 are ch 1-5, 20 are ch 6-10, 0 from other books | **DID NOT HOLD** |
-| P11 | Q17-Q20 still UNANSWERABLE after the manual read | first read: yes; second read pending | PENDING (CF-4 below) |
+| P11 | Q17-Q20 still UNANSWERABLE after the manual read | first read: yes; Examiner's blind second read: yes (0/5 SAME-ENTITY-ANSWER on both; the two reads agree on the outcome 5 of 5; sub-labels agree 0 of 5) [labels file; note (a) relayed REPORTED] | **HELD** under binary answerability (`WP7-DEV-5`, pending Russell's sign-off) |
 
-INFERRED: P1 and P3 held exactly at their bounds and P5 (0.3487 against a 0.34 bound) near the lower edge of its band, so the pre-registered point values (46, 20, 0.41) were too optimistic and the bands were right to be wide; the 27x dilution (planned for 16-21x, see 2.6) sits in the lower half, as 2.6 said it would. P10 failed because **no lost question has any chunk from Tom Sawyer or Dubliners in its top 4**: the damage came from #43's own chapters 1-10 (see the breakage log), not from the other two books.
+INFERRED: P1 and P3 held exactly at their bounds and P5 (0.3487 against a 0.34 bound) near the lower edge of its band, so the pre-registered point values (46, 20, 0.41) were too optimistic and the bands were right to be wide; the 27x dilution (planned for 16-21x, see 2.6) sits in the lower half, as 2.6 said it would. P10 failed because **no lost question has any chunk from Tom Sawyer or Dubliners in its top 4**: the damage came from #43's own chapters 1-10 (see the breakage log), not from the other two books (OBSERVED: all 56 displacing chunks from #43, 36 ch 1-5, 20 ch 6-10, 0 other books, 0 Tom Sawyer fragments). The BM25/RRF causal mechanism behind the 36 ch 1-5 displacements is INFERRED / OPEN (see the breakage log; WP-8 follow-up 13).
 
 **Dilution, not coverage (restated, INFERRED).** All 76 golds are in #43 chapters 1-5, the same text as the small store. The re-run measures retrieval against 27x more candidates (including #43 chapters 6-10 as in-book hard distractors). It does **not** measure whether the system finds content in the added books or in chapters 6-10: no question has a gold there. A DEGRADED score on this benchmark therefore cannot be read as "the system cannot retrieve from 500 pages"; it says "c loses 14 of 54 known hits when the store grows".
 
@@ -126,7 +127,7 @@ INFERRED: P1 and P3 held exactly at their bounds and P5 (0.3487 against a 0.34 b
 **PO-5 verdict per 2.8, stated honestly.**
 - Run valid requires gates G0-G4 pass (done), the can-fail suite `AS_EXPECTED` on every row (done: control, B1-B5 and U1, U1 run last) and no SUSPICIOUS GAIN with an unnamed cause (none: 0 gained). **The run is valid (OBSERVED, `wp7-canfail-record.json` `can_fail_pass` true).**
 - Class DEGRADED, every one of the 14 lost questions has a named cause (BRK-1 to BRK-3), no entry is `UNDIAGNOSED`, so on the current evidence PO-5 is **SUPPORTED** in the sense "still measures; degradation is -14 hits with named causes".
-- What is still pending and could change this record: the **CF-4 second read** (P11; if a question turns out answerable it is flagged `CF-4: ANSWERABLE-IN-500`, which does not change the 76-question denominator).
+- CF-4 second read: done (see CF-4 below). Neither read found a SAME-ENTITY-ANSWER, so no question is flagged `CF-4: ANSWERABLE-IN-500` and the 76-question denominator is unchanged. What is still open: Russell's sign-off at merge on the reading in `WP7-DEV-5` (a NOISE vs DIFFERENT-ENTITY sub-label split; the sub-labels agree on 0 of 5).
 - The causes were produced by one author's diagnostic script (`O/breakage-diagnostic.py`) and no second person has read them (UNKNOWN whether any reviewer will). The split between IDF and average-length effects in BRK-2 was **not isolated** (UNKNOWN).
 - PO-5 is not a retrieval-quality pass. The scaled hit rate 0.526 [0.416, 0.635] is below the small store's already sub-75% rate; no ER-3 verdict is made.
 
@@ -137,17 +138,17 @@ INFERRED: P1 and P3 held exactly at their bounds and P5 (0.3487 against a 0.34 b
 ```text
 BRK-1  stage: retrieve   threshold: DEGRADED (2.7)   class: EXPLAINED-NOT-A-DEFECT   fix: none   verification: none   files touched: none
   symptom:    scaled run 40/76, MRR@4 53/152 = 0.3487 (small 54/76, 75/152); 14 lost, 0 gained
-  root cause: NEW-CHUNK DISPLACEMENT (Q14, H06, H07): among the 151 original chunks the gold is still in the top 4 (rank 4, 4, 3;
+  root cause: (OBSERVED displacement; mechanism INFERRED / OPEN, not isolated by ablation) NEW-CHUNK DISPLACEMENT (Q14, H06, H07): among the 151 original chunks the gold is still in the top 4 (rank 4, 4, 3;
               breakage-diagnostic.json `rank_among_original_151_chunks`), so the dominant mechanism is 1, 1 and 3 new #43 ch 6-10 chunks entering the top 4. For Q14 and H06 a BM25 statistics shift also moved the gold down 1 and 2 places among the originals (small-store rank 3 -> 4 and 2 -> 4; H06 BM25 rank among originals 3 -> 5); the gold would still be in the top 4 among the originals alone (rank 4, 4, 3)
 BRK-2  stage: retrieve   threshold: DEGRADED (2.7)   class: EXPLAINED-NOT-A-DEFECT   fix: none   verification: none   files touched: none
   symptom:    10 more lost questions (Q06 Q12 H04 H18 H20 H23 H29 F09 F10 F14), gold_rank_display 5-14
-  root cause: BM25 CORPUS-STATISTICS SHIFT plus list dilution. Chunks with a positive BM25 score per question rose from 88-149 (small) to
+  root cause: (INFERRED / OPEN, not isolated by ablation) BM25 CORPUS-STATISTICS SHIFT plus list dilution. Chunks with a positive BM25 score per question rose from 88-149 (small) to
               1,152-3,280 (scaled); the gold's BM25 rank among the 151 ORIGINAL chunks also worsened (Q06 2 -> 6, F10 3 -> 17, H23 7 -> 17,
               H18 3 -> 11, H20 4 -> 10) while the dense order among originals is identical (equal cosines). H18, H23, F10 lost to original chunks only.
               OBSERVED reorder; IDF vs average-length attribution INFERRED and not isolated (UNKNOWN)
 BRK-3  stage: retrieve   threshold: DEGRADED (2.7)   class: EXPLAINED-NOT-A-DEFECT   fix: none   verification: none   files touched: none
   symptom:    F17 lost (small rank 4, gold_rank_display 10)
-  root cause: RRF RANK-GAP SHIFT: gold keeps its relative order among originals (dense 16 -> 16, BM25 4 -> 4) but 19 new chunks rank above it in
+  root cause: (INFERRED / OPEN, not isolated by ablation) RRF RANK-GAP SHIFT: gold keeps its relative order among originals (dense 16 -> 16, BM25 4 -> 4) but 19 new chunks rank above it in
               the dense list (16 -> 35) and 7 in the BM25 list (4 -> 11); 1/(60+rank) is non-linear, so the fused order changes (4 new + 5 original above it)
 BRK-4  stage: harness    threshold: none   class: FIXED   files touched: wp7/cf4_scan.py
   symptom:    cf4_scan.py stepd could not read the harness's cf4-stepd.scaled.json (Q17-Q20 top 4 are in questions[].top4[], not per_question)
@@ -183,6 +184,7 @@ BRK-5  stage: can-fail   threshold: none   class: FIXED   files touched: wp7/can
 
 - **SA ruling 4, stated explicitly (OBSERVED):** for **each of the 14 lost questions the Tom Sawyer list-fragment tag result is "none among the displacing top-4 chunks"**, and no Tom Sawyer or Dubliners chunk of any kind is in any of the 14 top-4 lists. The pooled 56 displacing chunks split 36 ch 1-5, 20 ch 6-10, 0 other books, 0 TSLF. The 196 list fragments (35 CONTENTS + 161 ILLUSTRATIONS) were identified and counted exactly (`ts_list_fragment_check` OK).
 - **BM25-list observation for Q06, Q12, Q14 (OBSERVED):** in the BM25 list alone, 1 (Q06), 4 (Q12) and 6 (Q14) list fragments outrank the gold; for those three questions 0 fragments are above the gold in the dense list and 0 in the fused ranking. So the "short list fragment gaming BM25" effect exists in one of the two ranked lists, but RRF fusion kept every fragment out of the top 4 above the gold. INFERRED: removing the 196 fragments would not have changed any of the 14 outcomes (not re-run; UNKNOWN by measurement).
+- **Displacement counts (OBSERVED) vs mechanism (INFERRED / OPEN):** the counts are observed from the top-4 lists: all 56 displacing chunks come from #43 (36 from ch 1-5, 20 from ch 6-10), 0 from other books, 0 Tom Sawyer fragments. The causal mechanism behind the 36 ch 1-5 displacements (BM25 statistics shift and RRF rank-gap shift, BRK-1 to BRK-3) is INFERRED from rank changes and has **not been isolated by an ablation** (for example BM25-only or dense-only retrieval, or frozen small-store IDF and average length); it is OPEN. WP-8 follow-up 13.
 - Distinction asked for by ruling 4 (INFERRED from the table): the degradation is attributed to **in-book distractors (#43 ch 6-10) and BM25 statistics shifts**, not to a distractor book and not to list fragments.
 - The scratch stores under `O/canfail/` stay on disk, git-ignored (SA ruling 3), instead of being deleted before commit: this is the alternative 7.1 itself names (`wp7/.gitignore`), not a departure, and has no effect on any number.
 
@@ -201,9 +203,24 @@ Commands: `cf4_scan.py scan --corpus-dir wp7/corpus` (Step A, exit 0), `cf4_scan
 | C004 | #2814 L6792 | Q20 | "from guest to guest" (2 lowercase nouns) | DIFFERENT-ENTITY |
 | C005 | #74 L442 | Q18 | "HARTFORD, 1876." (preface place and date) | NOISE |
 
-  Counts: 0 SAME-ENTITY-ANSWER, 3 NOISE, 2 DIFFERENT-ENTITY. The only divergence from 3.3: for the lowercase `guest` hits 3.3 allowed NOISE or DIFFERENT-ENTITY and the reader chose DIFFERENT-ENTITY (same word, other sense).
-- **Step C (OBSERVED):** unmodified `tests/harness/verify_test_set.py` on #43: `SUMMARY: 102 PASS, 0 FAIL`, exit 0 (it reads `tests/corpus/pg43-cleaned-full.txt`, byte-identical to `wp7/corpus/pg43.txt`). Verdict on the first read: **Q17, Q18, Q19 and Q20 STILL UNANSWERABLE. Single reader, so this is a recorded limitation, not a final verdict.**
-- **Blind packet for the second read (SA ruling 5):** `/workspace/briefs/wp7-cf4/cf4-packet.md`, 261 lines, sha256 `04a5fc8002c48a47858465ac2a5f0beb39ca5d79ae982887d22ca84c552f4ead` (re-hashed by lane W, unchanged). It lists the 5 candidates with hit paragraph plus or minus 2 paragraphs and holds no verdicts or counts (lane F grepped for them). **The second blind read (Mesh / Debug Examiner) is PENDING.** Lane F could not notify Mesh; whether Mesh was notified is UNKNOWN to this lane.
+  Counts (first read): 0 SAME-ENTITY-ANSWER, 3 NOISE, 2 DIFFERENT-ENTITY. The only divergence from 3.3: for the lowercase `guest` hits 3.3 allowed NOISE or DIFFERENT-ENTITY and the reader chose DIFFERENT-ENTITY (same word, other sense).
+- **Step C (OBSERVED, first read):** unmodified `tests/harness/verify_test_set.py` on #43: `SUMMARY: 102 PASS, 0 FAIL`, exit 0 (it reads `tests/corpus/pg43-cleaned-full.txt`, byte-identical to `wp7/corpus/pg43.txt`). Verdict on the first read: **Q17, Q18, Q19 and Q20 STILL UNANSWERABLE. Single reader, so this was a recorded limitation, not a final verdict; see the second read below.**
+- **Blind packet for the second read (SA ruling 5):** `/workspace/briefs/wp7-cf4/cf4-packet.md`, 261 lines, sha256 `04a5fc8002c48a47858465ac2a5f0beb39ca5d79ae982887d22ca84c552f4ead` (re-hashed by lane W, unchanged). It lists the 5 candidates with hit paragraph plus or minus 2 paragraphs and holds no verdicts or counts (lane F grepped for them). Lane F could not notify Mesh; whether Mesh was notified before the read is UNKNOWN to this lane.
+- **Second blind read, Debug Examiner (locked; added by the docs-only CF-4 follow-up):** labels file `/workspace/briefs/wp7-cf4/examiner-cf4-labels.txt`, sha256 `f47347cecd367d12dfebf456f1e71ae382d1980e0fab18822c862d62a733cc77` (OBSERVED: 5 lines, each a label plus a one-sentence reason, and no free-text notes), read against the packet above (sha256 `04a5fc8002c48a47858465ac2a5f0beb39ca5d79ae982887d22ca84c552f4ead`, re-hashed for this follow-up). Side by side, no winner picked; the Examiner's reason text is verbatim from the labels file:
+
+| Id | Candidate | First read | Examiner (second read), reason verbatim |
+|---|---|---|---|
+| C001 | 1895 death card (#2814, Q18) | NOISE | DIFFERENT-ENTITY: "Year 1895 is the date on Rev. James Flynn's death card in Dubliners, not the Carew murder." |
+| C002 | 1891 Parnell poem (#2814, Q18) | NOISE | DIFFERENT-ENTITY: "Year 1891 heads Hynes's poem on the death of Parnell, not the Carew murder." |
+| C003 | Morkans' dance guest (#2814, Q20) | DIFFERENT-ENTITY | NOISE: "\"guest\" is the common noun (another guest at the Morkans' dance), not Mr. Guest the clerk." |
+| C004 | Morkans' supper guest (#2814, Q20) | DIFFERENT-ENTITY | NOISE: "\"guest to guest\" is the common noun at the Morkans' supper, not Mr. Guest the clerk." |
+| C005 | Twain preface 1876 (#74, Q18) | NOISE | DIFFERENT-ENTITY: "Year 1876 dates Twain's preface (HARTFORD, 1876), not the Carew murder." |
+
+  - **Outcome (OBSERVED from the two label sets):** the two reads agree on the outcome for 5 of 5: 0/5 SAME-ENTITY-ANSWER on both reads. Q17-Q20 stay STILL UNANSWERABLE; P11 holds under binary answerability.
+  - **Sub-labels (OBSERVED):** the sub-labels agree on 0 of 5. NOISE and DIFFERENT-ENTITY are swapped in both directions (C001, C002, C005: NOISE -> DIFFERENT-ENTITY; C003, C004: DIFFERENT-ENTITY -> NOISE). This is **not** full agreement and not label agreement; only the binary outcome (answerable or not) agrees. How this squares with 3.2 Step B ("A reader disagreement is AMBIGUOUS") is `WP7-DEV-5`, pending Russell's sign-off at merge.
+  - **Examiner note (a), relayed by the follow-up instruction [REPORTED]; not present in the labels file on disk (5 lines, each a label plus a one-sentence reason, and no free-text notes):** before the read the Examiner had prior exposure to `wp7-preregistration.md` sections 2, 4, 5 and 9 and to the outline at `9dcaa1e`, without reading the section 3.3 preliminary counts.
+  - **Examiner note (b), relayed by the follow-up instruction [REPORTED]; not present in the labels file on disk:** the C005 preface-year boundary note. The wording of note (b) was not supplied beyond that description; the label and reason in the table are from the labels file. (The labels file on disk contains only the 5 lines, each a label plus a one-sentence reason, and no free-text notes.)
+  - Independence caveat (INFERRED): the Examiner's prior exposure (note a) means the second read is blind to the first-read verdicts and the 3.3 counts but not to the plan; the read is not independent of the pre-registration's framing.
 - **Step D (recorded exposure, not scored; OBSERVED):** top 4 of retriever c on the 500-page store from the recorded Q17-Q20 vectors.
 
 | Q | Top 4 (rank 1-4) | Other-book anchor chunk | TS CONTENTS/ILLUSTRATIONS |
@@ -214,7 +231,7 @@ Commands: `cf4_scan.py scan --corpus-dir wp7/corpus` (Step A, exit 0), `cf4_scan
 | Q20 | pg43:05:029, pg43:05:022, pg43:01:021, pg43:05:032 | none | none |
 
   `flagged=0`, `tomsawyer_list=0`. INFERRED: Q18 and Q19 do return added-book chunks (Tom Sawyer ch XXII-XXIII; Dubliners "Two Gallants") that contain no anchor name, so a generator could still be handed unrelated passages for these refusals (an exposure note for WP-5/6, not a finding of this packet).
-- **If the second read changes a verdict:** the question is flagged `CF-4: ANSWERABLE-IN-500` (or `AMBIGUOUS`), excluded from refusal figures and listed on its own line (3.4); no benchmark file changes either way.
+- **If a later read changes a verdict (no change from the second read):** the question is flagged `CF-4: ANSWERABLE-IN-500` (or `AMBIGUOUS`), excluded from refusal figures and listed on its own line (3.4); no benchmark file changes either way.
 
 ## Can-fail suite (B1-B5 + control)
 
@@ -242,7 +259,7 @@ Source: `O/wp7-canfail-record.json` (`can_fail_pass` true after U1). First run a
 
 ## Deviations and implementation notes
 
-Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 revisit deferred to WP-8, pending Russell), `WP7-DEV-3` (corpus text and 9 JSON outputs untracked, hash-pinned, for the 7,500-line PR cap; this departs from SA ruling 3 for the cleaned text, stated there). The notes below are implementation choices and logged departures; none changes a threshold, rule, gate, prediction or limit.
+Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 revisit deferred to WP-8, pending Russell), `WP7-DEV-3` (corpus text and 9 JSON outputs untracked, hash-pinned, for the 7,500-line PR cap; this departs from SA ruling 3 for the cleaned text, stated there), `WP7-DEV-4` (CF-4 sequencing) and `WP7-DEV-5` (CF-4 sub-label split vs 3.2 Step B, pending Russell's sign-off, appended by the CF-4 follow-up). The notes below are implementation choices and logged departures; none changes a threshold, rule, gate, prediction or limit.
 
 1. **Extra subcommands and flags (lane H):** `corpus [--build] [--require-raw]`, `gates`, `merge-a4`, plus `guard --list-protected`, `ingest --json/--compare-to/--model-dir`, `--model-dir` on `check`/`score`/`gates`. 7.1 names six subcommands; these three are additive.
 2. **Extra outputs not named in 7.1:** `gates.json`†, `cf4-stepd.scaled.json`†, `cf4-stepd-result.json`, `cf4-verify43.json`, `score-comparison.{json†,md}`, `breakage-log.{json†,md}`, `breakage-diagnostic.{py,json†}`, `ingest.log`, `untracked-artifacts.sha256`.
@@ -251,9 +268,9 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 5. **Lane H dev-only runs (OBSERVED, lane H log):** before the official sequence, lane H ran G2, G0, `score` (full latency on the small store: p50 15.2 ms, p95 20.8 ms, 54/76), shuffle, derange, `check` on the small store and `cf4-step-d` smoke tests, with outputs in the notes dir `dev-H/`, never in the repo. It exercised the ingest machinery only with a stubbed embedder and `--model-dir /nonexistent` (child exit 3, 0.06 s); no real ingest and no embedding of the added books ran outside lane R. **Accidental run:** lane H ran `scale_harness.py canfail` with no arguments to test delegation, which started lane C's suite and created `wp7/output/canfail/control/gates.json`; lane H then deleted the whole uncommitted `wp7/output/` tree (it contained only its own dev outputs; the directory did not exist when lane R started). Nothing in that tree was committed or protected. Raw corpus downloads used the network (brief-allowed), nothing else.
 6. **Literal readings chosen (lane logs):** `check` computes `t5.small_below_count` from stored vectors with no model (4.2 says exactly this) and `sample_below_count` with the local embedder; `check-thresholds` exits 0 after a successful evaluation (FAIL is in the text); `failed_inputs` and `empty_books` FAIL regardless of exit code; the 20th missing-field log removes `scores.scaled.hits`; the control also runs G2; T5 `fail_limit` text is the harness's wording (4.2 fixes none); `load_seconds` excludes embedder construction; ingest thread read-back comes from a harness-side embedder of the same class (the child hard-codes 1/1).
 7. **`score_stats.py` choices:** P10 pools all 4 top chunks of each lost question (literal), with an extra tag `IN-BOOK-CH1-5` to evaluate it; P7 uses the integer test `n34 * 10 >= 6 * b`; P8 uses the small-store rank-1 questions; P11 is "not evaluated here". Bootstrap reciprocal rank is exactly 1/gold_rank (not the rounded field).
-8. **CF-4 sequencing:** SA ruling 5 asks for the blind second read "before finalizing `wp7-record.md`". This record is written with the second read PENDING (as instructed to lane W); it must be amended by a dated note when the read arrives.
+8. **CF-4 sequencing:** SA ruling 5 asks for the blind second read "before finalizing `wp7-record.md`". This record was written with the second read PENDING (as instructed to lane W); the read arrived later and is recorded in the CF-4 section by the dated note of Dec 17 2026 (docs-only CF-4 follow-up commit).
 9. **Corpus text:** the cleaned text is untracked per `WP7-DEV-3`. The Step C check reads `tests/corpus/pg43-cleaned-full.txt`, not the untracked copy; lane H verified the two are byte-identical.
-10. **`WP7-DEV-4` appended (review round 1, F3):** item 8 is a departure from SA ruling 5's order, logged in `deviations.md` as `WP7-DEV-4` together with the unconfirmed Mesh notification (the packet was reported to the orchestrating agent per Russell's instruction [REPORTED]; whether Mesh received it is UNKNOWN). A dated note will be added when the second read arrives. Nothing else found departs from the plan beyond `WP7-DEV-1..4`, SA rulings 1-5 and the items above.
+10. **`WP7-DEV-4` appended (review round 1, F3):** item 8 is a departure from SA ruling 5's order, logged in `deviations.md` as `WP7-DEV-4` together with the unconfirmed Mesh notification (the packet was reported to the orchestrating agent per Russell's instruction [REPORTED]; whether Mesh received it is UNKNOWN). The second read has since arrived (CF-4 section; sub-label split in `WP7-DEV-5`). Nothing else found departs from the plan beyond `WP7-DEV-1..5`, SA rulings 1-5 and the items above.
 
 ## Scope Self-Check
 
@@ -265,7 +282,7 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 | R2 | SA 2: `WP7-DEV-2` | `deviations.md`; status section | Done (Russell sign-off pending) |
 | R3 | SA 3: `wp7/.gitignore`, corpus custody | `wp7/.gitignore`; `WP7-DEV-3` | Done, with the stated departure for the cleaned text |
 | R4 | SA 4: Tom Sawyer list-fragment tags | breakage log (per question) | Done: 0 of 14 |
-| R5 | SA 5: CF-4 blind packet | CF-4 section; `WP7-DEV-4` | Packet written; second read PENDING; sequencing departure logged |
+| R5 | SA 5: CF-4 blind packet | CF-4 section; `WP7-DEV-4` | Packet written; second read done (outcome 5 of 5 agree, sub-labels 0 of 5); sequencing departure logged (`WP7-DEV-4`), sub-label split logged (`WP7-DEV-5`) |
 | 8.1 (Brief step 2) | Verify hashes, G4, G3, `guard`, unchanged-proof (before) | corpus and gates; unchanged-proof | Done |
 | 8.2 | G2, then G0 | gates table | Done, PASS |
 | 8.3 | Scored ingest, byte-identity rebuild | A-4 section | Done, exit 0, identical |
@@ -280,10 +297,10 @@ Already recorded in `deviations.md`: `WP7-DEV-1` (corpus), `WP7-DEV-2` (DEV-9 re
 | - | Breakage log, `nothing broke` rule | breakage log | Done (not claimed) |
 | - | Cost and review-round count in the run-end report | not known to lane W | UNKNOWN here |
 
-**Files touched in the repo (`git diff --name-only 9dcaa1e` at HEAD `93b33fe`, plus this record):**
+**Files touched in the repo (`git diff --name-only 9dcaa1e` at HEAD `93b33fe`, plus this record; the CF-4 follow-up on top of `06b2dd3` adds no new path, see its Scope Self-Check below):**
 
 ```text
-lab-01-document-assistant/docs/engineering/deviations.md          (append-only: WP7-DEV-2, WP7-DEV-3, WP7-DEV-4)
+lab-01-document-assistant/docs/engineering/deviations.md          (append-only: WP7-DEV-2, WP7-DEV-3, WP7-DEV-4; WP7-DEV-5 added by the CF-4 follow-up)
 lab-01-document-assistant/docs/engineering/wp7-preregistration.md (Amendment A1)
 lab-01-document-assistant/docs/engineering/wp7-record.md          (NEW, lane W)
 lab-01-document-assistant/wp7/.gitignore
@@ -297,19 +314,26 @@ lab-01-document-assistant/wp7/output/compact/: gates.json  check.json  absence-s
 
 On disk but not in the diff (git-ignored or untracked): `wp7/corpus/pg43.txt`, `pg74.txt`, `pg2814.txt`† and nine JSON outputs† (all hash-pinned in `untracked-artifacts.sha256`), `wp7/corpus/raw/`, `O/pg500.store/`, `O/canfail/`. Nothing outside `wp7/` and `docs/engineering/` was touched; no file under `tests/`, `store/`, `checker/` or `.github/` appears in the list. Lane notes (outside the repo): `/workspace/swarm/wt/claude/lab01-wp7-step2-notes/`. The CF-4 packet is outside the repo.
 
-No brief or pre-registration item was silently descoped. Items not finished are marked PENDING above and in the follow-ups.
+No brief or pre-registration item was silently descoped. Items not finished are marked PENDING above and in the follow-ups (none remain PENDING for CF-4; the `WP7-DEV-2` and `WP7-DEV-5` sign-offs by Russell are open).
+
+### Scope Self-Check: CF-4 follow-up commit (docs-only, on top of `06b2dd3`)
+
+- **Files touched (exactly two, and nothing else):** `lab-01-document-assistant/docs/engineering/wp7-record.md` (edited) and `lab-01-document-assistant/docs/engineering/deviations.md` (append-only: `WP7-DEV-5` added at the end, no existing byte changed).
+- Not touched: `wp7-preregistration.md`, everything under `wp7/` (code, outputs, compact copies, `untracked-artifacts.sha256`), `tests/`, `store/`, `checker/`, `.github/`, the CF-4 packet and the labels file (both outside the repo, only read and hashed). No ingest, model or network call was run for this follow-up and no git command that changes state was used by the editor (the commit itself is made by the orchestrator).
+- Content: CF-4 second read recorded (Verdict block, CF-4 section, P11 row, scope rows, follow-ups); BRK-1..BRK-3 wording (counts OBSERVED, mechanism INFERRED / OPEN); stale HEAD and `WP7-DEV-1..` references fixed. No score, threshold, gate or prediction other than P11 changed.
 
 ## Follow-ups
 
-1. **CF-4 second blind read** of `/workspace/briefs/wp7-cf4/cf4-packet.md` (sha256 `04a5fc80...4ead`) by Mesh / Debug Examiner; then update Q17-Q20 verdicts and P11 by dated note. Confirm Mesh was notified (UNKNOWN).
+1. **CF-4 second blind read:** done (Debug Examiner; labels file sha256 `f47347ce...cc77`; outcome agrees 5 of 5, 0/5 SAME-ENTITY-ANSWER; sub-labels agree on 0 of 5; P11 HELD). Open: Russell's sign-off on `WP7-DEV-5` at merge; whether Mesh was notified before the read stays UNKNOWN.
 2. **U1 and the after-proof:** done (U1 AS_EXPECTED, run last).
 3. **Push of `claude/lab01-wp7` and a draft PR (not ready, no merge):** approved by Russell at 8:21 AM CT Dec 17 2026, relayed [REPORTED]; done after this commit. The run-end report to the Principal Architect with a copy to Mesh is sent by the orchestrating agent (model slug `claude-sonnet-5-5`; 2 review rounds).
 4. **DEV-9 / ER-3 75% bar revisit:** deferred to WP-8 by `WP7-DEV-2`, pending Russell's sign-off at the merge gate. WP-7 reports 40/76 = 0.526 [0.416, 0.635] against a small store at 0.711; no 75% verdict.
 5. **Coverage gold set** (golds in #74, #2814 and #43 ch 6-10, own packet, own isolation): without it WP-7 measures dilution only, and the real question (does c find answers in the added books) is open.
-6. **Mesh rule for newly answerable questions** (3.4 item 4): if the second read makes any of Q17-Q20 answerable, a correct answer must not count as a failure to refuse in WP-5/6 re-runs on the 500-page store. Vacuous while all four stay unanswerable.
+6. **Mesh rule for newly answerable questions** (3.4 item 4): if any of Q17-Q20 is found newly answerable, a correct answer must not count as a failure to refuse in WP-5/6 re-runs on the 500-page store. The second read is done and made none answerable (0/5 SAME-ENTITY-ANSWER), so this is vacuous unless Russell's reading of Step B at merge (WP7-DEV-5) treats the sub-label split as AMBIGUOUS.
 7. **Isolating the BRK-2 mechanism** (IDF vs average length vs list dilution) and an independent read of the cause attributions; both are diagnostics only and need no pipeline change.
 8. **WP-5/6 exposure:** Q18 and Q19 top 4 contain Tom Sawyer and Dubliners chunks (no anchor names); relevant to refusal behaviour on the 500-page store (not tested here).
 9. **Corpus custody** (`WP7-DEV-3`): whether the cleaned text and bulky JSON should be committed after all (for example a separate PR) is for Solutions Architecture and Russell. The earlier commits `859d454` and `a55e313` still hold those bytes.
-10. **Retrieval fix is WP-8, not WP-7:** the DEGRADED cause is c's BM25 and RRF behaviour at 27x. No tuning, new retriever or index was added here (excluded by 7.4).
+10. **Retrieval fix is WP-8, not WP-7:** the DEGRADED cause is, INFERRED (not isolated by ablation, follow-up 13), c's BM25 and RRF behaviour at 27x. No tuning, new retriever or index was added here (excluded by 7.4).
 11. **Pre-registration calibration note:** P1 and P3 held exactly at the lower bound of their bands and P5 near it and P10's premise (damage from other books) was wrong; the planning scale was 16-21x for the bands and 27x was real.
 12. **Page basis:** "about 500 pages" is 410-547 at 300-400 words per page and 328 at 500 words per page; Russell or SA to confirm the basis.
+13. **WP-8: isolate the BM25/RRF mechanism behind the 36 ch 1-5 displacements** (INFERRED / OPEN): ablate BM25-only, dense-only and RRF with the small-store BM25 statistics (IDF and average length) frozen, on the 14 lost questions, to separate corpus-statistics shift, list dilution and RRF rank-gap shift (BRK-1 to BRK-3). The displacement counts themselves are OBSERVED and stay as recorded. Diagnostic only; no pipeline change in WP-7.
