@@ -64,6 +64,7 @@ BRK-5
   class:           FIXED
   fix:             canfail_suite.py B4: accept the record id or the 'PROBLEM <line>:' prefix, still requiring the 511-component message (path lab-01-document-assistant/wp7/canfail_suite.py; before sha256 dfe75bcf56f9ef7dab8e83ecd8af8f00c1f7f1e33bd87a445b765d02a87879fb, after sha256 7b9d61115ae318c8eccb06c9b3fdec484940984b51a481457a54f4dc10ad164f); no rule, limit or expected value changed.
   verification:    canfail run --only B4 -> B4 AS_EXPECTED (all three copies: harness exit non-zero, T5 FAIL on the named item, A4: FAIL (T5))
+  final:      canfail_suite.py sha256 b09f6da0...491f after the review round 1 U1 edit (F6: _parse_proof and run_u1 only); no B1-B5 logic changed; whole suite (control, B1-B5) re-run, all AS_EXPECTED
   files touched:   lab-01-document-assistant/wp7/canfail_suite.py
 
-Scratch stores under `wp7/output/canfail/` remain on disk (git-ignored per SA ruling 3) instead of being deleted before commit (7.1): deviation note, no effect on any number.
+Scratch stores under `wp7/output/canfail/` remain on disk (git-ignored per SA ruling 3) rather than deleted before commit: this is the alternative 7.1 itself names (`wp7/.gitignore`), not a departure; no effect on any number. (The on-disk, hash-pinned `breakage-log.json` keeps the earlier wording.)

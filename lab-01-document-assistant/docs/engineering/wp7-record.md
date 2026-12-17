@@ -23,7 +23,7 @@ This is the record's reading of `wp7-preregistration.md` 2.7 and 2.8. The DEGRAD
 - **Compact evidence copies (review F4, `WP7-DEV-4`):** one-line copies of `gates.json`, `check.json`, `absence-scan.json`, `breakage-diagnostic.json` and `cf4-stepd.scaled.json` are committed under `O/compact/`, so the G0-G4, CF-4 and breakage numbers can be read from the PR. `scores.*.json` stay hash-pinned only, so `score_stats.py` cannot be re-run from the PR alone. `breakage-log.json` was edited for F2 (BRK-1 wording); `untracked-artifacts.sha256` was re-pinned to its new sha256 (32a2c385...; earlier bc74b59d...).
 - **Labels:** OBSERVED = read from a named output file or a command logged in a lane log. INFERRED = arithmetic or reasoning from OBSERVED values. UNKNOWN = not established. REPORTED = relayed to the swarm and not checkable here. Paths are relative to `lab-01-document-assistant/`. `O` = `wp7/output/`. **A dagger (†) marks a file that is on disk, git-ignored and hash-pinned in `O/untracked-artifacts.sha256`** (not in the PR). Lane logs are in the notes dir `/workspace/swarm/wt/claude/lab01-wp7-step2-notes/` (outside the repo, not committed).
 - **Machine and software (OBSERVED):** the Mesh computer of the pre-registration (4.1: 8 CPUs, 16,002 MiB RAM, 0 swap, Linux; lane logs do not re-record those figures). Query MemAvailable before the scaled run was 11,752,084 KiB, load average 1.76 (`O/query-scaled.json`). Python 3.13.5 (`/workspace/wenv/bin/python`), numpy 2.5.4, onnxruntime 1.31.1, tokenizers 0.23.3, CPUExecutionProvider, intra-op 1, inter-op 1, batch 1 (`O/ingest-run.json`, `O/query-scaled.json`). Model dir `/workspace/ai-eng-lab-models/jina-v2-small-en` (local ONNX; no Gemini, no GCP, no live provider, no key).
-- **What was run, in order (lane R log, steps [1]-[24]):** `guard` pre -> corpus verify (`corpus --require-raw`) -> `gates --g4 --g3` -> `guard` -> `gates --g2 --g0` -> scored ingest -> byte-identity rebuild -> `guard --post` -> `check` -> small-store `score` (latency pass) -> scaled `score` -> CF-4 Step A, D, C -> `score_stats.py` -> `breakage-diagnostic.py` -> `merge-a4` -> `check-thresholds` -> `canfail` (control, B1-B5) -> B4 re-run after the fix -> breakage log. Not yet run: U1, the after-proof, `pytest`, push, run-end report.
+- **What was run, in order (lane R log, steps [1]-[24]):** `guard` pre -> corpus verify (`corpus --require-raw`) -> `gates --g4 --g3` -> `guard` -> `gates --g2 --g0` -> scored ingest -> byte-identity rebuild -> `guard --post` -> `check` -> small-store `score` (latency pass) -> scaled `score` -> CF-4 Step A, D, C -> `score_stats.py` -> `breakage-diagnostic.py` -> `merge-a4` -> `check-thresholds` -> `canfail` (control, B1-B5) -> B4 re-run after the fix -> breakage log -> (review round 1) whole-suite re-run (control, B1-B5) with the final `canfail_suite.py`. Not yet run: U1, the after-proof, `pytest`, push, run-end report.
 
 ## Corpus verification and gates G0-G4
 
@@ -109,7 +109,7 @@ Method (as frozen in 2.1-2.8; `O/score-comparison.md`, `O/score-comparison.json`
 | P2 | Q01-Q16 hits 10 (8-12) | 9 | HELD |
 | P3 | H01-H30 hits 20 (16-23) | 16 (at the lower edge) | HELD |
 | P4 | F01-F30 hits 16 (12-19) | 15 | HELD |
-| P5 | all-76 MRR@4 0.41 (0.34-0.47) | 0.3487 (at the lower edge) | HELD |
+| P5 | all-76 MRR@4 0.41 (0.34-0.47) | 0.3487 (near the lower edge) | HELD |
 | P6 | hits <= 54 and gains <= 3 | 40 hits, 0 gained | HELD |
 | P7 | >= 60% of lost were small-store rank 3 or 4 | 9 of 14 (64%) | HELD |
 | P8 | >= 23 of 27 rank-1 hits stay in top 4 | 26 of 27 (F10 left) | HELD |
@@ -159,6 +159,7 @@ BRK-5  stage: can-fail   threshold: none   class: FIXED   files touched: wp7/can
   root cause: harness bug: the copy-3 check required the record id in the PROBLEM line; store_scan.py names the 1-based line number (2039 = the corrupted record's line)
   fix:        accept the id or the "PROBLEM <line>:" prefix, still demanding the 511-component message; sha256 dfe75bcf...79fb -> 7b9d6111...164f; no limit or expected value changed
   verification: `canfail run --only B4` -> AS_EXPECTED (all 3 copies: harness exit non-zero, T5 FAIL on the named item, A4: FAIL (T5)); first result kept in wp7-canfail-record.json `first_run_kept`
+  final:      canfail_suite.py sha256 b09f6da0...491f after the review round 1 U1 edit (F6: _parse_proof and run_u1 only); no B1-B5 logic changed; whole suite (control, B1-B5) re-run, all AS_EXPECTED
 ```
 
 **Per lost question (all 14; T5 status PASS for every one, `t5-status` passed to `score_stats.py`).** "Small" = small-store gold rank; "disp." = `gold_rank_display` in the scaled top 20. Displacing chunks are the scaled top 4 (all four are the chunks ranked above the gold because the gold is outside the top 4); every one is from #43 (`pg43:SS:NNN`, section:ordinal); `*` = #43 section 6-10 (new in the scaled store); unmarked = section 1-5 (original). **TSLF** = Tom Sawyer CONTENTS/ILLUSTRATIONS list fragment (SA ruling 4). **BM25 frag.** = list fragments ranked above the gold in the BM25 list alone (`O/breakage-log.md`).
@@ -310,5 +311,5 @@ No brief or pre-registration item was silently descoped. Items not finished are 
 8. **WP-5/6 exposure:** Q18 and Q19 top 4 contain Tom Sawyer and Dubliners chunks (no anchor names); relevant to refusal behaviour on the 500-page store (not tested here).
 9. **Corpus custody** (`WP7-DEV-3`): whether the cleaned text and bulky JSON should be committed after all (for example a separate PR) is for Solutions Architecture and Russell. The earlier commits `859d454` and `a55e313` still hold those bytes.
 10. **Retrieval fix is WP-8, not WP-7:** the DEGRADED cause is c's BM25 and RRF behaviour at 27x. No tuning, new retriever or index was added here (excluded by 7.4).
-11. **Pre-registration calibration note:** P1, P3, P5 held only at the lower edge of their bands and P10's premise (damage from other books) was wrong; the planning scale was 16-21x for the bands and 27x was real.
+11. **Pre-registration calibration note:** P1 and P3 held exactly at the lower bound of their bands and P5 near it and P10's premise (damage from other books) was wrong; the planning scale was 16-21x for the bands and 27x was real.
 12. **Page basis:** "about 500 pages" is 410-547 at 300-400 words per page and 328 at 500 words per page; Russell or SA to confirm the basis.
