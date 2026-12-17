@@ -355,3 +355,9 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
   - The small store, the WP-1..WP-6 artifacts and the benchmark files are not edited. The scaled store goes to a separate directory (`wp7/output/pg500.store`), so deleting it leaves the small system intact.
 - **What was done:** Step 1 (docs only): `wp7-preregistration.md` and this entry. No ingest, no embedding and no model ran. Step 2 (the 500-page ingest) starts only after Solutions Architecture review.
 - **Authority:** ClaudeBot Brief 1 for WP-7 Step 1, per Russell t1899u relayed by Mesh, 3:29 AM CT Dec 17 2026, and Russell's 5:59 AM CT switch to a Sonnet 5.5 swarm.
+
+## WP7-DEV-2 — WP-7 keeps score classes relative to the small store and defers the DEV-9 ER-3 75% bar revisit to WP-8 (Dec 17 2026)
+- **What the plan says:** `DEV-9` says the 75% ER-3 retrieval bar "is still revisited at WP-7 scale-up".
+- **What was decided:** Solutions Architecture ruling DRE #2 on the WP-7 Step 1 review, folded into ClaudeBot Brief 2 and relayed by Mesh [REPORTED]. WP-7 sets no new ER-3 bar. Its PO-5 score classes (SUSPICIOUS GAIN, COLLAPSE, DEGRADED, HOLDS; `wp7-preregistration.md` section 2.7) are relative to the small store (54/76 = 71.1%, itself under 75%). The revisit of the 75% bar is deferred to WP-8.
+- **Pending:** Russell's sign-off at the WP-7 merge gate. Until then the deferral is a recommendation recorded here, not a settled change to `DEV-9`.
+- **Effects:** `DEV-9` is not changed. No WP-7 result is reported as a pass or fail against 75%.

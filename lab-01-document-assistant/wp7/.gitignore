@@ -1,0 +1,4 @@
+# WP-7 Step 2 (SA ruling PA + DRE #3): large or scratch outputs stay on disk, uncommitted
+output/pg500.store/
+corpus/raw/
+canfail/
