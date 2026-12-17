@@ -3,7 +3,7 @@
 and the pure scoring/statistics/decision logic used later (5.2-5.5, section 6, 4, 3.4).
 
 Usage (from anywhere; writes only under wp8/output/):
-    harness.py proof-before | proof-after | gates | diagnostic | stats --base F --arm F --name N --outdir D --allow-real
+    harness.py proof-before | proof-after | gates | diagnostic
 Run with ``/workspace/wenv/bin/python -B``.  No network, no live embedder, no reranker model.
 """
 from __future__ import annotations

@@ -11,9 +11,11 @@ Option 1  1-alone (H-S, rerank off):      45/76  Delta_hit +0.0658 [-0.0132, +0.
 Option 2  2-alone (c, rerank on, pool 20): 43/76  Delta_hit +0.0395 [-0.0395, +0.1184]  MRR@4 +0.0822 [+0.0154, +0.1546]  POSSIBLE GAIN, can't tell
 Combined  1+2 (H-S pool, rerank on):      42/76  Delta_hit +0.0263 [-0.0526, +0.1053]  MRR@4 +0.0800 [+0.0121, +0.1535]  POSSIBLE GAIN, can't tell
 DEV-9 (read-only): best arm 1-alone 45/76 -> "Partial recovery of the 14 lost hits; below the small store and below 75%"; Q01-Q16 10/16 (12/16 bar not met)
-Gates G0-G4, G1b: PASS. Can-fail C1-C12: all AS_EXPECTED (re-run after scoring). Determinism: identical (2 fresh processes, equal to committed).
+Gates G0-G4, G1b: PASS. Can-fail C1-C12: all AS_EXPECTED (re-run after scoring, and again after the round-1 strengthening of C3b and C4(a)). Determinism: identical (2 fresh processes, equal to committed).
 Latency (added re-rank): 2-alone p50 502 ms, p95 772 ms, max 905 ms, peak RSS 374,697,984 B; 1+2 p50 551 ms, p95 820 ms, max 989 ms, peak RSS 392,327,168 B: inside every budget. Recorded query vectors, no live embedder, so the RSS is not like-for-like with WP-7's 375,017,472 B (section 10).
-U1 / after-proof / review: PENDING (ClaudeBot fills). No push, no PR opened.
+Internal review: round 1 (0 MAJOR, 10 MINOR, 8 NIT, all fixed) and round 2, the last allowed (0 MAJOR, 3 MINOR, 7 NIT, all fixed by ClaudeBot; not re-reviewed, section 20).
+After-proof and U1: run last, after the final content commit; their result is recorded in `W8/unchanged-proof.txt` and the U1 row of `W8/wp8-canfail-record.json` (a later commit cannot state its own U1 result here).
+Push and draft PR: Russell approved pushing `claude/lab01-wp8` and opening a draft PR against main (card t131s545, Dec 17 2026 11:18 AM CT) [REPORTED by the dispatching agent]; draft only, no ready-for-review, no merge.
 ```
 
 Reading (INFERRED): no arm distinguishes itself from 0 on hits at n = 76 (every hit interval contains 0). All three arms move MRR@4 up with an interval that excludes 0, because many gold ranks improve inside the top 4, but that is a finding, not a reclassification (5.4). The MRR@4 intervals are descriptive, not a pre-registered test, and are uncorrected for multiple subsets and arms (5 subsets x 3 arms); do not quote them as "MRR gain, CI excludes 0". Option 1 is the best arm; combining it with the re-ranker is worse than Option 1 alone (interaction -6 hits).
@@ -22,7 +24,7 @@ Reading (INFERRED): no arm distinguishes itself from 0 on hits at n = 76 (every 
 
 - **Step:** WP-8 Step 2 (execution), branch `claude/lab01-wp8`, base `origin/main` `cd8e5774df8f610412289dbe0ed0fe833d90d160` (WP-7 merged, PR #10). Pre-registration `docs/engineering/wp8-preregistration.md` with amendments A1 (Commit 2) and A2 (reranker pins). Nothing is pushed; no PR is opened (brief push rule).
 - **Authority:** ClaudeBot Brief 2 (`/workspace/briefs/claude-lab01-wp8/brief-2.md`, 35 lines, sha256 `0954d1ee6f7c03712c0a2dda65a9dfc2b0092d6ad4a0cff5fa4dc53b1f1b8220`, OBSERVED by `sha256sum` Dec 17 2026), under Russell t1910u, Dec 17 2026 10:50 AM CT ("Yes but plan a sonnet-5-5-medium swarm") [REPORTED by Mesh]; reranker download approved by Russell t130u, Dec 17 2026 11:08 AM CT [REPORTED by Mesh; quoted in pre-registration 3.1]; `WP7-DEV-2` merged in PR #10 at `cd8e5774` on Russell's t1907u merge go [REPORTED]. Swarm lock: `claude-sonnet-5-5` medium, at most 2 internal review rounds.
-- **Commits so far (local, OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring); `41bdbc1` Option 1, Option 2, combined arm, stats, determinism, latency/RSS and the first record draft; and the round-1 fix commit (this commit). At `41bdbc1` the branch adds 4,745 lines against `origin/main` (`check_pr_size.py`, OK; limit 7,500).
+- **Commits so far (local, OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring); `41bdbc1` Option 1, Option 2, combined arm, stats, determinism, latency/RSS and the first record draft; and `35ea3b4` round-1 fixes; the round-2 fix commit is this commit. At `41bdbc1` the branch adds 4,745 lines against `origin/main` (`check_pr_size.py`, OK; limit 7,500).
 - **What was run:** `/workspace/wenv/bin/python -B` (Python 3.13.5, onnxruntime 1.31.1 CPU, tokenizers 0.23.3, numpy 2.5.4, intra_op = inter_op = 1). No network, no Gemini/GCP/provider call, no live embedder (recorded query vectors), no download in this lane. The 76 questions and 4,076 chunks are those of WP-7; no question was added, dropped or edited.
 
 ## 2. Gates (before any score) and run validity
@@ -61,7 +63,7 @@ OBSERVED: `canfail_suite.py run` after all scores; all 14 rows (C1-C12 with C3a-
 | C11 | decision logic incl. ties, MIXED, all-zero | no mismatch; swapped tie order changes 4 cases |
 | C12 | classes and section 6 rows | no mismatch; off-by-one caught at 41, 54, 57 |
 
-U1: PENDING (ClaudeBot runs it last).
+U1: run last after the final content commit; result in the U1 row of `W8/wp8-canfail-record.json`.
 
 ## 4. Diagnostic and selection (OBSERVED `W8/diagnostic.json`, `W8/selection.json`, committed in `9e97a85` before any Option 1 score)
 
@@ -100,7 +102,7 @@ OBSERVED `W8/rank.opt2.jsonl`; logits in git-ignored `W8/raw/logits.opt2.hex` (s
 
 ## 7. Combined arm (1+2) and orthogonality (section 4)
 
-OBSERVED `W8/orthogonality.json`: (a) the switches are separate parameters of `HybridRetriever(hybrid_change)` and `rerank(mode)` (as committed; round-1 review R1a M3 noted that scoring does not go through `HybridRetriever`, see the corrected check below), and a constant scorer makes rerank-on equal rerank-off for both `none` and H-S on all 76: PASS; (b) the scorer's signature is `score(query, text)`, `rerank(mode, ids, texts, query, scorer, ...)` has no first-stage score argument: PASS; (c) rerank off reproduces `rank.opt1.jsonl` exactly and hybrid `none` with the 2-alone logits replayed reproduces `rank.opt2.jsonl` exactly on all 76 (ids, display ranks, top 20): PASS. Supplementary: 1,123 (question, chunk) pairs scored in both arms have byte-identical logits (0 different), so a pair's logit depends only on (query, chunk text). **Corrected check (a), round 1 (OBSERVED, not written to `orthogonality.json`, which is unchanged):** `run_options.orth_result()` now inspects the code path actually used for scoring, `run_arm(ctx, c, change, mode, scorer)` -> `first_stage(ctx, c, change, text)` -> `Engine.hybrid_rows(change, ...)`: `change` is a parameter of those and not of `rerank`, `mode` is a parameter of `rerank` and `run_arm` and not of `first_stage` or `Engine.hybrid_rows`; the constant scorer still makes on equal off for `none` and H-S (true, true); (b) and (c) pass again, and (c) is byte-identical to the committed `rank.opt1.jsonl` and `rank.opt2.jsonl` (ids, display ranks, top 20; nothing re-scored or rewritten). PASS for a, b, c. The same hybrid arithmetic is also compared with the unmodified retriever in C4(a) and G0b. The combined arm is therefore REPORTED. It is a measurement of the two chosen options together, not a third hardening option.
+OBSERVED `W8/orthogonality.json`: (a) the switches are separate parameters of `HybridRetriever(hybrid_change)` and `rerank(mode)` (as committed; round-1 review R1a MINOR-3 noted that scoring does not go through `HybridRetriever`, see the corrected check below), and a constant scorer makes rerank-on equal rerank-off for both `none` and H-S on all 76: PASS; (b) the scorer's signature is `score(query, text)`, `rerank(mode, ids, texts, query, scorer, ...)` has no first-stage score argument: PASS; (c) rerank off reproduces `rank.opt1.jsonl` exactly and hybrid `none` with the 2-alone logits replayed reproduces `rank.opt2.jsonl` exactly on all 76 (ids, display ranks, top 20): PASS. Supplementary: 1,123 (question, chunk) pairs scored in both arms have byte-identical logits (0 different), so a pair's logit depends only on (query, chunk text). **Corrected check (a), round 1 (OBSERVED; committed after round 2 as `W8/orthogonality.corrected.json`, `orthogonality.json` kept as first committed):** `run_options.orth_result()` now inspects the code path actually used for scoring, `run_arm(ctx, c, change, mode, scorer)` -> `first_stage(ctx, c, change, text)` -> `Engine.hybrid_rows(change, ...)`: `change` is a parameter of those and not of `rerank`, `mode` is a parameter of `rerank` and `run_arm` and not of `first_stage` or `Engine.hybrid_rows`; the constant scorer still makes on equal off for `none` and H-S (true, true); (b) and (c) pass again, and (c) is byte-identical to the committed `rank.opt1.jsonl` and `rank.opt2.jsonl` (ids, display ranks, top 20; nothing re-scored or rewritten). PASS for a, b, c. The same hybrid arithmetic is also compared with the unmodified retriever in C4(a) and G0b. The combined arm is therefore REPORTED. It is a measurement of the two chosen options together, not a third hardening option.
 
 - **Headline:** 42/76 (0.553; Wilson [0.441, 0.659]). Delta_hit **+0.0263** (+2), bootstrap **[-0.0526, +0.1053]**, Newcombe [-0.1292, +0.1800]. Delta_MRR@4 **+0.0800** [+0.0121, +0.1535] (MRR@4 391/912 = 0.4287). McNemar b = 4, c = 6, p = 0.7539; d = 10. Low power: yes. Class **POSSIBLE GAIN**: "gain of +2 hits, can't tell".
 - **Gained (6):** Q14, H07, H23, F10, F12, F14. **Lost (4):** H09, F18, F20, F24. L14 recovered 5 of 14. Gold-rank distribution **26/8/7/1/34**. Status counts: GAINED 6, LOST 4, UP 13, DOWN 7, DISPLAY-UP 8, DISPLAY-DOWN 11, SAME 27.
@@ -183,7 +185,7 @@ A failed prediction is a finding, not a failure of WP-8 (INFERRED: P4 failed by 
 
 ## 14. Breakage log summary (`W8/breakage-log.md`)
 
-BRK-1 (proof wrote into a missing dir), BRK-2 (three WP-7 corpus files exist only in the WP-7 worktree), BRK-3 (`wp8/harness.py` shadowed `eval/harness.py`; loaded under another module name), BRK-4 (C12 NOT_AS_EXPECTED once because of an invented override in `classify`; fixed, no check weakened): all FIXED before any hybrid or reranker score existed. Lane B2: no new breakage; three notes (RSS not like-for-like with WP-7, a placeholder skip test, `run_options.py` is an added file). Nothing is UNDIAGNOSED, so no hardening is withheld under 8.5. "nothing broke" is not claimed.
+BRK-1 (proof wrote into a missing dir), BRK-2 (three WP-7 corpus files exist only in the WP-7 worktree), BRK-3 (`wp8/harness.py` shadowed `eval/harness.py`; loaded under another module name), BRK-4 (C12 NOT_AS_EXPECTED once because of an invented override in `classify`; fixed, no check weakened): all FIXED before any hybrid or reranker score existed. Lane B2: no new breakage; three notes (RSS not like-for-like with WP-7, a placeholder skip test (later replaced by a real smoke test in the round-1 fix, see breakage-log.md), `run_options.py` is an added file). Nothing is UNDIAGNOSED, so no hardening is withheld under 8.5. "nothing broke" is not claimed.
 
 ## 15. Selection-optimism caveat
 
@@ -210,11 +212,11 @@ OBSERVED, Dec 17 2026, `PYTHONDONTWRITEBYTECODE=1 /workspace/swarm/gemini-venv/b
 
 | Item | Status |
 |---|---|
-| `unchanged-proof.txt` after-snapshot | PENDING (ClaudeBot) |
-| U1 (inputs unchanged, prefix proof, porcelain) | PENDING (ClaudeBot runs last) |
-| `check_pr_size.py` final | 4,745 added lines at `41bdbc1` (OK); final figure PENDING (filled by ClaudeBot at close) |
-| Internal review rounds (max 2, sonnet-5-5 medium) | Round 1 done (section 20); round 2 PENDING (filled by ClaudeBot at close) |
-| Push / draft PR #11 | NOT DONE (needs Russell's explicit approval) |
+| `unchanged-proof.txt` after-snapshot | Written last, after this content commit; see the after-section of `W8/unchanged-proof.txt` |
+| U1 (inputs unchanged, prefix proof, porcelain) | Run last; result in the U1 row of `W8/wp8-canfail-record.json` |
+| `check_pr_size.py` final | 4,834 added lines at `35ea3b4`; this commit adds the round-2 fixes, under 4,900 in total (limit 7,500). The exact final figure, including the U1 outputs, is in the run-end report and the PR body |
+| Internal review rounds (max 2, sonnet-5-5 medium) | Round 1 and round 2 done (section 20) |
+| Push / draft PR | Approved by Russell (card t131s545) [REPORTED]; done after U1, draft only |
 
 ## 19. Scope Self-Check (every file touched in Step 2)
 
@@ -222,9 +224,9 @@ Inside the allowed set only (`wp8/`, `docs/engineering/wp8-preregistration.md`, 
 
 - **Docs:** `docs/engineering/wp8-preregistration.md` (A1 in `daef7fd`, A2 in `a2fe0dc`); `docs/engineering/wp8-record.md` (this file, new). `docs/engineering/deviations.md` is NOT touched (no genuine deviation from the pre-registration arose; no `WP8-DEV-1`).
 - **Code (`wp8/`):** `.gitignore`, `harness.py`, `variants.py`, `rerank.py`, `canfail_suite.py`, `check_pr_size.py`, `run_options.py` (new, lane B2: scoring driver; not named in 7.1, inside `wp8/`), `tests/test_wp8.py`, `tests/test_run_options.py` (new, lane B2).
-- **Committed evidence (`wp8/output/`):** `baseline.top20.jsonl`, `gates.json`, `unchanged-proof.txt` (before-proof; after-proof PENDING), `rank.A0.jsonl`..`rank.A6.jsonl` (10 files), `diagnostic.json`, `selection.json`, `reranker-pins.json`, `wp8-canfail-record.json`, `breakage-log.md` (B2 section appended); lane B2: `reranker-smoke.json`, `rank.opt1.jsonl`, `rank.opt2.jsonl`, `rank.opt12.jsonl`, `rerank-digests.json`, `orthogonality.json`, `determinism.json`, `latency-rss.json`, `stats.json`, `diff.opt1.jsonl`, `diff.opt2.jsonl`, `diff.opt12.jsonl`, `diffs.md`.
+- **Committed evidence (`wp8/output/`):** `baseline.top20.jsonl`, `gates.json`, `unchanged-proof.txt` (before-proof and, last, the after-proof), `rank.A0.jsonl`..`rank.A6.jsonl` (10 files), `diagnostic.json`, `selection.json`, `reranker-pins.json`, `wp8-canfail-record.json`, `breakage-log.md` (B2 section appended); lane B2: `reranker-smoke.json`, `rank.opt1.jsonl`, `rank.opt2.jsonl`, `rank.opt12.jsonl`, `rerank-digests.json`, `orthogonality.json`, `orthogonality.corrected.json` (round-2 fix), `determinism.json`, `latency-rss.json`, `stats.json`, `diff.opt1.jsonl`, `diff.opt2.jsonl`, `diff.opt12.jsonl`, `diffs.md`.
 - **Git-ignored, not committed:** `wp8/store-copy/pg500.store/` (copy; hashes verified), `wp8/output/raw/` (`cosines.json`, `logits.opt2.hex`, `logits.opt12.hex`), `wp8/output/scratch/`; outside the repo: `/workspace/ai-eng-lab-models/wp8/ms-marco-MiniLM-L-6-v2/` (downloaded in `a2fe0dc`'s step, hash-verified).
-- **Not touched:** `.github/`, `candidates/`, `retriever/`, `store/`, `tests/`, `wp7/`, the WP-7 worktree (read-only) and every protected-set file (U1 PENDING confirms).
+- **Not touched:** `.github/`, `candidates/`, `retriever/`, `store/`, `tests/`, `wp7/`, the WP-7 worktree (read-only) and every protected-set file (the U1 row confirms).
 
 Out-of-scope items became follow-ups (section 16).
 
@@ -234,10 +236,10 @@ Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b reco
 
 | Finding | Disposition |
 |---|---|
-| R1a M1 model-gated test unconditionally skipped | Fixed: real smoke test (graph inputs, shape [1,1], 5-pair synthetic repeatability); skips with "SKIPPED: model absent" when the model is absent (section 17) |
-| R1a M2 `P1 holds` hard-coded | Fixed in `run_options.py` (`holds` computed from the observed label); `stats.json` was not regenerated; the observed label STATS satisfies it |
-| R1a M3 orthogonality (a) inspected `HybridRetriever` | Fixed in code; corrected result in section 7; `orthogonality.json` unchanged |
-| R1a M4 C4(a) tautological | Fixed: C4(a) also compares `Engine.hybrid_rows("none")` with `c`; suite re-run, all AS_EXPECTED |
+| R1a MINOR-1 model-gated test unconditionally skipped | Fixed: real smoke test (graph inputs, shape [1,1], 5-pair synthetic repeatability); skips with "SKIPPED: model absent" when the model is absent (section 17) |
+| R1a MINOR-2 `P1 holds` hard-coded | Fixed in `run_options.py` (`holds` computed from the observed label); `stats.json` was not regenerated; the observed label STATS satisfies it |
+| R1a MINOR-3 orthogonality (a) inspected `HybridRetriever` | Fixed in code; corrected result in section 7; `orthogonality.json` unchanged; round 2 added the committed artifact `orthogonality.corrected.json` |
+| R1a MINOR-4 C4(a) tautological | Fixed: C4(a) also compares `Engine.hybrid_rows("none")` with `c`; suite re-run, all AS_EXPECTED |
 | R1a N1 C3b MRR endpoints only | Fixed: hit endpoints compared too |
 | R1a N2 sabotage hooks in production code | No code change; noted here: C4(c) and C8 test the hooks, backed by direct production checks (A5/A5g subset, A3b equals small-store BM25) |
 | R1a N3 section 6 wording partly hand-written | No change; not applicable to this run (45/76) |
@@ -245,10 +247,24 @@ Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b reco
 | R1a N5 `cmd_score` could overwrite an arm | Fixed: refuses unless `--rescore` (verified by running `score opt1`, which refused) |
 | R1b MINOR-1 can-fail row count | Fixed (14 rows, section 3) |
 | R1b MINOR-2 wrong commit for can-fail record | Fixed (`bb2c2da`) |
-| R1b MINOR-3 stale status | Fixed (section 1); U1, after-proof, final size and round 2 stay PENDING until close |
+| R1b MINOR-3 stale status | Fixed (section 1); U1, the after-proof, the final size and round 2 were left for the close (round 2 and its fixes are below) |
 | R1b MINOR-4 1+2 truncation | Added (section 6) |
 | R1b MINOR-5 RSS caveat and 1+2 latency in verdict block | Added |
 | R1b MINOR-6 A6 BM25, A6 vs A1/A2, pointer | Added (section 4) |
 | R1b NIT-1 F20 | Fixed (section 7) |
 | R1b NIT-2 MRR interval caveat | Added (reading paragraph) |
 | R1b NIT-3 F10 / Q04 wording | Added (section 6) |
+
+Round 2 (head `35ea3b4`, the last allowed round; REVIEW-2a code: 0 MAJOR, 0 MINOR, 4 NIT; REVIEW-2b record: 0 MAJOR, 3 MINOR, 3 NIT). Both reviewers confirmed every round-1 fix. All round-2 findings were fixed by ClaudeBot by hand in this commit; under the two-round cap these fixes were not re-reviewed. No arm was re-scored and no rank, diff, stats or digest file changed.
+
+| Finding | Disposition |
+|---|---|
+| R2b MINOR-1 breakage log and record still call the model-gated test an unconditional skip | Fixed: a dated note appended to `breakage-log.md` (earlier bytes unchanged); section 14 says the placeholder was later replaced |
+| R2b MINOR-2 corrected orthogonality (a) had no committed artifact | Fixed: `W8/orthogonality.corrected.json` written from `run_options.orth_result()` (a, b, c PASS); `orthogonality.json` kept as first committed |
+| R2b MINOR-3 verdict block omitted the round-1 strengthening of C3b and C4(a) | Fixed in the verdict block |
+| R2a NIT stale `stats` subcommand in the `harness.py` usage text | Fixed |
+| R2a NIT `orthogonality.json` holds the old (a) result | See R2b MINOR-2 |
+| R2a NIT orthogonality (a) signature check passes on parameter names; the constant-scorer test is the real evidence | Noted here; no change |
+| R2a/R2b NIT P1 line reads `selection.json` twice | Fixed |
+| R2b NIT section 1 "this commit" and 4,745 lines stale | Fixed (section 1, section 18) |
+| R2b NIT "M1-M4" labels could be read as MAJOR | Fixed: relabelled MINOR-1..4 |

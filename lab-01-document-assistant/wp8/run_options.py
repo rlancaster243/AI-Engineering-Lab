@@ -459,7 +459,8 @@ def cmd_stats():
             "baseline_wilson": list(ss.wilson(40, 76)), "dev9_edited": False}
     preds = {}
     s1, s2 = arms["opt1"], arms["opt2"]
-    preds["P1"] = {"predicted": "STATS or DIL", "observed": json.load(open(os.path.join(OUT, "selection.json")))["label"], "holds": json.load(open(os.path.join(OUT, "selection.json")))["label"] in ("STATS", "DIL")}
+    p1_label = json.load(open(os.path.join(OUT, "selection.json")))["label"]
+    preds["P1"] = {"predicted": "STATS or DIL", "observed": p1_label, "holds": p1_label in ("STATS", "DIL")}
     preds["P2"] = {"predicted": 42, "band": [38, 48], "observed": s1["stats"]["all 76"]["opt_hits"], "in_band": 38 <= s1["stats"]["all 76"]["opt_hits"] <= 48}
     preds["P3"] = {"predicted": 46, "band": [36, 56], "observed": s2["stats"]["all 76"]["opt_hits"], "in_band": 36 <= s2["stats"]["all 76"]["opt_hits"] <= 56}
     g1, l1 = len(s1["gained"]), len(s1["lost"])
