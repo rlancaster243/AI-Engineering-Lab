@@ -1,0 +1,112 @@
+{
+  "pinned_question_id": "Q02",
+  "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+  "retrieved_passage_ids": [
+    "pg43-chapters-1-5:01:002",
+    "pg43-chapters-1-5:02:001",
+    "pg43-chapters-1-5:02:018",
+    "pg43-chapters-1-5:02:004"
+  ],
+  "rows": [
+    {
+      "id": "CF-UNCITED",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "answer": "Mr. Richard Enfield, his distant kinsman, the well-known man about town. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]\n\nMr. Utterson was his distant kinsman who walked with him every Sunday.",
+      "finish_reason": "stop",
+      "passages": [
+        {"id": "pg43-chapters-1-5:01:002", "rank": 1},
+        {"id": "pg43-chapters-1-5:02:001", "rank": 2},
+        {"id": "pg43-chapters-1-5:02:018", "rank": 3},
+        {"id": "pg43-chapters-1-5:02:004", "rank": 4}
+      ],
+      "expected": {
+        "strict_status": "CANFAIL_STRICT_RED",
+        "exit_code": 1,
+        "claims_total": 2,
+        "claims_supported": 1,
+        "claims_cut": 1,
+        "script_coverage": 0.5,
+        "all_claims_cut": false,
+        "uncut_unsupported_claims": 0,
+        "claim1_script_status": "PASS_VERBATIM",
+        "claim1_overlap": 1.0,
+        "claim1_line_range": "22-38",
+        "claim2_mapping_status": "uncited",
+        "claim2_script_status": "FAIL_NO_VALID_CITATION",
+        "claim2_sub_reason": "uncited"
+      }
+    },
+    {
+      "id": "CF-UNRETRIEVED",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001] Mr. Utterson the lawyer was a man of a rugged countenance.",
+      "finish_reason": "stop",
+      "passages": [
+        {"id": "pg43-chapters-1-5:01:002", "rank": 1},
+        {"id": "pg43-chapters-1-5:02:001", "rank": 2},
+        {"id": "pg43-chapters-1-5:02:018", "rank": 3},
+        {"id": "pg43-chapters-1-5:02:004", "rank": 4}
+      ],
+      "expected": {
+        "strict_status": "CANFAIL_STRICT_RED",
+        "exit_code": 1,
+        "claims_total": 1,
+        "claims_supported": 0,
+        "claims_cut": 1,
+        "script_coverage": 0.0,
+        "all_claims_cut": true,
+        "uncut_unsupported_claims": 0,
+        "claim1_script_status": "FAIL_NO_VALID_CITATION",
+        "claim1_sub_reason": "chunk_not_retrieved"
+      }
+    },
+    {
+      "id": "CF-LOW-SUPPORT",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002] Dr. Jekyll purchased a chemical laboratory from a surgeon's heirs.",
+      "finish_reason": "stop",
+      "passages": [
+        {"id": "pg43-chapters-1-5:01:002", "rank": 1},
+        {"id": "pg43-chapters-1-5:02:001", "rank": 2},
+        {"id": "pg43-chapters-1-5:02:018", "rank": 3},
+        {"id": "pg43-chapters-1-5:02:004", "rank": 4}
+      ],
+      "expected": {
+        "strict_status": "CANFAIL_STRICT_RED",
+        "exit_code": 1,
+        "claims_total": 1,
+        "claims_supported": 0,
+        "claims_cut": 1,
+        "script_coverage": 0.0,
+        "all_claims_cut": true,
+        "uncut_unsupported_claims": 0,
+        "claim1_script_status": "FAIL_LEXICAL_LOW",
+        "claim1_overlap": 0.0
+      }
+    },
+    {
+      "id": "CF-PARAPHRASE",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002] Utterson and his relative Richard Enfield valued their weekly Sunday excursions above business and pleasure.",
+      "finish_reason": "stop",
+      "passages": [
+        {"id": "pg43-chapters-1-5:01:002", "rank": 1},
+        {"id": "pg43-chapters-1-5:02:001", "rank": 2},
+        {"id": "pg43-chapters-1-5:02:018", "rank": 3},
+        {"id": "pg43-chapters-1-5:02:004", "rank": 4}
+      ],
+      "expected": {
+        "strict_status": "CANFAIL_STRICT_GREEN",
+        "exit_code": 0,
+        "claims_total": 1,
+        "claims_supported": 1,
+        "claims_cut": 0,
+        "script_coverage": 1.0,
+        "all_claims_cut": false,
+        "uncut_unsupported_claims": 0,
+        "claim1_script_status": "PASS_LEXICAL_NEEDS_READ",
+        "claim1_overlap": 0.7
+      }
+    }
+  ]
+}

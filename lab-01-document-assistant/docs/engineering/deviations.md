@@ -307,3 +307,36 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 - **What was done:** pre-registration 12.11 and `wp5-step3-record.md` section 10, one commit, plus same-commit consistency updates in pre-registration 13.1 and 13.5 and in the step-3 record. Final verdict: "WP-5 FAIL: R2 7/16 ungrounded, R3 3/12; R1 validated; R4 NOT VALIDATED (can-fail not red)."
 - **Open follow-ups:** FU-4, FU-7, FU-11.
 - **Authority:** Russell's card answers (8:37 AM CT) and Mesh's FU-10 ruling, relayed in the Mesh brief of 8:38 AM CT, Dec 16 2026.
+
+## WP6-DEV-1 — WP-6 headline judge agreement x/16 replaces x/20 (11:17 AM CT, Dec 16 2026)
+- **Supersedes:** Russell's 5:34 AM CT ruling recorded in `wp5-preregistration.md` section 12.1 / `DEV-37` (raw judge agreement reported as `x/20` over Q01-Q20).
+- **What was decided:** Grounding and judge/reader agreement headline is **`x/16`** over the 16 judged scored questions Q01-Q16, so only one headline number is live. Q17-Q20 (script-scored) and raw `x/20` are reported on their own separate line and never replace the `x/16` headline.
+- **What was done:** Recorded in `wp6-preregistration.md` sections 4.3, 6, 11, and 14, and logged here as `WP6-DEV-1`.
+- **Authority:** Russell's pre-reg gate ruling R-A (11:17 AM CT, Dec 16 2026), Mesh Addendum 2 item P (11:20 AM CT), and Mesh Addendum 3 Q3 (11:30 AM CT, Dec 16 2026).
+
+## WP6-DEV-2 — WP-6 refusal-phrase matching uses whole-sentence exact match instead of WP-5 13.1 substring match (11:30 AM CT, Dec 16 2026)
+- **What was decided:** Keep the whole-sentence exact match rule in `wp6-preregistration.md` section 1.4 for classifying `refusal_phrase_sentence` (`non_claim`) units against the closed refusal list (20 phrases copied verbatim from WP-5 section 13.1 item 2 plus 1 WP-6-only phrase, `"the rest is not in the documents"`).
+- **Named difference from WP-5 section 13.1:** WP-5 section 13.1 item 2 counted `"Absence stated"` if the lower-cased answer **contains** one of the 20 phrases anywhere in the answer; WP-6 requires the normalised **whole sentence** (`norm(stripped_sentence)`) to equal one of the 21 closed-list strings.
+- **Direction:** The rule is fail-closed on classification (no sentence escapes the claim check by matching a phrase inside it); its effect on coverage can go either way.
+- **What was done:** Recorded in `wp6-preregistration.md` sections 1.4, 5 (item 2), and 14, and logged here as `WP6-DEV-2`.
+- **Authority:** Mesh Addendum 3 Q1 and Q3 (11:30 AM CT, Dec 16 2026).
+
+## WP6-DEV-3 — WP-6 computed zero-item headline and fail-closed non-refusal zero-item rule (2:33 PM CT, Dec 16 2026)
+- **Supersedes:** The fixed headline text `"x/16, of which 3 are refusals with no items"` from Addendum 4 S4 in `wp6-preregistration.md` sections 4.3 item 6 and 11.1.
+- **What was decided:** Replace the fixed headline with the computed headline `"x/16 agree; R exact refusals with no items count as agreeing (ids); Z non-refusal questions with zero items count as NOT agreeing (ids)"`, where `x`, `R`, `Z` and both id lists are computed by the checker and printed. Exact-refusal zero-item questions count as agreeing as before; non-refusal zero-item questions count as NOT agreeing (reason: fail-closed, so a question the readers never saw can never raise `x/16`). The every-item rule is unchanged. Add one F unit test (`test_nonrefusal_zero_items_not_agreeing`).
+- **What was done:** Recorded in `wp6-preregistration.md` sections 1.3 item 13, 4.3 item 6, 11.1, 14 and 15, and logged here as `WP6-DEV-3`.
+- **Timing:** Written and committed before any data look: no A1/A2 was run on Q01-Q16 before this entry was committed.
+- **Authority:** Mesh addendum 8, about 2:33 PM CT Dec 16 2026, DRE path 1; supersedes addendum 7 item 2.
+
+## WP6-DEV-4 — Standalone citations, short claims and refusal counts (9:32 PM CT, Dec 16 2026)
+- **What was decided:** A citation alone on the line after a sentence with no following text attaches to nothing. The sentence remains `uncited` absent another citation. At A4 a claim under four words must match a whole normalized cited passage for `PASS_VERBATIM`. It typically receives `PASS_LEXICAL_NEEDS_READ`. Both are `SCRIPT_PASS`, so the kept claims are unchanged.
+- **Agreement and fallback:** Section 4.3 item 6 counts both section 1.1 exact refusals and answers consisting solely of closed-list `refusal_phrase_sentence` units in `R`. Only the former count in `N_refusals`. The latter use the section 7.2 fallback row (`cut_answer: ""`, `all_claims_cut: true`, `fallback_response: "not in the documents"`). Print `R` beside `N_refusals` in the headline when both kinds occur.
+- **What was done:** Clarified existing behavior in `wp6-preregistration.md` sections 13.3, 14 and 15. The attachment, gate and cut rules and `is_exact_refusal_question` remain unchanged.
+- **Authority:** Mesh WP-6 Handoff Brief 1, Commit 1 (9:32 PM CT, Dec 16 2026).
+
+## WP6-DEV-5 — Second blind Layer B reader and private packet key (9:34 PM CT, Dec 16 2026)
+- **Supersedes:** The Deepseek reviewer assignment and label filename in WP-6, and the planned in-worktree key location in section 13.2.
+- **What was decided:** Debug Examiner and Claude Fable 5.2 via ClaudeBot read the same shuffled packet independently. Keep the key outside the worktree and withhold it from both readers. The scoring and disagreement rules remain frozen.
+- **What was done:** Updated reader references in sections 4.3 and 13.2 of `wp6-preregistration.md` and recorded the erratum in sections 13.3, 14 and 15. The join expects `claudebot-reviewer-labels.txt`. Export and join share an external `--key-path`.
+- **Timing:** Commit 1 scope addendum, before packet export and the locked-label join.
+- **Authority:** Russell t1892u relayed by Mesh, 9:34 PM CT Dec 16 2026.

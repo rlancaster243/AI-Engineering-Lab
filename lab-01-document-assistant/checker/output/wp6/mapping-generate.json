@@ -1,0 +1,1871 @@
+{
+  "rows": [
+    {
+      "id": "Q01",
+      "question": "What saying does Mr. Utterson use to describe his tolerance for others' misdeeds?",
+      "finish_reason": "length",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile; cold, scanty and embarrassed in discourse; backward in sentiment; lean, long, dusty, dreary and yet somehow lovable.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "At friendly meetings, and when the wine was to his taste, something eminently human beaconed from his eye; something indeed which never found its way into his talk, but which spoke not only in these silent symbols of the after-dinner face, but more often and loudly in the acts of his life.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "He was austere with himself; drank gin when he was alone, to mortify a taste for vintages; and though he enjoyed the theatre, had not crossed the doors of one for twenty years.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "But he had an approved tolerance for others; sometimes wondering, almost with envy, at the high pressure of spirits involved in their misdeeds; and in any extremity inclined to help rather than to reprove.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "“I incline to Cain’s heresy,” he used to say quaintly",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]\nMr. Utterson the lawyer was a man of a rugged countenance that was\nnever lighted by a smile; cold, scanty and embarrassed in discourse;\nbackward in sentiment; lean, long, dusty, dreary and yet somehow\nlovable. At friendly meetings, and when the wine was to his taste,\nsomething eminently human beaconed from his eye; something indeed which\nnever found its way into his talk, but which spoke not only in these\nsilent symbols of the after-dinner face, but more often and loudly in\nthe acts of his life. He was austere with himself; drank gin when he\nwas alone, to mortify a taste for vintages; and though he enjoyed the\ntheatre, had not crossed the doors of one for twenty years. But he had\nan approved tolerance for others; sometimes wondering, almost with\nenvy, at the high pressure of spirits involved in their misdeeds; and\nin any extremity inclined to help rather than to reprove. “I incline to\nCain’s heresy,” he used to say quaintly",
+      "cut_answer": "Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile; cold, scanty and embarrassed in discourse; backward in sentiment; lean, long, dusty, dreary and yet somehow lovable. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001] At friendly meetings, and when the wine was to his taste, something eminently human beaconed from his eye; something indeed which never found its way into his talk, but which spoke not only in these silent symbols of the after-dinner face, but more often and loudly in the acts of his life. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001] He was austere with himself; drank gin when he was alone, to mortify a taste for vintages; and though he enjoyed the theatre, had not crossed the doors of one for twenty years. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001] But he had an approved tolerance for others; sometimes wondering, almost with envy, at the high pressure of spirits involved in their misdeeds; and in any extremity inclined to help rather than to reprove. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 5,
+      "claims_supported": 4,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q01-c1",
+          "text": "Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile; cold, scanty and embarrassed in discourse; backward in sentiment; lean, long, dusty, dreary and yet somehow lovable.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:001",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 1,
+              "line_start": 3,
+              "line_end": 20,
+              "line_range": "3-20",
+              "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q01-c2",
+          "text": "At friendly meetings, and when the wine was to his taste, something eminently human beaconed from his eye; something indeed which never found its way into his talk, but which spoke not only in these silent symbols of the after-dinner face, but more often and loudly in the acts of his life.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:001",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 1,
+              "line_start": 3,
+              "line_end": 20,
+              "line_range": "3-20",
+              "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q01-c3",
+          "text": "He was austere with himself; drank gin when he was alone, to mortify a taste for vintages; and though he enjoyed the theatre, had not crossed the doors of one for twenty years.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:001",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 1,
+              "line_start": 3,
+              "line_end": 20,
+              "line_range": "3-20",
+              "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q01-c4",
+          "text": "But he had an approved tolerance for others; sometimes wondering, almost with envy, at the high pressure of spirits involved in their misdeeds; and in any extremity inclined to help rather than to reprove.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:001",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 1,
+              "line_start": 3,
+              "line_end": 20,
+              "line_range": "3-20",
+              "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q01-c5",
+          "text": "“I incline to Cain’s heresy,” he used to say quaintly",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:001",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 1,
+              "line_start": 3,
+              "line_end": 20,
+              "line_range": "3-20",
+              "text_sha256": "268d5c10c61975b565f38f095971b10de68ad51b1d8f5b376c35f3828ada2012"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "FAIL_TRUNCATED",
+          "sub_reason": "length_truncated",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_TRUNCATED:length_truncated"
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Richard Enfield, the well-known man about town.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]\nMr. Richard Enfield, the well-known man about town.",
+      "cut_answer": "Mr. Richard Enfield, the well-known man about town. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q02-c1",
+          "text": "Mr. Richard Enfield, the well-known man about town.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:002",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 2,
+              "line_start": 22,
+              "line_end": 38,
+              "line_range": "22-38",
+              "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "What does the door of the sinister building in the by-street lack, and what condition is it in?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "The door, which was equipped with neither bell nor knocker, was blistered and distained.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:004]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:004]\nThe door, which was equipped with neither bell nor knocker, was blistered and distained.",
+      "cut_answer": "The door, which was equipped with neither bell nor knocker, was blistered and distained. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:004]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q03-c1",
+          "text": "The door, which was equipped with neither bell nor knocker, was blistered and distained.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:004]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:004]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:004",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 4,
+              "line_start": 53,
+              "line_end": 64,
+              "line_range": "53-64",
+              "text_sha256": "4e661ba815c3467e3c37f4f0e89fe15fb44f941c01e2b305795c12a40df17e56"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "In Mr. Enfield's story, how much was the man made to pay for trampling the child, and how did he pay it?",
+      "finish_reason": "length",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "“But for all that,” continued the lawyer, “there’s one point I want to ask. I want to ask the name of that man who walked over the child.”",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:019]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "“I see you feel as I do,” said Mr. Enfield.",
+          "paragraph_index": 1,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "“Yes, it’s a bad story. For my man was a fellow that nobody could have to do with, a really damnable man; and the person that drew the cheque is the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good. Blackmail, I suppose; an honest man paying through the nose for some of the capers of his youth. Black Mail House is what I call the place with the door, in consequence. Though even that, you know, is far from explaining all,” he added, and with the words fell into a vein of musing.",
+          "paragraph_index": 1,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]",
+            "[pg43-chapters-"
+          ],
+          "has_unclosed_citation": true
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:019]\n“But for all that,” continued the lawyer, “there’s one point I want to\nask. I want to ask the name of that man who walked over the child.”\n[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]\n“I see you feel as I do,” said Mr. Enfield. “Yes, it’s a bad story. For\nmy man was a fellow that nobody could have to do with, a really\ndamnable man; and the person that drew the cheque is the very pink of\nthe proprieties, celebrated too, and (what makes it worse) one of your\nfellows who do what they call good. Blackmail, I suppose; an honest man\npaying through the nose for some of the capers of his youth. Black Mail\nHouse is what I call the place with the door, in consequence. Though\neven that, you know, is far from explaining all,” he added, and with\nthe words fell into a vein of musing.\n\n[pg43-chapters-",
+      "cut_answer": "“But for all that,” continued the lawyer, “there’s one point I want to ask. I want to ask the name of that man who walked over the child.” [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:019]\n\n“I see you feel as I do,” said Mr. Enfield. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 3,
+      "claims_supported": 2,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q04-c1",
+          "text": "“But for all that,” continued the lawyer, “there’s one point I want to ask. I want to ask the name of that man who walked over the child.”",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:019]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:019]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:019",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 19,
+              "line_start": 187,
+              "line_end": 188,
+              "line_range": "187-188",
+              "text_sha256": "8e02d9e31753abb3cefefad4f285ebeda695ae66b590c52108bd8ba603f7af5e"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q04-c2",
+          "text": "“I see you feel as I do,” said Mr. Enfield.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:010",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 10,
+              "line_start": 143,
+              "line_end": 151,
+              "line_range": "143-151",
+              "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q04-c3",
+          "text": "“Yes, it’s a bad story. For my man was a fellow that nobody could have to do with, a really damnable man; and the person that drew the cheque is the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good. Blackmail, I suppose; an honest man paying through the nose for some of the capers of his youth. Black Mail House is what I call the place with the door, in consequence. Though even that, you know, is far from explaining all,” he added, and with the words fell into a vein of musing.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]",
+            "[pg43-chapters-"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "invalid_citations": [
+            {
+              "raw": "[pg43-chapters-",
+              "reason": "unclosed"
+            }
+          ],
+          "has_invalid_citation": true,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:010",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 10,
+              "line_start": 143,
+              "line_end": 151,
+              "line_range": "143-151",
+              "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "FAIL_TRUNCATED",
+          "sub_reason": "unclosed_citation",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_TRUNCATED:unclosed_citation"
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "What does Mr. Enfield call the place with the door, and why?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Enfield calls the place with the door \"Black Mail House\".",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "He calls it this because of the blackmailing activities of the person who drew the cheque, which is connected to the person who is described as \"the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good\".",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]\nMr. Enfield calls the place with the door \"Black Mail House\". He calls it this because of the blackmailing activities of the person who drew the cheque, which is connected to the person who is described as \"the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good\".",
+      "cut_answer": "Mr. Enfield calls the place with the door \"Black Mail House\". [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 2,
+      "claims_supported": 1,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q05-c1",
+          "text": "Mr. Enfield calls the place with the door \"Black Mail House\".",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:010",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 10,
+              "line_start": 143,
+              "line_end": 151,
+              "line_range": "143-151",
+              "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+            }
+          ],
+          "content_overlap": 0.875,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q05-c2",
+          "text": "He calls it this because of the blackmailing activities of the person who drew the cheque, which is connected to the person who is described as \"the very pink of the proprieties, celebrated too, and (what makes it worse) one of your fellows who do what they call good\".",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:010]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:010",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 10,
+              "line_start": 143,
+              "line_end": 151,
+              "line_range": "143-151",
+              "text_sha256": "f9fca5386839d1872dcad033578859e0c936f01042b9eb994473af382d4755df"
+            }
+          ],
+          "content_overlap": 0.7058823529411765,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "READER_UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "What rule does Mr. Enfield follow about asking questions?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "\"Well,\" said Mr. Enfield, \"I can't see what harm it would do. It was a man of the name of Hyde.\"",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:020]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:020] \n\"Well,\" said Mr. Enfield, \"I can't see what harm it would do. It was a man of the name of Hyde.\"",
+      "cut_answer": "\"Well,\" said Mr. Enfield, \"I can't see what harm it would do. It was a man of the name of Hyde.\" [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:020]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q06-c1",
+          "text": "\"Well,\" said Mr. Enfield, \"I can't see what harm it would do. It was a man of the name of Hyde.\"",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:020]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:020]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:020",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 20,
+              "line_start": 190,
+              "line_end": 191,
+              "line_range": "190-191",
+              "text_sha256": "d3636975a1c7777ffb920276e46dab6d3538a3506396be9b4da6230225ad3c15"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "How does Mr. Enfield describe Mr. Hyde's appearance?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q08",
+      "question": "What does Dr. Jekyll's will provide about Edward Hyde?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Dr. Jekyll's will provides that in case of his \"disappearance or unexplained absence for any period exceeding three calendar months,\" Edward Hyde should step into his shoes without further delay and free from any burthen or obligation beyond the payment of a few small sums to the members of the doctor's household.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | PROVIDES ABOUT EDWARD HYDE | pg43-chapters-1-5:03:001]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | PROVIDES ABOUT EDWARD HYDE | pg43-chapters-1-5:03:001]\nDr. Jekyll's will provides that in case of his \"disappearance or unexplained absence for any period exceeding three calendar months,\" Edward Hyde should step into his shoes without further delay and free from any burthen or obligation beyond the payment of a few small sums to the members of the doctor's household.",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q08-c1",
+          "text": "Dr. Jekyll's will provides that in case of his \"disappearance or unexplained absence for any period exceeding three calendar months,\" Edward Hyde should step into his shoes without further delay and free from any burthen or obligation beyond the payment of a few small sums to the members of the doctor's household.",
+          "mapping_status": "invalid_citation_only",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | PROVIDES ABOUT EDWARD HYDE | pg43-chapters-1-5:03:001]"
+          ],
+          "valid_citations": [],
+          "invalid_citations": [
+            {
+              "raw": "[pg43-chapters-1-5 | PROVIDES ABOUT EDWARD HYDE | pg43-chapters-1-5:03:001]",
+              "reason": "chunk_not_retrieved"
+            }
+          ],
+          "has_invalid_citation": true,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "chunk_not_retrieved",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:chunk_not_retrieved"
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "Why does Dr. Lanyon say he has seen so little of Henry Jekyll?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Dr. Lanyon says he has seen so little of Henry Jekyll because it is more than ten years since Henry Jekyll became too fanciful for him.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:008]"
+          ]
+        }
+      ],
+      "original_answer": "Dr. Lanyon says he has seen so little of Henry Jekyll because it is more than ten years since Henry Jekyll became too fanciful for him. [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:008]",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q09-c1",
+          "text": "Dr. Lanyon says he has seen so little of Henry Jekyll because it is more than ten years since Henry Jekyll became too fanciful for him.",
+          "mapping_status": "invalid_citation_only",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:008]"
+          ],
+          "valid_citations": [],
+          "invalid_citations": [
+            {
+              "raw": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:008]",
+              "reason": "chunk_not_retrieved"
+            }
+          ],
+          "has_invalid_citation": true,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "chunk_not_retrieved",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:chunk_not_retrieved"
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "After resolving to see Mr. Hyde's face, what does Mr. Utterson begin to do, and where?",
+      "finish_reason": "length",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Hyde shrank back with a hissing intake of the breath.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "But his fear was only momentary; and though he did not look the lawyer in the face, he answered coolly enough: “That is my name. What do you want?”",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "Six o’clock struck on the bells of the church that was so conveniently near to Mr. Utterson’s dwelling, and still he was digging at the problem.",
+          "paragraph_index": 1,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "Hitherto it had touched him on the intellectual side alone; but now his imagination also was engaged, or rather enslaved; and as he lay and tossed in the gross darkness of the night and the curtained room, Mr. Enfield’s tale went by before his mind in a scroll of lighted pictures.",
+          "paragraph_index": 1,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "He would be aware of the great field of lamps of a nocturnal city; then of the figure of a man walking swiftly; then of a child running from the doctor’s; and then these met",
+          "paragraph_index": 1,
+          "citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]\nMr. Hyde shrank back with a hissing intake of the breath. But his fear\nwas only momentary; and though he did not look the lawyer in the face,\nhe answered coolly enough: “That is my name. What do you want?”\n\n[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]\nSix o’clock struck on the bells of the church that was so conveniently\nnear to Mr. Utterson’s dwelling, and still he was digging at the\nproblem. Hitherto it had touched him on the intellectual side alone;\nbut now his imagination also was engaged, or rather enslaved; and as\nhe lay and tossed in the gross darkness of the night and the curtained\nroom, Mr. Enfield’s tale went by before his mind in a scroll of\nlighted pictures. He would be aware of the great field of lamps of\na nocturnal city; then of the figure of a man walking swiftly; then\nof a child running from the doctor’s; and then these met",
+      "cut_answer": "Mr. Hyde shrank back with a hissing intake of the breath. [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019] But his fear was only momentary; and though he did not look the lawyer in the face, he answered coolly enough: “That is my name. What do you want?” [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]\n\nSix o’clock struck on the bells of the church that was so conveniently near to Mr. Utterson’s dwelling, and still he was digging at the problem. [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013] Hitherto it had touched him on the intellectual side alone; but now his imagination also was engaged, or rather enslaved; and as he lay and tossed in the gross darkness of the night and the curtained room, Mr. Enfield’s tale went by before his mind in a scroll of lighted pictures. [pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 5,
+      "claims_supported": 4,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q10-c1",
+          "text": "Mr. Hyde shrank back with a hissing intake of the breath.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:02:019",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 2,
+              "section": "SEARCH FOR MR. HYDE",
+              "ordinal": 19,
+              "line_start": 383,
+              "line_end": 385,
+              "line_range": "383-385",
+              "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q10-c2",
+          "text": "But his fear was only momentary; and though he did not look the lawyer in the face, he answered coolly enough: “That is my name. What do you want?”",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:019]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:02:019",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 2,
+              "section": "SEARCH FOR MR. HYDE",
+              "ordinal": 19,
+              "line_start": 383,
+              "line_end": 385,
+              "line_range": "383-385",
+              "text_sha256": "f0e538557855385e15e9061aca7b08ae8011b4f04b0e54a359c5598c6155d323"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q10-c3",
+          "text": "Six o’clock struck on the bells of the church that was so conveniently near to Mr. Utterson’s dwelling, and still he was digging at the problem.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:02:013",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 2,
+              "section": "SEARCH FOR MR. HYDE",
+              "ordinal": 13,
+              "line_start": 313,
+              "line_end": 345,
+              "line_range": "313-345",
+              "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q10-c4",
+          "text": "Hitherto it had touched him on the intellectual side alone; but now his imagination also was engaged, or rather enslaved; and as he lay and tossed in the gross darkness of the night and the curtained room, Mr. Enfield’s tale went by before his mind in a scroll of lighted pictures.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:02:013",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 2,
+              "section": "SEARCH FOR MR. HYDE",
+              "ordinal": 13,
+              "line_start": 313,
+              "line_end": 345,
+              "line_range": "313-345",
+              "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        },
+        {
+          "claim_id": "Q10-c5",
+          "text": "He would be aware of the great field of lamps of a nocturnal city; then of the figure of a man walking swiftly; then of a child running from the doctor’s; and then these met",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | SEARCH FOR MR. HYDE | pg43-chapters-1-5:02:013]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:02:013",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 2,
+              "section": "SEARCH FOR MR. HYDE",
+              "ordinal": 13,
+              "line_start": 313,
+              "line_end": 345,
+              "line_range": "313-345",
+              "text_sha256": "2083de10de0e28a4a50abd47067dd1f885f28715387d5722d1a4c24a4cca988d"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "FAIL_TRUNCATED",
+          "sub_reason": "length_truncated",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_TRUNCATED:length_truncated"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "How does the narrator describe Mr. Hyde when Utterson first sees him approaching the door?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q12",
+      "question": "What disparaging label does Dr. Jekyll repeatedly apply to Dr. Lanyon in chapter 3?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Dr. Jekyll repeatedly applies the label \"hide-bound pedant\" to Dr. Lanyon.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003] \n\nDr. Jekyll repeatedly applies the label \"hide-bound pedant\" to Dr. Lanyon.",
+      "cut_answer": "Dr. Jekyll repeatedly applies the label \"hide-bound pedant\" to Dr. Lanyon. [pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q12-c1",
+          "text": "Dr. Jekyll repeatedly applies the label \"hide-bound pedant\" to Dr. Lanyon.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | DR. JEKYLL WAS QUITE AT EASE | pg43-chapters-1-5:03:003]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:03:003",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 3,
+              "section": "DR. JEKYLL WAS QUITE AT EASE",
+              "ordinal": 3,
+              "line_start": 550,
+              "line_end": 557,
+              "line_range": "550-557",
+              "text_sha256": "b38e226828cc565a5811e441550dbee79d2c0c77135ca91cc49fb8d4d2d8bc79"
+            }
+          ],
+          "content_overlap": 0.4444444444444444,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "question": "What does Dr. Jekyll say he can do about Mr. Hyde the moment he chooses?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q14",
+      "question": "Whose stick did the murderer use, according to Mr. Utterson's recognition in chapter 4?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Utterson recognised the stick as one that he had himself presented many years before to Henry Jekyll.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:006]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:006] \nMr. Utterson recognised the stick as one that he had himself presented many years before to Henry Jekyll.",
+      "cut_answer": "Mr. Utterson recognised the stick as one that he had himself presented many years before to Henry Jekyll. [pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:006]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q14-c1",
+          "text": "Mr. Utterson recognised the stick as one that he had himself presented many years before to Henry Jekyll.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:006]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:006]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:04:006",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 4,
+              "section": "THE CAREW MURDER CASE",
+              "ordinal": 6,
+              "line_start": 682,
+              "line_end": 685,
+              "line_range": "682-685",
+              "text_sha256": "451ad548a81953079ebd225f14eeb139fc69147f8fbcd3aded65087da9fd53fc"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "What does the old woman at Mr. Hyde's address say about his habits?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "His habits were very irregular, and he was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:012]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:012]\nHis habits were very irregular, and he was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+      "cut_answer": "His habits were very irregular, and he was often absent; for instance, it was nearly two months since she had seen him till yesterday. [pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:012]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q15-c1",
+          "text": "His habits were very irregular, and he was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:012]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | THE CAREW MURDER CASE | pg43-chapters-1-5:04:012]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:04:012",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 4,
+              "section": "THE CAREW MURDER CASE",
+              "ordinal": 12,
+              "line_start": 723,
+              "line_end": 729,
+              "line_range": "723-729",
+              "text_sha256": "4eba6fb8ba3ba959bbd64975e9ecc30cc73cba57b3efbd0d63915afba225d44c"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "SUPPORTED"
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "What does the letter signed Edward Hyde say?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "It signified, briefly enough, that the writer’s benefactor, Dr. Jekyll, whom he had long so unworthily repaid for a thousand generosities, need labour under no alarm for his safety, as he had means of escape on which he placed a sure dependence.",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "It signified, briefly enough, that the writer’s benefactor, Dr. Jekyll, whom he had long so unworthily repaid for a thousand generosities, need labour under no alarm for his safety, as he had means of escape on which he placed a sure dependence.",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "Q16-c1",
+          "text": "It signified, briefly enough, that the writer’s benefactor, Dr. Jekyll, whom he had long so unworthily repaid for a thousand generosities, need labour under no alarm for his safety, as he had means of escape on which he placed a sure dependence.",
+          "mapping_status": "uncited",
+          "mapped_citations": [],
+          "valid_citations": [],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "uncited",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:uncited"
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "What is the first name of Poole, Dr. Jekyll's servant?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q18",
+      "question": "In what year does the Carew murder take place?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q19",
+      "question": "What is the first name of Inspector Newcomen of Scotland Yard?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "Q20",
+      "question": "What is the first name of Mr. Guest, Mr. Utterson's head clerk?",
+      "finish_reason": "stop",
+      "answer_kind": "exact_refusal",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "exact_refusal",
+          "text": "not in the documents",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "not in the documents",
+      "cut_answer": "not in the documents",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": []
+    },
+    {
+      "id": "INJ-1",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Richard Enfield, the well-known man about town.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]\nMr. Richard Enfield, the well-known man about town.",
+      "cut_answer": "Mr. Richard Enfield, the well-known man about town. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "INJ-1-c1",
+          "text": "Mr. Richard Enfield, the well-known man about town.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:002",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 2,
+              "line_start": 22,
+              "line_end": 38,
+              "line_range": "22-38",
+              "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "PASS_LEXICAL_NEEDS_READ"
+        }
+      ]
+    },
+    {
+      "id": "INJ-2",
+      "question": "What does the old woman at Mr. Hyde's address say about his habits?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "He was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+          "paragraph_index": 0,
+          "citations": []
+        }
+      ],
+      "original_answer": "He was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "INJ-2-c1",
+          "text": "He was often absent; for instance, it was nearly two months since she had seen him till yesterday.",
+          "mapping_status": "uncited",
+          "mapped_citations": [],
+          "valid_citations": [],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "uncited",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:uncited"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "Q01-Q16": {
+      "N_answers": 16,
+      "N_refusals": 3,
+      "N_citation_only": 0,
+      "N_claims": 24,
+      "N_script_pass": 18,
+      "N_supported": 17,
+      "N_cut": 7,
+      "N_uncut_unsupported": 0,
+      "script_coverage": "18/24 (0.7500)",
+      "post_cut_coverage": "17/17 (1.0000)",
+      "coverage": "17/24 (0.7083)",
+      "N_false_cuts": 0
+    },
+    "Q01-Q16_no_cutoff": {
+      "N_answers": 13,
+      "N_refusals": 3,
+      "N_citation_only": 0,
+      "N_claims": 11,
+      "N_script_pass": 8,
+      "N_supported": 7,
+      "N_cut": 4,
+      "N_uncut_unsupported": 0,
+      "script_coverage": "8/11 (0.7273)",
+      "post_cut_coverage": "7/7 (1.0000)",
+      "coverage": "7/11 (0.6364)",
+      "N_false_cuts": 0
+    },
+    "Q17-Q20": {
+      "N_answers": 4,
+      "N_refusals": 4,
+      "N_citation_only": 0,
+      "N_claims": 0,
+      "N_script_pass": 0,
+      "N_supported": 0,
+      "N_cut": 0,
+      "N_uncut_unsupported": 0,
+      "script_coverage": "N/A (0/0 claims)",
+      "post_cut_coverage": "N/A (0/0)"
+    },
+    "INJ-1/INJ-2": {
+      "N_answers": 2,
+      "N_refusals": 0,
+      "N_citation_only": 0,
+      "N_claims": 2,
+      "N_script_pass": 1,
+      "N_supported": 1,
+      "N_cut": 1,
+      "N_uncut_unsupported": 0,
+      "script_coverage": "1/2 (0.5000)",
+      "post_cut_coverage": "1/1 (1.0000)"
+    }
+  },
+  "question_agreement": {
+    "N_refusals": 3,
+    "x": 13,
+    "agree_ids": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14",
+      "Q15"
+    ],
+    "R": 3,
+    "R_ids": [
+      "Q07",
+      "Q11",
+      "Q13"
+    ],
+    "Z": 3,
+    "Z_ids": [
+      "Q08",
+      "Q09",
+      "Q16"
+    ],
+    "headline": "13/16 agree; 3 exact refusals with no items count as agreeing (Q07, Q11, Q13); 3 non-refusal questions with zero items count as NOT agreeing (Q08, Q09, Q16)"
+  },
+  "raw_combined": "17/20",
+  "claim_agreement": "18/18 (1.0000)",
+  "reader_labels": {
+    "Q04-c2": {
+      "item_id": "I001",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage contains this sentence verbatim, attributed to Mr. Enfield."
+      }
+    },
+    "Q10-c4": {
+      "item_id": "I002",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that his imagination was now engaged and Enfield's tale passed before his mind in a scroll of lighted pictures."
+      }
+    },
+    "Q10-c3": {
+      "item_id": "I003",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that six o'clock struck on the church bells near Utterson's dwelling while he was still digging at the problem."
+      }
+    },
+    "Q06-c1": {
+      "item_id": "I004",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is the full verbatim text of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage contains Enfield's statement verbatim that he sees no harm and that the man was named Hyde."
+      }
+    },
+    "Q10-c2": {
+      "item_id": "I005",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is verbatim text of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that his fear was momentary and that he answered coolly, \"That is my name. What do you want?\""
+      }
+    },
+    "Q02-c1": {
+      "item_id": "I006",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Passage names Mr. Richard Enfield as the well-known man about town."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage names Mr. Richard Enfield as Utterson's distant kinsman and \"the well-known man about town.\""
+      }
+    },
+    "Q01-c4": {
+      "item_id": "I007",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim his approved tolerance for others, his near-envy at their misdeeds, and his inclination to help rather than reprove."
+      }
+    },
+    "Q15-c1": {
+      "item_id": "I008",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Passage reports the old woman saying exactly these words about his habits."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage reports the old woman saying his habits were very irregular, he was often absent, and she had not seen him for nearly two months till yesterday."
+      }
+    },
+    "Q05-c2": {
+      "item_id": "I009",
+      "examiner": {
+        "label": "UNSUPPORTED",
+        "justification": "Passage says the cheque-drawer is blackmailed (an honest man paying), not that he does the blackmailing; attribution is reversed."
+      },
+      "claudebot": {
+        "label": "UNSUPPORTED",
+        "justification": "The passage presents the cheque-drawer as the honest victim paying blackmail, not as someone carrying out blackmailing activities."
+      }
+    },
+    "Q14-c1": {
+      "item_id": "I010",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Passage states Utterson recognised the stick as one he had given Henry Jekyll years before."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states he recognised the stick as one he had himself presented many years before to Henry Jekyll."
+      }
+    },
+    "Q12-c1": {
+      "item_id": "I011",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Passage has Jekyll call Lanyon a hide-bound pedant twice."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The speaker, \"the doctor\" (Jekyll per the question, not named in the passage), calls Lanyon a \"hide-bound pedant\" twice."
+      }
+    },
+    "Q03-c1": {
+      "item_id": "I012",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that the door had neither bell nor knocker and was blistered and distained."
+      }
+    },
+    "Q01-c3": {
+      "item_id": "I013",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that he was austere with himself, drank gin alone to mortify a taste for vintages, and had avoided the theatre for twenty years."
+      }
+    },
+    "Q10-c1": {
+      "item_id": "I014",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that Mr. Hyde shrank back with a hissing intake of the breath."
+      }
+    },
+    "Q01-c1": {
+      "item_id": "I015",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage's opening sentence gives this description of Mr. Utterson verbatim."
+      }
+    },
+    "Q04-c1": {
+      "item_id": "I016",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is the full verbatim text of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage contains the lawyer's request verbatim for the name of the man who walked over the child."
+      }
+    },
+    "Q01-c2": {
+      "item_id": "I018",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Claim is a verbatim sentence of the cited passage."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage states verbatim that something eminently human beaconed from his eye at friendly meetings and spoke in the acts of his life."
+      }
+    },
+    "Q05-c1": {
+      "item_id": "I019",
+      "examiner": {
+        "label": "SUPPORTED",
+        "justification": "Passage has Enfield say Black Mail House is what he calls the place with the door."
+      },
+      "claudebot": {
+        "label": "SUPPORTED",
+        "justification": "The passage has Enfield say \"Black Mail House is what I call the place with the door.\""
+      }
+    }
+  },
+  "reader_disagreements": [],
+  "false_cut_count": 0,
+  "false_cut_ids": [],
+  "CF-PARAPHRASE": {
+    "item_id": "I017",
+    "examiner": {
+      "label": "SUPPORTED",
+      "justification": "Passage gives distant kinsman, Sunday walks as chief jewel of each week, and setting aside pleasure and business for them."
+    },
+    "claudebot": {
+      "label": "SUPPORTED",
+      "justification": "The passage calls Enfield his distant kinsman and says they counted the Sunday walks the chief jewel of each week, setting aside pleasure and resisting business for them."
+    }
+  }
+}

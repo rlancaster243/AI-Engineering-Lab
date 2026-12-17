@@ -160,3 +160,20 @@ jobs:
         run: |
           python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -p "test_live_model.py" -v
           python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
+
+  generator-tests-no-model:
+    # FU-4: the WP-5 generator tests. Stock python3 has no onnxruntime-genai, so the one
+    # model test (WorstCasePromptTests) skips; every other generator test runs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run the WP-5 generator tests (no-model subset; the model test skips)
+        run: python3 -B -m unittest discover -s lab-01-document-assistant/generator/tests -v
+
+  checker-tests:
+    # FU-4b (WP-6 pre-reg §13.3): the citation checker unit tests. Stdlib only, no model, no network.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run the WP-6 citation checker tests
+        run: python3 -B -m unittest discover -s lab-01-document-assistant/checker/tests -v
