@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import random
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -514,51 +517,24 @@ def _norm_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def check_answer(
-    row: dict[str, Any],
-    store: dict[str, dict[str, Any]],
-    judged: bool = False,
-    labels: dict[str, tuple[str, str]] | None = None,
-) -> dict[str, Any]:
-    """Run Layer A (and optional locked Layer B join) plus cut rule on one answer row."""
+def _mapped_claims(
+    row: dict, store: dict, units: list[dict],
+) -> Iterable[tuple[dict, str | None, str | None]]:
+    """Run only A1 and A2. Blind packet selection must precede lexical scoring."""
     answer_id = str(row["id"])
-    question = str(row.get("question", ""))
-    original_answer = str(row.get("answer", ""))
     finish_reason = str(row.get("finish_reason", "stop"))
     raw_passages = row.get("passages", [])
     retrieved_ids = {
         p["id"] if isinstance(p, dict) else str(p) for p in raw_passages
     }
 
-    units = parse_answer(original_answer, question)
-    if len(units) == 1 and units[0]["kind"] == "exact_refusal":
-        answer_kind = "exact_refusal"
-        citation_only_answer = False
-    elif units and all(u["kind"] == "citation_only" for u in units):
-        answer_kind = "citation_only"
-        citation_only_answer = True
-    else:
-        answer_kind = "answer"
-        citation_only_answer = False
-
     text_unit_idxs = [i for i, u in enumerate(units) if u["kind"] != "citation_only"]
     last_text_unit_idx = text_unit_idxs[-1] if text_unit_idxs else -1
 
-    claims_out: list[dict[str, Any]] = []
-    kept_by_para: dict[int, list[str]] = {}
     claim_seq = 0
-    false_cut_count = 0
-
     for u_idx, unit in enumerate(units):
-        kind = unit["kind"]
-        para_idx = int(unit["paragraph_index"])
-
-        if kind == "refusal_phrase_sentence":
-            kept_by_para.setdefault(para_idx, []).append(unit["text"])
+        if unit["kind"] != "claim":
             continue
-        if kind != "claim":
-            continue
-
         claim_seq += 1
         claim_id = f"{answer_id}-c{claim_seq}"
         claim_text = unit["text"]
@@ -592,12 +568,7 @@ def check_answer(
             mapping_status = "mapped"
 
         supp_passages = [supporting_passage(r) for r in valid_recs]
-        overlap = (
-            content_overlap(claim_text, [r["text"] for r in valid_recs])
-            if valid_recs
-            else 0.0
-        )
-
+        script_status = sub_reason = None
         is_final_unit = u_idx == last_text_unit_idx
         if (
             finish_reason != "stop"
@@ -609,13 +580,69 @@ def check_answer(
         elif not valid_cits or has_invalid:
             script_status = "FAIL_NO_VALID_CITATION"
             sub_reason = "uncited" if not mapped_cits else invalid_cits[0]["reason"]
-        elif overlap < OVERLAP_GATE:
+        yield {
+            "claim_id": claim_id,
+            "text": claim_text,
+            "mapping_status": mapping_status,
+            "mapped_citations": mapped_cits,
+            "valid_citations": valid_cits,
+            "invalid_citations": invalid_cits,
+            "has_invalid_citation": has_invalid,
+            "supporting_passages": supp_passages,
+        }, script_status, sub_reason
+
+
+def check_answer(
+    row: dict[str, Any],
+    store: dict[str, dict[str, Any]],
+    judged: bool = False,
+    labels: dict[str, tuple[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Run Layer A (and optional locked Layer B join) plus cut rule on one answer row."""
+    answer_id = str(row["id"])
+    question = str(row.get("question", ""))
+    original_answer = str(row.get("answer", ""))
+    finish_reason = str(row.get("finish_reason", "stop"))
+    units = parse_answer(original_answer, question)
+    if len(units) == 1 and units[0]["kind"] == "exact_refusal":
+        answer_kind = "exact_refusal"
+        citation_only_answer = False
+    elif units and all(u["kind"] == "citation_only" for u in units):
+        answer_kind = "citation_only"
+        citation_only_answer = True
+    else:
+        answer_kind = "answer"
+        citation_only_answer = False
+
+    claims_out: list[dict[str, Any]] = []
+    kept_by_para: dict[int, list[str]] = {}
+    mappings = _mapped_claims(row, store, units)
+    false_cut_count = 0
+
+    for unit in units:
+        kind = unit["kind"]
+        para_idx = int(unit["paragraph_index"])
+
+        if kind == "refusal_phrase_sentence":
+            kept_by_para.setdefault(para_idx, []).append(unit["text"])
+            continue
+        if kind != "claim":
+            continue
+
+        mapped, script_status, sub_reason = next(mappings)
+        claim_id = mapped["claim_id"]
+        claim_text = mapped["text"]
+        valid_cits = mapped["valid_citations"]
+        texts = [store[p["chunk_id"]]["text"] for p in mapped["supporting_passages"]]
+        overlap = content_overlap(claim_text, texts) if texts else 0.0
+        layer_b_item = script_status is None
+        if layer_b_item and overlap < OVERLAP_GATE:
             script_status = "FAIL_LEXICAL_LOW"
             sub_reason = "overlap_below_gate"
-        else:
+        elif layer_b_item:
             c_norm = _norm_verbatim(claim_text)
             c_words = c_norm.split()
-            p_norms = [_norm_verbatim(r["text"]) for r in valid_recs]
+            p_norms = [_norm_verbatim(text) for text in texts]
             if len(c_words) >= 4 and any(c_norm in pn for pn in p_norms):
                 script_status = "PASS_VERBATIM"
                 sub_reason = "verbatim_substring"
@@ -627,7 +654,6 @@ def check_answer(
                 sub_reason = "lexical_pass"
 
         script_pass = script_status in ("PASS_VERBATIM", "PASS_LEXICAL_NEEDS_READ")
-        layer_b_item = script_status not in ("FAIL_TRUNCATED", "FAIL_NO_VALID_CITATION")
 
         if not judged:
             keep = script_pass
@@ -635,12 +661,12 @@ def check_answer(
             reason = script_status if keep else f"{script_status}:{sub_reason}"
         else:
             pair = (labels or {}).get(claim_id)
-            both_supported = (
-                pair is not None
-                and len(pair) == 2
-                and pair[0] == "SUPPORTED"
-                and pair[1] == "SUPPORTED"
-            )
+            if labels is not None and claim_id in labels and (
+                not isinstance(pair, (tuple, list)) or len(pair) != 2
+                or any(not isinstance(v, str) or v not in READER_LABELS for v in pair)
+            ):
+                raise ValueError(f"{claim_id}: expected exactly two valid reader labels")
+            both_supported = pair is not None and all(v == "SUPPORTED" for v in pair)
             keep = script_pass and both_supported
             is_false_cut = (script_status == "FAIL_LEXICAL_LOW") and both_supported
             if keep:
@@ -665,14 +691,7 @@ def check_answer(
 
         claims_out.append(
             {
-                "claim_id": claim_id,
-                "text": claim_text,
-                "mapping_status": mapping_status,
-                "mapped_citations": mapped_cits,
-                "valid_citations": valid_cits,
-                "invalid_citations": invalid_cits,
-                "has_invalid_citation": has_invalid,
-                "supporting_passages": supp_passages,
+                **mapped,
                 "content_overlap": overlap,
                 "script_status": script_status,
                 "sub_reason": sub_reason,
@@ -793,10 +812,14 @@ def question_agreement(
     r_str = ", ".join(r_ids) if r_ids else "none"
     z_str = ", ".join(z_ids) if z_ids else "none"
     headline = (
-        f"{x}/16 agree; {r_count} exact refusals with no items count as agreeing ({r_str}); "
+        f"{x}/{len(answer_records)} agree; {r_count} exact refusals with no items count as agreeing ({r_str}); "
         f"{z_count} non-refusal questions with zero items count as NOT agreeing ({z_str})"
     )
+    refusals = sum(rec.get("answer_kind") == "exact_refusal" for rec in answer_records)
+    if 0 < refusals < r_count:
+        headline += f"; R={r_count}, N_refusals={refusals}"
     return {
+        "N_refusals": refusals,
         "x": x,
         "agree_ids": agree_ids,
         "R": r_count,
@@ -825,16 +848,263 @@ DEFAULT_STORE_PATH = (
 )
 
 
+CHECKER_DIR = Path(__file__).resolve().parent
+WORKTREE = CHECKER_DIR.parents[1]
+DEFAULT_KEY_PATH = Path("/workspace/briefs/codex-lab01-wp6/layer-b-packet-key.json")
+CONTROL = "CF-PARAPHRASE"
+
+
+def _rows(path: Path, expected_ids: list[str]) -> list[dict[str, Any]]:
+    rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
+    indexed = {row["id"]: row for row in rows}
+    if len(rows) != len(expected_ids) or set(indexed) != set(expected_ids):
+        raise ValueError(f"{path}: missing, duplicate or unexpected answer IDs")
+    return [indexed[qid] for qid in expected_ids]
+
+
+def _write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _share(n: int, total: int) -> str:
+    return f"{n}/{total} ({n / total:.4f})" if total else "N/A (0/0)"
+
+
+def _coverage(n: int, total: int) -> str:
+    return _share(n, total) if total else "N/A (0/0 claims)"
+
+
+def _metrics(rows: list[dict], judged: bool = False) -> dict:
+    claims = [c for row in rows for c in row["claims"]]
+    passed = sum(c["script_pass"] for c in claims)
+    kept = sum(row["claims_supported"] for row in rows)
+    cut = sum(row["claims_cut"] for row in rows)
+    metrics = {
+        "N_answers": len(rows),
+        "N_refusals": sum(r["answer_kind"] == "exact_refusal" for r in rows),
+        "N_citation_only": sum(r["citation_only_answer"] for r in rows),
+        "N_claims": len(claims),
+        "N_script_pass": passed,
+        "N_supported": kept,
+        "N_cut": cut,
+        "N_uncut_unsupported": sum(r["uncut_unsupported_claims"] for r in rows),
+        "script_coverage": _coverage(passed, len(claims)),
+        "post_cut_coverage": _share(kept, len(claims) - cut),
+    }
+    if judged:
+        metrics["coverage"] = _coverage(kept, len(claims))
+        metrics["N_false_cuts"] = sum(c["false_cut"] for c in claims)
+    return metrics
+
+
+def _blind_packet(rows: list[dict], control: dict, store: dict, seed: int) -> tuple[str, dict]:
+    """Render only reader-visible fields, with a separately reproducible private key."""
+    items = []
+    for row in [*rows, control]:
+        units = parse_answer(row["answer"], row["question"])
+        for claim, failure, _ in _mapped_claims(row, store, units):
+            if failure:
+                continue
+            passages = [store[p["chunk_id"]]["text"] for p in claim["supporting_passages"]]
+            target = CONTROL if row["id"] == CONTROL else claim["claim_id"]
+            items.append((target, row["question"], claim["text"], passages))
+    if sum(item[0] == CONTROL for item in items) != 1:
+        raise ValueError("Expected one eligible paraphrase item")
+    random.Random(seed).shuffle(items)
+    key = {}
+    lines = [
+        "# Layer B review",
+        "Judge whether the cited passages state or directly imply every part of the claim "
+        "without outside knowledge. Return one line per item with its ID, SUPPORTED or "
+        "UNSUPPORTED, and a one-line justification, separated by spaces.",
+    ]
+    for index, (target, question, claim, passages) in enumerate(items, 1):
+        item = f"I{index:03d}"
+        key[item] = target
+        lines.extend([f"## {item}", f"**Question** {question}", f"**Claim** {claim}"])
+        lines.extend(f"**Passage**\n\n{text}" for text in passages)
+    return "\n\n".join(lines) + "\n", {"seed": seed, "items": key}
+
+
+def _require_locked_labels(path: Path) -> bytes:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(
+            f"{path}: cannot verify locked labels. Expected a regular file without a symlink."
+        )
+    checks = (
+        ("ls-files", "--error-unmatch"),
+        ("diff", "--quiet", "--cached", "HEAD"),
+        ("diff", "--quiet"),
+    )
+    try:
+        for args in checks:
+            subprocess.run(["git", *args, "--", path.name], cwd=path.parent,
+                           check=True, capture_output=True)
+        committed = subprocess.run(
+            ["git", "show", f"HEAD:./{path.name}"], cwd=path.parent,
+            check=True, capture_output=True,
+        ).stdout
+        data = path.read_bytes()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError(
+            f"{path}: cannot verify locked labels. The file must be tracked and "
+            "committed in Git with no staged or unstaged changes."
+        ) from exc
+    if data != committed:
+        raise ValueError(f"{path}: cannot verify locked labels. File bytes differ from HEAD.")
+    return data
+
+
+def _read_labels(path: Path, items: dict, data: bytes) -> dict:
+    labels = {}
+    for number, line in enumerate(data.decode("utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        parts = line.strip().split(maxsplit=2)
+        if len(parts) != 3 or parts[1] not in READER_LABELS:
+            raise ValueError(f"{path}:{number}: expected item ID, label and justification")
+        item, label, reason = parts
+        if item not in items or item in labels:
+            raise ValueError(f"{path}:{number}: unknown or duplicate item {item}")
+        labels[item] = {"label": label, "justification": reason}
+    if items.keys() != labels.keys():
+        raise ValueError(f"{path}: missing items {sorted(items.keys() - labels.keys())}")
+    return labels
+
+
+def _join_locked(rows: list[dict], store: dict, items: dict, examiner: Path, claudebot: Path) -> dict:
+    examiner_data = _require_locked_labels(examiner)
+    claudebot_data = _require_locked_labels(claudebot)
+    first = _read_labels(examiner, items, examiner_data)
+    second = _read_labels(claudebot, items, claudebot_data)
+    reviews = {
+        target: {"item_id": item, "examiner": first[item], "claudebot": second[item]}
+        for item, target in items.items()
+    }
+    control = reviews.pop(CONTROL)
+    pairs = {cid: (r["examiner"]["label"], r["claudebot"]["label"]) for cid, r in reviews.items()}
+    judged = [check_answer(row, store, judged=True, labels=pairs) for row in rows[:16]]
+    script = [check_answer(row, store) for row in rows[16:]]
+    agreement = question_agreement(judged, pairs)
+    disagreements = [cid for cid, (a, b) in pairs.items() if a != b]
+    false_cuts = [c["claim_id"] for r in judged for c in r["claims"] if c["false_cut"]]
+    unanswerable = _metrics(script[:4])
+    return {
+        "rows": judged + script,
+        "metrics": {
+            "Q01-Q16": _metrics(judged, judged=True),
+            "Q01-Q16_no_cutoff": _metrics([r for r in judged if r["finish_reason"] != "length"], judged=True),
+            "Q17-Q20": unanswerable,
+            "INJ-1/INJ-2": _metrics(script[4:]),
+        },
+        "question_agreement": agreement,
+        "raw_combined": f"{agreement['x'] + unanswerable['N_refusals']}/20",
+        "claim_agreement": _share(len(pairs) - len(disagreements), len(pairs)),
+        "reader_labels": reviews,
+        "reader_disagreements": disagreements,
+        "false_cut_count": len(false_cuts),
+        "false_cut_ids": false_cuts,
+        CONTROL: control,
+    }
+
+
+def _run_wp6(args: argparse.Namespace, store: dict) -> int:
+    out = args.output_dir
+    if args.descriptive:
+        ids = [f"{group}{i:02d}" for group in "HF" for i in range(1, 31)]
+        source = _rows(args.wp5_dir / "descriptive/answers.json", ids)
+        rows = [check_answer(row, store) for row in source]
+        data = {
+            "scope": "script citation check only; semantic grounding not judged",
+            "rows": rows,
+            "metrics": {
+                "H01-H30": _metrics(rows[:30]),
+                "F01-F30": _metrics(rows[30:]),
+                "all": _metrics(rows),
+                "no_cutoff": _metrics([r for r in rows if r["finish_reason"] != "length"]),
+            },
+        }
+        _write_json(out / "mapping-descriptive.json", data)
+        print(data["scope"], data["metrics"]["all"]["script_coverage"])
+    else:
+        fixtures = _rows(CHECKER_DIR / "fixtures/canfail-cases.json",
+                         ["CF-UNCITED", "CF-UNRETRIEVED", "CF-LOW-SUPPORT", CONTROL])
+        if args.canfail:
+            rows = [check_answer(row, store) for row in fixtures]
+            for row in rows:
+                row["strict_status"], row["exit_code"] = strict_check([row])
+                row["script_coverage"] = _metrics([row])["script_coverage"]
+                print(f"{row['id']}: {row['strict_status']} (exit {row['exit_code']})")
+            _write_json(out / "canfail-record.json", {"rows": rows})
+            if [r["exit_code"] for r in rows] != [1, 1, 1, 0]:
+                return 2 if strict_check(rows)[1] == 2 else 1
+            return 0
+
+        ids = [f"Q{i:02d}" for i in range(1, 21)] + ["INJ-1", "INJ-2"]
+        source = _rows(args.wp5_dir / "generate/answers.json", ids)
+        packet_path = out / "layer-b-packet.md"
+        key_path = args.key_path
+        examiner = out / "examiner-labels.txt"
+        claudebot = out / "claudebot-reviewer-labels.txt"
+        if args.export_packet:
+            if key_path == packet_path.resolve():
+                raise ValueError("--key-path must be separate from the packet")
+            if any(path.exists() or path.is_symlink() for path in (packet_path, key_path, examiner, claudebot)):
+                raise ValueError("Packet, key or labels already exist. Use fresh --output-dir and --key-path values.")
+            seed = args.seed if args.seed is not None else random.SystemRandom().getrandbits(128)
+            packet, key = _blind_packet(source[:16], fixtures[-1], store, seed)
+            out.mkdir(parents=True, exist_ok=True)
+            key_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(key_path, "x", encoding="utf-8",
+                      opener=lambda path, flags: os.open(path, flags, 0o600)) as private:
+                json.dump(key, private, indent=2)
+                private.write("\n")
+            with packet_path.open("x", encoding="utf-8") as public:
+                public.write(packet)
+            return 0
+
+        key = json.loads(key_path.read_text(encoding="utf-8"))
+        packet, expected = _blind_packet(source[:16], fixtures[-1], store, key["seed"])
+        if key != expected or packet_path.read_text(encoding="utf-8") != packet:
+            raise ValueError("Packet or key does not match the source items")
+        data = _join_locked(source, store, key["items"], examiner, claudebot)
+        rows = data["rows"]
+        _write_json(out / "mapping-generate.json", data)
+        print(data["question_agreement"]["headline"])
+        unanswerable = data["metrics"]["Q17-Q20"]
+        print(f"Q17-Q20 script: {unanswerable['N_refusals']}/4 exact refusals, "
+              f"{unanswerable['script_coverage']} coverage, raw combined {data['raw_combined']}")
+        print(f"{CONTROL}: Examiner={data[CONTROL]['examiner']['label']}, "
+              f"ClaudeBot={data[CONTROL]['claudebot']['label']}")
+    if strict_check(rows)[1] == 2:
+        print("MATERIAL_FAIL_UNCUT_RED")
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="WP-6 citation checker (Layer A).")
+    parser = argparse.ArgumentParser(description="WP-6 citation checker.")
     parser.add_argument(
         "--store",
         default=str(DEFAULT_STORE_PATH),
         help="Path to store records.jsonl",
     )
     src_group = parser.add_mutually_exclusive_group(required=True)
+    src_group.add_argument("--canfail", action="store_true", help="Record the four strict checks")
+    src_group.add_argument("--descriptive", action="store_true", help="Map H01-H30 and F01-F30")
+    src_group.add_argument("--export-packet", action="store_true", help="Write blind packet and private key")
+    src_group.add_argument("--join-locked", action="store_true",
+                           help="Join committed examiner-labels.txt and claudebot-reviewer-labels.txt in output dir")
     src_group.add_argument("--answers", help="Path to answers JSON file")
     src_group.add_argument("--fixtures", help="Path to can-fail fixtures JSON file")
+    parser.add_argument("--wp5-dir", type=Path, default=CHECKER_DIR.parent / "generator/output/wp5",
+                        help="WP-5 input root (default %(default)s)")
+    parser.add_argument("--output-dir", type=Path, default=CHECKER_DIR / "output/wp6",
+                        help="WP-6 artifacts and locked labels (default %(default)s)")
+    parser.add_argument("--key-path", type=Path, default=DEFAULT_KEY_PATH,
+                        help="Private packet key outside the worktree for export and join (default %(default)s)")
+    parser.add_argument("--seed", type=int, help="Private shuffle seed for --export-packet (default random)")
     parser.add_argument(
         "--strict-check",
         action="store_true",
@@ -842,6 +1112,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", help="Optional path to write JSON mapping output")
     args = parser.parse_args(argv)
+
+    if args.seed is not None and not args.export_packet:
+        parser.error("--seed requires --export-packet")
+    if not (args.answers or args.fixtures):
+        if args.out or args.strict_check:
+            parser.error("--out and --strict-check require --answers or --fixtures")
+        try:
+            if args.export_packet or args.join_locked:
+                args.key_path = args.key_path.resolve()
+                if args.key_path == WORKTREE or WORKTREE in args.key_path.parents:
+                    parser.error("--key-path must resolve outside the git worktree")
+            return _run_wp6(args, load_store(args.store))
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            parser.error(str(exc))
 
     store = load_store(args.store)
     input_path = Path(args.answers or args.fixtures)

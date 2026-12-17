@@ -127,18 +127,18 @@ For each `claim` unit, the script runs in order:
 
 1. **Named blind readers:** Layer B semantic reading is performed by two named readers working blind from one packet:
    - **Examiner** (Debug Examiner)
-   - **Deepseek reviewer** (Deepseek dsh reviewer)
+   - **Claude Fable 5.2 via ClaudeBot**
    - **Gemini Bot is not a reader.**
 2. **Examiner disclosure and known limits:**
    - **Disclosure:** Examiner judged WP-5 Q01-Q16 and ran a rough overlap check on `CF-LOW-SUPPORT` (`0/7`) during the pre-reg gate.
    - **Known limits:** Examiner is not fully fresh (having previously judged WP-5 Q01-Q16 and checked `CF-LOW-SUPPORT` during the pre-reg gate). Because a reader disagreement counts as `UNSUPPORTED`, one reader alone can push the false-cut count down (by voting `UNSUPPORTED` on a below-gate claim that the other reader voted `SUPPORTED`), but cannot push the false-cut count up, and cannot rescue a claim (neither an above-gate claim that the other reader voted `UNSUPPORTED`, nor any below-gate claim).
-3. **WP-6 reader disagreement rule:** If Examiner and the Deepseek reviewer disagree on a claim's semantic support label, that claim counts as **`UNSUPPORTED`** and the disagreement is **logged for Russell**. (WP-6's own fail-closed rule; neither reader nor the implementer may override a disagreement.)
+3. **WP-6 reader disagreement rule:** If Examiner and Claude Fable 5.2 via ClaudeBot disagree on a claim's semantic support label, that claim counts as **`UNSUPPORTED`** and the disagreement is **logged for Russell**. (WP-6's own fail-closed rule; neither reader nor the implementer may override a disagreement.)
 4. **Two reader jobs (one blind read):**
    - **Job 1 (support judgment on above-gate claims, `overlap >= 0.35`):** judge semantic support on every Q01-Q16 claim that passed Layer A1-A2 and has `overlap >= 0.35` (`PASS_VERBATIM` or `PASS_LEXICAL_NEEDS_READ`). Final verdict is `SUPPORTED` if and only if **both** readers label the claim `SUPPORTED`; if either reader labels `UNSUPPORTED` (including any disagreement), the final verdict is `UNSUPPORTED` and the claim is cut.
    - **Job 2 (false-cut audit on below-gate claims, `overlap < 0.35`):** read every Q01-Q16 claim that passed Layer A1-A2 but was cut by the binding `0.35` overlap gate (`FAIL_LEXICAL_LOW`) **only to log false cuts**. **Job 2 never changes a claim's status** (no rescue).
    - **Definition of false cut:** a claim cut by the `0.35` overlap gate (`overlap < 0.35`, `FAIL_LEXICAL_LOW`) that **both** Layer B readers judge `SUPPORTED`. The checker logs `false_cut_count` and every false-cut claim id in the mapping output and WP-6 record, with **no rescue**.
 5. **Single blind shuffled packet (gate applied only after labels are locked):**
-   - Both Job 1 and Job 2 (for Q01-Q16 claims) AND the `CF-PARAPHRASE` positive control (section 8) run as **one read of one shuffled packet**, the **exact same packet** given to both Examiner and the Deepseek reviewer.
+   - Both Job 1 and Job 2 (for Q01-Q16 claims) AND the `CF-PARAPHRASE` positive control (section 8) run as **one read of one shuffled packet**, the **exact same packet** given to both Examiner and Claude Fable 5.2 via ClaudeBot.
    - **`CF-PARAPHRASE` blinding and separation:** `CF-PARAPHRASE` is shuffled into the Layer B packet as a normal reader item using Q02's question text and valid cited passage `01:002`, and is **not marked as a control**. Its strict-check result (`CANFAIL_STRICT_GREEN` or not) is decided by the script alone (section 8). After both readers' label files are locked, the readers' labels on `CF-PARAPHRASE` are logged on their own, separate from the Q01-Q16 results, and do not change the strict-check result. `CF-PARAPHRASE` is excluded from the `x/16` agreement headline, the Q01-Q16 coverage denominators, and the Q01-Q16 `false_cut_count`.
    - Packet contents per item: neutral item id (seeded shuffle), question text, single claim text, and the text(s) of its valid cited passage(s). **No `content_overlap` scores, no `script_status`, no control marker, and no gate side (`>= 0.35` vs `< 0.35`) are shown in the packet.** The packet-to-claim key is stored in a separate file given to neither reader.
    - Neither reader sees the other's labels. Both readers return one label (`SUPPORTED` or `UNSUPPORTED`) and a one-line justification per item.
@@ -332,10 +332,10 @@ Every WP-6 return and record committed after Mesh's go MUST obey all of the foll
 - `lab-01-document-assistant/checker/citation_checker.py` (stdlib-only citation checker CLI and library)
 - `lab-01-document-assistant/checker/fixtures/canfail-cases.json` (PO-2 can-fail fault cases + `CF-PARAPHRASE` control)
 - `lab-01-document-assistant/checker/tests/test_citation_checker.py` (stdlib `unittest` suite covering the mechanical dialogue-split unit tests of section 1.3, the required `test_cf_uncited_claim2_maps_uncited` test of section 1.3 item 12 / T2, closed refusal list, frozen tokenizer/stopwords/overlap, mapping, validation, DEV-10 derivation, cut rule, denominators, sensitivity, and can-fail/control cases; written only after SA re-check and Mesh go; CI for these tests is Mesh's job under FU-4b, see section 13.3)
-- `lab-01-document-assistant/checker/output/wp6/layer-b-packet.md` (single shuffled blind packet given to Examiner and Deepseek reviewer, including `CF-PARAPHRASE` unmarked as a normal item; no overlap scores, no gate side, no control marker)
-- `lab-01-document-assistant/checker/output/wp6/layer-b-packet-key.json` (kept separate from both readers; maps neutral item ids to Q01-Q16 claim ids and the `CF-PARAPHRASE` control item)
+- `lab-01-document-assistant/checker/output/wp6/layer-b-packet.md` (single shuffled blind packet given to Examiner and Claude Fable 5.2 via ClaudeBot, including `CF-PARAPHRASE` unmarked as a normal item; no overlap scores, no gate side, no control marker)
+- The key stays off-branch at `--key-path` (default `/workspace/briefs/codex-lab01-wp6/layer-b-packet-key.json`), never committed and never given to either reader, per WP6-DEV-5.
 - `lab-01-document-assistant/checker/output/wp6/examiner-labels.txt` (Examiner's locked blind labels)
-- `lab-01-document-assistant/checker/output/wp6/deepseek-reviewer-labels.txt` (Deepseek reviewer's locked blind labels)
+- `lab-01-document-assistant/checker/output/wp6/claudebot-reviewer-labels.txt` (locked blind labels from Claude Fable 5.2 via ClaudeBot)
 - `lab-01-document-assistant/checker/output/wp6/mapping-generate.json` (claim-to-passage mapping, cut answers, false-cut log, reader disagreements, and metrics for Q01-Q20 + INJ-1/INJ-2)
 - `lab-01-document-assistant/checker/output/wp6/mapping-descriptive.json` (claim-to-passage mapping, cut answers, and script metrics for H01-H30 + F01-F30)
 - `lab-01-document-assistant/checker/output/wp6/canfail-record.json` (PO-2 can-fail and `CF-PARAPHRASE` control run output showing `CANFAIL_STRICT_RED` on fault cases and `CANFAIL_STRICT_GREEN` on control)
@@ -347,6 +347,8 @@ Every WP-6 return and record committed after Mesh's go MUST obey all of the foll
 - Do NOT re-run the generator. Do NOT install packages (stdlib Python 3 only; network off).
 - **Builder `.github/` ban and CI ownership (`FU-4b`, Addenda 5 T3 & 6 U1):** The ban on touching `.github/` or any workflow file **binds the builder only** (Gemini Bot does not touch `.github/`; Mesh owns CI, with FU-4 already committed at base `bbb8122`). CI for the checker and its unit tests is Mesh's job (`FU-4b`), added when the checker code lands. FU-4b: Mesh adds a CI job that runs the checker/tests unit tests as its own commit on this branch, before the PR opens. The WP-6 gate requires that job to have run green on the PR head; a missing run is not a pass.
 - Do NOT edit existing entries of `deviations.md` (only `WP6-DEV-1` and `WP6-DEV-2` are appended after `DEV-45` per Mesh Addendum 3 Q3). Do NOT tune rules or thresholds after seeing checker results.
+
+**Erratum (Mesh WP-6 Handoff Brief 1, Dec 16 2026).** The append-only list in section 13.3 also includes `WP6-DEV-3` (Addendum 8, already logged), `WP6-DEV-4` (clarifications below) and `WP6-DEV-5` (reader and key custody). Prior entries and frozen rules remain unchanged.
 
 ### 13.4 What was read before this commit (OBSERVED)
 - `lab-01-document-assistant/docs/engineering/05-work-packets-and-returns.md` (WP-6 packet rev r1)
@@ -374,6 +376,15 @@ Every WP-6 return and record committed after Mesh's go MUST obey all of the foll
   - **Live WP-6 rule:** Replaced by the computed headline `"x/16 agree; R exact refusals with no items count as agreeing (ids); Z non-refusal questions with zero items count as NOT agreeing (ids)"`, where `x`, `R`, `Z` and both id lists are computed by the checker and printed. Exact-refusal questions with zero Layer B items count as agreeing as before; non-refusal questions with zero Layer B items count as NOT agreeing (fail-closed, so a question the readers never saw can never raise `x/16`). The every-item rule itself is unchanged.
   - **Timing and authority:** Authority: Mesh Addendum 8 (supersedes Addendum 7 item 2), DRE path 1. Written before any data look (no A1/A2 run on Q01-Q16 before this edit is committed).
   - **Deviations log:** Appended as `WP6-DEV-3` in `lab-01-document-assistant/docs/engineering/deviations.md`.
+
+- **WP6-DEV-4 — Interpretation of sections 2.2, 4.2 A4, 4.3 item 6 and 7.2 (Mesh WP-6 Handoff Brief 1, logged in `deviations.md`):**
+  - **Attachment:** A trailing citation alone on the line after a sentence attaches to nothing when no text follows. The preceding sentence remains `uncited` unless independently cited.
+  - **Short claims:** At A4 a claim under four words requires an exact match to a whole normalized cited passage for `PASS_VERBATIM`. The usual result is `PASS_LEXICAL_NEEDS_READ`. Both count as `SCRIPT_PASS`, leaving kept claims unchanged.
+  - **Zero-item agreement:** `R` includes section 1.1 exact refusals and answers made only of closed-list `refusal_phrase_sentence` units. Only section 1.1 counts toward `N_refusals`. Phrase-only answers use the section 7.2 fallback row (`cut_answer: ""`, `all_claims_cut: true`, `fallback_response: "not in the documents"`). When both kinds occur, print `R` next to `N_refusals` in the headline.
+
+- **WP6-DEV-5 — Layer B reader and key custody erratum (Russell t1892u relayed by Mesh, 9:34 PM CT Dec 16 2026, logged in `deviations.md`):**
+  - Claude Fable 5.2 via ClaudeBot replaces the Deepseek reviewer alongside Debug Examiner. Sections 4.3 and 13.2 reflect the new identity and label filename. This supersedes the old reader name in section 3, section 11 item 9 (use `ClaudeBot=<label>`), section 12 P1 and section 15 R-B. All scoring rules remain frozen.
+  - The section 13.2 key entry is superseded. Export and join use `--key-path` outside the worktree (default `/workspace/briefs/codex-lab01-wp6/layer-b-packet-key.json`). Neither reader receives the key.
 
 ## 15. Pre-registration revision log (Addenda 1-8, 2026-12-16 11:18 AM-2:33 PM CT)
 
@@ -409,3 +420,5 @@ Every WP-6 return and record committed after Mesh's go MUST obey all of the foll
 | T3 (Addendum 5) | Note that CI for checker and tests is Mesh's job (`FU-4b`), added when checker code lands; builder does not touch `.github/` | Section 13.2, Section 13.3 |
 | U1 (Addendum 6) | Section 13.3: `.github/` ban binds the builder only; add verbatim `FU-4b` gate clause requiring Mesh's CI job for `checker/tests` to run green on the PR head before pass | Section 13.3 |
 | Addendum 8 (supersedes 7 item 2) | Computed zero-item headline; exact refusals with zero items agree, non-refusal questions with zero items do NOT agree; one added F unit test; WP6-DEV-3 | Section 4.3 (item 6), Section 11 (item 1), Section 1.3 (item 13), Section 14, `deviations.md` (`WP6-DEV-3`) |
+| Handoff Brief 1 (Dec 16 2026, 9:32 PM CT) | Include WP6-DEV-3 and WP6-DEV-4 in the append-only list. Clarify standalone citations, short exact matches, refusal counts and fallback rows. | Sections 13.3 and 14, `deviations.md` (WP6-DEV-4) |
+| Scope addendum (Dec 16 2026, 9:34 PM CT) | WP6-DEV-5 replaces the second blind reader with Claude Fable 5.2 via ClaudeBot and moves the key outside the worktree. | Sections 4.3, 13.2, 13.3 and 14, `deviations.md` (WP6-DEV-5) |

@@ -327,3 +327,16 @@ Pass 3 was CLEAN from both reviewers. Minors fixed: `rerun` also hashes the scor
 - **What was done:** Recorded in `wp6-preregistration.md` sections 1.3 item 13, 4.3 item 6, 11.1, 14 and 15, and logged here as `WP6-DEV-3`.
 - **Timing:** Written and committed before any data look: no A1/A2 was run on Q01-Q16 before this entry was committed.
 - **Authority:** Mesh addendum 8, about 2:33 PM CT Dec 16 2026, DRE path 1; supersedes addendum 7 item 2.
+
+## WP6-DEV-4 — Standalone citations, short claims and refusal counts (9:32 PM CT, Dec 16 2026)
+- **What was decided:** A citation alone on the line after a sentence with no following text attaches to nothing. The sentence remains `uncited` absent another citation. At A4 a claim under four words must match a whole normalized cited passage for `PASS_VERBATIM`. It typically receives `PASS_LEXICAL_NEEDS_READ`. Both are `SCRIPT_PASS`, so the kept claims are unchanged.
+- **Agreement and fallback:** Section 4.3 item 6 counts both section 1.1 exact refusals and answers consisting solely of closed-list `refusal_phrase_sentence` units in `R`. Only the former count in `N_refusals`. The latter use the section 7.2 fallback row (`cut_answer: ""`, `all_claims_cut: true`, `fallback_response: "not in the documents"`). Print `R` beside `N_refusals` in the headline when both kinds occur.
+- **What was done:** Clarified existing behavior in `wp6-preregistration.md` sections 13.3, 14 and 15. The attachment, gate and cut rules and `is_exact_refusal_question` remain unchanged.
+- **Authority:** Mesh WP-6 Handoff Brief 1, Commit 1 (9:32 PM CT, Dec 16 2026).
+
+## WP6-DEV-5 — Second blind Layer B reader and private packet key (9:34 PM CT, Dec 16 2026)
+- **Supersedes:** The Deepseek reviewer assignment and label filename in WP-6, and the planned in-worktree key location in section 13.2.
+- **What was decided:** Debug Examiner and Claude Fable 5.2 via ClaudeBot read the same shuffled packet independently. Keep the key outside the worktree and withhold it from both readers. The scoring and disagreement rules remain frozen.
+- **What was done:** Updated reader references in sections 4.3 and 13.2 of `wp6-preregistration.md` and recorded the erratum in sections 13.3, 14 and 15. The join expects `claudebot-reviewer-labels.txt`. Export and join share an external `--key-path`.
+- **Timing:** Commit 1 scope addendum, before packet export and the locked-label join.
+- **Authority:** Russell t1892u relayed by Mesh, 9:34 PM CT Dec 16 2026.

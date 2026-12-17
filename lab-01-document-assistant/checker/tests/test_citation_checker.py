@@ -7,10 +7,16 @@ Never opens WP-5 answers files.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 CHECKER_DIR = Path(__file__).resolve().parent.parent
 if str(CHECKER_DIR) not in sys.path:
@@ -205,6 +211,30 @@ class TestValidationOverlapAndMapping(unittest.TestCase):
         u_trail = cc.parse_answer(ans_trail, "")
         self.assertEqual([u["citations"] for u in u_trail], [[], [c1]])
 
+    def test_a2_valid_plus_unretrieved_fails_closed(self) -> None:
+        invalid = self.cit_01_002.replace("01:002", "01:001")
+        row = {"id": "F", "passages": self.q02_passages,
+               "answer": f"Richard Enfield. {self.cit_01_002} {invalid}"}
+        claim, = cc.check_answer(row, self.store)["claims"]
+        self.assertEqual(claim["valid_citations"], [self.cit_01_002])
+        self.assertTrue(claim["has_invalid_citation"])
+        self.assertEqual(claim["script_status"], "FAIL_NO_VALID_CITATION")
+        self.assertEqual(claim["sub_reason"], "chunk_not_retrieved")
+        self.assertFalse(claim["layer_b_item"])
+        self.assertEqual(claim["action"], "CUT")
+
+    def test_dev4_trailing_line_and_short_claim(self) -> None:
+        row = {"id": "S", "passages": self.q02_passages,
+               "answer": f"Richard Enfield.\n{self.cit_01_002}"}
+        self.assertEqual(cc.check_answer(row, self.store)["claims"][0]["mapping_status"], "uncited")
+        row["answer"] = f"{self.cit_01_002} Richard Enfield"
+        short = cc.check_answer(row, self.store)["claims"][0]
+        self.assertEqual(short["script_status"], "PASS_LEXICAL_NEEDS_READ")
+        rec = dict(self.p01_002, text="Richard Enfield")
+        exact = cc.check_answer(row, {rec["id"]: rec})["claims"][0]
+        self.assertEqual(exact["script_status"], "PASS_VERBATIM")
+        self.assertEqual([short["action"], exact["action"]], ["KEEP", "KEEP"])
+
     def test_dev10_supporting_passage_fields(self) -> None:
         sp = cc.supporting_passage(self.p01_002)
         expected_keys = {
@@ -339,9 +369,29 @@ class TestCutJudgedAgreementAndCanFail(unittest.TestCase):
         self.assertEqual(agr["Z_ids"], ["SYN-Z1"])
         self.assertEqual(
             agr["headline"],
-            "1/16 agree; 1 exact refusals with no items count as agreeing (SYN-R1); "
+            "1/2 agree; 1 exact refusals with no items count as agreeing (SYN-R1); "
             "1 non-refusal questions with zero items count as NOT agreeing (SYN-Z1)",
         )
+
+    def test_dev4_phrase_only_agreement_and_fallback(self) -> None:
+        phrase = cc.check_answer({"id": "P", "answer": "Not stated. Not given."}, self.store)
+        exact = cc.check_answer({"id": "E", "answer": "Not in the documents."}, self.store)
+        self.assertEqual(phrase["cut_answer"], "")
+        self.assertTrue(phrase["all_claims_cut"])
+        self.assertEqual(phrase["fallback_response"], "not in the documents")
+        phrase_only = cc.question_agreement([phrase], {})
+        self.assertEqual((phrase_only["R"], phrase_only["N_refusals"]), (1, 0))
+        self.assertNotIn("N_refusals=", phrase_only["headline"])
+        agreement = cc.question_agreement([phrase, exact], {})
+        self.assertEqual(agreement["R_ids"], ["P", "E"])
+        self.assertIn("2/2 agree", agreement["headline"])
+        self.assertIn("R=2, N_refusals=1", agreement["headline"])
+
+    def test_judged_rejects_malformed_pairs(self) -> None:
+        for pair in [None, (), ("SUPPORTED",), ("SUPPORTED",) * 3, ("MAYBE", "SUPPORTED"), "NO"]:
+            with self.subTest(pair=pair), self.assertRaisesRegex(ValueError, "CF-PARAPHRASE-c1.*two"):
+                cc.check_answer(self.by_id["CF-PARAPHRASE"], self.store, judged=True,
+                                labels={"CF-PARAPHRASE-c1": pair})
 
     def test_cut_rule_and_material_fail_red(self) -> None:
         res = cc.check_answer(self.by_id["CF-UNRETRIEVED"], self.store)
@@ -428,9 +478,6 @@ class TestCutJudgedAgreementAndCanFail(unittest.TestCase):
         self.assertEqual(res["claims"][0]["script_status"], "FAIL_TRUNCATED")
 
     def test_cli_fixtures_prints_per_case_status(self) -> None:
-        import contextlib
-        import io
-
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = cc.main(["--store", str(STORE_PATH), "--fixtures", str(FIXTURES_PATH), "--strict-check"])
@@ -442,6 +489,199 @@ class TestCutJudgedAgreementAndCanFail(unittest.TestCase):
         self.assertEqual(out[-1], "overall: CANFAIL_STRICT_RED")
         self.assertEqual(code, 1)
         self.assertFalse(any("fixes grounding" in line for line in out))
+
+
+class TestWorkflow(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.out = self.root / "results"
+        self.key_path = self.root / "private" / "layer-b-packet-key.json"
+        self.args = ["--wp5-dir", str(self.root), "--output-dir", str(self.out),
+                     "--key-path", str(self.key_path)]
+        self.fixtures = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))["rows"]
+
+    def run_cli(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cc.main([*self.args, *args]), 0)
+
+    def source(self, mode, rows):
+        directory = self.root / mode
+        directory.mkdir()
+        (directory / "answers.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
+
+    def test_canfail_record(self):
+        self.run_cli("--canfail")
+        rows = json.loads((self.out / "canfail-record.json").read_text())["rows"]
+        self.assertEqual([r["exit_code"] for r in rows], [1, 1, 1, 0])
+        for row, fixture in zip(rows, self.fixtures):
+            self.assertEqual(row["strict_status"], fixture["expected"]["strict_status"])
+        self.assertEqual(rows[0]["script_coverage"], "1/2 (0.5000)")
+
+    def test_descriptive_groups(self):
+        rows = [dict(self.fixtures[0], id=f"{g}{i:02d}") for g in "HF" for i in range(1, 31)]
+        rows[0]["finish_reason"] = "length"
+        rows[-1]["answer"] = "Not in the documents"
+        self.source("descriptive", rows[::-1])
+        self.run_cli("--descriptive")
+        data = json.loads((self.out / "mapping-descriptive.json").read_text())
+        metrics = data["metrics"]
+        self.assertEqual(metrics["H01-H30"]["script_coverage"], "30/60 (0.5000)")
+        self.assertEqual(metrics["F01-F30"]["N_refusals"], 1)
+        self.assertEqual(metrics["all"]["N_answers"], 60)
+        self.assertEqual(metrics["no_cutoff"]["N_answers"], 59)
+        self.assertNotIn("coverage", metrics["all"])
+
+    def test_reject_worktree_key_before_reading_inputs(self):
+        alias = self.root / "alias"
+        alias.symlink_to(CHECKER_DIR, target_is_directory=True)
+        for mode in ("--export-packet", "--join-locked"):
+            for directory in (CHECKER_DIR, alias):
+                err = io.StringIO()
+                with self.subTest(mode=mode, directory=directory), contextlib.redirect_stderr(err), \
+                        self.assertRaises(SystemExit) as failure:
+                    cc.main([*self.args, mode, "--key-path", str(directory / "key.json")])
+                self.assertNotEqual(failure.exception.code, 0)
+                self.assertIn("--key-path must resolve outside", err.getvalue())
+        self.assertFalse(self.out.exists())
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.out, check=True, capture_output=True)
+
+    def init_label_repo(self):
+        # Isolate Git from the caller's repository, index, hooks and signing settings.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        patch = mock.patch.dict(os.environ, env, clear=True)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.out.mkdir(exist_ok=True)
+        self.git("init")
+        self.git("config", "--local", "user.name", "Test Reader")
+        self.git("config", "--local", "user.email", "reader@example.invalid")
+        return self.out / "examiner-labels.txt", self.out / "claudebot-reviewer-labels.txt"
+
+    def test_join_rejects_untracked_labels_before_reading(self):
+        first, second = self.init_label_repo()
+        first.write_text("I001 SUPPORTED Evidence.\n")
+        second.write_text("I001 SUPPORTED Evidence.\n")
+        self.git("add", first.name)
+        self.git("commit", "-m", "Commit first reader")
+        with mock.patch.object(cc, "_read_labels", side_effect=AssertionError), \
+                self.assertRaisesRegex(ValueError, second.name):
+            cc._join_locked([], {}, {}, first, second)
+
+    def test_join_rejects_committed_symlink_before_reading(self):
+        first, second = self.init_label_repo()
+        target = self.out / "mutable.txt"
+        target.write_text("I001 SUPPORTED Evidence.\n")
+        first.symlink_to(target.name)
+        second.write_text("I001 SUPPORTED Evidence.\n")
+        self.git("add", first.name, second.name)
+        self.git("commit", "-m", "Commit symlink and second reader")
+        with mock.patch.object(cc, "_read_labels", side_effect=AssertionError), \
+                self.assertRaisesRegex(ValueError, first.name + ": cannot verify locked labels"):
+            cc._join_locked([], {}, {}, first, second)
+
+    def test_join_rejects_modified_tracked_labels(self):
+        first, second = self.init_label_repo()
+        original = "I001 SUPPORTED Evidence.\n"
+        first.write_text(original)
+        second.write_text(original)
+        self.git("add", first.name, second.name)
+        self.git("commit", "-m", "Commit both readers")
+        first.write_text("I001 UNSUPPORTED Changed.\n")
+        for state in ("unstaged", "staged", "worktree restored to HEAD"):
+            if state == "staged":
+                self.git("add", first.name)
+            elif state == "worktree restored to HEAD":
+                first.write_text(original)
+            with self.subTest(state=state), self.assertRaisesRegex(ValueError, first.name + ": cannot verify locked labels"):
+                cc._join_locked([], {}, {}, first, second)
+
+    def check_hidden_label_change(self, flag):
+        first, second = self.init_label_repo()
+        for path in (first, second):
+            path.write_bytes(b"I001 SUPPORTED Evidence.\n")
+        self.git("add", first.name, second.name)
+        self.git("commit", "-m", "Commit both readers")
+        self.git("update-index", flag, first.name)
+        first.write_bytes(b"I001 SUPPORTED Evidence.\r\n")
+        self.git("diff", "--quiet", "--", first.name)
+        with self.assertRaisesRegex(ValueError, first.name + ": cannot verify locked labels"):
+            cc._join_locked([], {}, {}, first, second)
+
+    def test_join_rejects_modified_assume_unchanged_labels(self):
+        self.check_hidden_label_change("--assume-unchanged")
+
+    def test_join_rejects_modified_skip_worktree_labels(self):
+        self.check_hidden_label_change("--skip-worktree")
+
+    def test_blind_export_and_locked_join(self):
+        ids = [f"Q{i:02d}" for i in range(1, 21)] + ["INJ-1", "INJ-2"]
+        rows = [dict(id=qid, question="Who?", answer="Not in the documents.") for qid in ids]
+        for i in (0, 1, 2, 20):
+            rows[i] = dict(self.fixtures[i % 3], id=ids[i])
+        self.source("generate", rows)
+        with mock.patch.object(cc, "content_overlap", side_effect=AssertionError):
+            self.run_cli("--export-packet", "--seed", "7")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cc.main([*self.args, "--export-packet", "--seed", "8"])
+        packet = (self.out / "layer-b-packet.md").read_text(encoding="utf-8")
+        self.assertEqual(list(self.out.iterdir()), [self.out / "layer-b-packet.md"])
+        key_path = self.key_path
+        self.assertEqual(key_path.stat().st_mode & 0o077, 0)
+        key = json.loads(key_path.read_text())
+        self.assertEqual(key["seed"], 7)
+        items = key["items"]
+        self.assertCountEqual(items.values(), ["Q01-c1", "Q03-c1", "CF-PARAPHRASE"])
+        self.assertNotEqual(list(items.values()), ["Q01-c1", "Q03-c1", "CF-PARAPHRASE"])
+        self.assertNotRegex(packet, r"(?i)Q\d\d|CF-|INJ-|overlap|gate|control|0\.35|script_status|PASS_|FAIL_|pg43")
+        self.assertEqual(packet.count("## I"), 3)
+        self.assertIn("weekly Sunday excursions", packet)
+        self.assertIn("chemical laboratory", packet)
+        passage = cc.load_store(STORE_PATH)["pg43-chapters-1-5:01:002"]["text"]
+        blocks = packet.rstrip().split("\n\n## ")[1:]
+        self.assertEqual(len(blocks), len(items))
+        for block, (item, target) in zip(blocks, items.items()):
+            fixture = self.fixtures[{"Q01-c1": 0, "Q03-c1": 2, "CF-PARAPHRASE": 3}[target]]
+            claim = cc.parse_answer(fixture["answer"], fixture["question"])[0]["text"]
+            self.assertEqual(block, f"{item}\n\n**Question** {fixture['question']}\n\n"
+                                    f"**Claim** {claim}\n\n**Passage**\n\n{passage}")
+
+        first, second = self.init_label_repo()
+        first.write_text("".join(f"{item} SUPPORTED Agrees.\n" for item in items))
+        second.write_text("".join(
+            f"{item} {'SUPPORTED' if target == 'Q03-c1' else 'UNSUPPORTED'} Reason.\n"
+            for item, target in reversed(list(items.items()))))
+        self.git("add", first.name, second.name)
+        self.git("commit", "-m", "Commit both readers")
+        with mock.patch.object(cc, "_write_json") as write:
+            self.run_cli("--join-locked")
+        path, data = write.call_args.args
+        self.assertEqual(path.name, "mapping-generate.json")
+        self.assertEqual(data["false_cut_ids"], ["Q03-c1"])
+        self.assertEqual(data["rows"][2]["claims"][0]["action"], "CUT")
+        self.assertEqual(data["reader_disagreements"], ["Q01-c1"])
+        self.assertEqual(data["claim_agreement"], "1/2 (0.5000)")
+        self.assertEqual(data["question_agreement"]["x"], 14)
+        self.assertEqual(data["raw_combined"], "18/20")
+        self.assertEqual(data["CF-PARAPHRASE"]["claudebot"]["label"], "UNSUPPORTED")
+        self.assertEqual(data["metrics"]["INJ-1/INJ-2"]["N_answers"], 2)
+        self.assertEqual(data["metrics"]["Q17-Q20"]["script_coverage"], "N/A (0/0 claims)")
+        key["items"]["I001"] = "Q16-c1"
+        key_path.write_text(json.dumps(key))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cc.main([*self.args, "--join-locked"])
+
+    def test_invalid_reader_files(self):
+        path = self.root / "reader.txt"
+        line = "I001 SUPPORTED Evidence.\n"
+        for text in ("", line * 2, "I002 SUPPORTED Why", "I001 MAYBE Why", "I001 SUPPORTED"):
+            path.write_text(text)
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                cc._read_labels(path, {"I001": "Q01-c1"}, path.read_bytes())
 
 
 if __name__ == "__main__":
