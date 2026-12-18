@@ -212,7 +212,7 @@ OBSERVED, Dec 17 2026, `PYTHONDONTWRITEBYTECODE=1 /workspace/swarm/gemini-venv/b
 
 | Item | Status |
 |---|---|
-| `unchanged-proof.txt` after-snapshot | Written last, after the round-2 fix commit `60c3bfd` on `claude/lab01-wp8`; see the after-section of `W8/unchanged-proof.txt` |
+| `unchanged-proof.txt` after-snapshot | Written last, in the final branch commit `8ca5faf` on `claude/lab01-wp8` (after the round-2 fix commit `60c3bfd`); see the after-section of `W8/unchanged-proof.txt` |
 | U1 (inputs unchanged, prefix proof, porcelain) | Run last; result in the U1 row of `W8/wp8-canfail-record.json` |
 | `check_pr_size.py` final | 4,782 added lines at `35ea3b4` (OBSERVED: `git diff --numstat cd8e5774 35ea3b4`, 0 deleted, 42 files); the round-2 fix commit `60c3bfd` on `claude/lab01-wp8` adds the round-2 fixes; PR #11 in total adds 5,104 lines against its base `cd8e5774` (OBSERVED: sum of the added-lines column of `git diff --numstat cd8e5774 a4fe2c97`, 0 deleted, 43 files; limit 7,500). `check_pr_size.py --repo . --base cd8e5774` on `main` agrees: 5,104. This figure includes the U1 outputs; the run-end report and the PR body repeat it |
 | Internal review rounds (max 2, sonnet-5-5 medium) | Round 1 and round 2 done (section 20) |
