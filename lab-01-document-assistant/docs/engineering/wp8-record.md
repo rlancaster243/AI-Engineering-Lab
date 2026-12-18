@@ -22,9 +22,9 @@ Reading (INFERRED): no arm distinguishes itself from 0 on hits at n = 76 (every 
 
 ## 1. Status and authority
 
-- **Step:** WP-8 Step 2 (execution), branch `claude/lab01-wp8`, base `origin/main` `cd8e5774df8f610412289dbe0ed0fe833d90d160` (WP-7 merged, PR #10). Pre-registration `docs/engineering/wp8-preregistration.md` with amendments A1 (Commit 2) and A2 (reranker pins). Nothing is pushed; no PR is opened (brief push rule).
+- **Step:** WP-8 Step 2 (execution), branch `claude/lab01-wp8`, base `origin/main` `cd8e5774df8f610412289dbe0ed0fe833d90d160` (WP-7 merged, PR #10). Pre-registration `docs/engineering/wp8-preregistration.md` with amendments A1 (Commit 2) and A2 (reranker pins). When this record was written nothing was pushed and no PR was opened (brief push rule); later Russell approved the push and a draft PR (card t131s545), and WP-8 was squash-merged to `main` in PR #11 at `a4fe2c97`.
 - **Authority:** ClaudeBot Brief 2 (`/workspace/briefs/claude-lab01-wp8/brief-2.md`, 35 lines, sha256 `0954d1ee6f7c03712c0a2dda65a9dfc2b0092d6ad4a0cff5fa4dc53b1f1b8220`, OBSERVED by `sha256sum` Dec 17 2026), under Russell t1910u, Dec 17 2026 10:50 AM CT ("Yes but plan a sonnet-5-5-medium swarm") [REPORTED by Mesh]; reranker download approved by Russell t130u, Dec 17 2026 11:08 AM CT [REPORTED by Mesh; quoted in pre-registration 3.1]; `WP7-DEV-2` merged in PR #10 at `cd8e5774` on Russell's t1907u merge go [REPORTED]. Swarm lock: `claude-sonnet-5-5` medium, at most 2 internal review rounds.
-- **Commits so far (local, OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring); `41bdbc1` Option 1, Option 2, combined arm, stats, determinism, latency/RSS and the first record draft; and `35ea3b4` round-1 fixes; the round-2 fix commit is this commit. At `41bdbc1` the branch adds 4,745 lines against `origin/main` (`check_pr_size.py`, OK; limit 7,500).
+- **Branch commits on `claude/lab01-wp8` (OBSERVED `git log`):** `daef7fd` A1; `0ce5d74` `wp8/.gitignore` before any output; `bb2c2da` harness, variants, rerank wrapper, can-fail C1-C12, gates, protected-set before-proof; `9e97a85` ablation diagnostic and frozen selection (before any Option 1 score); `a2fe0dc` A2 reranker pins (before any scoring); `41bdbc1` Option 1, Option 2, combined arm, stats, determinism, latency/RSS and the first record draft; and `35ea3b4` round-1 fixes; the round-2 fix commit is `60c3bfd` on `claude/lab01-wp8`; the last branch commit is `8ca5faf` (protected-set after-proof and U1). At `41bdbc1` the branch adds 4,745 lines against `origin/main` (`check_pr_size.py`, OK; limit 7,500).
 - **What was run:** `/workspace/wenv/bin/python -B` (Python 3.13.5, onnxruntime 1.31.1 CPU, tokenizers 0.23.3, numpy 2.5.4, intra_op = inter_op = 1). No network, no Gemini/GCP/provider call, no live embedder (recorded query vectors), no download in this lane. The 76 questions and 4,076 chunks are those of WP-7; no question was added, dropped or edited.
 
 ## 2. Gates (before any score) and run validity
@@ -44,7 +44,7 @@ Reranker gates (OBSERVED, lane B2, `W8/reranker-smoke.json`): `onnx/model.onnx` 
 
 ## 3. Can-fail suite (re-run after scoring; `W8/wp8-canfail-record.json`)
 
-OBSERVED: `canfail_suite.py run` after all scores; all 14 rows (C1-C12 with C3a-c) AS_EXPECTED. The record file was first committed in `bb2c2da` and was byte-identical after the post-scoring re-run. It was re-run once more in the round-1 fix commit (this commit) after two can-fail rows were strengthened (C3b also compares the hit endpoints, C4(a) also compares `Engine.hybrid_rows("none")` with `c`); all 14 rows are still AS_EXPECTED and the record file changed only in those two detail strings (OBSERVED, `git diff`).
+OBSERVED: `canfail_suite.py run` after all scores; all 14 rows (C1-C12 with C3a-c) AS_EXPECTED. The record file was first committed in `bb2c2da` and was byte-identical after the post-scoring re-run. It was re-run once more in the round-1 fix commit `35ea3b4` on `claude/lab01-wp8` after two can-fail rows were strengthened (C3b also compares the hit endpoints, C4(a) also compares `Engine.hybrid_rows("none")` with `c`); all 14 rows are still AS_EXPECTED and the record file changed only in those two detail strings (OBSERVED, `git diff`).
 
 | Row | What is broken | Measured |
 |---|---|---|
@@ -214,7 +214,7 @@ OBSERVED, Dec 17 2026, `PYTHONDONTWRITEBYTECODE=1 /workspace/swarm/gemini-venv/b
 |---|---|
 | `unchanged-proof.txt` after-snapshot | Written last, after this content commit; see the after-section of `W8/unchanged-proof.txt` |
 | U1 (inputs unchanged, prefix proof, porcelain) | Run last; result in the U1 row of `W8/wp8-canfail-record.json` |
-| `check_pr_size.py` final | 4,834 added lines at `35ea3b4`; this commit adds the round-2 fixes, under 4,900 in total (limit 7,500). The exact final figure, including the U1 outputs, is in the run-end report and the PR body |
+| `check_pr_size.py` final | 4,834 added lines at `35ea3b4`; the round-2 fix commit `60c3bfd` on `claude/lab01-wp8` adds the round-2 fixes; PR #11 in total adds 5,104 lines against its base `cd8e5774` (OBSERVED: sum of the added-lines column of `git diff --numstat cd8e5774 a4fe2c97`, 0 deleted, 43 files; limit 7,500). `check_pr_size.py --repo . --base cd8e5774` on `main` agrees: 5,104. This figure includes the U1 outputs; the run-end report and the PR body repeat it |
 | Internal review rounds (max 2, sonnet-5-5 medium) | Round 1 and round 2 done (section 20) |
 | Push / draft PR | Approved by Russell (card t131s545) [REPORTED]; done after U1, draft only |
 
@@ -232,7 +232,7 @@ Out-of-scope items became follow-ups (section 16).
 
 ## 20. Review rounds
 
-Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b record: 0 MAJOR, 6 MINOR, 3 NIT). All findings were fixed or dispositioned in the round-1 fix commit (this commit). No frozen rule, score, ranking, statistic or committed rank/diff/stats/digest file changed (checked with `sha256sum -c` before and after; no arm was re-scored).
+Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b record: 0 MAJOR, 6 MINOR, 3 NIT). All findings were fixed or dispositioned in the round-1 fix commit `35ea3b4` on `claude/lab01-wp8`. No frozen rule, score, ranking, statistic or committed rank/diff/stats/digest file changed (checked with `sha256sum -c` before and after; no arm was re-scored).
 
 | Finding | Disposition |
 |---|---|
@@ -255,7 +255,7 @@ Round 1 (head `41bdbc1`; REVIEW-1a code: 0 MAJOR, 4 MINOR, 5 NIT; REVIEW-1b reco
 | R1b NIT-2 MRR interval caveat | Added (reading paragraph) |
 | R1b NIT-3 F10 / Q04 wording | Added (section 6) |
 
-Round 2 (head `35ea3b4`, the last allowed round; REVIEW-2a code: 0 MAJOR, 0 MINOR, 4 NIT; REVIEW-2b record: 0 MAJOR, 3 MINOR, 3 NIT). Both reviewers confirmed every round-1 fix. All round-2 findings were fixed by ClaudeBot by hand in this commit; under the two-round cap these fixes were not re-reviewed. No arm was re-scored and no rank, diff, stats or digest file changed.
+Round 2 (head `35ea3b4`, the last allowed round; REVIEW-2a code: 0 MAJOR, 0 MINOR, 4 NIT; REVIEW-2b record: 0 MAJOR, 3 MINOR, 3 NIT). Both reviewers confirmed every round-1 fix. All round-2 findings were fixed by ClaudeBot by hand in the round-2 fix commit `60c3bfd` on `claude/lab01-wp8`; under the two-round cap these fixes were not re-reviewed. No arm was re-scored and no rank, diff, stats or digest file changed.
 
 | Finding | Disposition |
 |---|---|

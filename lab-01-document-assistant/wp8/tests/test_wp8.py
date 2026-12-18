@@ -112,12 +112,14 @@ class SizeChecker(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             g = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True, check=True)  # noqa: E731
             g("init", "-q", "-b", "main")
-            open(os.path.join(d, "a"), "w").write("x\n")
+            with open(os.path.join(d, "a"), "w") as f:
+                f.write("x\n")
             g("add", "-A")
             g("commit", "-q", "-m", "b")
             g("update-ref", "refs/remotes/origin/main", "HEAD")
             self.assertTrue(check_pr_size.check(d, "origin/main")["ok"])
-            open(os.path.join(d, "big"), "wb").write(b"x" * 210000)
+            with open(os.path.join(d, "big"), "wb") as f:
+                f.write(b"x" * 210000)
             self.assertFalse(check_pr_size.check(d, "origin/main")["ok"])
 
 
