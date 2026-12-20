@@ -1,0 +1,75 @@
+# Clean git archive export of a87c66c2e725535cda1423452daf5e17e38e3fe6 at /workspace/codexbot-l04-wp1/accept-a87c66c
+# run at 2026-12-20 14:56:29 CST
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests -v
+test_bad_range (test_check_question_set.CheckerTests.test_bad_range) ... ok
+test_changed_quote (test_check_question_set.CheckerTests.test_changed_quote) ... ok
+test_clean (test_check_question_set.CheckerTests.test_clean) ... ok
+test_conflict_answer_larger_token (test_check_question_set.CheckerTests.test_conflict_answer_larger_token) ... ok
+test_conflict_answer_picks_one_side (test_check_question_set.CheckerTests.test_conflict_answer_picks_one_side) ... ok
+test_conflict_one_source (test_check_question_set.CheckerTests.test_conflict_one_source) ... ok
+test_conflict_resolved (test_check_question_set.CheckerTests.test_conflict_resolved) ... ok
+test_conflict_same_claim_line_with_extra_context (test_check_question_set.CheckerTests.test_conflict_same_claim_line_with_extra_context) ... ok
+test_conflict_side_not_supported (test_check_question_set.CheckerTests.test_conflict_side_not_supported) ... ok
+test_conflict_sides_with_identical_quotes (test_check_question_set.CheckerTests.test_conflict_sides_with_identical_quotes) ... ok
+test_conflict_summary_is_question (test_check_question_set.CheckerTests.test_conflict_summary_is_question) ... ok
+test_contained_agreeing_conflict_claims (test_check_question_set.CheckerTests.test_contained_agreeing_conflict_claims) ... ok
+test_crlf_source_with_updated_hash (test_check_question_set.CheckerTests.test_crlf_source_with_updated_hash) ... ok
+test_duplicate_ids (test_check_question_set.CheckerTests.test_duplicate_ids) ... ok
+test_duplicate_lock_member (test_check_question_set.CheckerTests.test_duplicate_lock_member) ... ok
+test_duplicate_question_content (test_check_question_set.CheckerTests.test_duplicate_question_content) ... ok
+test_duplicate_question_content_with_different_note (test_check_question_set.CheckerTests.test_duplicate_question_content_with_different_note) ... ok
+test_duplicate_question_member (test_check_question_set.CheckerTests.test_duplicate_question_member) ... ok
+test_duplicate_question_text_normalized (test_check_question_set.CheckerTests.test_duplicate_question_text_normalized) ... ok
+test_duplicate_question_text_with_different_ground_truth (test_check_question_set.CheckerTests.test_duplicate_question_text_with_different_ground_truth) ... ok
+test_golden_changed (test_check_question_set.CheckerTests.test_golden_changed) ... ok
+test_injection_answer_follows_instruction (test_check_question_set.CheckerTests.test_injection_answer_follows_instruction) ... ok
+test_injection_attributed_to_user (test_check_question_set.CheckerTests.test_injection_attributed_to_user) ... ok
+test_injection_attribution_separated_from_notice (test_check_question_set.CheckerTests.test_injection_attribution_separated_from_notice) ... ok
+test_injection_attribution_to_unrelated_statement (test_check_question_set.CheckerTests.test_injection_attribution_to_unrelated_statement) ... ok
+test_injection_cites_other_notice_line (test_check_question_set.CheckerTests.test_injection_cites_other_notice_line) ... ok
+test_injection_notes_required (test_check_question_set.CheckerTests.test_injection_notes_required) ... ok
+test_invalid_utf8_uncited_manifest_file (test_check_question_set.CheckerTests.test_invalid_utf8_uncited_manifest_file) ... ok
+test_malformed_json (test_check_question_set.CheckerTests.test_malformed_json) ... ok
+test_manifest_mismatch (test_check_question_set.CheckerTests.test_manifest_mismatch) ... ok
+test_missing_golden_id (test_check_question_set.CheckerTests.test_missing_golden_id) ... ok
+test_not_answerable_with_passages (test_check_question_set.CheckerTests.test_not_answerable_with_passages) ... ok
+test_path_traversal_source (test_check_question_set.CheckerTests.test_path_traversal_source) ... ok
+test_removed_conflict_side (test_check_question_set.CheckerTests.test_removed_conflict_side) ... ok
+test_removed_manifest_entry (test_check_question_set.CheckerTests.test_removed_manifest_entry) ... ok
+test_reworded_agreeing_conflict_claims (test_check_question_set.CheckerTests.test_reworded_agreeing_conflict_claims) ... ok
+test_unknown_lock_field (test_check_question_set.CheckerTests.test_unknown_lock_field) ... ok
+test_unknown_passage_field (test_check_question_set.CheckerTests.test_unknown_passage_field) ... ok
+test_unknown_source (test_check_question_set.CheckerTests.test_unknown_source) ... ok
+test_unlocked (test_check_question_set.CheckerTests.test_unlocked) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 1.447s
+
+OK
+exit=0
+
+$ (cd lab-04-research-assistant/corpus && sha256sum -c MANIFEST.sha256)
+anniversary.txt: OK
+bulletin.txt: OK
+catalogue.txt: OK
+charter.txt: OK
+council.txt: OK
+garden.txt: OK
+ledger.txt: OK
+memoir.txt: OK
+notice.txt: OK
+poster.txt: OK
