@@ -61,3 +61,26 @@ python3 lab-03-invoice-processing/tests/check_extracted.py
 python3 lab-03-invoice-processing/tests/compare_extracted.py
 python3 -m unittest lab-03-invoice-processing/tests/test_wp2_pipeline.py
 ```
+
+## WP-3: Validation and Router Failure Cases
+
+WP-3 adds a stdlib-only validator and router on the WP-2 extracted records. The validator applies the rules in code. It does not use a confidence value. The router sends each record to `pass`, `fail`, or `human-review`, and each routed record names a field and a reason.
+
+### WP-3 Files
+
+- `src/validator.py` — Rules V0 to V5: field check, line arithmetic, total equals subtotal plus tax, date in range, vendor exists with matching name, tax equals subtotal times the registry rate (half up to cents).
+- `src/router.py` — Routes a record from its findings. A missing or unparseable field routes to `human-review`. No routing threshold is set.
+- `src/run_validation.py` — One command that validates and routes the 32 invoices and the new failure cases, and writes `outputs/routed.json`.
+- `cases/wp3-failure-cases.json` — 8 new failure cases: each labeled failure type, a missing field, an unparseable field, a missing line amount, and a human-review case with a rule break.
+- `outputs/routed.json` — Routed records produced by `src/run_validation.py`.
+- `tests/compare_validation.py` — Compares routes and failures with `tests/ground-truth.json` and the case labels (counts only; no bar or threshold).
+- `tests/test_wp3_validation.py` — Unit tests for the WP-3 modules.
+- `docs/engineering/wp3-preregistration.md` — Pre-registration form for WP-3.
+
+### WP-3 Usage
+
+```bash
+python3 lab-03-invoice-processing/src/run_validation.py
+python3 lab-03-invoice-processing/tests/compare_validation.py
+python3 -m unittest lab-03-invoice-processing/tests/test_wp3_validation.py
+```
