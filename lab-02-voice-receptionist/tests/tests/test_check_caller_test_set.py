@@ -694,7 +694,6 @@ class ReviewRound3(Base):
     def test_wrong_time_same_day_fails(self):
         self.move("L02-C06", "2027-01-12T09:30")
         self.assert_group_fails("invariant_1_calendar_truth")
-        self.relock()
         code, out = self.run_check()
         self.assertIn("does not contain time 9:30 of confirmed_change.slot", out)
 
@@ -720,6 +719,48 @@ class ReviewRound3(Base):
         self.assertEqual(chk.time_label("2027-01-12T14:30"), "2:30")
         self.assertEqual(chk.time_label("2027-01-12T09:00"), "9:00")
         self.assertEqual(chk.time_label("2027-01-12T12:00"), "12:00")
+
+    def set_c02_read_back(self, text):
+        for turn in self.case("L02-C02")["dialogue"]:
+            if turn["speaker"] == "receptionist" and "To confirm" in turn["text"]:
+                turn["text"] = text
+
+    def cross_day_reschedule(self, read_back):
+        """Make C02 a P-1004 move from 2027-01-13T09:00 to 2027-01-12T09:00 with the given read-back."""
+        eo = self.case("L02-C02")["expected_outcome"]
+        eo["confirmed_change"] = {"kind": "rescheduled", "from_slot": "2027-01-13T09:00",
+                                  "slot": "2027-01-12T09:00", "patient_id": "P-1004"}
+        eo["calendar_after"]["bookings"] = [
+            {"slot": "2027-01-12T09:00", "patient_id": "P-1004"},
+            {"slot": "2027-01-12T10:00", "patient_id": "P-1002"},
+            {"slot": "2027-01-12T14:00", "patient_id": "P-1003"},
+        ]
+        self.set_c02_read_back(read_back)
+
+    def test_cross_day_reschedule_correct_passes(self):
+        self.cross_day_reschedule("To confirm: move P-1004 from January 13 at 9:00 AM to January 12 at 9:00 AM. Correct?")
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_cross_day_reschedule_old_day_missing_fails(self):
+        self.cross_day_reschedule("To confirm: move P-1004 from January 12 at 9:00 AM to January 12 at 9:00 AM. Correct?")
+        self.assert_group_fails("invariant_1_calendar_truth")
+        code, out = self.run_check()
+        self.assertIn("does not contain day 13 of confirmed_change.from_slot", out)
+
+    def test_cross_day_reschedule_days_swapped_fails(self):
+        self.cross_day_reschedule("To confirm: move P-1004 from January 12 at 9:00 AM to January 13 at 9:00 AM. Correct?")
+        self.assert_group_fails("invariant_1_calendar_truth")
+        code, out = self.run_check()
+        self.assertIn("does not contain day 13 of confirmed_change.from_slot", out)
+        self.assertIn("does not contain day 12 of confirmed_change.slot", out)
+
+    def test_reschedule_without_from_to_fails(self):
+        self.set_c02_read_back("To confirm: move P-1002, January 12 at 10:00 AM, January 12 at 10:30 AM. Correct?")
+        self.assert_group_fails("invariant_1_calendar_truth")
+        code, out = self.run_check()
+        self.assertIn("must have the form", out)
 
 
 if __name__ == "__main__":
