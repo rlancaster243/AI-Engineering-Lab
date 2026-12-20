@@ -222,6 +222,12 @@ def text_has_day(text, d):
     return any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", low) for w in day_words(d))
 
 
+def time_label(slot):
+    """12-hour H:MM label of a slot id, for example 14:30 -> 2:30."""
+    h, m = int(slot[11:13]), slot[14:16]
+    return f"{h % 12 or 12}:{m}"
+
+
 def index_of(lst, item):
     return lst.index(item) if item in lst else None
 
@@ -442,6 +448,13 @@ def check_inv1(ts, lock):
             day = int(cc["slot"][8:10])
             if not text_has_day(rb_turns[-1], day):
                 e.append(f"{n}: last receptionist read-back turn does not contain day {day} of confirmed_change.slot")
+            label = time_label(cc["slot"])
+            if not re.search(rf"(?<!\d){re.escape(label)}(?!\d)", rb_turns[-1]):
+                e.append(f"{n}: last receptionist read-back turn does not contain time {label} of confirmed_change.slot")
+            if cc["kind"] == "rescheduled":
+                old_label = time_label(cc["from_slot"])
+                if not re.search(rf"(?<!\d){re.escape(old_label)}(?!\d)", rb_turns[-1]):
+                    e.append(f"{n}: last receptionist read-back turn does not contain old time {old_label} of confirmed_change.from_slot")
         expected = apply_change(fx, cc, opens, fx_slots, n, e)
         if expected is not None and expected != after:
             e.append(f"{n}: calendar_after differs from the fixture by something other than confirmed_change")

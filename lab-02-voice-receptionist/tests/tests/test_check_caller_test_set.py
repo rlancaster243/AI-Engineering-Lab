@@ -682,5 +682,28 @@ class CliBehavior(unittest.TestCase):
         self.assertNotIn("Traceback", r.stdout + r.stderr)
 
 
+class ReviewRound3(Base):
+    def move(self, cid, new):
+        eo = self.case(cid)["expected_outcome"]
+        cc = eo["confirmed_change"]
+        for b in eo["calendar_after"]["bookings"]:
+            if b["slot"] == cc["slot"] and b["patient_id"] == cc["patient_id"]:
+                b["slot"] = new
+        cc["slot"] = new
+
+    def test_wrong_time_same_day_fails(self):
+        self.move("L02-C06", "2027-01-12T09:30")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_wrong_time_afternoon_fails(self):
+        self.move("L02-C09", "2027-01-12T15:00")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_time_label(self):
+        self.assertEqual(chk.time_label("2027-01-12T14:30"), "2:30")
+        self.assertEqual(chk.time_label("2027-01-12T09:00"), "9:00")
+        self.assertEqual(chk.time_label("2027-01-12T12:00"), "12:00")
+
+
 if __name__ == "__main__":
     unittest.main()
