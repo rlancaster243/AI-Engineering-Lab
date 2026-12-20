@@ -327,10 +327,181 @@ class TestRunnerAndCompare(unittest.TestCase):
 
 
     def test_no_ground_truth_reference_in_wp3_src(self) -> None:
-        needle = "ground" + "-truth"
-        for name in ("validator.py", "router.py", "run_validation.py"):
-            text = (SRC_DIR / name).read_text(encoding="utf-8")
-            self.assertNotIn(needle, text, f"{name} must not reference ground truth")
+        for path in sorted(SRC_DIR.glob("*.py")):
+            text = path.read_text(encoding="utf-8")
+            for needle in ("ground" + "-truth", "ground" + "_truth"):
+                self.assertNotIn(needle, text, f"{path.name} must not reference ground truth")
+
+
+class TestReviewFixes(unittest.TestCase):
+    def _reasons(self, rec):
+        return [(f["field"], f["reason"]) for f in validator.validate_record(rec, REGISTRY, DATE_RANGE)]
+
+    def test_v4_name_mismatch_with_bad_tax_skips_v5(self) -> None:
+        rec = _valid_record()
+        rec["vendor_name"] = "Wrong Name"
+        rec["tax"] = "99.99"
+        rec["total"] = "166.49"
+        self.assertEqual(self._reasons(rec), [("vendor_name", "unknown_vendor")])
+
+    def test_oversized_money_and_quantity_do_not_crash(self) -> None:
+        rec = _valid_record()
+        rec["subtotal"] = "9" * 30 + ".00"
+        self.assertIn(("subtotal", "unparseable_field"), self._reasons(rec))
+        rec2 = _valid_record()
+        rec2["line_items"][0]["quantity"] = 10**30
+        self.assertIn(("line_items[1].quantity", "unparseable_field"), self._reasons(rec2))
+        rec3 = _valid_record()
+        rec3["line_items"][0]["unit_price"] = "999999999999999.99"
+        rec3["line_items"][0]["quantity"] = 10**12
+        rec3["line_items"][0]["amount"] = "1.00"
+        self.assertIn(("line_items[1].amount", "line_arithmetic"), self._reasons(rec3))
+
+    def test_extra_missing_entry_counts_as_missing(self) -> None:
+        rec = _valid_record()
+        rec["missing"] = [{"field": "currency", "reason": "unreadable"}]
+        self.assertEqual(self._reasons(rec), [("currency", "missing_field")])
+        routed = router.route_record(rec, validator.validate_record(rec, REGISTRY, DATE_RANGE))
+        self.assertEqual(routed["route"], "human-review")
+
+    def test_empty_line_items_and_unicode_digits_are_unparseable(self) -> None:
+        rec = _valid_record()
+        rec["line_items"] = []
+        self.assertIn(("line_items", "unparseable_field"), self._reasons(rec))
+        rec2 = _valid_record()
+        rec2["total"] = "\u0667\u0661.\u0661\u0666"
+        self.assertIn(("total", "unparseable_field"), self._reasons(rec2))
+
+    def test_missing_line_amount_routes_human_review(self) -> None:
+        rec = _valid_record()
+        del rec["line_items"][1]["amount"]
+        routed = router.route_record(rec, validator.validate_record(rec, REGISTRY, DATE_RANGE))
+        self.assertEqual(routed["route"], "human-review")
+        self.assertEqual(routed["field"], "line_items[2].amount")
+        self.assertTrue(routed["reason"])
+
+    def test_reference_loader_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("{not json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validator.load_registry(bad)
+            with self.assertRaises(ValueError):
+                validator.load_date_range(bad)
+            bad.write_text(json.dumps({"vendors": [{"vendor_id": "V-1", "name": "n", "tax_rate": 1}]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validator.load_registry(bad)
+
+    def test_router_primary_field_within_rule_order(self) -> None:
+        rec = _valid_record()
+        routed = router.route_record(rec, [
+            {"field": "total", "reason": "wrong_total", "detail": "t"},
+            {"field": "invoice_date", "reason": "date_out_of_range", "detail": "d"},
+        ])
+        self.assertEqual(routed["field"], "total")
+        self.assertEqual(routed["route"], "fail")
+
+
+def _quiet(fn, argv):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = fn(argv)
+    return code, out.getvalue()
+
+
+class TestCompareValidation(unittest.TestCase):
+    def _tree(self, root: Path) -> None:
+        (root / "outputs").mkdir()
+        (root / "cases").mkdir()
+        (root / "tests").mkdir()
+        self.routed = {
+            "schema_version": "1",
+            "invoices": [
+                {"invoice_id": "INV-001", "route": "pass", "failures": []},
+                {"invoice_id": "INV-002", "route": "fail", "failures": ["wrong_total"]},
+                {"invoice_id": "INV-003", "route": "pass", "failures": ["line_arithmetic"]},
+            ],
+            "cases": [
+                {"case_id": "FC-01", "route": "human-review", "failures": ["missing_field"]},
+            ],
+        }
+        self.gt = {
+            "failure_types": ["wrong_total", "date_out_of_range", "unknown_vendor", "tax_mismatch"],
+            "invoices": [
+                {"invoice_id": "INV-001", "expected_validation": "pass", "expected_failures": []},
+                {"invoice_id": "INV-002", "expected_validation": "fail", "expected_failures": ["wrong_total"]},
+                {"invoice_id": "INV-003", "expected_validation": "fail", "expected_failures": []},
+            ],
+        }
+        self.cases = {"cases": [{"case_id": "FC-01", "expected_route": "human-review",
+                                 "expected_failures": ["missing_field"]}]}
+
+    def _write(self, root: Path) -> None:
+        (root / "outputs" / "routed.json").write_text(json.dumps(self.routed), encoding="utf-8")
+        (root / "tests" / "ground-truth.json").write_text(json.dumps(self.gt), encoding="utf-8")
+        (root / "cases" / "wp3-failure-cases.json").write_text(json.dumps(self.cases), encoding="utf-8")
+
+    def test_counts_mismatches_and_labeled_filter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root)
+            self._write(root)
+            code, out = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertIn("invoices=3 validation_match=2 route_match=2 failure_list_match=3", out)
+            self.assertIn("mismatch_invoice_ids: INV-003", out)
+            self.assertIn("cases=1 case_match=1", out)
+
+    def test_human_review_does_not_match(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root)
+            self.routed["invoices"][0]["route"] = "human-review"
+            self.routed["invoices"][0]["failures"] = ["missing_field"]
+            self._write(root)
+            code, out = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertIn("mismatch_invoice_ids: INV-001", out)
+
+    def test_missing_failures_list_is_a_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root)
+            del self.routed["invoices"][0]["failures"]
+            self._write(root)
+            code, out = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertIn("mismatch_invoice_ids: INV-001", out)
+
+    def test_missing_routed_invoice_and_case_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root)
+            self.routed["invoices"] = self.routed["invoices"][:2] + self.routed["invoices"][2:]
+            del self.routed["invoices"][1]
+            self.routed["cases"][0]["route"] = "fail"
+            self._write(root)
+            code, out = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 0)
+            self.assertIn("INV-002", out)
+            self.assertIn("mismatch_case_ids: FC-01", out)
+
+    def test_input_errors_exit_2(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._tree(root)
+            self._write(root)
+            code, _ = _quiet(compare_validation.main, ["--routed", str(root / "none.json")])
+            self.assertEqual(code, 2)
+            self.routed["invoices"].append({"invoice_id": "INV-001", "route": "pass", "failures": []})
+            self._write(root)
+            code, out = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 2)
+            self.assertIn("duplicate invoice_id", out)
+            self.routed = ["not", "an", "object"]
+            self._write(root)
+            code, _ = _quiet(compare_validation.main, ["--lab-root", str(root)])
+            self.assertEqual(code, 2)
 
 
 if __name__ == "__main__":

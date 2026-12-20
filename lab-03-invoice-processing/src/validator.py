@@ -7,26 +7,36 @@ use any confidence value or numeric threshold.
 """
 
 from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 import json
 from pathlib import Path
 import re
 
-MONEY_RE = re.compile(r"[0-9]+\.[0-9]{2}")
+MONEY_RE = re.compile(r"[0-9]{1,15}\.[0-9]{2}")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 CENT = Decimal("0.01")
 
 
 def _round_cents(value: Decimal) -> Decimal:
-    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+    # Wide local precision so a large but bounded product never raises.
+    with localcontext() as ctx:
+        ctx.prec = 60
+        return value.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def _is_nonempty_str(value) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+MAX_QUANTITY = 10**12
+
+
 def _is_pos_int(value) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+    return (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and 1 <= value <= MAX_QUANTITY
+    )
 
 
 def _parse_date(value) -> date | None:
@@ -218,14 +228,14 @@ def validate_record(
             if q_field in missing_map:
                 add_v0(q_field, "missing_field", f"{q_field} is missing ({missing_map[q_field]})")
                 qty = None
-            elif q_field[:-9] and ("quantity" not in item or item["quantity"] is None):
+            elif "quantity" not in item or item["quantity"] is None:
                 add_v0(q_field, "missing_field", f"{q_field} is absent or null")
                 qty = None
             elif not _is_pos_int(item["quantity"]):
                 add_v0(
                     q_field,
                     "unparseable_field",
-                    f"{q_field} must be an integer >= 1: {item['quantity']!r}",
+                    f"{q_field} must be an integer from 1 to {MAX_QUANTITY}: {item['quantity']!r}",
                 )
                 qty = None
             else:
@@ -333,6 +343,8 @@ def validate_record(
                 )
             )
         elif vendor_name is not None and vendor_name != known_vendor["name"]:
+            # The name does not match, so the vendor is unknown and V5 does not run,
+            # as in the WP-1 checker.
             findings.append(
                 _finding(
                     "vendor_name",
@@ -340,6 +352,7 @@ def validate_record(
                     f"vendor_name {vendor_name!r} != registry name {known_vendor['name']!r} for {vendor_id}",
                 )
             )
+            known_vendor = None
 
     # V5: tax rule
     if known_vendor is not None and subtotal is not None and tax is not None:
