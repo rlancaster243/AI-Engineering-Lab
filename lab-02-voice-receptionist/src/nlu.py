@@ -243,6 +243,7 @@ def is_yes(t):
 
 def is_plain_yes(t):
     """A short yes and nothing else. Only this confirms a read-back."""
+    t = re.sub(r"\b(book|cancel|do) it\b", " ", t)  # "yes, book it"
     toks = re.findall(r"[a-z0-9]+", t)  # digits are tokens: "yes, the 14" or "yes 2" is not a plain yes
     return is_yes(t) and 0 < len(toks) <= 6 and all(w in _PLAIN_OK for w in toks)
 

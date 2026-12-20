@@ -76,8 +76,11 @@ class Finding3DateCorrectionTests(unittest.TestCase):
         log = run14(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("Make it January 14 instead.")])
         self.assertEqual(changes(log), [])
         self.assertNotIn("January 12", " ".join(readbacks(log)[1:]))
-        self.assertIn("January 14", " ".join(r["text"] for r in log["records"]
-                                              if r.get("role") == "receptionist" and r["seq"] > 16))
+        rb_seq = min(r["seq"] for r in log["records"]
+                     if r["kind"] == "turn" and r.get("role") == "receptionist" and "read_back" in r.get("actions", []))
+        after = " ".join(r["text"] for r in log["records"]
+                         if r.get("role") == "receptionist" and r["seq"] > rb_seq)
+        self.assertIn("January 14", after)
 
 
 class Finding4IdentityParseTests(unittest.TestCase):
@@ -179,6 +182,44 @@ class Finding7LeaveReadbackTests(unittest.TestCase):
         log = self._log([helpers.event("caller_interrupt"), helpers.caller("Yes.")])
         # the 'Yes' leads to a new read-back, which is never answered: nothing is booked
         self.assertEqual(changes(log), [])
+
+
+class Round3FixTests(unittest.TestCase):
+    def test_yes_after_unclear_at_readback_answers_a_fresh_readback(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("[inaudible]"), helpers.caller("Yes.")])
+        self.assertEqual(len(readbacks(log)), 2)  # the read-back is said again after the repeat request
+        self.assertEqual(log["outcome"], "booked")
+        acts = [a for a in log["actions"]]
+        self.assertLess(acts.index("ask_repeat"), len(acts) - 1 - acts[::-1].index("read_back"))
+
+    def test_unclear_then_unclear_at_readback_hands_off_without_booking(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("[inaudible]"), helpers.caller("[inaudible]")])
+        self.assertEqual(changes(log), [])
+        self.assertEqual(log["outcome"], "handed_to_human")
+
+    def test_low_confidence_at_target_confirm_repeats_the_question(self):
+        head = [helpers.caller("I need to cancel my appointment."),
+                helpers.caller("P-1002, last name Brooks.")]
+        base = run(head + [helpers.event("caller_interrupt"), helpers.caller("Yes."), helpers.caller("Yes.")])
+        low = run(head + [helpers.event("stt_low_confidence"), helpers.caller("Yes."), helpers.caller("Yes.")])
+        self.assertEqual(low["outcome"], "cancelled")
+        self.assertEqual(base["outcome"], low["outcome"])
+
+    def test_yes_repeating_the_slot_counts_as_yes(self):
+        for reply in ("Yes, January 12 at 9 AM.", "Yes, book it.", "Yes, 9:00 please."):
+            with self.subTest(reply=reply):
+                log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])
+                self.assertEqual(log["outcome"], "booked")
+
+    def test_slot_repeat_with_negation_or_hedge_is_not_a_yes(self):
+        for reply in ("Yes, January 12 at 9, no wait.", "Maybe January 12 at 9 AM?", "No, January 12 at 9 AM is wrong."):
+            with self.subTest(reply=reply):
+                log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])
+                self.assertEqual(changes(log), [])
+
+    def test_book_it_plain_yes_forms(self):
+        self.assertTrue(nlu.is_plain_yes(nlu.norm("Yes, book it.")))
+        self.assertFalse(nlu.is_plain_yes(nlu.norm("Yes, book it for the 14.")))
 
 
 if __name__ == "__main__":

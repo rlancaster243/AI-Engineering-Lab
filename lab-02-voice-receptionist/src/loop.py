@@ -206,6 +206,9 @@ class TurnLoop:
         elif name == "stt_low_confidence":
             if self.date_q_open:
                 return  # the date question is already open
+            if self.stage == "target_confirm" and self.target:
+                # the chosen appointment is still on offer: ask the same question again
+                return self.say(["confirm_target"], self.t("target_cancel", slot=nlu.fmt_slot(self.target, self.lang)))
             if self.stage in ("request", "identity"):
                 self.date_state = "garbled"
             else:
@@ -527,25 +530,37 @@ class TurnLoop:
             return self.decline()
         p = nlu.parse_request(text, self.call_date)
         if p["date_state"] in ("garbled", "ambiguous", "vague"):
-            return self.unclear_reply()
+            return self.readback_unclear()
         slot = self.pending["slot"]
         new_date = p["date"] if p["date"] and p["date"] != slot[:10] else None
         new_time = p["time"] if p["time"] and p["time"] != slot[11:] else None
         if new_date or new_time:  # the reply names a different date or time: a correction, never a yes
             if self.pending["kind"] == "cancelled":
-                return self.unclear_reply()  # the appointment to cancel is fixed; do not confirm
+                return self.readback_unclear()  # the appointment to cancel is fixed; do not confirm
             day, clock = new_date or slot[:10], new_time or slot[11:]
             self.date = day
             self._leave_readback()
             return self.consider("%sT%s" % (day, clock), "", "response")
         if nlu.is_plain_yes(t):
             return self.commit()
+        # a yes that repeats the pending date and/or time, with no negation or hedge, is a yes
+        if (p["date"] or p["time"]) and nlu.is_yes(t):
+            return self.commit()
         if nlu.is_negative(t):
             self._leave_readback()
             self.stage = "details"
             self.proposed = None
             return self.say(["ask_clarify_date"], self.t("ask_correction"))
-        self.unclear_reply()
+        self.readback_unclear()
+
+    def readback_unclear(self):
+        """An unclear reply at the read-back: ask for a repeat, then read the change back again, so a
+        later 'yes' answers the read-back and not the repeat request."""
+        self.unclear += 1
+        if self.unclear >= 2:
+            return self.hand_off("")
+        self.say(["ask_repeat"], self.t("repeat_generic"))
+        self.start_readback(self.pending, "")
 
     def commit(self):
         change = self.pending
