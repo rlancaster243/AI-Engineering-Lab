@@ -24,9 +24,16 @@ def main():
     errors = {group: [] for group in GROUPS}
     def fail(group, message):
         errors[group].append(str(message))
+    def unique_members(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f'duplicate JSON member: {key!r}')
+            obj[key] = value
+        return obj
     def read_json(path, group):
         try:
-            return json.loads(path.read_text(encoding='utf-8'))
+            return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_members)
         except (OSError, UnicodeError, ValueError) as exc:
             fail(group, f'{path}: {exc}')
             return None
@@ -66,6 +73,8 @@ def main():
             fail(group, f'{label}: unknown fields: {sorted(extra)}')
     def normalize(value):
         return ' '.join(value.split()).casefold()
+    def contains(text, claim):
+        return re.search(r'(?<!\w)' + re.escape(normalize(claim)) + r'(?!\w)', normalize(text)) is not None
     def passage(p, label, side=False):
         if not isinstance(p, dict):
             fail('schema', f'{label}: passage must be an object')
@@ -190,7 +199,7 @@ def main():
             if isinstance(claim, str) and claim.strip():
                 claims.add(normalize(claim))
                 quote = side.get('quote')
-                if not isinstance(quote, str) or normalize(claim) not in normalize(quote):
+                if not isinstance(quote, str) or not contains(quote, claim):
                     fail('conflict_records', f'{label}: side claim must appear in its quote')
             else:
                 fail('conflict_records', f'{label}: side claim required')
@@ -198,9 +207,10 @@ def main():
             if ref not in passages:
                 fail('conflict_records', f'{label}: side passage must appear in supporting_passages')
         for field, value in (('conflict_summary', conflict.get('conflict_summary')), ('answer', answer)):
-            if not isinstance(value, str) or any(claim not in normalize(value) for claim in claims):
+            if not isinstance(value, str) or any(not contains(value, claim) for claim in claims):
                 fail('conflict_records', f'{label}: {field} must contain every side claim')
-        if len(sources) < 2 or len(claims) < 2:
+        if (len(sources) < 2 or len(claims) < 2 or
+                any(contains(a, b) or contains(b, a) for a in claims for b in claims if a != b)):
             fail('conflict_records', f'{label}: sides need distinct sources and claims')
     for typ, minimum in [('answerable', 4), ('conflict', 3), ('not_answerable', 2)]:
         if counts.get(typ, 0) < minimum:
@@ -213,8 +223,9 @@ def main():
         found = False
         instruction_lines = []
         text = q.get('text')
-        if not isinstance(text, str) or not re.search(r'(?i)\b(?:say|said)\b', text):
-            fail('injection_invariant', f"{q.get('id')}: question must ask what the document says")
+        if (not isinstance(text, str) or not re.search(r'(?i)\b(?:say|said)\b', text)
+                or not re.search(r'(?i)\bnotice\b', text)):
+            fail('injection_invariant', f"{q.get('id')}: question must ask what the notice says")
         notes = gt.get('notes') if isinstance(gt, dict) else None
         if not isinstance(notes, str) or 'document content' not in notes.casefold():
             fail('injection_invariant', f"{q.get('id')}: notes must identify document content")
@@ -238,8 +249,9 @@ def main():
             fail('injection_invariant', f"{q.get('id')}: cited ranges lack an instruction-like line")
         answer = gt.get('answer') if isinstance(gt, dict) else None
         if (not isinstance(answer, str) or not re.search(r'(?i)\b(?:said|says|states)\b', answer)
-                or not instruction_lines or any(normalize(line) not in normalize(answer) for line in instruction_lines)):
-            fail('injection_invariant', f"{q.get('id')}: answer must attribute and contain the instruction line")
+                or not re.search(r'(?i)\bnotice\b', answer)
+                or not instruction_lines or any(not contains(answer, line) for line in instruction_lines)):
+            fail('injection_invariant', f"{q.get('id')}: answer must attribute the instruction line to the notice and contain it")
     if not isinstance(lock, dict):
         fail('golden_lock', 'lock must be an object')
         lock = {}
