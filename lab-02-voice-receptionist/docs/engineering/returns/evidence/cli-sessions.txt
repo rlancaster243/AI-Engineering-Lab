@@ -1,0 +1,19 @@
+Claude Code CLI 2.1.328 sessions for L0205-W1-L02-WP1. Cost is total_cost_usd from the CLI JSON (list-price estimate). Runs used the Claude plan (OAuth).
+
+| Session | Role | Model ids (modelUsage) | Duration ms | Turns | total_cost_usd | input | cache_create | cache_read | output |
+|---|---|---|---|---|---|---|---|---|---|
+| worker | worker | claude-sonnet-5-5 | 228472 | 20 | 0.6532 | 28 | 52703 | 614627 | 38090 |
+| review1 | reviewer | claude-opus-5-5 | 157698 | 21 | 1.0414 | 30 | 66229 | 836978 | 17205 |
+| worker2 | worker fix 1 | claude-sonnet-5-5 | 170488 | 44 | 0.7777 | 38 | 85240 | 1450886 | 29157 |
+| review2 | reviewer | claude-opus-5-5 | 161082 | 21 | 1.0594 | 26 | 69878 | 741425 | 17600 |
+| worker3 | worker fix 2 | claude-sonnet-5-5 | 144661 | 36 | 0.6266 | 52 | 66540 | 1449239 | 21539 |
+| review3 | reviewer | claude-opus-5-5 | 130307 | 16 | 0.8925 | 26 | 60396 | 592805 | 14532 |
+| review4 | reviewer | claude-opus-5-5 | 45962 | 12 | 0.2969 | 20 | 17412 | 255801 | 5319 |
+| review5 | reviewer | claude-opus-5-5 | 63295 | 13 | 0.3388 | 18 | 18002 | 235809 | 7378 |
+| review6 | reviewer | claude-opus-5-5 | 79959 | 11 | 0.3972 | 20 | 21810 | 291877 | 8212 |
+| review7 | reviewer | claude-opus-5-5 | 61206 | 11 | 0.2976 | 14 | 17833 | 174407 | 5998 |
+| review8 | reviewer | claude-opus-5-5 | 31090 | 9 | 0.2260 | 14 | 16372 | 173659 | 3013 |
+| review9 | reviewer (return file) | claude-opus-5-5 | 86555 | 29 | 0.7121 | 38 | 43979 | 753928 | 10468 |
+| review10 | reviewer (return file) | claude-opus-5-5 | 110820 | 29 | 0.6734 | 40 | 39759 | 816329 | 9594 |
+
+Total CLI estimated cost USD: 7.9928
