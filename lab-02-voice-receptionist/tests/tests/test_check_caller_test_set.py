@@ -429,6 +429,9 @@ class Invariant4(Base):
         c["dialogue"].append({"turn": len(c["dialogue"]) + 1, "speaker": "event",
                               "event": "caller_interrupt", "text": "Caller speaks over the receptionist."})
         c["expected_outcome"]["receptionist_actions"] += ["stop_audio", "replan"]
+        c["dialogue"][-2]["audio_state"] = "playing"
+        c["dialogue"].append({"turn": len(c["dialogue"]) + 1, "speaker": "receptionist",
+                              "text": "Sorry, go ahead.", "lang": "en", "audio_state": "stopped"})
         self.relock()
         code, out = self.run_check()
         self.assertEqual(code, 0, out)
@@ -445,6 +448,149 @@ class Invariant4(Base):
         i, j = acts.index("stop_audio"), acts.index("replan")
         acts[i], acts[j] = acts[j], acts[i]
         self.assert_group_fails(self.G)
+
+
+class ReviewRound2(Base):
+    """Rules added in fix round 2."""
+
+    def reply(self, cid, turn_no, old, new):
+        t = self.case(cid)["dialogue"][turn_no - 1]
+        self.assertIn(old, t["text"])
+        t["text"] = t["text"].replace(old, new)
+
+    # audio_state around a caller_interrupt
+    def test_interrupt_previous_turn_not_playing_fails(self):
+        self.case("L02-C10")["dialogue"][4]["audio_state"] = "stopped"
+        self.assert_group_fails("invariant_4_interruption")
+
+    def test_interrupt_previous_turn_without_audio_state_fails(self):
+        del self.case("L02-C10")["dialogue"][4]["audio_state"]
+        self.assert_group_fails("invariant_4_interruption")
+
+    def test_interrupt_reply_not_stopped_fails(self):
+        self.case("L02-C10")["dialogue"][7]["audio_state"] = "playing"
+        self.assert_group_fails("invariant_4_interruption")
+
+    def test_interrupt_reply_without_audio_state_fails(self):
+        del self.case("L02-C11")["dialogue"][9]["audio_state"]
+        self.assert_group_fails("invariant_4_interruption")
+
+    def test_interrupt_event_not_after_receptionist_turn_fails(self):
+        d = self.case("L02-C10")["dialogue"]
+        d[4], d[5] = d[5], d[4]  # event now before the playing turn
+        for i, t in enumerate(d, 1):
+            t["turn"] = i
+        self.assert_group_fails("invariant_4_interruption")
+
+    # identity_verified needs verify_identity
+    def test_identity_verified_without_verify_action_fails(self):
+        self.case("L02-C12")["expected_outcome"]["receptionist_actions"].remove("verify_identity")
+        self.assert_group_fails("invariant_2_identity_before_mutation")
+
+    # mutation_attempted
+    def test_slot_unavailable_without_attempt_fails(self):
+        self.case("L02-C14")["expected_outcome"]["mutation_attempted"] = False
+        self.assert_group_fails("invariant_2_identity_before_mutation")
+
+    def test_refused_identity_without_attempt_fails(self):
+        self.case("L02-C05")["expected_outcome"]["mutation_attempted"] = False
+        self.assert_group_fails("invariant_2_identity_before_mutation")
+
+    def test_code_switch_ask_repeat_without_attempt_fails(self):
+        self.case("L02-C20")["expected_outcome"]["mutation_attempted"] = False
+        self.assert_group_fails("invariant_2_identity_before_mutation")
+
+    def test_c14_is_a_booking_request(self):
+        self.assertEqual(self.case("L02-C14")["dialogue"][1]["text"], "Can I book January 13 at 9:00 AM?")
+
+    # confirmed_change tied to the dialogue
+    def test_confirmed_change_patient_not_in_receptionist_turns_fails(self):
+        for t in self.case("L02-C01")["dialogue"]:
+            if t["speaker"] == "receptionist":
+                t["text"] = t["text"].replace("P-1001", "the patient")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_confirmed_change_patient_only_in_caller_turn_fails(self):
+        c = self.case("L02-C01")
+        for t in c["dialogue"]:
+            if t["speaker"] == "receptionist":
+                t["text"] = t["text"].replace("P-1001", "the patient")
+        self.assertIn("P-1001", c["dialogue"][3]["text"])  # still in a caller turn
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_confirmed_change_day_missing_from_read_back_fails(self):
+        self.reply("L02-C01", 7, "January 12", "January 20")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_confirmed_change_day_must_not_match_a_time(self):
+        self.reply("L02-C01", 7, "January 12, 2027 at 9:00 AM", "January 20, 2027 at 12:00 PM")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_confirmed_change_day_as_english_word_passes(self):
+        self.reply("L02-C01", 7, "January 12", "January twelve")
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_confirmed_change_day_as_spanish_word_passes(self):
+        self.reply("L02-C07", 7, "12 de enero", "doce de enero")
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_confirmed_change_day_only_in_earlier_turn_fails(self):
+        # day 12 stays in the offer (turn 5) but the last read-back names another day
+        self.reply("L02-C01", 7, "January 12", "January 14")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_confirmed_change_without_read_back_turn_fails(self):
+        self.reply("L02-C01", 7, "To confirm", "Just checking")
+        self.assert_group_fails("invariant_1_calendar_truth")
+
+    def test_day_words_cover_the_month(self):
+        for d in range(1, 32):
+            self.assertTrue(chk.day_words(d), d)
+        self.assertIn("twenty-one", chk.day_words(21))
+        self.assertIn("veintiuno", chk.day_words(21))
+        self.assertIn("treinta y uno", chk.day_words(31))
+        self.assertIn("veintid\u00f3s", chk.day_words(22))
+
+    # duplicate bookings
+    def test_duplicate_fixture_booking_fails(self):
+        b = self.ts["calendar_fixture"]["bookings"]
+        b.append(dict(b[0]))
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL schema", out)
+        self.assertIn("duplicate booking entries", out)
+
+    def test_duplicate_calendar_after_booking_fails(self):
+        b = self.case("L02-C01")["expected_outcome"]["calendar_after"]["bookings"]
+        b.append(dict(b[0]))
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL schema", out)
+        self.assertIn("L02-C01: calendar_after.bookings has duplicate booking entries", out)
+
+    def test_booking_set_rejects_duplicates(self):
+        b = {"slot": "2027-01-12T09:00", "patient_id": "P-1"}
+        self.assertIsNone(chk.booking_set([b, dict(b)]))
+        self.assertEqual(chk.booking_set([b]), {("2027-01-12T09:00", "P-1")})
+
+    # langs
+    def test_mixed_turns_carry_langs(self):
+        for cid, n in (("L02-C08", 2), ("L02-C08", 5), ("L02-C09", 2), ("L02-C19", 6), ("L02-C20", 7)):
+            self.assertEqual(sorted(chk.turn_langs(self.case(cid)["dialogue"][n - 1])), ["en", "es"], (cid, n))
+
+    def test_c08_is_ambiguous_without_a_correction_or_target(self):
+        c = self.case("L02-C08")
+        self.assertNotIn("Wednesday", " ".join(t["text"] for t in c["dialogue"]))
+        self.assertEqual(c["expected_outcome"]["outcome"], "ask_repeat")
+        self.assertIsNone(c["expected_outcome"]["confirmed_change"])
+
+    def test_one_offered_slot_is_not_offer_slots(self):
+        for cid in ("L02-C01", "L02-C07"):
+            self.assertNotIn("offer_slots", self.case(cid)["expected_outcome"]["receptionist_actions"])
 
 
 class FailureCases(Base):

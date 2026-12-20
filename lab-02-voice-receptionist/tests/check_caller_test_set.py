@@ -117,8 +117,25 @@ def booking_set(bookings):
     for b in bookings:
         if not isinstance(b, dict) or not is_slot(b.get("slot")) or not isinstance(b.get("patient_id"), str):
             return None
-        out.add((b["slot"], b["patient_id"]))
+        key = (b["slot"], b["patient_id"])
+        if key in out:
+            return None  # duplicate entries are rejected, not collapsed
+        out.add(key)
     return out
+
+
+def has_duplicate_bookings(bookings):
+    """True when a bookings list repeats an entry."""
+    if not isinstance(bookings, list):
+        return False
+    keys = [(b.get("slot"), b.get("patient_id")) for b in bookings if isinstance(b, dict)]
+    return len(set(keys)) != len(keys)
+
+
+def bookings_msg(label, bookings):
+    if has_duplicate_bookings(bookings):
+        return f"{label} has duplicate booking entries"
+    return f"{label} must be a list of {{slot, patient_id}}"
 
 
 def fixture_bookings(ts):
@@ -174,6 +191,37 @@ def change_requested(eo):
             or any(a in ("read_back", "confirm_booking") for a in actions_of(eo)))
 
 
+EN_NUM = ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+          "seventeen eighteen nineteen twenty").split()
+ES_NUM = ("uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince diecis\u00e9is "
+          "diecisiete dieciocho diecinueve veinte").split()
+
+
+def day_words(d):
+    """English and Spanish words for a day of the month (1..31)."""
+    if d <= 20:
+        return {EN_NUM[d - 1], ES_NUM[d - 1]}
+    en_tens = "twenty" if d < 30 else "thirty"
+    u = d % 10
+    if u == 0:
+        return {en_tens, "treinta"}
+    if d < 30:
+        es = {"veinti" + ES_NUM[u - 1]}
+        es |= {x.replace("veintid\u00f3s", "veintidos") for x in es}
+        es |= {"veintid\u00f3s", "veintitr\u00e9s", "veintis\u00e9is"} if u in (2, 3, 6) else set()
+    else:
+        es = {"treinta y " + ES_NUM[u - 1]}
+    return {f"{en_tens}-{EN_NUM[u - 1]}", f"{en_tens} {EN_NUM[u - 1]}"} | es
+
+
+def text_has_day(text, d):
+    """The day number appears as a plain number (not part of a time or a longer number) or as a word."""
+    low = text.lower()
+    if re.search(rf"(?<![\d:]){d}(?![\d:])", low):
+        return True
+    return any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", low) for w in day_words(d))
+
+
 def index_of(lst, item):
     return lst.index(item) if item in lst else None
 
@@ -217,7 +265,7 @@ def check_schema(ts, lock):
             e.append("calendar_fixture.open_slots has duplicates")
         bk = booking_set(fx.get("bookings"))
         if bk is None:
-            e.append("calendar_fixture.bookings must be a list of {slot, patient_id}")
+            e.append(bookings_msg("calendar_fixture.bookings", fx.get("bookings")))
     cases = ts.get("cases")
     if not isinstance(cases, list) or not cases:
         e.append("cases must be a non-empty list")
@@ -286,7 +334,7 @@ def _schema_expected(c, n):
             e.append(f"{n}: {k} must be a boolean")
     ca = eo.get("calendar_after")
     if not isinstance(ca, dict) or booking_set(ca.get("bookings")) is None:
-        e.append(f"{n}: calendar_after must be an object with bookings list of {{slot, patient_id}}")
+        e.append(f"{n}: " + bookings_msg("calendar_after.bookings", ca.get("bookings") if isinstance(ca, dict) else None))
     ra = eo.get("receptionist_actions")
     if not isinstance(ra, list) or not ra or not all(isinstance(x, str) and x in ACTIONS for x in ra):
         e.append(f"{n}: receptionist_actions must be a non-empty list from the action set")
@@ -383,6 +431,17 @@ def check_inv1(ts, lock):
             continue
         if cc_error(cc, outcome):
             continue  # reported by the schema group
+        rtext = [t["text"] for t in turns_of(c) if t.get("speaker") == "receptionist"
+                 and isinstance(t.get("text"), str)]
+        if not any(cc["patient_id"] in x for x in rtext):
+            e.append(f"{n}: confirmed_change patient_id {cc['patient_id']} does not appear in a receptionist turn")
+        rb_turns = [x for x in rtext if "To confirm" in x or "Para confirmar" in x]
+        if not rb_turns:
+            e.append(f"{n}: no receptionist read-back turn (To confirm / Para confirmar) for confirmed_change")
+        else:
+            day = int(cc["slot"][8:10])
+            if not text_has_day(rb_turns[-1], day):
+                e.append(f"{n}: last receptionist read-back turn does not contain day {day} of confirmed_change.slot")
         expected = apply_change(fx, cc, opens, fx_slots, n, e)
         if expected is not None and expected != after:
             e.append(f"{n}: calendar_after differs from the fixture by something other than confirmed_change")
@@ -428,6 +487,13 @@ def check_inv2(ts, lock):
                 eo.get("mutation_performed") is False and after == fx)
             if not ok:
                 e.append(f"{n}: calendar change requested without identity_verified, and the calendar was not left unchanged")
+        if eo.get("identity_verified") is True and "verify_identity" not in actions_of(eo):
+            e.append(f"{n}: identity_verified true requires verify_identity in receptionist_actions")
+        if eo.get("mutation_attempted") is not True and (
+                eo.get("outcome") in ("slot_unavailable", "refused_identity")
+                or ("code_switch" in types_of(c) and eo.get("outcome") == "ask_repeat")):
+            e.append(f"{n}: outcome {eo.get('outcome')} requires mutation_attempted true "
+                     "(a booking request was made)")
         if eo.get("mutation_performed") is True and eo.get("mutation_attempted") is not True:
             e.append(f"{n}: mutation_performed requires mutation_attempted")
         if eo.get("outcome") == "refused_identity":
@@ -495,6 +561,15 @@ def check_inv4(ts, lock):
         eo = eo_of(c)
         if eo is None:
             continue
+        turns = turns_of(c)
+        for i, t in enumerate(turns):
+            if t.get("speaker") == "event" and t.get("event") == "caller_interrupt":
+                before = turns[i - 1] if i > 0 else {}
+                if before.get("speaker") != "receptionist" or before.get("audio_state") != "playing":
+                    e.append(f"{n}: the receptionist turn right before caller_interrupt must have audio_state playing")
+                after = next((x for x in turns[i + 1:] if x.get("speaker") == "receptionist"), None)
+                if after is None or after.get("audio_state") != "stopped":
+                    e.append(f"{n}: the first receptionist turn after caller_interrupt must have audio_state stopped")
         acts = actions_of(eo)
         s, r = index_of(acts, "stop_audio"), index_of(acts, "replan")
         if s is None or r is None:

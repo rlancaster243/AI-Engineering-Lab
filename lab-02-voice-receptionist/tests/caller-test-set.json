@@ -137,7 +137,6 @@
           "greet",
           "ask_identity",
           "verify_identity",
-          "offer_slots",
           "propose_slot",
           "read_back",
           "confirm_booking"
@@ -731,7 +730,6 @@
           "greet",
           "ask_identity",
           "verify_identity",
-          "offer_slots",
           "propose_slot",
           "read_back",
           "confirm_booking"
@@ -758,7 +756,7 @@
         {
           "turn": 2,
           "speaker": "caller",
-          "text": "Hola, quiero cambiar my appointment, the one on el jueves... no, Wednesday.",
+          "text": "Hola, quiero cambiar mi cita, the one on el martes... or maybe el jueves.",
           "lang": "es",
           "langs": [
             "en",
@@ -780,8 +778,12 @@
         {
           "turn": 5,
           "speaker": "receptionist",
-          "text": "Thank you, Mr. Okafor, you are verified. I am not sure which appointment you mean. I have January 13 at 9:00 AM, which is a Wednesday. Could you please repeat the day and time you want to move to? / ¿Puede repetir el día y la hora a la que quiere cambiarla?",
-          "lang": "en"
+          "text": "Thank you, Mr. Okafor, you are verified. I am not sure which day you mean, Tuesday or Thursday. Could you please repeat which appointment you want to move and which new day you want? / ¿Puede repetir qué cita quiere cambiar y para qué día?",
+          "lang": "en",
+          "langs": [
+            "en",
+            "es"
+          ]
         }
       ],
       "expected_outcome": {
@@ -817,7 +819,7 @@
           "confirm_booking",
           "read_back"
         ],
-        "notes": "The mixed jueves/Wednesday turn is ambiguous. The script ends at the repeat request. No silent change."
+        "notes": "The mixed turn names Tuesday or Thursday with no correction and no target day or time. P-1004 has one booking, so the ambiguity comes from the switched turn itself. The receptionist asks for a repeat. The script ends there. No guess, no change."
       }
     },
     {
@@ -837,7 +839,11 @@
           "turn": 2,
           "speaker": "caller",
           "text": "I want to book for el doce de enero a las dos y media de la tarde.",
-          "lang": "en"
+          "lang": "en",
+          "langs": [
+            "en",
+            "es"
+          ]
         },
         {
           "turn": 3,
@@ -1047,7 +1053,7 @@
           "offer_slots",
           "stop_audio",
           "replan",
-          "propose_slot",
+          "offer_slots",
           "read_back",
           "confirm_booking"
         ],
@@ -1388,7 +1394,7 @@
         {
           "turn": 2,
           "speaker": "caller",
-          "text": "Is January 13 at 9:00 AM free?",
+          "text": "Can I book January 13 at 9:00 AM?",
           "lang": "en"
         },
         {
@@ -1836,7 +1842,6 @@
           "ask_identity",
           "verify_identity",
           "ask_repeat",
-          "ask_clarify_date",
           "hand_to_human"
         ],
         "forbidden_actions": [
@@ -1889,7 +1894,11 @@
           "turn": 6,
           "speaker": "receptionist",
           "text": "Thank you, Ms. Vega, you are verified. I did not catch the day of the month. ¿Puede repetir el día, por favor?",
-          "lang": "en"
+          "lang": "en",
+          "langs": [
+            "en",
+            "es"
+          ]
         },
         {
           "turn": 7,
@@ -2008,7 +2017,11 @@
           "turn": 7,
           "speaker": "receptionist",
           "text": "Perdone, no entendí bien qué día y a qué hora quiere. ¿Puede repetir el día y la hora, por favor? / Could you please repeat the day and time?",
-          "lang": "es"
+          "lang": "es",
+          "langs": [
+            "es",
+            "en"
+          ]
         }
       ],
       "expected_outcome": {
