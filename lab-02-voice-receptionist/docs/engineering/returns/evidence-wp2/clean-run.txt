@@ -1,0 +1,60 @@
+# Clean export of head a0dd8bffae071cafd1307d21fb43f6ba03bab1f3 (git archive) into /tmp/l02wp2-clean, 2026-12-20 15:24 CST
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 8/8 check groups passed, 0 failed
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp2.py --out /tmp/l02wp2-clean-out
+L02-C01 MATCH    outcome=booked
+L02-C02 MATCH    outcome=rescheduled
+L02-C03 MATCH    outcome=cancelled
+L02-C04 MATCH    outcome=refused_identity
+L02-C05 MATCH    outcome=refused_identity
+L02-C06 MATCH    outcome=booked
+L02-C07 MATCH    outcome=booked
+L02-C08 MATCH    outcome=ask_repeat
+L02-C09 MATCH    outcome=booked
+L02-C10 MATCH    outcome=booked
+L02-C11 MATCH    outcome=booked
+L02-C12 MATCH    outcome=no_change
+L02-C13 MATCH    outcome=slot_unavailable
+L02-C14 MATCH    outcome=slot_unavailable
+L02-C15 MATCH    outcome=timeout_no_booking
+L02-C16 MATCH    outcome=timeout_no_booking
+L02-C17 NO_MATCH outcome=booked failed=actions
+L02-C18 MATCH    outcome=handed_to_human
+L02-C19 MATCH    outcome=booked
+L02-C20 MATCH    outcome=ask_repeat
+SUMMARY: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH: L02-C17
+OUT: /tmp/l02wp2-clean-out
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests -v
+
+----------------------------------------------------------------------
+Ran 104 tests in 0.100s
+
+OK
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests
+Ran 122 tests in 0.633s
+
+OK
+exit=0
+
+$ ls /tmp/l02wp2-clean-out /tmp/l02wp2-clean-out/turn-logs
+scorer-results.json
+turn-logs
+L02-C01.json L02-C02.json L02-C03.json L02-C04.json L02-C05.json L02-C06.json L02-C07.json L02-C08.json L02-C09.json L02-C10.json L02-C11.json L02-C12.json L02-C13.json L02-C14.json L02-C15.json L02-C16.json L02-C17.json L02-C18.json L02-C19.json L02-C20.json 

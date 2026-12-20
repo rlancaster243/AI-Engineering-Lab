@@ -1,0 +1,17 @@
+# CLI sessions (Claude Code CLI 2.1.328, from ~/.local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe)
+# session | model | role | duration_ms | total_cost_usd (list-price estimate) | input | output | cache_creation | cache_read
+worker | claude-sonnet-5-5 | worker | 633742 | 1.8461 | 46 | 96142 | 149412 | 2869724
+worker2 | claude-sonnet-5-5 | worker | 171038 | 0.7698 | 50 | 28611 | 79306 | 1663679
+worker3 | claude-sonnet-5-5 | worker | 97866 | 0.5197 | 44 | 16429 | 58769 | 1202651
+worker4 | claude-sonnet-5-5 | worker | 57587 | 0.2647 | 26 | 7950 | 33881 | 496563
+worker5 | claude-sonnet-5-5 | worker | 63921 | 0.2723 | 20 | 9297 | 35805 | 361031
+review1 | claude-opus-5-5 | reviewer (read-only) | 164539 | 1.1290 | 34 | 16009 | 76952 | 965193
+review2 | claude-opus-5-5 | reviewer (read-only) | 146710 | 1.1360 | 36 | 16934 | 72703 | 1077708
+review3 | claude-opus-5-5 | reviewer (read-only) | 121346 | 1.0938 | 38 | 13602 | 74058 | 1145485
+review4 | claude-opus-5-5 | reviewer (read-only) | 78479 | 0.7085 | 26 | 8865 | 51136 | 610076
+review5 | claude-opus-5-5 | reviewer (read-only) | 127224 | 0.9374 | 36 | 12768 | 61820 | 936787
+
+TOTAL claude-sonnet-5-5: calls 5, duration_s 1024.154, usd_est 3.6727, input 186, output 158429, cache_creation 357173, cache_read 6593648
+TOTAL claude-opus-5-5: calls 5, duration_s 638.298, usd_est 5.0046, input 170, output 68178, cache_creation 336669, cache_read 4735249
+TOTAL all: calls 10, duration_s 1662.452, usd_est 8.6774
+Note: an earlier worker launch failed at once (exit 127, /usr/bin/time missing) before the CLI started. It made no model call and is not counted.

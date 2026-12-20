@@ -1,0 +1,64 @@
+# Commit order on claude/lab02-wp2 (git log, local time CT)
+26bad56086b43f64c0814034090446db9a9b5c6a 2026-12-20 14:31:56 -0600 Lab 02 WP-2: pre-registration form, before any loop or scorer run
+7fa89ff1e41afeaed7a410124572e551241de1e7 2026-12-20 14:51:11 -0600 Lab 02 WP-2: turn loop, fake adapters, tool layer, scorer, runner, unit tests
+69cbc924b273510110c83a865aeed7aad74c0ad6 2026-12-20 14:59:41 -0600 Lab 02 WP-2: fix review round 1 findings (consent, delivered read-back, time range, identity chain)
+06ca40721f6258f39bad530d5f0df3237f8e4c5e 2026-12-20 15:08:36 -0600 Lab 02 WP-2: fix review round 2 findings (plain yes with numbers, corrections, STT watch, patient mismatch)
+9b1f0c5d85acb3410273acb602761dd763d0ff68 2026-12-20 15:15:59 -0600 Lab 02 WP-2: fix review round 3 findings (read-back repeat, target_confirm low confidence, test filter)
+a0dd8bffae071cafd1307d21fb43f6ba03bab1f3 2026-12-20 15:21:45 -0600 Lab 02 WP-2: fix review round 4 findings (read-back yes with leftover content, conflicting verbs)
+
+# Files added or changed per commit
+== 26bad56086b43f64c0814034090446db9a9b5c6a
+ .../docs/engineering/lab02-wp2-preregistration.md  | 83 ++++++++++++++++++++++
+ 1 file changed, 83 insertions(+)
+== 7fa89ff1e41afeaed7a410124572e551241de1e7
+ lab-02-voice-receptionist/src/README.md            |  71 +++
+ lab-02-voice-receptionist/src/adapters.py          | 144 ++++++
+ lab-02-voice-receptionist/src/harness.py           |  40 ++
+ lab-02-voice-receptionist/src/loop.py              | 576 +++++++++++++++++++++
+ lab-02-voice-receptionist/src/nlu.py               | 241 +++++++++
+ lab-02-voice-receptionist/src/patients.json        |  23 +
+ lab-02-voice-receptionist/src/run_lab02_wp2.py     |  97 ++++
+ lab-02-voice-receptionist/src/scorer.py            |  93 ++++
+ lab-02-voice-receptionist/src/tests/helpers.py     |  45 ++
+ .../src/tests/test_adapters_tools.py               | 123 +++++
+ lab-02-voice-receptionist/src/tests/test_loop.py   | 138 +++++
+ .../src/tests/test_scorer_runner.py                | 169 ++++++
+ lab-02-voice-receptionist/src/tools.py             | 125 +++++
+ lab-02-voice-receptionist/src/turnlog.py           |  29 ++
+ 14 files changed, 1914 insertions(+)
+== 69cbc924b273510110c83a865aeed7aad74c0ad6
+ lab-02-voice-receptionist/src/harness.py           |   3 +
+ lab-02-voice-receptionist/src/loop.py              |  50 +++--
+ lab-02-voice-receptionist/src/nlu.py               |  77 ++++++--
+ lab-02-voice-receptionist/src/scorer.py            |  26 +++
+ .../src/tests/test_adapters_tools.py               |  42 ++++-
+ .../src/tests/test_review1_failure_paths.py        | 205 +++++++++++++++++++++
+ .../src/tests/test_scorer_runner.py                |  21 ++-
+ lab-02-voice-receptionist/src/tools.py             |  29 ++-
+ 8 files changed, 418 insertions(+), 35 deletions(-)
+== 06ca40721f6258f39bad530d5f0df3237f8e4c5e
+ lab-02-voice-receptionist/src/harness.py           |   5 +-
+ lab-02-voice-receptionist/src/loop.py              |  35 ++--
+ lab-02-voice-receptionist/src/nlu.py               |  12 +-
+ lab-02-voice-receptionist/src/scorer.py            |   4 +-
+ .../src/tests/test_review2_fixes.py                | 185 +++++++++++++++++++++
+ .../src/tests/test_scorer_runner.py                |   2 +-
+ lab-02-voice-receptionist/src/tools.py             |  17 ++
+ 7 files changed, 241 insertions(+), 19 deletions(-)
+== 9b1f0c5d85acb3410273acb602761dd763d0ff68
+ lab-02-voice-receptionist/src/loop.py              | 21 ++++++++--
+ lab-02-voice-receptionist/src/nlu.py               |  1 +
+ .../src/tests/test_review2_fixes.py                | 45 +++++++++++++++++++++-
+ 3 files changed, 62 insertions(+), 5 deletions(-)
+== a0dd8bffae071cafd1307d21fb43f6ba03bab1f3
+ lab-02-voice-receptionist/src/loop.py              | 11 ++--
+ lab-02-voice-receptionist/src/nlu.py               | 59 ++++++++++++++++++++--
+ .../src/tests/test_review2_fixes.py                | 55 ++++++++++++++++++++
+ 3 files changed, 117 insertions(+), 8 deletions(-)
+
+# The first run of the loop and scorer was the worker session (worker.out.json). Its output file was written at:
+-rw-r--r-- 1 box box 15636 2026-12-20 14:46:45.440582215 -0600 /workspace/handoffs/l0205-w2-l02-wp2/worker.out.json
+# The pre-registration commit time is above. The worker started after that commit (worker prompt written 14:32:01 CT).
+
+# git log --format with file history of the pre-registration file
+26bad56 2026-12-20 14:31:56 -0600 Lab 02 WP-2: pre-registration form, before any loop or scorer run
