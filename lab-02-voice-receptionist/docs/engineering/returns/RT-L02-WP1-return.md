@@ -30,7 +30,7 @@ Paths in this table are relative to `lab-02-voice-receptionist/`.
 - Test set: 20 cases. Golden subset: `L02-C01`, `L02-C04`, `L02-C08`, `L02-C10`, `L02-C13`, `L02-C15`, `L02-C17`, `locked: true`.
 - Golden subset sha256: `3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41`. An independent recompute with the pre-registered canonical rule gives the same value.
 - Test set file sha256: `7220c56e8a42ec0fbf72d9ffa5b2378f54af0e853e6ae839e1526da660f80089`.
-- Added lines against base: 3,781 before this return file. Below the 7,500 cap. Largest new file: `tests/caller-test-set.json`, 58,211 bytes, below 200 KB.
+- Added lines against base: 3,781 at `e179ac1`, before this return file and its evidence. Below the 7,500 cap. Largest new file: `tests/caller-test-set.json`, 58,211 bytes, below 200 KB.
 - No `__pycache__` or `.pyc` in the worktree.
 
 ## Case ids per required type (OBSERVED)
