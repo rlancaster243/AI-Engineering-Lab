@@ -1,0 +1,18 @@
+# Lab 04 WP-1 question fixtures
+
+The synthetic Alder Quay library documents are local data. They contain deliberate disagreements and an instruction-like sentence that is document content only. There is no search, fetch, or draft loop.
+
+Run from the repository root:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests -v
+```
+
+Defaults are derived from the checker location and work in an archive export. `--lab-root` changes the default root; `--corpus`, `--question-set`, `--lock`, and `--manifest` individually override paths. The default manifest follows the selected corpus. The checker prints each group, conflict IDs, and a summary, and exits 1 on failure.
+
+Each question has an ID, text, type, and ground truth. Passage sources are manifest-listed file names; line ranges are 1-based and inclusive, and quotes reproduce the lines joined by newline. Conflict records contain at least two distinct source passages and claims, are unresolved, and duplicate their side passages in supporting passages. Not-answerable questions have a reason and no passages or answer. `injection_content: true` marks the question about the planted instruction; the sentence is quoted as data.
+
+The golden hash is SHA-256 of the selected question objects sorted by ID, serialized using `json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` and encoded as UTF-8. The lock includes all three question types. A changed golden question invalidates the hash.
+
+No measurement bar is set; the bars are an open decision.
