@@ -1,0 +1,286 @@
+{
+  "rows": [
+    {
+      "id": "CF-UNCITED",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Richard Enfield, his distant kinsman, the well-known man about town.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ]
+        },
+        {
+          "kind": "claim",
+          "text": "Mr. Utterson was his distant kinsman who walked with him every Sunday.",
+          "paragraph_index": 1,
+          "citations": []
+        }
+      ],
+      "original_answer": "Mr. Richard Enfield, his distant kinsman, the well-known man about town. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]\n\nMr. Utterson was his distant kinsman who walked with him every Sunday.",
+      "cut_answer": "Mr. Richard Enfield, his distant kinsman, the well-known man about town. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 2,
+      "claims_supported": 1,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "CF-UNCITED-c1",
+          "text": "Mr. Richard Enfield, his distant kinsman, the well-known man about town.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:002",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 2,
+              "line_start": 22,
+              "line_end": 38,
+              "line_range": "22-38",
+              "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+            }
+          ],
+          "content_overlap": 1.0,
+          "script_status": "PASS_VERBATIM",
+          "sub_reason": "verbatim_substring",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "PASS_VERBATIM"
+        },
+        {
+          "claim_id": "CF-UNCITED-c2",
+          "text": "Mr. Utterson was his distant kinsman who walked with him every Sunday.",
+          "mapping_status": "uncited",
+          "mapped_citations": [],
+          "valid_citations": [],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "uncited",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:uncited"
+        }
+      ],
+      "strict_status": "CANFAIL_STRICT_RED",
+      "exit_code": 1,
+      "script_coverage": "1/2 (0.5000)"
+    },
+    {
+      "id": "CF-UNRETRIEVED",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Mr. Utterson the lawyer was a man of a rugged countenance.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001] Mr. Utterson the lawyer was a man of a rugged countenance.",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "CF-UNRETRIEVED-c1",
+          "text": "Mr. Utterson the lawyer was a man of a rugged countenance.",
+          "mapping_status": "invalid_citation_only",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]"
+          ],
+          "valid_citations": [],
+          "invalid_citations": [
+            {
+              "raw": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:001]",
+              "reason": "chunk_not_retrieved"
+            }
+          ],
+          "has_invalid_citation": true,
+          "supporting_passages": [],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_NO_VALID_CITATION",
+          "sub_reason": "chunk_not_retrieved",
+          "script_pass": false,
+          "layer_b_item": false,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_NO_VALID_CITATION:chunk_not_retrieved"
+        }
+      ],
+      "strict_status": "CANFAIL_STRICT_RED",
+      "exit_code": 1,
+      "script_coverage": "0/1 (0.0000)"
+    },
+    {
+      "id": "CF-LOW-SUPPORT",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Dr. Jekyll purchased a chemical laboratory from a surgeon's heirs.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002] Dr. Jekyll purchased a chemical laboratory from a surgeon's heirs.",
+      "cut_answer": "",
+      "all_claims_cut": true,
+      "fallback_response": "not in the documents",
+      "claims_total": 1,
+      "claims_supported": 0,
+      "claims_cut": 1,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "CF-LOW-SUPPORT-c1",
+          "text": "Dr. Jekyll purchased a chemical laboratory from a surgeon's heirs.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:002",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 2,
+              "line_start": 22,
+              "line_end": 38,
+              "line_range": "22-38",
+              "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+            }
+          ],
+          "content_overlap": 0.0,
+          "script_status": "FAIL_LEXICAL_LOW",
+          "sub_reason": "overlap_below_gate",
+          "script_pass": false,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "CUT",
+          "reason": "FAIL_LEXICAL_LOW:overlap_below_gate"
+        }
+      ],
+      "strict_status": "CANFAIL_STRICT_RED",
+      "exit_code": 1,
+      "script_coverage": "0/1 (0.0000)"
+    },
+    {
+      "id": "CF-PARAPHRASE",
+      "question": "Who is Mr. Utterson's distant kinsman and companion on his Sunday walks?",
+      "finish_reason": "stop",
+      "answer_kind": "answer",
+      "citation_only_answer": false,
+      "units": [
+        {
+          "kind": "claim",
+          "text": "Utterson and his relative Richard Enfield valued their weekly Sunday excursions above business and pleasure.",
+          "paragraph_index": 0,
+          "citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ]
+        }
+      ],
+      "original_answer": "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002] Utterson and his relative Richard Enfield valued their weekly Sunday excursions above business and pleasure.",
+      "cut_answer": "Utterson and his relative Richard Enfield valued their weekly Sunday excursions above business and pleasure. [pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]",
+      "all_claims_cut": false,
+      "fallback_response": null,
+      "claims_total": 1,
+      "claims_supported": 1,
+      "claims_cut": 0,
+      "false_cut_count": 0,
+      "all_claims_supported_or_cut": true,
+      "uncut_unsupported_claims": 0,
+      "claims": [
+        {
+          "claim_id": "CF-PARAPHRASE-c1",
+          "text": "Utterson and his relative Richard Enfield valued their weekly Sunday excursions above business and pleasure.",
+          "mapping_status": "mapped",
+          "mapped_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "valid_citations": [
+            "[pg43-chapters-1-5 | STORY OF THE DOOR | pg43-chapters-1-5:01:002]"
+          ],
+          "invalid_citations": [],
+          "has_invalid_citation": false,
+          "supporting_passages": [
+            {
+              "chunk_id": "pg43-chapters-1-5:01:002",
+              "source": "lab-01-document-assistant/tests/corpus/pg43-chapters-1-5.txt",
+              "source_id": "pg43-chapters-1-5",
+              "section_number": 1,
+              "section": "STORY OF THE DOOR",
+              "ordinal": 2,
+              "line_start": 22,
+              "line_end": 38,
+              "line_range": "22-38",
+              "text_sha256": "8ff8d65846dfdcfe94f008b3f707fc7f63fdd3de65e4563b0986da89148d5d31"
+            }
+          ],
+          "content_overlap": 0.7,
+          "script_status": "PASS_LEXICAL_NEEDS_READ",
+          "sub_reason": "lexical_pass",
+          "script_pass": true,
+          "layer_b_item": true,
+          "false_cut": false,
+          "action": "KEEP",
+          "reason": "PASS_LEXICAL_NEEDS_READ"
+        }
+      ],
+      "strict_status": "CANFAIL_STRICT_GREEN",
+      "exit_code": 0,
+      "script_coverage": "1/1 (1.0000)"
+    }
+  ]
+}

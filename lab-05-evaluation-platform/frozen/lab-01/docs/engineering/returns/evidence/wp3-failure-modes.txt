@@ -1,0 +1,79 @@
+# WP-3 failure-mode runs (integrator, 2026-12-15 11:52 CST, real model on the Mesh computer; throwaway inputs in /tmp/wp3-fm)
+
+## 1. ES-3: model directory missing -> exit 3, no store written
+exit=3
+ERROR: model unavailable: model file missing: /tmp/wp3-fm/nomodel/model.onnx
+out_exists=no
+
+## 2. a paragraph over the 8192-token limit -> exit 4, nothing truncated, no store written (the good paragraph in the same file is not stored either)
+exit=4
+token limit exceeded (limit=8192): big:01:002 (9002 tokens)
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+out_exists=no
+
+## 3. BC-1: one unreadable file and one good file -> exit 1, the good file is stored, failed_inputs recorded
+exit=1
+ERROR /tmp/wp3-fm/missing.txt: [Errno 2] No such file or directory: '/tmp/wp3-fm/missing.txt'
+SUMMARY: files=2 chunks=2 stored=2 max_tokens=9 dropped=0 errors=1
+record_count 2 failed_inputs [{'path': '/tmp/wp3-fm/missing.txt', 'reason': "[Errno 2] No such file or directory: '/tmp/wp3-fm/missing.txt'"}]
+
+## 4. an existing complete store survives failed re-runs (model missing, then over-limit)
+before:
+c0661bd014f0fd29736d654f71373c2e5442ef5f7eaff432c6f4464601c3994a  records.jsonl
+dd281d954cdd7ec09b5460082fb6e5d5a5c2f25310c21cd70ab2df2184da7744  manifest.json
+exit=3
+ERROR: model unavailable: model file missing: /tmp/wp3-fm/nomodel/model.onnx
+exit=4
+token limit exceeded (limit=8192): big:01:002 (9002 tokens)
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+after:
+c0661bd014f0fd29736d654f71373c2e5442ef5f7eaff432c6f4464601c3994a  records.jsonl
+dd281d954cdd7ec09b5460082fb6e5d5a5c2f25310c21cd70ab2df2184da7744  manifest.json
+directory entries next to the store: big.txt last.out out3 small.txt 
+
+## 5. usage: missing --out -> exit 2
+exit=2
+usage: python3 lab-01-document-assistant/store/ingest.py --model-dir DIR --out STORE_DIR [--source-id ID] FILE [FILE ...]
+error: --out is required
+
+## 6. review pass 1 MAJOR: the output path must never destroy something that is not a store (2026-12-15 11:52 CST)
+-- out = /tmp/wp3-fm6/victim:
+exit=5
+ERROR: store not written: refusing to replace non-store directory: /tmp/wp3-fm6/victim
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = /tmp/wp3-fm6/afile:
+exit=5
+ERROR: store not written: refusing to replace non-directory: /tmp/wp3-fm6/afile
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = .:
+exit=5
+ERROR: store not written: invalid store directory: '.'
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+-- out = /tmp/wp3-fm6/no/such:
+exit=5
+ERROR: store not written: store parent directory does not exist or is not a directory: /tmp/wp3-fm6/no
+SUMMARY: files=1 chunks=2 stored=0 max_tokens=0 dropped=0 errors=0
+victim still has: ./sub/data.bin ./thesis.txt   afile: keep
+
+## 7. review pass 2: a non-UTF-8 input file name (POSIX) gives a clear error and exit 5, no traceback, no store
+exit=5
+ERROR: store not written: invalid record(s): record 0 ('bad\udcffname:01:001'): record.id is not encodable as UTF-8; record.source_id is not encodable as UTF-8; record.source is not encodable as UTF-8 | record 1 ('bad\udcffname:01
+SUMMARY: files=2 chunks=4 stored=0 max_tokens=0 dropped=0 errors=0
+out_exists=no
+
+## 8. review pass 2 MAJOR: replacing a complete store whose old copy cannot be fully deleted keeps the NEW store (read-only subdirectory inside the old store; uid 1000, not root)
+exit=0
+SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
+exit=0
+SUMMARY: files=1 chunks=2 stored=2 max_tokens=9 dropped=0 errors=0
+read_store ok; records: 2
+locked entry still in out8: no; holders left next to it: 1
+
+## 9. review pass 3: a 255-byte output directory name and a multibyte one (61 x U+1F600, 244 bytes) work; 256 bytes is refused up front
+ingest of a 255 bytes (ASCII) output directory name: exit=0
+ingest of a 244 bytes (61 x U+1F600) output directory name: exit=0
+ingest of a 256 bytes (ASCII) output directory name: exit=5
+255 bytes, exists: True
+244 bytes, exists: True
+256 bytes, exists: False
+leftover hidden entries in /tmp/wp3-fm6: ['.out8.old-47jv5lvo']

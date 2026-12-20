@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+
+# WP-1 pre-registration section 2 rules 4-5: a copied file stays untracked if it is over 204800 bytes,
+# then the largest remaining copied files (by bytes) are untracked, largest first, until both caps hold:
+# at most 7,500 added lines in the PR and at most 200 KB per tracked file.
+# Line budget: 7,500 minus a 250-line reserve for the WP-1 return file (written later).
+# Each file stays listed in frozen/lab-01/MANIFEST.sha256 with its sha256.
+/frozen/lab-01/checker/output/wp6/mapping-descriptive.json
+/frozen/lab-01/checker/output/wp6/mapping-generate.json
+/frozen/lab-01/wp8/output/unchanged-proof.txt
+/frozen/lab-01/wp8/output/rank.A6.jsonl
+/frozen/lab-01/docs/engineering/returns/evidence/wp4-live-model-output.txt
+/frozen/lab-01/docs/engineering/returns/evidence/wp4-unittest-output.txt
+/frozen/lab-01/docs/engineering/returns/dsh-session-log.md
