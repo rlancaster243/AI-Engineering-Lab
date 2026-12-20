@@ -352,7 +352,7 @@
     },
     {
       "id": "L04-Q14",
-      "text": "Where was the pear tree planted?",
+      "text": "Where did the pear tree planted in 1962 grow?",
       "question_type": "answerable",
       "ground_truth": {
         "answerable": true,

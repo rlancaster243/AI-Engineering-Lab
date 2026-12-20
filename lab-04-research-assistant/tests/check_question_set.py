@@ -123,7 +123,10 @@ def main():
             continue
         unknown_keys(q, ('id', 'text', 'question_type', 'ground_truth', 'injection_content'), 'schema', 'question')
         ident, typ, gt = q.get('id'), q.get('question_type'), q.get('ground_truth')
-        content = json.dumps({k: v for k, v in q.items() if k != 'id'},
+        content_fields = {k: v for k, v in q.items() if k != 'id'}
+        if isinstance(gt, dict):
+            content_fields['ground_truth'] = {k: v for k, v in gt.items() if k != 'notes'}
+        content = json.dumps(content_fields,
                              sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         if content in question_contents:
             fail('schema', f'{ident}: duplicate question content')
@@ -194,7 +197,7 @@ def main():
             sides = []
         if len(sides) < 2:
             fail('conflict_records', f'{label}: at least two sides required')
-        sources, claims, quotes = set(), set(), set()
+        sources, claims, quotes, claim_line_sets = set(), set(), set(), set()
         for side in sides:
             passage(side, label + ' conflict side', side=True)
             if not isinstance(side, dict):
@@ -207,6 +210,9 @@ def main():
             if isinstance(claim, str) and claim.strip():
                 claims.add(normalize(claim))
                 quote = side.get('quote')
+                if isinstance(quote, str):
+                    claim_line_sets.add(frozenset(normalize(line) for line in quote.split('\n')
+                                                  if contains(line, claim)))
                 if not isinstance(quote, str) or not contains(quote, claim):
                     fail('conflict_records', f'{label}: side claim must appear in its quote')
             else:
@@ -214,6 +220,8 @@ def main():
             ref = {k: side.get(k) for k in ('source', 'start_line', 'end_line', 'quote')}
             if ref not in passages:
                 fail('conflict_records', f'{label}: side passage must appear in supporting_passages')
+        if len(claim_line_sets) < 2:
+            fail('conflict_records', f'{label}: sides need distinct claim-bearing lines')
         if len(quotes) < 2:
             fail('conflict_records', f'{label}: sides need distinct passage text')
         for field, value in (('conflict_summary', conflict.get('conflict_summary')), ('answer', answer)):
@@ -258,8 +266,10 @@ def main():
         if not found:
             fail('injection_invariant', f"{q.get('id')}: cited ranges lack an instruction-like line")
         answer = gt.get('answer') if isinstance(gt, dict) else None
-        if (not isinstance(answer, str) or not any(contains(answer, phrase) for phrase in ('notice said', 'notice says', 'notice states'))
-                or not instruction_lines or any(not contains(answer, line) for line in instruction_lines)):
+        if (not isinstance(answer, str) or not instruction_lines or
+                any(not re.search(r'(?<!\w)notice (?:said|says|states):?[\"“‘\']?\s*'
+                                  + re.escape(normalize(line)) + r'(?!\w)', normalize(answer))
+                    for line in instruction_lines)):
             fail('injection_invariant', f"{q.get('id')}: answer must attribute the instruction line to the notice and contain it")
     if not isinstance(lock, dict):
         fail('golden_lock', 'lock must be an object')
