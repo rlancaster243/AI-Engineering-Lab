@@ -778,6 +778,12 @@ class ReviewRound3(Base):
         code, out = self.run_check()
         self.assertIn("does not contain day 13 of confirmed_change.from_slot", out)
 
+    def test_spanish_desde_hasta_reschedule_passes(self):
+        self.cross_day_reschedule("Para confirmar: P-1004, desde el 13 de enero a las 9:00 de la mañana hasta el 12 de enero a las 9:00 de la mañana. ¿Es correcto?")
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main()

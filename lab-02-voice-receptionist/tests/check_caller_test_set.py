@@ -253,7 +253,8 @@ def split_reschedule_read_back(rb):
     """Split a reschedule read-back into [old part, new part].
 
     English form: 'from <old slot> to <new slot>'.
-    Spanish form: '(de|del|desde) <old slot> (a|al) <new slot>'. The separator is the last 'al', or else the
+    Spanish form: '(de|del|desde) <old slot> (a|al|hasta) <new slot>'. The separator is the last 'hasta', else
+    the last 'al', or else the
     last 'a' that is followed by 'las', 'la', 'el', or a digit. This keeps 'a las' inside the old slot on the old side.
     Returns None when the read-back has no such form.
     """
@@ -264,7 +265,8 @@ def split_reschedule_read_back(rb):
     if not start:
         return None
     rest = rb[start.end():]
-    seps = list(re.finditer(r"\bal\b", rest, flags=re.IGNORECASE))
+    seps = list(re.finditer(r"\bhasta\b", rest, flags=re.IGNORECASE)) or \
+        list(re.finditer(r"\bal\b", rest, flags=re.IGNORECASE))
     if not seps:
         seps = list(re.finditer(r"\ba\b(?=\s+(?:(?:las|la|el)\b|\d))", rest, flags=re.IGNORECASE))
     if not seps:
