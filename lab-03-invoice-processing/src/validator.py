@@ -14,14 +14,16 @@ import re
 
 MONEY_RE = re.compile(r"[0-9]{1,15}\.[0-9]{2}")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+RATE_RE = re.compile(r"[0-9]{1,3}\.[0-9]{1,10}")
 CENT = Decimal("0.01")
 
 
-def _round_cents(value: Decimal) -> Decimal:
-    # Wide local precision so a large but bounded product never raises.
+def _mul_round_cents(a: Decimal, b: Decimal) -> Decimal:
+    # Multiply and round half up to cents inside a wide local precision, so a
+    # large but bounded product is never rounded early and never raises.
     with localcontext() as ctx:
         ctx.prec = 60
-        return value.quantize(CENT, rounding=ROUND_HALF_UP)
+        return (a * b).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def _is_nonempty_str(value) -> bool:
@@ -75,7 +77,9 @@ def load_registry(path: Path | str) -> dict[str, dict]:
         tax_rate_raw = entry.get("tax_rate")
         if not _is_nonempty_str(vendor_id) or not _is_nonempty_str(name):
             raise ValueError(f"invalid vendor id/name in {path}")
-        if not isinstance(tax_rate_raw, str):
+        if vendor_id in registry:
+            raise ValueError(f"duplicate vendor_id {vendor_id} in {path}")
+        if not isinstance(tax_rate_raw, str) or not RATE_RE.fullmatch(tax_rate_raw):
             raise ValueError(f"invalid tax_rate for {vendor_id} in {path}")
         try:
             tax_rate = Decimal(tax_rate_raw)
@@ -290,7 +294,7 @@ def validate_record(
         line_sum = Decimal("0.00")
         for pos, qty, unit_price, amount in parsed_lines:
             if qty is not None and unit_price is not None and amount is not None:
-                expected_amount = _round_cents(Decimal(qty) * unit_price)
+                expected_amount = _mul_round_cents(Decimal(qty), unit_price)
                 if amount != expected_amount:
                     findings.append(
                         _finding(
@@ -357,7 +361,7 @@ def validate_record(
     # V5: tax rule
     if known_vendor is not None and subtotal is not None and tax is not None:
         tax_rate = known_vendor["tax_rate"]
-        expected_tax = _round_cents(subtotal * tax_rate)
+        expected_tax = _mul_round_cents(subtotal, tax_rate)
         if tax != expected_tax:
             findings.append(
                 _finding(

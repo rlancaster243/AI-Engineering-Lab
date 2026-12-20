@@ -391,15 +391,24 @@ class TestReviewFixes(unittest.TestCase):
             bad.write_text(json.dumps({"vendors": [{"vendor_id": "V-1", "name": "n", "tax_rate": 1}]}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validator.load_registry(bad)
+            for vendors in (
+                [{"vendor_id": "V-004", "name": "n", "tax_rate": "1e100"}],
+                [{"vendor_id": "V-004", "name": "n", "tax_rate": "-0.05"}],
+                [{"vendor_id": "V-004", "name": "n", "tax_rate": "0.07"},
+                 {"vendor_id": "V-004", "name": "m", "tax_rate": "0.07"}],
+            ):
+                bad.write_text(json.dumps({"vendors": vendors}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validator.load_registry(bad)
 
     def test_router_primary_field_within_rule_order(self) -> None:
         rec = _valid_record()
         routed = router.route_record(rec, [
-            {"field": "total", "reason": "wrong_total", "detail": "t"},
-            {"field": "invoice_date", "reason": "date_out_of_range", "detail": "d"},
+            {"field": "total", "reason": "missing_field", "detail": "t"},
+            {"field": "invoice_date", "reason": "unparseable_field", "detail": "d"},
         ])
-        self.assertEqual(routed["field"], "total")
-        self.assertEqual(routed["route"], "fail")
+        self.assertEqual(routed["field"], "invoice_date")
+        self.assertEqual(routed["route"], "human-review")
 
 
 def _quiet(fn, argv):
