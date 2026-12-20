@@ -105,7 +105,9 @@ def main(argv=None):
         wp1 = _load_set(args.wp1_test_set)
         wp1_reg = tools.load_registry(args.wp1_patients)
         wp3 = _load_set(args.wp3_cases)
-        wp3_path = args.wp3_patients or os.path.join(LAB, wp3["registry"])
+        wp3_path = args.wp3_patients or os.path.realpath(os.path.join(LAB, wp3["registry"]))
+        if not args.wp3_patients and os.path.commonpath([os.path.realpath(LAB), wp3_path]) != os.path.realpath(LAB):
+            raise ValueError("registry path %r resolves outside the lab folder" % wp3["registry"])
         wp3_reg = tools.load_registry(wp3_path)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print("cannot run: %s" % exc, file=sys.stderr)

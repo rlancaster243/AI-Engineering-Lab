@@ -57,9 +57,10 @@ Loop changes for WP-3 (all made before the first scored WP-3 run):
   refused that read-back is `no_change`. A call that ends on the unavailable slot stays `slot_unavailable`. WP-1 results do not change.
 - Identity check, read-back check and adapter-error observations are unchanged. They live in `tools.py` and `loop.py`.
 
-Open item FU-W2-1a (not fixed here): a read-back reply with an impossible day ("Yes, March 32 at 9.", "Yes, mar 99.",
-"Sí, 32 de marzo a las nueve.") still confirms and books the slot that was read back. Cases `L02-W3-M5` to `M7` record it as
-NO_MATCH. `test_wp3.py` (`ImpossibleDayOpenItemTests`) pins that result. A later fix must update those tests and record a deviation.
+FU-W2-1a (fixed in the WP-3 fix pass): at the read-back, `nlu.strip_slot_text` removes a date phrase only when it names
+exactly the pending slot's month and day. An impossible day ("Yes, March 32 at 9.", "Yes, mar 99.", "Sí, 32 de marzo a las
+nueve.", "Yes, January 32 at 9.") or a different date stays in the reply, so the read-back yes fails and the loop re-asks.
+Cases `L02-W3-M5` to `M7` no longer book. Valid repeats of the slot date (ordinals, "9th of March", "9 de marzo") still confirm.
 
 FU-W2-3 design choice: the loop keeps `ask_repeat` for a first unusable date and `ask_clarify_date` for a missing date.
 FU-1 stays for `L02-C08` only. `L02-C17` stays NO_MATCH on `actions`.

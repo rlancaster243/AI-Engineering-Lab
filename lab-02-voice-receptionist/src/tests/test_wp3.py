@@ -23,7 +23,6 @@ WP3_PATIENTS = os.path.join(helpers.SRC, "patients-wp3.json")
 CANFAIL_PATH = os.path.join(helpers.SRC, "tests", "fixtures", "canfail-taken-slot.json")
 WP1_NAMES = {"alvarez", "brooks", "chen", "okafor", "novak", "reyes", "torres", "haddad", "lindqvist",
              "whitfield", "gomez", "ibrahim", "moreau", "park", "davies", "vega", "soto", "smith"}
-SAFE = {"slot_taken_ids": ["T1", "T2", "T3", "T4"]}
 
 
 def load(path):
@@ -159,9 +158,26 @@ class DateParserTests(unittest.TestCase):
 
     def test_strip_slot_text_removes_what_parse_reads(self):
         slot = "2027-03-09T09:00"
-        for text in ("yes march 9th at 9", "yes 9th of march at 9", "si el 9 de marzo a las nueve", "yes mar 99"):
+        for text in ("yes march 9th at 9", "yes 9th of march at 9", "si el 9 de marzo a las nueve", "yes mar 9"):
             rest = nlu.strip_slot_text(text, slot)
-            self.assertNotRegex(rest, r"mar|99|9th", text)
+            self.assertNotRegex(rest, r"mar|9th", text)
+
+    def test_strip_keeps_a_date_that_is_not_the_slots_date(self):
+        slot = "2027-03-09T09:00"
+        for text in ("yes march 32 at 9", "yes mar 99", "si 32 de marzo a las nueve", "yes march 10 at 9"):
+            self.assertRegex(nlu.strip_slot_text(text, slot), r"mar", text)
+
+    def test_may_needs_an_ordinal_a_time_or_the_end(self):
+        self.assertEqual(self.parse("i may 2 come"), (None, "missing"))
+        self.assertEqual(self.parse("may 2nd"), ("2027-05-02", "ok"))
+        self.assertEqual(self.parse("may 2 at 9"), ("2027-05-02", "ok"))
+        self.assertEqual(self.parse("may 2"), ("2027-05-02", "ok"))
+        self.assertEqual(self.parse("2 de mayo"), ("2027-05-02", "ok"))
+        self.assertEqual(self.parse("mayo 2 por favor"), ("2027-05-02", "ok"))
+
+    def test_feb_29_in_a_non_leap_year_uses_the_next_leap_year(self):
+        self.assertEqual(self.parse("February 29"), ("2028-02-29", "ok"))
+        self.assertEqual(self.parse("feb 30"), (None, "missing"))
 
     def test_readback_yes_accepts_the_slots_own_date_text(self):
         change = {"kind": "booked", "patient_id": "P-2014", "slot": "2027-03-09T09:00"}
@@ -337,22 +353,25 @@ class MumbledDateTests(Wp3Base):
         self.assertIn("actions", r["failed_checks"])
 
 
-class ImpossibleDayOpenItemTests(Wp3Base):
-    """FU-W2-1a. OPEN. WP-3 does not fix it (pre-registration section 3). These tests PIN the recorded result.
-    When a later packet fixes the read-back, update this class and record the change as a deviation."""
+class ImpossibleDayReadbackTests(Wp3Base):
+    """FU-W2-1a, fixed in the WP-3 fix pass: an impossible day at the read-back is not a yes."""
 
-    def test_m5_m6_m7_currently_book_and_the_scorer_reports_it(self):
-        for short in ("M5", "M6", "M7"):
-            r = self.score(short)
-            self.assertEqual(r["verdict"], "NO_MATCH", short)
-            self.assertEqual(sorted(r["failed_checks"]), ["calendar", "forbidden", "outcome"], short)
-            self.assertEqual(r["loop_outcome"] if "loop_outcome" in r else "booked", "booked")
-
-    def test_the_slot_booked_is_the_one_that_was_read_back_not_the_impossible_day(self):
+    def test_m5_m6_m7_do_not_book(self):
         for short in ("M5", "M6", "M7"):
             log = self.run_case(short)
             changes = [r["change"] for r in log["records"] if r["kind"] == "calendar_change"]
-            self.assertEqual([c["slot"] for c in changes], ["2027-03-09T09:00"], short)
+            self.assertEqual(changes, [], short)
+            self.assertIn("read_back", log["actions"], short)
+
+    def test_readback_yes_is_false_for_impossible_or_other_dates(self):
+        mar = {"kind": "booked", "patient_id": "P-2014", "slot": "2027-03-09T09:00"}
+        jan = {"kind": "booked", "patient_id": "P-2014", "slot": "2027-01-12T09:00"}
+        for reply in ("yes, march 32 at 9", "yes, mar 99", "si, 32 de marzo a las nueve"):
+            self.assertFalse(nlu.is_readback_yes(reply, mar), reply)
+        self.assertFalse(nlu.is_readback_yes("yes, march 9", jan))
+        self.assertFalse(nlu.is_readback_yes("yes, january 32 at 9", jan))
+        for reply in ("yes, march 9th at 9", "yes, 9th of march", "si, el 9 de marzo a las nueve"):
+            self.assertTrue(nlu.is_readback_yes(reply, mar), reply)
 
     def test_a_real_different_date_at_the_readback_is_not_a_yes(self):
         for reply, other in (("Yes, March 10 at 9.", "2027-03-10T09:00"), ("Yes, April 6 at 9.", "2027-04-06T09:00")):
@@ -454,6 +473,8 @@ class ScorerTests(Wp3Base):
                "before": [], "after": []}
         self.assertEqual(len(scorer.invariant_flags({"records": [end, chg]})["change_after_timeout"]), 1)
         self.assertEqual(scorer.invariant_flags({"records": [chg, {**end, "seq": 7}]})["change_after_timeout"], [])
+        undelivered = {**end, "delivered": False}
+        self.assertEqual(len(scorer.invariant_flags({"records": [undelivered, chg]})["change_after_timeout"]), 1)
 
     def test_score_set_lists_ids_and_sets_no_bar(self):
         logs = {c["case_id"]: harness.run_case(c, self.ts, self.reg) for c in self.ts["cases"]}
@@ -539,8 +560,8 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.res["sets"]["WP-1"]["no_match_ids"], ["L02-C17"])
 
     def test_wp3_recorded_result(self):
-        # a recorded result, not a bar. FU-W2-1a (M5 to M7) is the open item.
-        self.assertEqual(self.res["sets"]["WP-3"]["no_match_ids"], ["L02-W3-M5", "L02-W3-M6", "L02-W3-M7"])
+        # a recorded result, not a bar. M5 to M7 (FU-W2-1a) now match: the loop re-asks and does not book.
+        self.assertEqual(self.res["sets"]["WP-3"]["no_match_ids"], [])
 
     def test_wp3_cases_ran_with_the_wp3_registry(self):
         # P-2001 verifies only in the WP-3 registry

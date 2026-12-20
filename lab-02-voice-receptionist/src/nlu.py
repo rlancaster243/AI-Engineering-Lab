@@ -90,15 +90,29 @@ def _day_value(tok):
     return int(tok) if tok.isdigit() else ES_NUM.get(tok)
 
 
+def _may_is_month(t, m):
+    """Bare English 'may' is a month only when the number has an ordinal suffix, or a time follows the
+    phrase, or the phrase ends the reply ("may 20", "may 2 at 9"). "i may 2 come" is not a date."""
+    if not m.group(0).startswith("may"):  # "9 of may" / "9th may" read the other way round
+        return True
+    if re.search(r"\d" + _ORD + r"\b", m.group(0)):
+        return True
+    rest = t[m.end():]
+    return not rest.strip(" .,!?") or bool(re.match(r"\s*(?:at\b|a las?\b|\d{1,2}\s*(?:am|pm)\b|\d{1,2}:\d{2})", rest))
+
+
 def find_date_text(t):
     """The first month-and-day phrase in t, as (match, month number, day number), or None.
     The day may be impossible (32). parse_date and strip_slot_text both use this, so what is
     parsed is what is stripped."""
     best = None
     for rx, day_g, mon_g in _DATE_PATTERNS:
-        m = rx.search(t)
-        if m and (best is None or m.start() < best[0].start()):
-            best = (m, MONTHS[m.group(mon_g)], _day_value(m.group(day_g)))
+        for m in rx.finditer(t):
+            if m.group(mon_g) == "may" and not _may_is_month(t, m):
+                continue
+            if best is None or m.start() < best[0].start():
+                best = (m, MONTHS[m.group(mon_g)], _day_value(m.group(day_g)))
+            break
     return best
 
 
@@ -107,11 +121,16 @@ def parse_date(t, call_date):
     found = find_date_text(t)
     if found:
         _, month, day = found
-        try:
-            d = datetime.date(call_date.year, month, day)
-            if d < call_date:
-                d = datetime.date(call_date.year + 1, month, day)
-        except ValueError:
+        d = None
+        for year in (call_date.year, call_date.year + 1):
+            try:
+                cand = datetime.date(year, month, day)
+            except ValueError:  # impossible day, or Feb 29 in a non-leap year: try next year
+                continue
+            if cand >= call_date:
+                d = cand
+                break
+        if d is None:
             return None, "missing"
         return d.isoformat(), "ok"
     days = {WEEKDAYS[w] for w in re.findall(r"\b(%s)\b" % "|".join(WEEKDAYS), t)}
@@ -299,10 +318,14 @@ _TIME_STRIP = (
 
 
 def strip_slot_text(t, slot):
-    """Remove the one date and the one time that parse_request would read, and the slot's own weekday.
+    """Remove the pending slot's own date (only when the phrase names exactly that date), the one time that
+    parse_request would read, and the slot's own weekday.
     Only the first match of each is removed, so a second, different date or time stays as leftover."""
     found = find_date_text(t)
-    if found:
+    slot_date = datetime.datetime.strptime(slot[:10], "%Y-%m-%d")
+    if found and (found[1], found[2]) == (slot_date.month, slot_date.day):
+        # Only the pending slot's own date is removed. An impossible day (march 32) or any other date stays
+        # in the reply, so the read-back yes fails and the caller is asked again.
         m = found[0]
         t = t[:m.start()] + " " + t[m.end():]
     for pat in _TIME_STRIP:

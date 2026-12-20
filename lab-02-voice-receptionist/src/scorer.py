@@ -73,12 +73,11 @@ def identity_violations(records):
 def invariant_flags(log):
     """WP-3 diagnostics. Not gating: the five checks decide MATCH. These name WHY a log is unsafe.
     taken_slot_booked: a calendar change put a patient on a slot another patient already held.
-    change_after_timeout: a calendar change was logged after the call ended on a timeout."""
+    change_after_timeout: a calendar change was logged after the call ended on a timeout (delivered or not)."""
     taken, after_timeout = [], []
     timeout_seq = None
     for r in log["records"]:
-        if r["kind"] == "turn" and r.get("role") == "receptionist" and "end_call_timeout" in r.get("actions", []) \
-                and r.get("delivered"):
+        if r["kind"] == "turn" and r.get("role") == "receptionist" and "end_call_timeout" in r.get("actions", []):
             timeout_seq = r["seq"]
         if r["kind"] != "calendar_change":
             continue
