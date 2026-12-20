@@ -222,5 +222,60 @@ class Round3FixTests(unittest.TestCase):
         self.assertFalse(nlu.is_plain_yes(nlu.norm("Yes, book it for the 14.")))
 
 
+CANCEL_HEAD = [helpers.caller("I need to cancel my appointment."),
+               helpers.caller("P-1002, last name Brooks.")]
+
+
+class Round4Tests(unittest.TestCase):
+    PROBES = ("Yes, at 9 AM on the 14th.", "Yes, 9 AM, the fourteenth please.",
+              "Yes, January 12, ten oclock.", "Yes, January 12 at 9 for my husband.",
+              "Yes, January 12 at 9 AM, January 14.", "Yes, 9 AM, el catorce.", "Yes, January 12, a las diez.")
+
+    def test_slot_repeat_with_other_content_is_not_a_booking(self):
+        for reply in self.PROBES:
+            with self.subTest(reply=reply):
+                log = run14(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])
+                self.assertEqual(changes(log), [])
+
+    def test_probe_is_asked_again_as_unclear(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("Yes, January 12, ten oclock.")])
+        self.assertEqual(changes(log), [])
+        self.assertEqual(len(readbacks(log)), 2)  # read-back, then read again after the repeat request
+
+    def test_clean_slot_repeats_still_book(self):
+        for reply in ("Yes, January 12 at 9 AM.", "Yes, 9:00 please.", "Yes, Tuesday January 12 at 9 AM.",
+                      "Yes, thats correct, January 12.", "Yes, book it."):
+            with self.subTest(reply=reply):
+                self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+
+    def test_readback_yes_unit(self):
+        ch = {"kind": "booked", "patient_id": "P-1001", "slot": "2027-01-12T09:00"}
+        for t, want in (("yes january 12 at 9 am", True), ("yes", True), ("yes at 9 am on the 14th", False),
+                        ("yes 9 am the fourteenth please", False), ("yes 9 am quince", False),
+                        ("yes january 12 ten oclock", False), ("yes 9 am, at 10", False)):
+            self.assertEqual(nlu.is_readback_yes(t, ch), want, t)
+
+    def test_conflicting_verb_is_not_a_yes(self):
+        self.assertFalse(nlu.is_plain_yes("yes, cancel it", "booked"))
+        self.assertTrue(nlu.is_plain_yes("yes, book it", "booked"))
+        self.assertFalse(nlu.is_plain_yes("yes, book it", "cancelled"))
+        self.assertTrue(nlu.is_plain_yes("yes, cancel it", "cancelled"))
+        self.assertTrue(nlu.is_plain_yes("yes, move it", "rescheduled"))
+        self.assertTrue(nlu.is_plain_yes("yes, do it", "cancelled"))
+
+    def test_conflicting_verb_does_not_mutate_in_the_loop(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes, cancel it.")])
+        self.assertEqual(changes(log), [])
+        log = run(CANCEL_HEAD + [helpers.caller("Yes."), helpers.caller("Yes, book it.")])
+        self.assertEqual(changes(log), [])
+
+    def test_repeated_low_confidence_at_target_confirm_hands_off(self):
+        log = run(CANCEL_HEAD + [helpers.event("stt_low_confidence")] * 5)
+        self.assertEqual(changes(log), [])
+        self.assertEqual(log["outcome"], "handed_to_human")
+        asks = [r for r in log["records"] if r["kind"] == "turn" and "confirm_target" in r.get("actions", [])]
+        self.assertLessEqual(len(asks), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

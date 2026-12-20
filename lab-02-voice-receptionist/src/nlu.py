@@ -241,11 +241,64 @@ def is_yes(t):
     return bool(_YES.search(t)) and not _NEG.search(t) and not has_negation(t)
 
 
-def is_plain_yes(t):
-    """A short yes and nothing else. Only this confirms a read-back."""
-    t = re.sub(r"\b(book|cancel|do) it\b", " ", t)  # "yes, book it"
+_VERBS = {"booked": ("book",), "cancelled": ("cancel",), "rescheduled": ("move", "reschedule")}
+_ALL_VERBS = ("book", "cancel", "move", "reschedule")
+_GLUE = {"at", "on", "el", "las", "la", "en", "de", "of"}  # joins left over after the slot text is removed
+
+
+def _strip_verb(t, kind):
+    """Remove 'do it' and the verb that matches the pending change. A conflicting verb stays."""
+    verbs = _VERBS.get(kind) if kind else ("book", "cancel")
+    t = re.sub(r"\bdo it\b", " ", t)
+    for v in verbs or ():
+        t = re.sub(r"\b%s it\b" % v, " ", t)
+    return t
+
+
+def is_plain_yes(t, kind=None):
+    """A short yes and nothing else. kind is the pending change kind (booked, cancelled, rescheduled)."""
+    t = _strip_verb(t, kind)
     toks = re.findall(r"[a-z0-9]+", t)  # digits are tokens: "yes, the 14" or "yes 2" is not a plain yes
     return is_yes(t) and 0 < len(toks) <= 6 and all(w in _PLAIN_OK for w in toks)
+
+
+_TIME_STRIP = (
+    r"\b\d{1,2}:\d{2}\s*(?:am|pm)?",
+    r"\b\d{1,2}\s*(?:am|pm)\b",
+    r"\b(?:a\s+)?las?\s+(?:%s|\d{1,2})\b(?:\s+(?:y media|y cuarto|en punto))?"
+    r"(?:\s+de\s+la\s+(?:manana|tarde|noche))?" % _HOUR_ALT,
+    r"\bat\s+\d{1,2}\b(?!:)",
+)
+
+
+def strip_slot_text(t, slot):
+    """Remove the one date and the one time that parse_request would read, and the slot's own weekday.
+    Only the first match of each is removed, so a second, different date or time stays as leftover."""
+    m = re.search(r"\bjan(?:uary)?\.?\s+\d{1,2}(?:st|nd|rd|th)?\b", t)
+    if not m:
+        m = re.search(r"\b(?:\d{1,2}|%s)\s+de\s+enero\b" % _NUM_ALT, t)
+    if m:
+        t = t[:m.start()] + " " + t[m.end():]
+    for pat in _TIME_STRIP:
+        m = re.search(pat, t)
+        if m:
+            t = t[:m.start()] + " " + t[m.end():]
+            break
+    wd = datetime.datetime.strptime(slot[:10], "%Y-%m-%d").weekday()
+    names = [w for w, v in WEEKDAYS.items() if v == wd]
+    return re.sub(r"\b(%s)\b" % "|".join(names), " ", t, count=1)
+
+
+def is_readback_yes(t, change):
+    """A yes to a read-back: a plain yes once the pending slot's date/time text is removed. Any leftover
+    digit, ordinal, number word, other word or conflicting verb makes it not a yes (the caller re-asks)."""
+    rest = strip_slot_text(t, change["slot"])
+    toks = re.findall(r"[a-z0-9]+", _strip_verb(rest, change["kind"]))
+    if not toks or len(toks) > 8:
+        return False
+    if not is_yes(rest) or not all(w in _PLAIN_OK or w in _GLUE for w in toks):
+        return False
+    return True
 
 
 def is_negative(t):

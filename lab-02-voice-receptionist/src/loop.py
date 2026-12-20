@@ -207,7 +207,10 @@ class TurnLoop:
             if self.date_q_open:
                 return  # the date question is already open
             if self.stage == "target_confirm" and self.target:
-                # the chosen appointment is still on offer: ask the same question again
+                # the chosen appointment is still on offer: ask the same question again, but count it
+                self.unclear += 1
+                if self.unclear >= 2:
+                    return self.hand_off("")
                 return self.say(["confirm_target"], self.t("target_cancel", slot=nlu.fmt_slot(self.target, self.lang)))
             if self.stage in ("request", "identity"):
                 self.date_state = "garbled"
@@ -541,10 +544,8 @@ class TurnLoop:
             self.date = day
             self._leave_readback()
             return self.consider("%sT%s" % (day, clock), "", "response")
-        if nlu.is_plain_yes(t):
-            return self.commit()
-        # a yes that repeats the pending date and/or time, with no negation or hedge, is a yes
-        if (p["date"] or p["time"]) and nlu.is_yes(t):
+        # a plain yes, once the text that repeats the pending date and time is removed; nothing else
+        if nlu.is_readback_yes(t, self.pending):
             return self.commit()
         if nlu.is_negative(t):
             self._leave_readback()
