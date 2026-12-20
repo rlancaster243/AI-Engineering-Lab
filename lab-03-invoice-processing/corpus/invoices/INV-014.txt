@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-014
+Vendor ID: V-006
+Vendor: Fernvale Industrial Supply
+Invoice Date: 2026-07-27
+Currency: USD
+Line Items:
+1 | Steel shelving bracket | 12 | 7.95 | 95.40
+2 | Heavy-duty packing tape roll | 4 | 4.25 | 17.00
+3 | Pallet wrap stretch film | 1 | 29.80 | 29.80
+Subtotal: 142.20
+Tax: 12.44
+Total: 154.64

@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-008
+Vendor ID: V-008
+Vendor: Hawthorn Cloud Utilities
+Invoice Date: 2026-04-22
+Currency: USD
+Line Items:
+1 | Desktop cable organizer | 3 | 22.30 | 66.90
+2 | Ergonomic wrist rest | 2 | 18.90 | 37.80
+Subtotal: 104.70
+Tax: 7.85
+Total: 112.55

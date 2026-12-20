@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-015
+Vendor ID: V-007
+Vendor: Glimmerstone Packaging LLC
+Invoice Date: 2026-08-11
+Currency: USD
+Line Items:
+1 | Thermal label roll | 5 | 15.00 | 75.00
+2 | Label printer cleaning kit | 2 | 14.60 | 29.20
+3 | Corrugated shipping carton | 30 | 2.60 | 78.00
+Subtotal: 182.20
+Tax: 17.31
+Total: 199.51

@@ -1,0 +1,16 @@
+INVOICE
+Invoice ID: INV-021
+Vendor ID: V-005
+Vendor: Emberpine Facility Services
+Invoice Date: 2026-11-02
+Currency: USD
+Line Items:
+1 | Filtered water dispenser cartridge | 3 | 41.15 | 123.45
+2 | Anti-fatigue floor mat | 1 | 56.00 | 56.00
+3 | Label printer cleaning kit | 2 | 14.60 | 29.20
+4 | Ergonomic wrist rest | 2 | 18.90 | 37.80
+5 | Desktop cable organizer | 1 | 22.30 | 22.30
+6 | Blue gel pens box of 12 | 2 | 9.40 | 18.80
+Subtotal: 287.55
+Tax: 23.72
+Total: 311.27

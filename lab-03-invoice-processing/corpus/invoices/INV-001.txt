@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-001
+Vendor ID: V-001
+Vendor: Alderbrook Paperworks Ltd.
+Invoice Date: 2026-01-05
+Currency: USD
+Line Items:
+1 | Recycled copy paper case | 2 | 34.50 | 69.00
+2 | Blue gel pens box of 12 | 3 | 9.40 | 28.20
+Subtotal: 97.20
+Tax: 0.00
+Total: 97.20

@@ -1,0 +1,11 @@
+INVOICE
+Invoice ID: INV-002
+Vendor ID: V-002
+Vendor: Bramblewood Office Fixtures
+Invoice Date: 2026-01-19
+Currency: USD
+Line Items:
+1 | Archival storage box | 4 | 12.75 | 51.00
+Subtotal: 51.00
+Tax: 2.55
+Total: 53.55

@@ -1,0 +1,11 @@
+INVOICE
+Invoice ID: INV-017
+Vendor ID: V-001
+Vendor: Alderbrook Paperworks Ltd.
+Invoice Date: 2026-09-09
+Currency: USD
+Line Items:
+1 | Recycled copy paper case | 3 | 34.50 | 103.50
+Subtotal: 103.50
+Tax: 0.00
+Total: 103.50

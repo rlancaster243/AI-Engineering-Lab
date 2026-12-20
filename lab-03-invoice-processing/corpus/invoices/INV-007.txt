@@ -1,0 +1,14 @@
+INVOICE
+Invoice ID: INV-007
+Vendor ID: V-007
+Vendor: Glimmerstone Packaging LLC
+Invoice Date: 2026-04-01
+Currency: USD
+Line Items:
+1 | Corrugated shipping carton | 40 | 2.60 | 104.00
+2 | Heavy-duty packing tape roll | 5 | 4.25 | 21.25
+3 | Pallet wrap stretch film | 2 | 29.80 | 59.60
+4 | Label printer cleaning kit | 1 | 14.60 | 14.60
+Subtotal: 199.45
+Tax: 18.95
+Total: 218.40

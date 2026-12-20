@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "locked": true,
+  "invoice_ids": [
+    "INV-001",
+    "INV-005",
+    "INV-010",
+    "INV-015",
+    "INV-019",
+    "INV-024",
+    "INV-025",
+    "INV-028"
+  ]
+}
