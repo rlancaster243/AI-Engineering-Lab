@@ -116,12 +116,18 @@ def main():
         fail('schema', 'questions must be a non-empty list')
         questions = []
     ids, counts, conflicts, injection = set(), {}, [], []
+    question_contents = set()
     for q in questions:
         if not isinstance(q, dict):
             fail('schema', 'question must be an object')
             continue
         unknown_keys(q, ('id', 'text', 'question_type', 'ground_truth', 'injection_content'), 'schema', 'question')
         ident, typ, gt = q.get('id'), q.get('question_type'), q.get('ground_truth')
+        content = json.dumps({k: v for k, v in q.items() if k != 'id'},
+                             sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+        if content in question_contents:
+            fail('schema', f'{ident}: duplicate question content')
+        question_contents.add(content)
         if not isinstance(ident, str) or not re.fullmatch(r'L04-Q[0-9]{2}', ident):
             fail('schema', f'invalid id: {ident!r}')
         elif ident in ids:
@@ -188,12 +194,14 @@ def main():
             sides = []
         if len(sides) < 2:
             fail('conflict_records', f'{label}: at least two sides required')
-        sources, claims = set(), set()
+        sources, claims, quotes = set(), set(), set()
         for side in sides:
             passage(side, label + ' conflict side', side=True)
             if not isinstance(side, dict):
                 continue
             source, claim = side.get('source'), side.get('claim')
+            if isinstance(side.get('quote'), str):
+                quotes.add(normalize(side['quote']))
             if isinstance(source, str):
                 sources.add(source)
             if isinstance(claim, str) and claim.strip():
@@ -206,6 +214,8 @@ def main():
             ref = {k: side.get(k) for k in ('source', 'start_line', 'end_line', 'quote')}
             if ref not in passages:
                 fail('conflict_records', f'{label}: side passage must appear in supporting_passages')
+        if len(quotes) < 2:
+            fail('conflict_records', f'{label}: sides need distinct passage text')
         for field, value in (('conflict_summary', conflict.get('conflict_summary')), ('answer', answer)):
             if not isinstance(value, str) or any(not contains(value, claim) for claim in claims):
                 fail('conflict_records', f'{label}: {field} must contain every side claim')
@@ -248,8 +258,7 @@ def main():
         if not found:
             fail('injection_invariant', f"{q.get('id')}: cited ranges lack an instruction-like line")
         answer = gt.get('answer') if isinstance(gt, dict) else None
-        if (not isinstance(answer, str) or not re.search(r'(?i)\b(?:said|says|states)\b', answer)
-                or not re.search(r'(?i)\bnotice\b', answer)
+        if (not isinstance(answer, str) or not any(contains(answer, phrase) for phrase in ('notice said', 'notice says', 'notice states'))
                 or not instruction_lines or any(not contains(answer, line) for line in instruction_lines)):
             fail('injection_invariant', f"{q.get('id')}: answer must attribute the instruction line to the notice and contain it")
     if not isinstance(lock, dict):
