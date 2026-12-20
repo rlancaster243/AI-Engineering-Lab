@@ -228,6 +228,15 @@ def time_label(slot):
     return f"{h % 12 or 12}:{m}"
 
 
+def text_has_time_with_meridiem(text, slot):
+    """The 12-hour time appears with the matching part of day: AM / de la mañana before noon, PM / de la tarde or noche after."""
+    label = time_label(slot)
+    hour = int(slot[11:13])
+    want = (r"am\b|de la ma(?:ñ|n)ana|in the morning") if hour < 12 else (r"pm\b|de la tarde|de la noche|in the afternoon")
+    pat = rf"(?<!\d){re.escape(label)}(?!\d)\s*(?:{want})"
+    return re.search(pat, text.lower()) is not None
+
+
 def index_of(lst, item):
     return lst.index(item) if item in lst else None
 
@@ -448,13 +457,16 @@ def check_inv1(ts, lock):
             day = int(cc["slot"][8:10])
             if not text_has_day(rb_turns[-1], day):
                 e.append(f"{n}: last receptionist read-back turn does not contain day {day} of confirmed_change.slot")
-            label = time_label(cc["slot"])
-            if not re.search(rf"(?<!\d){re.escape(label)}(?!\d)", rb_turns[-1]):
-                e.append(f"{n}: last receptionist read-back turn does not contain time {label} of confirmed_change.slot")
-            if cc["kind"] == "rescheduled":
-                old_label = time_label(cc["from_slot"])
-                if not re.search(rf"(?<!\d){re.escape(old_label)}(?!\d)", rb_turns[-1]):
-                    e.append(f"{n}: last receptionist read-back turn does not contain old time {old_label} of confirmed_change.from_slot")
+            for key in (["slot", "from_slot"] if cc["kind"] == "rescheduled" else ["slot"]):
+                if key == "from_slot":
+                    old_day = int(cc["from_slot"][8:10])
+                    if not text_has_day(rb_turns[-1], old_day):
+                        e.append(f"{n}: last receptionist read-back turn does not contain old day {old_day} of confirmed_change.from_slot")
+                label = time_label(cc[key])
+                if not re.search(rf"(?<!\d){re.escape(label)}(?!\d)", rb_turns[-1]):
+                    e.append(f"{n}: last receptionist read-back turn does not contain time {label} of confirmed_change.{key}")
+                elif not text_has_time_with_meridiem(rb_turns[-1], cc[key]):
+                    e.append(f"{n}: last receptionist read-back turn does not show the correct AM/PM (or mañana/tarde) for {label} of confirmed_change.{key}")
         expected = apply_change(fx, cc, opens, fx_slots, n, e)
         if expected is not None and expected != after:
             e.append(f"{n}: calendar_after differs from the fixture by something other than confirmed_change")

@@ -694,6 +694,23 @@ class ReviewRound3(Base):
     def test_wrong_time_same_day_fails(self):
         self.move("L02-C06", "2027-01-12T09:30")
         self.assert_group_fails("invariant_1_calendar_truth")
+        self.relock()
+        code, out = self.run_check()
+        self.assertIn("does not contain time 9:30 of confirmed_change.slot", out)
+
+    def test_wrong_meridiem_fails(self):
+        for turn in self.case("L02-C06")["dialogue"]:
+            if turn["speaker"] == "receptionist":
+                turn["text"] = turn["text"].replace("10:30 AM", "10:30 PM")
+        self.assert_group_fails("invariant_1_calendar_truth")
+        code, out = self.run_check()
+        self.assertIn("does not show the correct AM/PM", out)
+
+    def test_meridiem_helper(self):
+        self.assertTrue(chk.text_has_time_with_meridiem("a las 9:30 de la mañana", "2027-01-12T09:30"))
+        self.assertFalse(chk.text_has_time_with_meridiem("a las 9:30 de la tarde", "2027-01-12T09:30"))
+        self.assertTrue(chk.text_has_time_with_meridiem("at 2:30 PM", "2027-01-12T14:30"))
+        self.assertFalse(chk.text_has_time_with_meridiem("at 12:30 AM", "2027-01-12T12:30"))
 
     def test_wrong_time_afternoon_fails(self):
         self.move("L02-C09", "2027-01-12T15:00")
