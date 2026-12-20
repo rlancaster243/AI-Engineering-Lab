@@ -1,0 +1,35 @@
+Commit order for claude/lab02-wp3 (git log, oldest first), generated 2026-12-20 16:00:45 CST
+e0a2fb2fb386177a18474c764d3da98c25d09617 | author 2026-12-20 15:45:06 -0600 | committer 2026-12-20 15:45:06 -0600 | Mesh System <109922707+rlancaster243@users.noreply.github.com> | Lab 02 WP-3: pre-registration form with new case list and expected outcomes, before any WP-3 run
+b69cd732402a57c63d5017b1ec004289f719eef2 | author 2026-12-20 15:51:34 -0600 | committer 2026-12-20 15:51:34 -0600 | Mesh System <109922707+rlancaster243@users.noreply.github.com> | Lab 02 WP-3: failure cases, WP-3 registry, month parsing, WP-3 runner and scorer, unit tests
+50ea279ffa5957ab51592aeca790cb1c40992226 | author 2026-12-20 15:55:27 -0600 | committer 2026-12-20 15:55:27 -0600 | Mesh System <109922707+rlancaster243@users.noreply.github.com> | Lab 02 WP-3: fix review round 1 findings (read-back date strip, impossible-day tests, may, Feb 29, timeout flag)
+6588d2145082e6d7c98feab69417c40c2d8abb37 | author 2026-12-20 15:58:40 -0600 | committer 2026-12-20 15:58:40 -0600 | Mesh System <109922707+rlancaster243@users.noreply.github.com> | Lab 02 WP-3: fix review round 2 findings (may rule, no-bar test, README timing, test cleanup)
+
+Parent of the first branch commit:
+9fc4b10069e13572903ad561a3ef480bf1bfe7ed
+
+Files in the first branch commit:
+ .../docs/engineering/lab02-wp3-preregistration.md  | 107 +++++++++++++++++++++
+ 1 file changed, 107 insertions(+)
+
+Files in the second branch commit (first code):
+ lab-02-voice-receptionist/src/README.md            |   64 +
+ lab-02-voice-receptionist/src/adapters.py          |    5 +-
+ lab-02-voice-receptionist/src/harness.py           |   16 +-
+ lab-02-voice-receptionist/src/loop.py              |   20 +-
+ lab-02-voice-receptionist/src/nlu.py               |   62 +-
+ lab-02-voice-receptionist/src/patients-wp3.json    |   62 +
+ lab-02-voice-receptionist/src/run_lab02_wp3.py     |  128 ++
+ lab-02-voice-receptionist/src/scorer.py            |   31 +
+ .../src/tests/fixtures/canfail-taken-slot.json     |  119 ++
+ lab-02-voice-receptionist/src/tests/test_wp3.py    |  591 +++++++
+ .../tests/wp3-failure-cases.json                   | 1643 ++++++++++++++++++++
+ 11 files changed, 2715 insertions(+), 26 deletions(-)
+
+Worker session times (CT):
+worker: Sun Dec 20 15:45:14 CST 2026  real	6m1.613s user	0m10.674s sys	0m1.223s exit 0 Sun Dec 20 15:51:16 CST 2026 
+worker2: Sun Dec 20 15:54:26 CST 2026 exit 0 Sun Dec 20 15:55:19 CST 2026 
+worker3: Sun Dec 20 15:58:03 CST 2026 exit 0 Sun Dec 20 15:58:36 CST 2026 
+Review session times (CT):
+review1: Sun Dec 20 15:51:41 CST 2026 exit 0 Sun Dec 20 15:54:03 CST 2026 
+review2: Sun Dec 20 15:55:27 CST 2026 exit 0 Sun Dec 20 15:57:56 CST 2026 
+review3: Sun Dec 20 15:58:40 CST 2026 exit 0 Sun Dec 20 16:00:21 CST 2026 

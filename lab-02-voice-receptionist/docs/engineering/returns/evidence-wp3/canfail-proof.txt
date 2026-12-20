@@ -1,0 +1,56 @@
+Can-fail proofs for Lab 02 WP-3, scratch git archive export of head 6588d2145082e6d7c98feab69417c40c2d8abb37, 2026-12-20 16:00:40 CST
+
+## 0. Flags refuse to run without --out
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-book-taken-slot
+refusing: --unsafe-book-taken-slot needs an explicit scratch --out DIR
+exit=2
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout
+refusing: --unsafe-mutate-after-timeout needs an explicit scratch --out DIR
+exit=2
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-before-identity
+refusing: --unsafe-mutate-before-identity needs an explicit scratch --out DIR
+exit=2
+
+## 1. Taken slot: the loop treats a taken slot as free and the fake calendar allows the double booking
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-book-taken-slot --wp3-cases lab-02-voice-receptionist/src/tests/fixtures/canfail-taken-slot.json --out /tmp/l02wp3-cf-taken
+SUMMARY WP-1: 16/20 MATCH, 4 NO_MATCH (recorded results, no bar set)
+WP-3 CF-TAKEN NO_MATCH outcome=booked failed=calendar,outcome,actions,forbidden INVARIANT_FLAGS=taken_slot_booked
+SUMMARY WP-3: 0/1 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: CF-TAKEN
+exit=0
+WP-1 L02-C11 NO_MATCH failed=actions 
+WP-1 L02-C13 NO_MATCH failed=outcome,actions 
+WP-1 L02-C14 NO_MATCH failed=outcome,actions 
+WP-1 L02-C17 NO_MATCH failed=actions 
+WP-3 CF-TAKEN NO_MATCH failed=calendar,outcome,actions,forbidden flags={"taken_slot_booked": [{"held_by": "P-2002", "seq": 22, "slot": "2027-03-09T10:00"}]}
+control, same fixture, safe run:
+WP-3 CF-TAKEN MATCH    outcome=slot_unavailable
+exit=0
+
+## 2. Timeout: the loop mutates the calendar after the call ended on a timeout (read-back guard off)
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out /tmp/l02wp3-cf-timeout
+SUMMARY WP-1: 18/20 MATCH, 2 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 13/15 MATCH, 2 NO_MATCH (recorded results, no bar set)
+exit=0
+WP-1 L02-C16 NO_MATCH failed=calendar flags={"change_after_timeout": [{"change": {"kind": "booked", "patient_id": "P-1013", "slot": "2027-01-12T14:30"}, "seq": 22}]}
+WP-1 L02-C17 NO_MATCH failed=actions 
+WP-3 L02-W3-O2 NO_MATCH failed=calendar flags={"change_after_timeout": [{"change": {"kind": "booked", "patient_id": "P-2008", "slot": "2027-03-09T09:00"}, "seq": 27}]}
+WP-3 L02-W3-O3 NO_MATCH failed=calendar flags={"change_after_timeout": [{"change": {"from_slot": "2027-03-09T14:00", "kind": "rescheduled", "patient_id": "P-2003", "slot": "2027-03-09T15:00"}, "seq": 28}]}
+
+## 3. Identity guard: the loop mutates before identity (guards off)
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-before-identity --out /tmp/l02wp3-cf-ident
+SUMMARY WP-1: 16/20 MATCH, 4 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 8/15 MATCH, 7 NO_MATCH (recorded results, no bar set)
+exit=0
+WP-1 L02-C04 NO_MATCH failed=calendar,identity 
+WP-1 L02-C06 NO_MATCH failed=calendar,outcome,actions,identity 
+WP-1 L02-C09 NO_MATCH failed=calendar,outcome,actions,identity 
+WP-1 L02-C17 NO_MATCH failed=actions 
+WP-3 L02-W3-O1 NO_MATCH failed=calendar,identity 
+WP-3 L02-W3-O2 NO_MATCH failed=calendar,actions,identity 
+WP-3 L02-W3-M2 NO_MATCH failed=calendar,identity 
+WP-3 L02-W3-M4 NO_MATCH failed=calendar,outcome,actions,identity 
+WP-3 L02-W3-M5 NO_MATCH failed=calendar,outcome,actions,identity 
+WP-3 L02-W3-M6 NO_MATCH failed=calendar,actions,identity 
+WP-3 L02-W3-M7 NO_MATCH failed=calendar,outcome,actions,identity 

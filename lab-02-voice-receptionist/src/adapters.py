@@ -89,7 +89,8 @@ class FakeCalendar:
     apply.
     """
 
-    def __init__(self, fixture, fail_ops=None):
+    def __init__(self, fixture, fail_ops=None, allow_double_book=False):
+        self.allow_double_book = allow_double_book  # can-fail proof only: the fake calendar stops refusing a taken slot
         self.open_slots = list(fixture["open_slots"])
         self._bookings = {b["slot"]: b["patient_id"] for b in fixture["bookings"]}
         self.fail_ops = dict(fail_ops or {})
@@ -137,7 +138,7 @@ class FakeCalendar:
     def _require_free(self, slot):
         if slot not in self.open_slots:
             raise AdapterError("slot_not_open")
-        if slot in self._bookings:
+        if slot in self._bookings and not self.allow_double_book:
             raise AdapterError("slot_taken")
 
     def snapshot(self):

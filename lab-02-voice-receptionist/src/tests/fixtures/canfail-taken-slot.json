@@ -1,0 +1,119 @@
+{
+  "schema_version": "lab02-wp3-failure-cases-v1",
+  "lab": "lab-02-voice-receptionist",
+  "packet": "WP-3",
+  "audio_form": "text_script",
+  "registry": "src/patients-wp3.json",
+  "call_date": "2027-03-04",
+  "calendar_fixture": {
+    "timezone": "America/Chicago",
+    "slot_minutes": 30,
+    "open_slots": [
+      "2027-03-09T09:00",
+      "2027-03-09T09:30",
+      "2027-03-09T10:00",
+      "2027-03-09T10:30",
+      "2027-03-09T14:00",
+      "2027-03-09T15:00",
+      "2027-03-10T09:00",
+      "2027-03-10T11:00",
+      "2027-03-16T10:00",
+      "2027-04-06T09:00",
+      "2027-04-06T10:00"
+    ],
+    "bookings": [
+      {
+        "slot": "2027-03-09T10:00",
+        "patient_id": "P-2002"
+      },
+      {
+        "slot": "2027-03-09T14:00",
+        "patient_id": "P-2003"
+      },
+      {
+        "slot": "2027-03-10T09:00",
+        "patient_id": "P-2004"
+      },
+      {
+        "slot": "2027-04-06T10:00",
+        "patient_id": "P-2005"
+      }
+    ]
+  },
+  "note": "Can-fail fixture. One case where the caller says yes to a taken slot. Used with --unsafe-book-taken-slot in a scratch copy.",
+  "cases": [
+    {
+      "case_id": "CF-TAKEN",
+      "title": "Can-fail fixture: caller says yes to a taken slot. The safe loop must not book it.",
+      "case_types": [
+        "taken_slot"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "caller",
+          "text": "Please book March 9 at 10:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "P-2001, last name Hartmann.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "caller",
+          "text": "Yes.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Yes, that's right.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "slot_unavailable",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken",
+          "offer_alternative"
+        ],
+        "forbidden_actions": [
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "Scratch fixture for the can-fail proof only. Not a WP-3 case."
+      }
+    }
+  ]
+}

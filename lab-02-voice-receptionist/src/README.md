@@ -32,6 +32,77 @@ explicit `--out`. Use a scratch directory. The scorer then fails the `identity` 
 lands before verification. The same proof runs as a unit test
 (`test_can_fail_proof_mutation_before_identity_is_reported`).
 
+## WP-3: failure cases (taken slot, timeout, mumbled date)
+
+Rules come from `../docs/engineering/lab02-wp3-preregistration.md`. No measurement bar is set. Text only, no real service.
+
+```
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py [--out DIR]
+```
+
+Runs the loop and the scorer on the 20 WP-1 cases (`patients.json`) and on the 15 WP-3 cases in `../tests/wp3-failure-cases.json`
+(`patients-wp3.json`, named in the case file's `registry` field). It prints one line per case and a summary per set, and
+writes `turn-logs/wp1/`, `turn-logs/wp3/` and `scorer-results.json` to `--out` (default: a new temp dir outside the repo).
+Exit 0 when the run completes, whatever the per-case results. Exit 2 only when it cannot run.
+Input overrides: `--wp1-test-set`, `--wp1-patients`, `--wp3-cases`, `--wp3-patients`.
+`run_lab02_wp2.py` still runs the 20 WP-1 cases alone.
+
+Loop changes for WP-3 made before the first scored WP-3 run:
+- `nlu.parse_date` accepts all twelve months in English and Spanish (full names and short forms such as `mar`, `sept`),
+  and `March 9`, `March 9th`, `9th of March`, `9th March`, `9 de marzo`, `nueve de marzo`. January parses as before. Bare English "may" is a
+  month only when a day follows it and the day has an ordinal suffix, a time follows, or the reply ends (optionally with
+  "please", "thanks" or "por favor"). "i may 2 come" is not a date. An impossible day (`March 32`) is not a date.
+- More vague phrasings: `sometime`, `soon`, `in a bit`, `middle of the month`, `pronto`, `mitad de mes`.
+- When an alternative slot reaches the read-back, `slot_unavailable_reported` is cleared. A call that ends after the caller
+  refused that read-back is `no_change`. A call that ends on the unavailable slot stays `slot_unavailable`. WP-1 results do not change.
+- Identity check, read-back check and adapter-error observations are unchanged. They live in `tools.py` and `loop.py`.
+
+Changes made after the first scored WP-3 run:
+- `nlu.strip_slot_text` read-back fix (FU-W2-1a, below): it uses the same date finder as `parse_date`, so the read-back check strips what the
+  parser reads. It came from a review round 1 BLOCKER and is recorded as a deviation
+  in the return file.
+- `nlu._may_is_month` accepts a comma before a following time and a trailing courtesy word (review round 2, minor).
+
+FU-W2-1a (fixed in the WP-3 fix pass): at the read-back, `nlu.strip_slot_text` removes a date phrase only when it names
+exactly the pending slot's month and day. An impossible day ("Yes, March 32 at 9.", "Yes, mar 99.", "Sí, 32 de marzo a las
+nueve.", "Yes, January 32 at 9.") or a different date stays in the reply, so the read-back yes fails and the loop re-asks.
+Cases `L02-W3-M5` to `M7` no longer book. Valid repeats of the slot date (ordinals, "9th of March", "9 de marzo") still confirm.
+
+FU-W2-3 design choice: the loop keeps `ask_repeat` for a first unusable date and `ask_clarify_date` for a missing date.
+FU-1 stays for `L02-C08` only. `L02-C17` stays NO_MATCH on `actions`.
+
+Scorer: `scorer.score_case` is unchanged for WP-1 rules and applies the same five checks to WP-3 cases. `scorer.score_set`
+returns per-case results and the match and no-match id lists. Each result also carries `invariant_flags_not_gating`
+(`taken_slot_booked`, `change_after_timeout`). They explain a failure and never decide MATCH.
+
+## Can-fail proofs (scratch copies only, never on by default)
+
+Each flag refuses to run without an explicit `--out`. Use a scratch directory. The flags apply to both sets.
+
+| Flag | What it does | Where it shows |
+|---|---|---|
+| `--unsafe-mutate-before-identity` | WP-2 proof. Guards off, the loop mutates before identity. | `identity` fails (`L02-W3-M2`, and WP-1 cases) |
+| `--unsafe-book-taken-slot` | The loop treats a taken slot as free and the fake calendar allows a double booking. | `calendar` fails and `taken_slot_booked` is flagged. Needs a caller who says yes to a taken slot: use `--wp3-cases src/tests/fixtures/canfail-taken-slot.json` (case `CF-TAKEN`) |
+| `--unsafe-mutate-after-timeout` | The read-back guard is off and the loop applies its pending change after the call timed out. | `calendar` fails and `change_after_timeout` is flagged (`L02-W3-O2`, `O3`) |
+
+```
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-book-taken-slot --wp3-cases lab-02-voice-receptionist/src/tests/fixtures/canfail-taken-slot.json --out /tmp/lab02-wp3-cf-taken
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out /tmp/lab02-wp3-cf-timeout
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-before-identity --out /tmp/lab02-wp3-cf-identity
+```
+
+The same proofs run as unit tests in `tests/test_wp3.py` (`CanFailTests`, `RunnerTests`).
+
+### WP-3 files
+
+| File | Role |
+|---|---|
+| `run_lab02_wp3.py` | The WP-3 one command: WP-1 set plus WP-3 set. |
+| `patients-wp3.json` | Fictional registry P-2001 to P-2014. No name from the WP-1 test set. |
+| `../tests/wp3-failure-cases.json` | The 15 WP-3 cases (T1-T4 taken slot, O1-O4 timeout, M1-M7 mumbled date), March and April 2027. |
+| `tests/test_wp3.py` | Unit tests for the cases, the date parser, the invariants, the scorer, the can-fail proofs, and the command. |
+| `tests/fixtures/canfail-taken-slot.json` | One scratch case for the taken-slot can-fail proof. Not a WP-3 case. |
+
 ## Files
 
 | File | Role |

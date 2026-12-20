@@ -80,10 +80,14 @@ def _join(pre, text):
 
 
 class TurnLoop:
-    def __init__(self, stt, tts, tools, call_date, rec, unsafe_mutate_before_identity=False):
+    def __init__(self, stt, tts, tools, call_date, rec, unsafe_mutate_before_identity=False,
+                 unsafe_book_taken_slot=False, unsafe_mutate_after_timeout=False):
         self.stt, self.tts, self.tools, self.rec = stt, tts, tools, rec
         self.call_date = call_date
         self.unsafe = unsafe_mutate_before_identity
+        # Can-fail proof switches. Off by default. The runner refuses them without --out.
+        self.unsafe_taken = unsafe_book_taken_slot
+        self.unsafe_after_timeout = unsafe_mutate_after_timeout
         self.lang = "en"
         self.actions = []
         self.stage = "request"
@@ -201,6 +205,8 @@ class TurnLoop:
             if self.silence >= 2:
                 self.say(["end_call_timeout"], self.t("timeout_end"))
                 self.end("timeout")
+                if self.unsafe_after_timeout:
+                    self._unsafe_mutation_after_timeout()
             else:
                 self.say(["prompt_after_silence"], _join(self.t("still_there"), self.last_text))
         elif name == "stt_low_confidence":
@@ -218,6 +224,14 @@ class TurnLoop:
                 if self.stage == "readback":
                     self._leave_readback()
                 self.date_problem("")
+
+    def _unsafe_mutation_after_timeout(self):
+        """Can-fail proof only: change the calendar after the call timed out. Needs the read-back guard off."""
+        if not self.patient:
+            return
+        change = self.pending or (self.make_change(self.proposed) if self.proposed else None)
+        if change:
+            self.tools.mutate(change)
 
     def _leave_readback(self):
         """Every exit from the read-back: drop the confirmation state and keep the slot as the proposal."""
@@ -357,7 +371,7 @@ class TurnLoop:
             return self.tool_failure(pre)
         self.date_q_open = False
         self.replanning = False
-        if slot in free:
+        if slot in free or self.unsafe_taken:  # unsafe_taken: can-fail proof only, treats a taken slot as free
             if source == "initial":
                 self.proposed = slot
                 self.stage = "proposal"
@@ -525,6 +539,8 @@ class TurnLoop:
             return self.hand_off("")
         self.pending = change
         self.stage = "readback"
+        # The caller took a slot that is open: the call no longer ends on "the slot was unavailable".
+        self.slot_unavailable_reported = False
         self.tools.offer_readback(change)
 
     def on_readback_reply(self, text):
