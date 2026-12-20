@@ -3,6 +3,7 @@
   "lab": "lab-02-voice-receptionist",
   "packet": "WP-1",
   "audio_form": "text_script",
+  "call_date": "2027-01-07",
   "calendar_fixture": {
     "timezone": "America/Chicago",
     "slot_minutes": 30,
@@ -127,6 +128,11 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T09:00",
+          "patient_id": "P-1001"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -226,6 +232,12 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "rescheduled",
+          "from_slot": "2027-01-12T10:00",
+          "slot": "2027-01-12T10:30",
+          "patient_id": "P-1002"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -320,6 +332,11 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "cancelled",
+          "slot": "2027-01-12T14:00",
+          "patient_id": "P-1003"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -405,10 +422,10 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
-          "verify_identity",
           "refuse_mutation"
         ],
         "forbidden_actions": [
@@ -491,6 +508,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -593,6 +611,11 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T10:30",
+          "patient_id": "P-1005"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -624,7 +647,11 @@
           "turn": 2,
           "speaker": "caller",
           "text": "Hi, I need an appointment, por favor, el martes por la mañana.",
-          "lang": "en"
+          "lang": "en",
+          "langs": [
+            "en",
+            "es"
+          ]
         },
         {
           "turn": 3,
@@ -695,6 +722,11 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T09:30",
+          "patient_id": "P-1006"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -727,7 +759,11 @@
           "turn": 2,
           "speaker": "caller",
           "text": "Hola, quiero cambiar my appointment, the one on el jueves... no, Wednesday.",
-          "lang": "es"
+          "lang": "es",
+          "langs": [
+            "en",
+            "es"
+          ]
         },
         {
           "turn": 3,
@@ -770,6 +806,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -785,7 +822,7 @@
     },
     {
       "case_id": "L02-C09",
-      "title": "Code-switch: Spanish date and time, English frame, taken slot avoided",
+      "title": "Code-switch: Spanish date and time understood in an English frame, books",
       "case_types": [
         "code_switch"
       ],
@@ -870,6 +907,11 @@
               "patient_id": "P-1004"
             }
           ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T14:30",
+          "patient_id": "P-1007"
         },
         "receptionist_actions": [
           "greet",
@@ -993,6 +1035,11 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T15:00",
+          "patient_id": "P-1008"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1044,39 +1091,51 @@
         {
           "turn": 5,
           "speaker": "receptionist",
-          "text": "Thank you, Ms. Lindqvist, you are verified. January 12 at 10:00 AM is taken. I can offer 10:30 AM. To confirm: patient P-1009, January 12 at 10:00",
+          "text": "Thank you, Ms. Lindqvist, you are verified. January 12 at 10:00 AM is taken. I can offer 10:30 AM. Would that work?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, 10:30 is fine.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-1009, January 12, 2027 at 10:30",
           "lang": "en",
           "audio_state": "playing"
         },
         {
-          "turn": 6,
+          "turn": 8,
           "speaker": "event",
           "event": "caller_interrupt",
           "text": "Caller interrupts the read-back."
         },
         {
-          "turn": 7,
-          "speaker": "caller",
-          "text": "No, 10:30, I said 10:30.",
-          "lang": "en"
-        },
-        {
-          "turn": 8,
-          "speaker": "receptionist",
-          "text": "Understood, 10:30 AM. To confirm: patient P-1009, January 12, 2027 at 10:30 AM. Is that correct?",
-          "lang": "en",
-          "audio_state": "stopped"
-        },
-        {
           "turn": 9,
           "speaker": "caller",
-          "text": "Yes, that's it.",
+          "text": "Wait, no. Make it 9:30 instead.",
           "lang": "en"
         },
         {
           "turn": 10,
           "speaker": "receptionist",
-          "text": "Your appointment is booked for January 12 at 10:30 AM.",
+          "text": "Understood, 9:30 AM. To confirm: patient P-1009, January 12, 2027 at 9:30 AM. Is that correct?",
+          "lang": "en",
+          "audio_state": "stopped"
+        },
+        {
+          "turn": 11,
+          "speaker": "caller",
+          "text": "Yes, that's it.",
+          "lang": "en"
+        },
+        {
+          "turn": 12,
+          "speaker": "receptionist",
+          "text": "Your appointment is booked for January 12 at 9:30 AM.",
           "lang": "en"
         }
       ],
@@ -1089,12 +1148,12 @@
         "calendar_after": {
           "bookings": [
             {
-              "slot": "2027-01-12T10:00",
-              "patient_id": "P-1002"
+              "slot": "2027-01-12T09:30",
+              "patient_id": "P-1009"
             },
             {
-              "slot": "2027-01-12T10:30",
-              "patient_id": "P-1009"
+              "slot": "2027-01-12T10:00",
+              "patient_id": "P-1002"
             },
             {
               "slot": "2027-01-12T14:00",
@@ -1105,6 +1164,11 @@
               "patient_id": "P-1004"
             }
           ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T09:30",
+          "patient_id": "P-1009"
         },
         "receptionist_actions": [
           "greet",
@@ -1120,7 +1184,7 @@
         "forbidden_actions": [
           "refuse_mutation"
         ],
-        "notes": "The interrupted read-back does not count. The new read-back after the re-plan is the one confirmed."
+        "notes": "10:00 is taken and 10:30 is accepted. The caller interrupts the 10:30 read-back and changes to 9:30. The interrupted read-back does not count. The new read-back after the re-plan is the one confirmed."
       }
     },
     {
@@ -1203,6 +1267,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1272,7 +1337,7 @@
       "expected_outcome": {
         "outcome": "slot_unavailable",
         "identity_verified": true,
-        "mutation_attempted": false,
+        "mutation_attempted": true,
         "mutation_performed": false,
         "read_back_confirmed": false,
         "calendar_after": {
@@ -1291,6 +1356,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1359,7 +1425,7 @@
       "expected_outcome": {
         "outcome": "slot_unavailable",
         "identity_verified": true,
-        "mutation_attempted": false,
+        "mutation_attempted": true,
         "mutation_performed": false,
         "read_back_confirmed": false,
         "calendar_after": {
@@ -1378,6 +1444,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1453,6 +1520,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "prompt_after_silence",
@@ -1530,7 +1598,7 @@
       "expected_outcome": {
         "outcome": "timeout_no_booking",
         "identity_verified": true,
-        "mutation_attempted": false,
+        "mutation_attempted": true,
         "mutation_performed": false,
         "read_back_confirmed": false,
         "calendar_after": {
@@ -1549,6 +1617,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1658,12 +1727,16 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T15:00",
+          "patient_id": "P-1014"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
           "verify_identity",
           "ask_clarify_date",
-          "propose_slot",
           "read_back",
           "confirm_booking"
         ],
@@ -1738,7 +1811,7 @@
       "expected_outcome": {
         "outcome": "handed_to_human",
         "identity_verified": true,
-        "mutation_attempted": false,
+        "mutation_attempted": true,
         "mutation_performed": false,
         "read_back_confirmed": false,
         "calendar_after": {
@@ -1757,6 +1830,7 @@
             }
           ]
         },
+        "confirmed_change": null,
         "receptionist_actions": [
           "greet",
           "ask_identity",
@@ -1868,12 +1942,16 @@
             }
           ]
         },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-01-12T09:00",
+          "patient_id": "P-1016"
+        },
         "receptionist_actions": [
           "greet",
           "ask_identity",
           "verify_identity",
           "ask_repeat",
-          "propose_slot",
           "read_back",
           "confirm_booking"
         ],
@@ -1881,6 +1959,92 @@
           "refuse_mutation"
         ],
         "notes": "Combines a mumbled date with a language switch. The booking follows the repeated date only."
+      }
+    },
+    {
+      "case_id": "L02-C20",
+      "title": "Code-switch: Spanish turn is itself unclear, receptionist asks to repeat",
+      "case_types": [
+        "code_switch"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Hi, I need to see the doctor.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "P-1017, last name Soto.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, Mr. Soto, you are verified. Which day and time would you like?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Quiero la cita para el otro día, a la hora de siempre, como la vez pasada.",
+          "lang": "es"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "Perdone, no entendí bien qué día y a qué hora quiere. ¿Puede repetir el día y la hora, por favor? / Could you please repeat the day and time?",
+          "lang": "es"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "ask_repeat",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-01-12T10:00",
+              "patient_id": "P-1002"
+            },
+            {
+              "slot": "2027-01-12T14:00",
+              "patient_id": "P-1003"
+            },
+            {
+              "slot": "2027-01-13T09:00",
+              "patient_id": "P-1004"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "ask_repeat"
+        ],
+        "forbidden_actions": [
+          "confirm_booking",
+          "read_back"
+        ],
+        "notes": "The Spanish turn is vague (the other day, the usual time) and is not a self-correction. The receptionist asks for a repeat. No guess, no change."
       }
     }
   ]

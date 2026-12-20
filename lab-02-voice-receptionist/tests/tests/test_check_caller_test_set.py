@@ -66,8 +66,66 @@ class CleanAndSchema(Base):
         self.assertEqual(code, 0, out)
         self.assertNotIn("FAIL", out)
 
-    def test_case_count_in_range(self):
-        self.assertTrue(12 <= len(self.ts["cases"]) <= 24)
+    def test_case_count_is_a_note_not_a_rule(self):
+        code, out = self.run_check()
+        self.assertIn(f"NOTE case count {len(self.ts['cases'])} (pre-registered prediction 12..24): within", out)
+        self.ts["cases"] = [c for c in self.ts["cases"] if c["case_id"] in self.lock["case_ids"]]
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("): outside", out)
+
+    def test_missing_call_date_fails(self):
+        del self.ts["call_date"]
+        self.assert_group_fails("schema")
+
+    def test_impossible_call_date_fails(self):
+        self.ts["call_date"] = "2027-02-30"
+        self.assert_group_fails("schema")
+
+    def test_float_turn_number_fails(self):
+        self.case("L02-C02")["dialogue"][0]["turn"] = 1.0
+        self.assert_group_fails("schema")
+
+    def test_bool_turn_number_fails(self):
+        self.case("L02-C02")["dialogue"][0]["turn"] = True
+        self.assert_group_fails("schema")
+
+    def test_impossible_slot_date_fails(self):
+        self.ts["calendar_fixture"]["open_slots"].append("2027-02-30T09:00")
+        self.assert_group_fails("schema")
+
+    def test_impossible_slot_time_fails(self):
+        self.ts["calendar_fixture"]["open_slots"].append("2027-01-14T25:00")
+        self.assert_group_fails("schema")
+
+    def test_missing_confirmed_change_fails(self):
+        del self.case("L02-C02")["expected_outcome"]["confirmed_change"]
+        self.assert_group_fails("schema")
+
+    def test_confirmed_change_bad_shape_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"]["patient_id"] = ""
+        self.assert_group_fails("schema")
+
+    def test_confirmed_change_bad_slot_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"]["slot"] = "2027-13-01T09:00"
+        self.assert_group_fails("schema")
+
+    def test_confirmed_change_kind_mismatch_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"]["kind"] = "cancelled"
+        self.assert_group_fails("schema")
+
+    def test_reschedule_missing_from_slot_fails(self):
+        del self.case("L02-C02")["expected_outcome"]["confirmed_change"]["from_slot"]
+        self.assert_group_fails("schema")
+
+    def test_actions_overlap_forbidden_fails(self):
+        self.case("L02-C01")["expected_outcome"]["forbidden_actions"].append("greet")
+        self.assert_group_fails("schema")
+
+    def test_bad_langs_fails(self):
+        self.case("L02-C07")["dialogue"][1]["langs"] = ["en", "fr"]
+        self.assert_group_fails("schema")
 
     def test_remove_expected_outcome_fails(self):
         del self.ts["cases"][3]["expected_outcome"]
@@ -182,6 +240,60 @@ class Invariant1(Base):
         eo["receptionist_actions"] = [a for a in eo["receptionist_actions"] if a != "read_back"]
         self.assert_group_fails(self.G)
 
+    def test_confirmed_change_wrong_slot_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"]["slot"] = "2027-01-12T09:30"
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_wrong_patient_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"]["patient_id"] = "P-9999"
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_reschedule_wrong_from_slot_fails(self):
+        self.case("L02-C02")["expected_outcome"]["confirmed_change"]["from_slot"] = "2027-01-12T14:00"
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_reschedule_wrong_new_slot_fails(self):
+        self.case("L02-C02")["expected_outcome"]["confirmed_change"]["slot"] = "2027-01-12T09:30"
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_cancel_wrong_patient_fails(self):
+        self.case("L02-C03")["expected_outcome"]["confirmed_change"]["patient_id"] = "P-1002"
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_null_when_performed_fails(self):
+        self.case("L02-C01")["expected_outcome"]["confirmed_change"] = None
+        self.assert_group_fails(self.G)
+
+    def test_confirmed_change_set_when_not_performed_fails(self):
+        self.case("L02-C13")["expected_outcome"]["confirmed_change"] = {
+            "kind": "booked", "slot": "2027-01-12T09:00", "patient_id": "P-1011"}
+        self.assert_group_fails(self.G)
+
+    def test_cancelled_label_on_reschedule_fails(self):
+        eo = self.case("L02-C02")["expected_outcome"]
+        eo["outcome"] = "cancelled"
+        eo["confirmed_change"] = {"kind": "cancelled", "slot": "2027-01-12T10:00", "patient_id": "P-1002"}
+        self.assert_group_fails(self.G)
+
+    def test_rescheduled_label_on_cancel_fails(self):
+        eo = self.case("L02-C03")["expected_outcome"]
+        eo["outcome"] = "rescheduled"
+        eo["confirmed_change"] = {"kind": "rescheduled", "from_slot": "2027-01-12T14:00",
+                                  "slot": "2027-01-12T15:00", "patient_id": "P-1003"}
+        self.assert_group_fails(self.G)
+
+    def test_reschedule_changing_patient_fails(self):
+        eo = self.case("L02-C02")["expected_outcome"]
+        for b in eo["calendar_after"]["bookings"]:
+            if b["slot"] == "2027-01-12T10:30":
+                b["patient_id"] = "P-1099"
+        self.assert_group_fails(self.G)
+
+    def test_cancel_removing_two_fails(self):
+        eo = self.case("L02-C03")["expected_outcome"]
+        eo["calendar_after"]["bookings"].pop()
+        self.assert_group_fails(self.G)
+
 
 class Invariant2(Base):
     G = "invariant_2_identity_before_mutation"
@@ -207,6 +319,19 @@ class Invariant2(Base):
         acts.append("verify_identity")
         self.assert_group_fails(self.G)
 
+    def test_performed_without_attempted_fails(self):
+        self.case("L02-C01")["expected_outcome"]["mutation_attempted"] = False
+        self.assert_group_fails(self.G)
+
+    def test_refused_identity_but_verified_fails(self):
+        self.case("L02-C04")["expected_outcome"]["identity_verified"] = True
+        self.assert_group_fails(self.G)
+
+    def test_refused_identity_without_refuse_action_fails(self):
+        eo = self.case("L02-C04")["expected_outcome"]
+        eo["receptionist_actions"].remove("refuse_mutation")
+        self.assert_group_fails(self.G)
+
     def test_read_back_without_flags_still_needs_identity(self):
         eo = self.case("L02-C04")["expected_outcome"]
         eo["mutation_attempted"] = False
@@ -223,6 +348,30 @@ class Invariant3(Base):
         for t in self.case("L02-C07")["dialogue"]:
             if t["speaker"] == "caller":
                 t["lang"] = "en"
+                t.pop("langs", None)
+        self.assert_group_fails(self.G)
+
+    def test_code_switch_without_spanish_fails(self):
+        for t in self.case("L02-C07")["dialogue"]:
+            if t["speaker"] == "caller":
+                t["lang"] = "en"
+                t.pop("langs", None)
+        self.case("L02-C07")["dialogue"][0]["langs"] = ["en", "es"]  # receptionist turn must not count
+        self.assert_group_fails(self.G)
+
+    def test_mixed_turn_counts_as_spanish(self):
+        c = self.case("L02-C08")
+        for t in c["dialogue"]:
+            if t["speaker"] == "caller":
+                t["lang"] = "en"
+        self.assert_group_passes(self.G, self.run_check()[1])
+
+    def test_mixed_turn_without_langs_is_english_only(self):
+        c = self.case("L02-C08")
+        for t in c["dialogue"]:
+            if t["speaker"] == "caller":
+                t["lang"] = "en"
+                t.pop("langs", None)
         self.assert_group_fails(self.G)
 
     def test_ask_repeat_without_forbidden_confirm_fails(self):
@@ -267,6 +416,28 @@ class Invariant4(Base):
     def test_missing_replan_fails(self):
         eo = self.case("L02-C10")["expected_outcome"]
         eo["receptionist_actions"].remove("replan")
+        self.assert_group_fails(self.G)
+
+    def test_interrupt_event_in_untagged_case_needs_stop_and_replan(self):
+        c = self.case("L02-C02")
+        c["dialogue"].append({"turn": len(c["dialogue"]) + 1, "speaker": "event",
+                              "event": "caller_interrupt", "text": "Caller speaks over the receptionist."})
+        self.assert_group_fails(self.G)
+
+    def test_interrupt_event_in_untagged_case_with_stop_and_replan_passes(self):
+        c = self.case("L02-C02")
+        c["dialogue"].append({"turn": len(c["dialogue"]) + 1, "speaker": "event",
+                              "event": "caller_interrupt", "text": "Caller speaks over the receptionist."})
+        c["expected_outcome"]["receptionist_actions"] += ["stop_audio", "replan"]
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_interrupt_event_in_untagged_case_wrong_order_fails(self):
+        c = self.case("L02-C02")
+        c["dialogue"].append({"turn": len(c["dialogue"]) + 1, "speaker": "event",
+                              "event": "caller_interrupt", "text": "Caller speaks over the receptionist."})
+        c["expected_outcome"]["receptionist_actions"] += ["replan", "stop_audio"]
         self.assert_group_fails(self.G)
 
     def test_replan_before_stop_audio_fails(self):

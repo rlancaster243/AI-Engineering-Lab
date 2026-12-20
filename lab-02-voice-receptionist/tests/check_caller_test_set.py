@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import sys
+import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +33,9 @@ ACTIONS = ["greet", "ask_identity", "verify_identity", "refuse_mutation", "offer
 BOOL_KEYS = ["identity_verified", "mutation_attempted", "mutation_performed", "read_back_confirmed"]
 SLOT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
 CASE_ID_RE = re.compile(r"^L02-C\d{2}$")
-MIN_CASES, MAX_CASES = 12, 24
+MIN_CASES, MAX_CASES = 12, 24  # a pre-registered prediction, reported as a NOTE only
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+CHANGE_KINDS = ["booked", "rescheduled", "cancelled"]
 
 
 # ---------- helpers ----------
@@ -47,7 +50,63 @@ def golden_hash(cases, case_ids):
 
 
 def is_slot(v):
-    return isinstance(v, str) and bool(SLOT_RE.match(v))
+    """A slot id is YYYY-MM-DDTHH:MM and a real calendar date and time."""
+    if not isinstance(v, str) or not SLOT_RE.match(v):
+        return False
+    try:
+        datetime.datetime.strptime(v, "%Y-%m-%dT%H:%M")
+    except ValueError:
+        return False
+    return True
+
+
+def is_real_date(v):
+    if not isinstance(v, str) or not DATE_RE.match(v):
+        return False
+    try:
+        datetime.datetime.strptime(v, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
+def is_int(v):
+    return type(v) is int
+
+
+def cc_error(cc, outcome):
+    """Return an error string when a non-null confirmed_change is malformed, else None."""
+    if not isinstance(cc, dict):
+        return "confirmed_change must be null or an object"
+    kind = cc.get("kind")
+    if kind == "rescheduled":
+        keys = {"kind", "from_slot", "slot", "patient_id"}
+        slots = ["from_slot", "slot"]
+    elif kind in ("booked", "cancelled"):
+        keys = {"kind", "slot", "patient_id"}
+        slots = ["slot"]
+    else:
+        return f"confirmed_change.kind must be one of {CHANGE_KINDS}"
+    if set(cc) != keys:
+        return f"confirmed_change of kind {kind} must have exactly the keys {sorted(keys)}"
+    for k in slots:
+        if not is_slot(cc.get(k)):
+            return f"confirmed_change.{k} must be a real YYYY-MM-DDTHH:MM slot id"
+    if not isinstance(cc.get("patient_id"), str) or not cc["patient_id"]:
+        return "confirmed_change.patient_id must be a non-empty string"
+    if kind != outcome:
+        return f"confirmed_change.kind {kind!r} must equal outcome {outcome!r}"
+    return None
+
+
+def turn_langs(t):
+    """Languages of a turn: its lang plus any langs (mixed-language turns)."""
+    out = set()
+    if t.get("lang") in LANGS:
+        out.add(t["lang"])
+    if isinstance(t.get("langs"), list):
+        out.update(x for x in t["langs"] if x in LANGS)
+    return out
 
 
 def booking_set(bookings):
@@ -140,6 +199,8 @@ def check_schema(ts, lock):
         e.append("packet must be 'WP-1'")
     if ts.get("audio_form") != "text_script":
         e.append("audio_form must be 'text_script'")
+    if not is_real_date(ts.get("call_date")):
+        e.append("call_date must be a real YYYY-MM-DD date")
     fx = ts.get("calendar_fixture")
     if not isinstance(fx, dict):
         e.append("calendar_fixture must be an object")
@@ -161,8 +222,6 @@ def check_schema(ts, lock):
     if not isinstance(cases, list) or not cases:
         e.append("cases must be a non-empty list")
         return e
-    if not (MIN_CASES <= len(cases) <= MAX_CASES):
-        e.append(f"case count {len(cases)} outside {MIN_CASES}..{MAX_CASES}")
     seen = set()
     for i, c in enumerate(cases):
         if not isinstance(c, dict):
@@ -194,7 +253,7 @@ def _schema_dialogue(c, n):
         if not isinstance(t, dict):
             e.append(f"{n}: dialogue[{i - 1}] must be an object")
             continue
-        if t.get("turn") != i or isinstance(t.get("turn"), bool):
+        if not is_int(t.get("turn")) or t.get("turn") != i:
             e.append(f"{n}: turn numbers must be consecutive from 1 (position {i} has {t.get('turn')!r})")
         sp = t.get("speaker")
         if sp not in SPEAKERS:
@@ -203,6 +262,9 @@ def _schema_dialogue(c, n):
             e.append(f"{n}: turn {i} text must be a non-empty string")
         if "lang" in t and (sp not in ("caller", "receptionist") or t["lang"] not in LANGS):
             e.append(f"{n}: turn {i} lang must be one of {LANGS} on a caller or receptionist turn")
+        if "langs" in t and (sp not in ("caller", "receptionist") or not isinstance(t["langs"], list)
+                             or not t["langs"] or not all(x in LANGS for x in t["langs"])):
+            e.append(f"{n}: turn {i} langs must be a non-empty list from {LANGS} on a caller or receptionist turn")
         if "audio_state" in t and (sp != "receptionist" or t["audio_state"] not in AUDIO_STATES):
             e.append(f"{n}: turn {i} audio_state must be one of {AUDIO_STATES} on a receptionist turn")
         if sp == "event" and t.get("event") not in EVENTS:
@@ -231,6 +293,16 @@ def _schema_expected(c, n):
     fa = eo.get("forbidden_actions")
     if not isinstance(fa, list) or not all(isinstance(x, str) and x in ACTIONS for x in fa):
         e.append(f"{n}: forbidden_actions must be a list from the action set")
+    if isinstance(ra, list) and isinstance(fa, list):
+        both = sorted(set(x for x in ra if isinstance(x, str)) & set(x for x in fa if isinstance(x, str)))
+        if both:
+            e.append(f"{n}: receptionist_actions and forbidden_actions share {both}")
+    if "confirmed_change" not in eo:
+        e.append(f"{n}: confirmed_change is required (null or an object)")
+    elif eo["confirmed_change"] is not None:
+        m = cc_error(eo["confirmed_change"], eo.get("outcome"))
+        if m:
+            e.append(f"{n}: {m}")
     if not isinstance(eo.get("notes"), str):
         e.append(f"{n}: notes must be a string")
     if "requested_slot" in eo and not is_slot(eo["requested_slot"]):
@@ -290,7 +362,53 @@ def check_inv1(ts, lock):
                     e.append(f"{n}: booked slot {slot} is not in open_slots")
                 if slot in fx_slots:
                     e.append(f"{n}: booked slot {slot} was already booked in the fixture")
+        if outcome == "cancelled":
+            if not after < fx or len(fx) - len(after) != 1:
+                e.append(f"{n}: cancelled must remove exactly one booking from the fixture and add none")
+        if outcome == "rescheduled":
+            gone, added = fx - after, after - fx
+            if len(gone) != 1 or len(added) != 1:
+                e.append(f"{n}: rescheduled must remove one booking and add one booking")
+            elif next(iter(gone))[1] != next(iter(added))[1]:
+                e.append(f"{n}: rescheduled must keep the same patient_id")
+        if "confirmed_change" not in eo:
+            continue  # reported by the schema group
+        cc = eo["confirmed_change"]
+        if not perf:
+            if cc is not None:
+                e.append(f"{n}: confirmed_change must be null when mutation_performed is false")
+            continue
+        if cc is None:
+            e.append(f"{n}: confirmed_change must not be null when mutation_performed is true")
+            continue
+        if cc_error(cc, outcome):
+            continue  # reported by the schema group
+        expected = apply_change(fx, cc, opens, fx_slots, n, e)
+        if expected is not None and expected != after:
+            e.append(f"{n}: calendar_after differs from the fixture by something other than confirmed_change")
     return e
+
+
+def apply_change(fx, cc, opens, fx_slots, n, e):
+    """Return the calendar that confirmed_change implies, or None after recording an error."""
+    kind, pid = cc["kind"], cc["patient_id"]
+    if kind == "booked":
+        if cc["slot"] not in opens or cc["slot"] in fx_slots:
+            e.append(f"{n}: confirmed_change slot {cc['slot']} must be open and not booked in the fixture")
+            return None
+        return fx | {(cc["slot"], pid)}
+    if kind == "cancelled":
+        if (cc["slot"], pid) not in fx:
+            e.append(f"{n}: confirmed_change cancels a booking that is not in the fixture")
+            return None
+        return fx - {(cc["slot"], pid)}
+    if (cc["from_slot"], pid) not in fx:
+        e.append(f"{n}: confirmed_change from_slot booking is not in the fixture")
+        return None
+    if cc["slot"] not in opens or cc["slot"] in fx_slots:
+        e.append(f"{n}: confirmed_change new slot {cc['slot']} must be open and not booked in the fixture")
+        return None
+    return (fx - {(cc["from_slot"], pid)}) | {(cc["slot"], pid)}
 
 
 def check_inv2(ts, lock):
@@ -310,6 +428,13 @@ def check_inv2(ts, lock):
                 eo.get("mutation_performed") is False and after == fx)
             if not ok:
                 e.append(f"{n}: calendar change requested without identity_verified, and the calendar was not left unchanged")
+        if eo.get("mutation_performed") is True and eo.get("mutation_attempted") is not True:
+            e.append(f"{n}: mutation_performed requires mutation_attempted")
+        if eo.get("outcome") == "refused_identity":
+            if eo.get("identity_verified") is not False:
+                e.append(f"{n}: refused_identity requires identity_verified false")
+            if "refuse_mutation" not in actions_of(eo):
+                e.append(f"{n}: refused_identity requires refuse_mutation in receptionist_actions")
         if eo.get("mutation_performed") is True:
             acts = actions_of(eo)
             v = index_of(acts, "verify_identity")
@@ -327,9 +452,14 @@ def check_inv3(ts, lock):
         if "code_switch" not in types_of(c):
             continue
         n = cid(c)
-        langs = {t.get("lang") for t in turns_of(c) if t.get("speaker") == "caller" and t.get("lang") in LANGS}
+        caller = [t for t in turns_of(c) if t.get("speaker") == "caller"]
+        langs = set()
+        for t in caller:
+            langs |= turn_langs(t)
         if len(langs) < 2:
-            e.append(f"{n}: code_switch case needs at least two different lang values in caller turns")
+            e.append(f"{n}: code_switch case needs at least two different languages in caller turns")
+        if not any("es" in turn_langs(t) for t in caller):
+            e.append(f"{n}: code_switch case needs at least one caller turn that contains Spanish")
         eo = eo_of(c)
         if eo is None:
             continue
@@ -356,10 +486,11 @@ def check_inv4(ts, lock):
     """An interruption stops audio and starts a re-plan."""
     e = []
     for c in cases_of(ts):
-        if "interruption" not in types_of(c):
+        tagged = "interruption" in types_of(c)
+        if not tagged and not has_event(c, "caller_interrupt"):
             continue
         n = cid(c)
-        if not has_event(c, "caller_interrupt"):
+        if tagged and not has_event(c, "caller_interrupt"):
             e.append(f"{n}: interruption case needs an event turn caller_interrupt")
         eo = eo_of(c)
         if eo is None:
@@ -500,6 +631,9 @@ def main(argv=None):
                 print(f"  - {m}")
         else:
             print(f"PASS {name}")
+    n_cases = len(ts["cases"]) if isinstance(ts.get("cases"), list) else 0
+    where = "within" if MIN_CASES <= n_cases <= MAX_CASES else "outside"
+    print(f"NOTE case count {n_cases} (pre-registered prediction {MIN_CASES}..{MAX_CASES}): {where}")
     total = len(GROUPS)
     print(f"SUMMARY: {total - failed}/{total} check groups passed, {failed} failed")
     return 1 if failed else 0
