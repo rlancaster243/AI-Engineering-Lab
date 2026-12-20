@@ -37,3 +37,27 @@ Regenerate the corpus deterministically:
 ```bash
 python3 lab-03-invoice-processing/corpus/generate_corpus.py
 ```
+
+## WP-2: Extraction Pipeline (Fake OCR)
+
+WP-2 adds a stdlib-only extraction pipeline that reads the synthetic plain-text invoices via a fake OCR adapter and records printed values without validating or recomputing them.
+
+### WP-2 Files
+
+- `src/fake_ocr.py` — Reads one invoice text file as UTF-8 and returns its text (no OCR service, no network).
+- `src/extractor.py` — Label-based parser producing one record per invoice with a `missing` list for unreadable fields. Does not read ground truth, the vendor registry, or the date range.
+- `src/run_pipeline.py` — Runs `fake_ocr` and `extract` over `corpus/invoices/INV-001.txt` .. `INV-032.txt` and writes `outputs/extracted.json`.
+- `outputs/extracted.json` — Extracted records produced by running `src/run_pipeline.py`.
+- `tests/check_extracted.py` — Structure check for `outputs/extracted.json` (schema, types, formats, and null/`missing` consistency).
+- `tests/compare_extracted.py` — Compares `outputs/extracted.json` against `tests/ground-truth.json` (counts only; no threshold or verdict).
+- `tests/test_wp2_pipeline.py` — Unit tests for the WP-2 modules using temporary directories and inline invoice text.
+- `docs/engineering/wp2-preregistration.md` — Pre-registration form for WP-2.
+
+### WP-2 Usage
+
+```bash
+python3 lab-03-invoice-processing/src/run_pipeline.py
+python3 lab-03-invoice-processing/tests/check_extracted.py
+python3 lab-03-invoice-processing/tests/compare_extracted.py
+python3 -m unittest lab-03-invoice-processing/tests/test_wp2_pipeline.py
+```
