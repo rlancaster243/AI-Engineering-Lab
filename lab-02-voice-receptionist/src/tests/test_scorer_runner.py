@@ -47,7 +47,7 @@ def verify_rec(seq):
 
 
 def change_rec(seq, verified=True):
-    return {"seq": seq, "kind": "calendar_change", "operation": "booked", "change": {},
+    return {"seq": seq, "kind": "calendar_change", "operation": "booked", "change": {"patient_id": "P-1001"},
             "before": helpers.FIXTURE["bookings"], "after": helpers.FIXTURE["bookings"],
             "identity_state": {"verified": verified, "patient_id": "P-1001" if verified else None}}
 

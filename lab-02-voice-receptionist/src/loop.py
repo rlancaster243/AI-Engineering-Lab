@@ -169,7 +169,6 @@ class TurnLoop:
             try:
                 if kind == "caller":
                     self.rec.turn("caller", text=item["text"])
-                    self.tools.note_caller_turn()
                     self.on_caller(item["text"])
                 elif kind == "event":
                     self.rec.turn("event", event=item.get("event"))
@@ -190,11 +189,13 @@ class TurnLoop:
                 self.act("stop_audio")
             self.act("replan")
             self.replanning = True
-            if self.stage in ("readback", "target_confirm"):
+            if self.stage == "readback":
+                self._leave_readback()
+                self.stage = "details"
+            elif self.stage == "target_confirm":
                 if self.pending is not None:
                     self.tools.clear_confirmation()
                 self.pending = None
-                self.stage = "details" if self.stage == "readback" else self.stage
         elif name == "silence_timeout":
             self.silence += 1
             if self.silence >= 2:
@@ -208,7 +209,16 @@ class TurnLoop:
             if self.stage in ("request", "identity"):
                 self.date_state = "garbled"
             else:
+                if self.stage == "readback":
+                    self._leave_readback()
                 self.date_problem("")
+
+    def _leave_readback(self):
+        """Every exit from the read-back: drop the confirmation state and keep the slot as the proposal."""
+        if self.pending is not None:
+            self.proposed = self.pending.get("slot")
+        self.pending = None
+        self.tools.clear_confirmation()
 
     # ---- caller turns
     def on_caller(self, text):
@@ -518,21 +528,24 @@ class TurnLoop:
         p = nlu.parse_request(text, self.call_date)
         if p["date_state"] in ("garbled", "ambiguous", "vague"):
             return self.unclear_reply()
-        if p["time"] and self.pending["kind"] != "cancelled" and p["time"] != self.pending["slot"][11:]:
-            self.pending = None
-            self.tools.clear_confirmation()
-            return self.consider("%sT%s" % (self.pending_date(), p["time"]), "", "response")
+        slot = self.pending["slot"]
+        new_date = p["date"] if p["date"] and p["date"] != slot[:10] else None
+        new_time = p["time"] if p["time"] and p["time"] != slot[11:] else None
+        if new_date or new_time:  # the reply names a different date or time: a correction, never a yes
+            if self.pending["kind"] == "cancelled":
+                return self.unclear_reply()  # the appointment to cancel is fixed; do not confirm
+            day, clock = new_date or slot[:10], new_time or slot[11:]
+            self.date = day
+            self._leave_readback()
+            return self.consider("%sT%s" % (day, clock), "", "response")
         if nlu.is_plain_yes(t):
             return self.commit()
         if nlu.is_negative(t):
-            self.pending = None
+            self._leave_readback()
             self.stage = "details"
             self.proposed = None
             return self.say(["ask_clarify_date"], self.t("ask_correction"))
         self.unclear_reply()
-
-    def pending_date(self):
-        return self.date
 
     def commit(self):
         change = self.pending

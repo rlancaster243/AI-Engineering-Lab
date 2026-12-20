@@ -19,7 +19,8 @@ def run_case(case, test_set, registry, unsafe_mutate_before_identity=False,
     initial_calendar = calendar.snapshot()
     unsafe = unsafe_mutate_before_identity
     tools = ToolLayer(calendar, registry, rec, enforce_identity=not unsafe, enforce_readback=not unsafe)
-    stt = FakeSTT.from_dialogue(case["dialogue"], stt_fail_calls)
+    raw_stt = FakeSTT.from_dialogue(case["dialogue"], stt_fail_calls)
+    stt = tools.watch_stt(raw_stt)  # the tool layer sees caller turns itself
     tts = FakeTTS(tts_fail_calls)
     call_date = datetime.date.fromisoformat(test_set["call_date"])
     loop = TurnLoop(stt, tts, tools, call_date, rec, unsafe_mutate_before_identity=unsafe)
@@ -37,7 +38,7 @@ def run_case(case, test_set, registry, unsafe_mutate_before_identity=False,
         "end_reason": result["end_reason"],
         "unverified_change": result["unverified_change"],
         "initial_calendar": initial_calendar,
-        "unread_script_items": stt.remaining,
+        "unread_script_items": raw_stt.remaining,
         "final_calendar": tools.final_bookings(),
         "records": rec.records,
     }

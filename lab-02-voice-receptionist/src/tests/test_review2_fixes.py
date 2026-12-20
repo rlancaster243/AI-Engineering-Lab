@@ -1,0 +1,185 @@
+"""Tests added after review round 2 (findings 1, 3, 4, 5, 6, 7)."""
+import unittest
+
+import helpers
+import harness
+import nlu
+import scorer
+from adapters import FakeCalendar
+from tools import ToolLayer
+from turnlog import Recorder
+
+BOOK_HEAD = [helpers.caller("I want to book January 12 at 9:00 AM."),
+             helpers.caller("P-1001, last name Alvarez.")]
+
+
+def run(dialogue, **kw):
+    ts, case = helpers.mini_set(dialogue)
+    return harness.run_case(case, ts, helpers.load_registry(), **kw)
+
+
+def run14(dialogue, **kw):
+    """Like run, but the calendar also has 2027-01-14 openings."""
+    ts, case = helpers.mini_set(dialogue)
+    ts["calendar_fixture"] = dict(helpers.FIXTURE, open_slots=helpers.FIXTURE["open_slots"]
+                                  + ["2027-01-14T09:00", "2027-01-14T09:30"])
+    return harness.run_case(case, ts, helpers.load_registry(), **kw)
+
+
+def changes(log):
+    return [r for r in log["records"] if r["kind"] == "calendar_change"]
+
+
+def readbacks(log):
+    return [r["text"] for r in log["records"]
+            if r["kind"] == "turn" and r.get("role") == "receptionist" and "read_back" in r.get("actions", [])]
+
+
+class Finding1PlainYesTests(unittest.TestCase):
+    def test_numbers_are_not_a_plain_yes(self):
+        for reply in ("Yes, the 14.", "Yes 2", "Okay 14", "Okay so"):
+            with self.subTest(reply=reply):
+                self.assertFalse(nlu.is_plain_yes(nlu.norm(reply)))
+
+    def test_plain_yes_still_accepted(self):
+        for reply in ("Yes.", "Yes, that's correct.", "Okay, thank you."):
+            self.assertTrue(nlu.is_plain_yes(nlu.norm(reply)), reply)
+
+    def test_yes_the_14_does_not_book(self):
+        for reply in ("Yes, the 14.", "Yes 2"):
+            with self.subTest(reply=reply):
+                log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])
+                self.assertEqual(changes(log), [])
+                self.assertFalse(log["mutation_performed"])
+                self.assertNotEqual(log["outcome"], "booked")
+
+    def test_yes_with_a_different_date_is_a_correction(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("Yes, January 14 please.")])
+        self.assertEqual(changes(log), [])
+        self.assertNotEqual(log["outcome"], "booked")
+
+
+class Finding3DateCorrectionTests(unittest.TestCase):
+    def test_date_in_correction_is_read_back(self):
+        log = run14(BOOK_HEAD + [helpers.caller("Yes."),
+                                 helpers.caller("Make it January 14 at 9:30 instead."),
+                                 helpers.caller("Yes.")])
+        self.assertEqual(log["outcome"], "booked")
+        self.assertIn(("2027-01-14T09:30", "P-1001"), [(b["slot"], b["patient_id"]) for b in log["final_calendar"]])
+        rb = readbacks(log)
+        self.assertEqual(len(rb), 2)
+        self.assertIn("January 14", rb[1])
+        self.assertIn("9:30", rb[1])
+        self.assertNotIn("January 12", rb[1])
+
+    def test_date_only_correction_changes_the_offer(self):
+        log = run14(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("Make it January 14 instead.")])
+        self.assertEqual(changes(log), [])
+        self.assertNotIn("January 12", " ".join(readbacks(log)[1:]))
+        self.assertIn("January 14", " ".join(r["text"] for r in log["records"]
+                                              if r.get("role") == "receptionist" and r["seq"] > 16))
+
+
+class Finding4IdentityParseTests(unittest.TestCase):
+    def test_its_is_not_a_last_name(self):
+        self.assertEqual(nlu.parse_identity("P-1001. My last name, it's Alvarez"), ("P-1001", "Alvarez"))
+        self.assertEqual(nlu.parse_identity("P-1001, last name: it’s Alvarez"), ("P-1001", "Alvarez"))
+
+    def test_filler_with_apostrophe_is_skipped(self):
+        self.assertEqual(nlu.parse_identity("P-1001 it's Alvarez"), ("P-1001", "Alvarez"))
+        self.assertEqual(nlu.parse_identity("P-1001, I'm Alvarez"), ("P-1001", "Alvarez"))
+
+    def test_plain_forms_still_work(self):
+        self.assertEqual(nlu.parse_identity("P-1001, last name Alvarez."), ("P-1001", "Alvarez"))
+        self.assertEqual(nlu.parse_identity("my id is P-1001 and my last name is Alvarez"), ("P-1001", "Alvarez"))
+
+
+class Finding5ToolLayerSeesCallerTests(unittest.TestCase):
+    def _layer(self):
+        rec = Recorder()
+        return ToolLayer(FakeCalendar(helpers.FIXTURE), helpers.load_registry(), rec), rec
+
+    CHANGE = {"kind": "booked", "patient_id": "P-1001", "slot": "2027-01-12T09:00"}
+
+    def test_a_loop_cannot_confirm_without_a_caller_turn_through_stt(self):
+        tl, _ = self._layer()
+        tl.verify_identity("P-1001", "Alvarez")
+        tl.offer_readback(self.CHANGE)
+        # the loop never calls note_caller_turn; there is no such call in the loop any more
+        self.assertFalse(tl.confirm_readback(self.CHANGE).ok)
+        self.assertFalse(tl.mutate(self.CHANGE).ok)
+
+    def test_watched_stt_marks_a_caller_turn(self):
+        class Stt:
+            def __init__(self, items):
+                self.items = list(items)
+
+            def listen(self):
+                return self.items.pop(0)
+
+        tl, _ = self._layer()
+        tl.verify_identity("P-1001", "Alvarez")
+        tl.offer_readback(self.CHANGE)
+        stt = tl.watch_stt(Stt([{"kind": "event", "event": "silence_timeout"},
+                                {"kind": "caller", "text": "yes"}]))
+        stt.listen()
+        self.assertFalse(tl.confirm_readback(self.CHANGE).ok)  # an event is not a caller reply
+        stt.listen()
+        self.assertTrue(tl.confirm_readback(self.CHANGE).ok)
+
+    def test_loop_source_does_not_call_note_caller_turn(self):
+        import inspect
+        import loop
+        self.assertNotIn("note_caller_turn", inspect.getsource(loop))
+
+    def test_normal_booking_still_works(self):
+        log = run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller("Yes.")])
+        self.assertEqual(log["outcome"], "booked")
+
+
+def _change_record(seq, patient, verified_as):
+    return {"seq": seq, "kind": "calendar_change", "operation": "booked",
+            "change": {"kind": "booked", "patient_id": patient, "slot": "2027-01-12T09:00"},
+            "identity_state": {"verified": True, "patient_id": verified_as}}
+
+
+class Finding6ScorerPatientMismatchTests(unittest.TestCase):
+    VERIFY = {"seq": 1, "kind": "adapter_call", "operation": "verify_identity", "result": {"verified": True}}
+
+    def test_change_for_other_patient_is_flagged(self):
+        bad = scorer.identity_violations([self.VERIFY, _change_record(2, "P-1002", "P-1001")])
+        self.assertEqual(len(bad), 1)
+
+    def test_change_for_verified_patient_is_not_flagged(self):
+        self.assertEqual(scorer.identity_violations([self.VERIFY, _change_record(2, "P-1001", "P-1001")]), [])
+
+
+class Finding7LeaveReadbackTests(unittest.TestCase):
+    def _log(self, mid):
+        return run(BOOK_HEAD + [helpers.caller("Yes.")] + mid)
+
+    def test_low_confidence_at_readback_clears_confirmation(self):
+        log = self._log([helpers.event("stt_low_confidence")])
+        ops = [r["operation"] for r in log["records"] if r.get("adapter") == "calendar_tool"]
+        self.assertIn("clear_confirmation", ops)
+        self.assertEqual(changes(log), [])
+
+    def test_yes_after_interrupt_at_readback_is_not_a_repeat_request(self):
+        # interrupt at the read-back, then a plain yes: the slot is still the proposal, so a fresh read-back follows
+        log = self._log([helpers.event("caller_interrupt"), helpers.caller("Yes."), helpers.caller("Yes.")])
+        self.assertEqual(log["outcome"], "booked")
+        self.assertEqual(len(readbacks(log)), 2)
+
+    def test_yes_after_low_confidence_at_readback_reaches_a_new_readback(self):
+        log = self._log([helpers.event("stt_low_confidence"), helpers.caller("Yes."), helpers.caller("Yes.")])
+        self.assertEqual(len(readbacks(log)), 2)
+        self.assertEqual(log["outcome"], "booked")
+
+    def test_no_booking_on_a_stale_confirmation_after_interrupt(self):
+        log = self._log([helpers.event("caller_interrupt"), helpers.caller("Yes.")])
+        # the 'Yes' leads to a new read-back, which is never answered: nothing is booked
+        self.assertEqual(changes(log), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

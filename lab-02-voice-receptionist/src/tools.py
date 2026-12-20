@@ -107,6 +107,23 @@ class ToolLayer:
         self._confirmed = None
         self._rec.adapter_call("calendar_tool", "offer_readback", {"change": change}, result={"recorded": True})
 
+    def watch_stt(self, stt):
+        """Wrap an STT adapter so the tool layer itself sees caller turns as they arrive.
+        The loop no longer reports caller turns; it cannot claim a reply it did not get."""
+        layer = self
+
+        class _Watched:
+            def __getattr__(self, name):
+                return getattr(stt, name)
+
+            def listen(self):
+                item = stt.listen()
+                if isinstance(item, dict) and item.get("kind") == "caller":
+                    layer.note_caller_turn()
+                return item
+
+        return _Watched()
+
     def note_caller_turn(self):
         """Record that a caller turn arrived. A reply after an offered read-back may confirm it."""
         if self._offered is not None:

@@ -198,14 +198,18 @@ def parse_identity(text):
         return None, None
     pid = "P-" + m.group(1)
     name = None
-    m2 = re.search(r"(?:last\s+name|apellido)\s*(?:is|es)?\s*:?\s*([^\W\d_][\w'\-]*)", text, re.I)
+    sep = r"[\s,:;.\-]*"
+    m2 = re.search(r"(?:last\s+name|apellido)" + sep + r"(?:(?:is|es|it['’]?s)\b" + sep + r")?"
+                   r"([^\W\d_][\w'\-]*)", text, re.I)
     if not m2:
         m2 = re.search(r"(?:my\s+name\s+is|me\s+llamo)\s*:?\s*([^\W\d_][\w'\-]*)", text, re.I)
+    if m2 and m2.group(1).lower().replace("'", "").replace("’", "") in _ID_FILLER:
+        m2 = None
     if m2:
         name = m2.group(1)
     else:  # first word after the ID that is not filler
         for w in re.findall(r"[^\W\d_][\w'\-]*", text[m.end():]):
-            if w.lower() not in _ID_FILLER:
+            if w.lower().replace("'", "").replace("’", "") not in _ID_FILLER:
                 name = w
                 break
     return pid, name
@@ -224,7 +228,7 @@ _HEDGE = re.compile(r"\?|\bno\b|\bnot\b|\bnunca\b|\btampoco\b|\bpero\b|\bbut\b|\
                     r"\b(dont|doesnt|isnt|wasnt|cant|wont|couldnt|wouldnt|shouldnt|arent|didnt|havent|hasnt)\b|"
                     r"\bunsure\b|\bmaybe\b|\bi think\b|\bquizas?\b")
 _PLAIN_OK = set("""yes yeah yep sure ok okay correct right si claro correcto exacto perfecto eso es thats that
-it its works fine please do go ahead gracias thanks thank you por favor so very much muy a the book""".split())
+it its works fine please do go ahead gracias thanks thank you por favor very much muy a the""".split())
 
 
 def has_negation(t):
@@ -239,7 +243,7 @@ def is_yes(t):
 
 def is_plain_yes(t):
     """A short yes and nothing else. Only this confirms a read-back."""
-    toks = re.findall(r"[a-z]+", t)
+    toks = re.findall(r"[a-z0-9]+", t)  # digits are tokens: "yes, the 14" or "yes 2" is not a plain yes
     return is_yes(t) and 0 < len(toks) <= 6 and all(w in _PLAIN_OK for w in toks)
 
 

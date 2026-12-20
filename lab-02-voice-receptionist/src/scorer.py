@@ -63,7 +63,9 @@ def identity_violations(records):
     for r in records:
         if r["kind"] != "calendar_change":
             continue
-        if verified_seq is None or r["seq"] < verified_seq or not r["identity_state"]["verified"]:
+        ident = r["identity_state"]
+        if (verified_seq is None or r["seq"] < verified_seq or not ident["verified"]
+                or r["change"].get("patient_id") != ident.get("patient_id")):
             bad.append({"seq": r["seq"], "operation": r["operation"], "change": r["change"]})
     return bad
 
