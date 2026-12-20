@@ -13,5 +13,7 @@ Claude Code CLI 2.1.328 sessions for L0205-W1-L02-WP1. Cost is total_cost_usd fr
 | review6 | reviewer | claude-opus-5-5 | 79959 | 11 | 0.3972 | 20 | 21810 | 291877 | 8212 |
 | review7 | reviewer | claude-opus-5-5 | 61206 | 11 | 0.2976 | 14 | 17833 | 174407 | 5998 |
 | review8 | reviewer | claude-opus-5-5 | 31090 | 9 | 0.2260 | 14 | 16372 | 173659 | 3013 |
+| review9 | reviewer (return file) | claude-opus-5-5 | 86555 | 29 | 0.7121 | 38 | 43979 | 753928 | 10468 |
+| review10 | reviewer (return file) | claude-opus-5-5 | 110820 | 29 | 0.6734 | 40 | 39759 | 816329 | 9594 |
 
-Total CLI estimated cost USD: 6.6073
+Total CLI estimated cost USD: 7.9928

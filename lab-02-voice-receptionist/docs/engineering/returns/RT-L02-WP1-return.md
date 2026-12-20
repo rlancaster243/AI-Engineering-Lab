@@ -102,7 +102,8 @@ The pre-registration commit `a87cb96` is the first commit after the base. It is 
 | 6 | `64917ee` | CLEAN | 1 NIT (Spanish reschedule split) | Fixed in `9f103c6` |
 | 7 | `9f103c6` | CLEAN | 2 NIT (`hasta` form, README wording) | Fixed in `e179ac1` |
 | 8 | `e179ac1` | CLEAN | none material; 1 cosmetic docstring wrap | No change |
-| 9 | `92264d8` | NOT CLEAN | 2 MINOR (return file counts), 1 NIT (manifest and report written later) | Return file counts fixed in the next commit |
+| 9 | `92264d8` | NOT CLEAN | 2 MINOR (round 1 count, DEV-L02-5 golden list), 1 NIT (manifest and report timing) | Fixed in `8594ab4` |
+| 10 | `8594ab4` | NOT CLEAN | 1 MINOR (CLI cost table missed review 9), 1 NIT (round 9 row wording) | Fixed in the next commit |
 
 Round 1 MAJOR findings: `mutation_attempted` had no single meaning. The checker could not catch a silent wrong booking (wrong slot or patient). Reschedule and cancel shapes were not checked. The `L02-C11` dialogue contradicted itself.
 The builder checked the round 1 MAJOR checker gaps on scratch copies: all three bad copies passed before the fix, and all three fail after the fix.
@@ -164,4 +165,4 @@ No file under `lab-01-document-assistant/`, the root `README.md`, or `.github/` 
 - CI on a PR head: not run, because the branch is not pushed.
 
 ## CLI sessions
-See `evidence/cli-sessions.txt`. Worker `claude-sonnet-5-5` medium. Reviewer `claude-opus-5-5` medium. Total CLI estimated cost 6.6073 USD (list-price estimate; runs used the Claude plan).
+See `evidence/cli-sessions.txt`. Worker `claude-sonnet-5-5` medium. Reviewer `claude-opus-5-5` medium. Total CLI estimated cost 7.9928 USD (list-price estimate; runs used the Claude plan).
