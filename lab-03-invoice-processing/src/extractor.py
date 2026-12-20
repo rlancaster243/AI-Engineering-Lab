@@ -10,7 +10,7 @@ from datetime import date
 import re
 
 MONEY_RE = re.compile(r"[0-9]+\.[0-9]{2}")
-DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 INT_RE = re.compile(r"[1-9][0-9]*")
 
 HEADER_TRAILER_LABELS = {
@@ -193,7 +193,7 @@ def _extract_line_items(
 
 def extract(text: str, invoice_id: str | None) -> dict:
     """Extract one invoice record from plain text. Never raises on any input."""
-    fallback_id = invoice_id if isinstance(invoice_id, str) and invoice_id else None
+    fallback_id = invoice_id if isinstance(invoice_id, str) and invoice_id.strip() else None
     if not isinstance(text, str):
         return empty_record(fallback_id, "input text is not a string")
 

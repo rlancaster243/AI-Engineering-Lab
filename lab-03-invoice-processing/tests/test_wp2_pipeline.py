@@ -564,5 +564,19 @@ class TestReviewFixes(unittest.TestCase):
                 self.assertNotIn(word, source, f"found {word} in {path.name}")
 
 
+class TestSecondReviewFixes(unittest.TestCase):
+    def test_extractor_whitespace_fallback_id_is_missing(self) -> None:
+        text = CLEAN_INVOICE.replace("Invoice ID: INV-001\n", "")
+        rec = extractor.extract(text, "   ")
+        self.assertIsNone(rec["invoice_id"])
+        self.assertIn("invoice_id", [m["field"] for m in rec["missing"]])
+
+    def test_extractor_unicode_digit_date_is_missing(self) -> None:
+        text = CLEAN_INVOICE.replace("Invoice Date: 2026-01-05", "Invoice Date: \u0662\u0660\u0662\u0666-01-05")
+        rec = extractor.extract(text, "INV-001")
+        self.assertIsNone(rec["invoice_date"])
+        self.assertEqual([m["field"] for m in rec["missing"]], ["invoice_date"])
+
+
 if __name__ == "__main__":
     unittest.main()

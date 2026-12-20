@@ -97,9 +97,6 @@ def compare_extracted(extracted_path: Path, gt_path: Path) -> int:
     mismatch_ids: list[str] = []
 
     for gt_rec in gt_invoices:
-        if not isinstance(gt_rec, dict) or not isinstance(gt_rec.get("invoice_id"), str):
-            print(f"error: invalid invoice entry in {gt_path}")
-            return 2
         inv_id = gt_rec["invoice_id"]
         ext_rec = ext_by_id.get(inv_id)
         rec_ok = True
