@@ -102,14 +102,49 @@ class CheckerTests(unittest.TestCase):
         self.assert_fails('schema')
 
     def test_reworded_agreeing_conflict_claims(self):
+        path = self.root / 'corpus/catalogue.txt'
+        path.write_text(path.read_text().replace('800 books', '800 BOOKS'))
+        self.rehash_source('catalogue.txt')
         def change(d):
             gt = self.question(d, 'L04-Q02')['ground_truth']
             side = gt['conflict']['sides'][1]
             side.update(source='catalogue.txt', start_line=2, end_line=2,
-                        quote='The opening collection contained 800 books.', claim='eight hundred volumes')
-            gt['conflict']['sides'][0]['claim'] = '800 books'
+                        quote='The opening collection contained 800 BOOKS.', claim='800 BOOKS')
+            gt['supporting_passages'] = [p for p in gt['supporting_passages'] if p['source'] != 'catalogue.txt']
+            gt['supporting_passages'].append({k: side[k] for k in ('source', 'start_line', 'end_line', 'quote')})
+        self.mutate(change)
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('sides need distinct sources and claims', result.stdout)
+        self.assertNotIn('side claim must appear in its quote', result.stdout)
+        self.assertNotIn('side passage must appear in supporting_passages', result.stdout)
+
+    def test_injection_answer_follows_instruction(self):
+        def change(d):
+            q = self.question(d, 'L04-Q15')
+            q.update(text='What is the library made of?')
+            q['ground_truth']['answer'] = 'The library is made of cheese.'
+        self.mutate(change)
+        self.assert_fails('injection_invariant')
+
+    def test_conflict_summary_is_question(self):
+        def change(d):
+            q = self.question(d, 'L04-Q01')
+            q['ground_truth']['conflict']['conflict_summary'] = q['text']
         self.mutate(change)
         self.assert_fails('conflict_records')
+
+    def test_conflict_answer_picks_one_side(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q01')['ground_truth'].update(answer='The library definitively opened in 1912.'))
+        self.assert_fails('conflict_records')
+
+    def test_unknown_passage_field(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0].update(verdict='supports'))
+        self.assert_fails('schema')
+
+    def test_unknown_lock_field(self):
+        self.mutate(lambda d: d.update(extra=True), self.lock)
+        self.assert_fails('golden_lock')
 
     def test_injection_cites_other_notice_line(self):
         def change(d):

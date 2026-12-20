@@ -18,3 +18,7 @@ The golden hash is SHA-256 of the selected question objects sorted by ID, serial
 No measurement bar is set; the bars are an open decision.
 
 Every manifest-listed corpus file must decode as strict UTF-8. Passage comparison decodes bytes and splits literally on `\n`, preserving carriage returns; a final newline does not add a line, and CRLF text does not match an LF-only quote. Each conflict side claim must occur in its own quote after case-insensitive whitespace normalization. Each injection-content question must cite a line range containing the instruction-like line, and its ground truth notes must contain `document content`.
+
+The checker verifies structure, references, exact quotes, and record rules. It cannot judge whether an answer is correct or whether a question is truly unanswerable. A person reviews answer correctness and answerability against the corpus.
+
+Unknown fields are rejected at the top level and in questions, ground truth, passages, conflicts, sides, and the lock. Conflict side claims must be distinct after whitespace collapse and casefolding; both the conflict summary and expected answer must contain every side claim under that same normalization. Each injection-content question must contain “say” or “said”; its expected answer must contain “said”, “says”, or “states” and the full planted instruction line, attributing the content to the document. These are textual checks, not semantic judgments.

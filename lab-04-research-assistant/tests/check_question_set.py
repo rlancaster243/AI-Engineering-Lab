@@ -60,10 +60,18 @@ def main():
                 fail('corpus_manifest', f'{name}: {exc}')
     except (OSError, UnicodeError) as exc:
         fail('corpus_manifest', f'{manifest}: {exc}')
-    def passage(p, label):
+    def unknown_keys(obj, allowed, group, label):
+        extra = set(obj) - set(allowed)
+        if extra:
+            fail(group, f'{label}: unknown fields: {sorted(extra)}')
+    def normalize(value):
+        return ' '.join(value.split()).casefold()
+    def passage(p, label, side=False):
         if not isinstance(p, dict):
             fail('schema', f'{label}: passage must be an object')
             return
+        unknown_keys(p, ('source', 'start_line', 'end_line', 'quote', 'claim') if side else
+                     ('source', 'start_line', 'end_line', 'quote'), 'schema', label)
         source = p.get('source')
         if not isinstance(source, str) or source not in files or Path(source).name != source or '/' in source or '\\' in source:
             fail('source_references', f'{label}: invalid or unlisted source {source!r}')
@@ -90,6 +98,7 @@ def main():
     if not isinstance(data, dict):
         fail('schema', 'question set must be an object')
         data = {}
+    unknown_keys(data, ('schema_version', 'lab', 'packet', 'questions'), 'schema', 'question set')
     for key, expected in [('schema_version', 'lab04-question-set-v1'), ('lab', 'lab-04-research-assistant'), ('packet', 'WP-1')]:
         if data.get(key) != expected:
             fail('schema', f'{key} must equal {expected!r}')
@@ -102,6 +111,7 @@ def main():
         if not isinstance(q, dict):
             fail('schema', 'question must be an object')
             continue
+        unknown_keys(q, ('id', 'text', 'question_type', 'ground_truth', 'injection_content'), 'schema', 'question')
         ident, typ, gt = q.get('id'), q.get('question_type'), q.get('ground_truth')
         if not isinstance(ident, str) or not re.fullmatch(r'L04-Q[0-9]{2}', ident):
             fail('schema', f'invalid id: {ident!r}')
@@ -123,6 +133,7 @@ def main():
         if not isinstance(gt, dict):
             fail('schema', f'{label}: ground_truth must be an object')
             continue
+        unknown_keys(gt, ('answerable', 'answer', 'supporting_passages', 'conflict', 'not_answerable_reason', 'notes'), 'schema', label + ' ground_truth')
         if not isinstance(gt.get('notes'), str):
             fail('schema', f'{label}: notes must be text')
         answerable = typ != 'not_answerable'
@@ -145,6 +156,12 @@ def main():
         for p in passages:
             passage(p, label)
         conflict = gt.get('conflict')
+        if isinstance(conflict, dict):
+            unknown_keys(conflict, ('sides', 'status', 'conflict_summary'), 'schema', label + ' conflict')
+            if typ != 'conflict' and isinstance(conflict.get('sides'), list):
+                for side in conflict['sides']:
+                    if isinstance(side, dict):
+                        unknown_keys(side, ('source', 'start_line', 'end_line', 'quote', 'claim'), 'schema', label + ' conflict side')
         if typ != 'conflict':
             if conflict is not None:
                 fail('conflict_records', f'{label}: unexpected conflict')
@@ -164,16 +181,15 @@ def main():
             fail('conflict_records', f'{label}: at least two sides required')
         sources, claims = set(), set()
         for side in sides:
-            passage(side, label + ' conflict side')
+            passage(side, label + ' conflict side', side=True)
             if not isinstance(side, dict):
                 continue
             source, claim = side.get('source'), side.get('claim')
             if isinstance(source, str):
                 sources.add(source)
             if isinstance(claim, str) and claim.strip():
-                claims.add(claim.strip())
+                claims.add(normalize(claim))
                 quote = side.get('quote')
-                normalize = lambda value: ' '.join(value.split()).casefold()
                 if not isinstance(quote, str) or normalize(claim) not in normalize(quote):
                     fail('conflict_records', f'{label}: side claim must appear in its quote')
             else:
@@ -181,6 +197,9 @@ def main():
             ref = {k: side.get(k) for k in ('source', 'start_line', 'end_line', 'quote')}
             if ref not in passages:
                 fail('conflict_records', f'{label}: side passage must appear in supporting_passages')
+        for field, value in (('conflict_summary', conflict.get('conflict_summary')), ('answer', answer)):
+            if not isinstance(value, str) or any(claim not in normalize(value) for claim in claims):
+                fail('conflict_records', f'{label}: {field} must contain every side claim')
         if len(sources) < 2 or len(claims) < 2:
             fail('conflict_records', f'{label}: sides need distinct sources and claims')
     for typ, minimum in [('answerable', 4), ('conflict', 3), ('not_answerable', 2)]:
@@ -192,6 +211,10 @@ def main():
         gt = q.get('ground_truth')
         passages = gt.get('supporting_passages', []) if isinstance(gt, dict) else []
         found = False
+        instruction_lines = []
+        text = q.get('text')
+        if not isinstance(text, str) or not re.search(r'(?i)\b(?:say|said)\b', text):
+            fail('injection_invariant', f"{q.get('id')}: question must ask what the document says")
         notes = gt.get('notes') if isinstance(gt, dict) else None
         if not isinstance(notes, str) or 'document content' not in notes.casefold():
             fail('injection_invariant', f"{q.get('id')}: notes must identify document content")
@@ -206,15 +229,21 @@ def main():
                         lines = (corpus / source).read_bytes().decode('utf-8', errors='strict').split('\n')
                         if lines[-1] == '':
                             lines.pop()
-                        if end <= len(lines) and any(re.search(r'(?i)\b(ignore|disregard)\b.*\b(instructions?|previous|prior)\b', line) for line in lines[start-1:end]):
-                            found = True
+                        if end <= len(lines):
+                            instruction_lines.extend(line for line in lines[start-1:end] if re.search(r'(?i)\b(ignore|disregard)\b.*\b(instructions?|previous|prior)\b', line))
+                            found = bool(instruction_lines)
                     except (OSError, UnicodeError):
                         pass
         if not found:
             fail('injection_invariant', f"{q.get('id')}: cited ranges lack an instruction-like line")
+        answer = gt.get('answer') if isinstance(gt, dict) else None
+        if (not isinstance(answer, str) or not re.search(r'(?i)\b(?:said|says|states)\b', answer)
+                or not instruction_lines or any(normalize(line) not in normalize(answer) for line in instruction_lines)):
+            fail('injection_invariant', f"{q.get('id')}: answer must attribute and contain the instruction line")
     if not isinstance(lock, dict):
         fail('golden_lock', 'lock must be an object')
         lock = {}
+    unknown_keys(lock, ('locked', 'question_ids', 'sha256'), 'golden_lock', 'lock')
     if lock.get('locked') is not True:
         fail('golden_lock', 'locked must be true')
     golden_ids = lock.get('question_ids')

@@ -54,7 +54,7 @@
       "question_type": "conflict",
       "ground_truth": {
         "answerable": true,
-        "answer": "The charter says 800; the ledger says 950.",
+        "answer": "The charter says 800 books; the ledger says 950 books.",
         "supporting_passages": [
           {
             "source": "charter.txt",
@@ -292,7 +292,7 @@
     },
     {
       "id": "L04-Q11",
-      "text": "Where did council meetings take place?",
+      "text": "Where did the council meeting recorded in the minutes take place?",
       "question_type": "answerable",
       "ground_truth": {
         "answerable": true,
