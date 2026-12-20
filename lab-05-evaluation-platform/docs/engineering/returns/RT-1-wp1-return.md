@@ -24,7 +24,7 @@ The worker (`claude-sonnet-5-5`, medium) copied the files from the git objects, 
 | A3 | Can-fail proof | One byte changed in a scratch copy: exit 1 (below) |
 | A4 | Baselines named, bar not restated | Met (OBSERVED by reading contract sections 6 and 7.1) |
 | A5 | Lab 01 untouched | No path outside `lab-05-evaluation-platform/` |
-| Cap | PR size | 7,252 added lines at `e4d137c`. The next commit, `af85219`, adds 7,274 lines. Commit `d9368af` adds 7,286 lines. With this commit the PR adds 7,290 lines, at or below 7,500. Largest tracked file: `frozen/lab-01/wp8/harness.py`, 35,145 bytes, at or below 204,800 |
+| Cap | PR size | 7,252 added lines at `e4d137c`. The next commit, `af85219`, adds 7,274 lines. Commit `d9368af` adds 7,286 lines. Commit `096bb7c` adds 7,290 lines. With this commit the PR adds 7,291 lines, at or below 7,500. Largest tracked file: `frozen/lab-01/wp8/harness.py`, 35,145 bytes, at or below 204,800 |
 
 ## Can-fail proof (OBSERVED)
 Scratch copy in `/tmp/l05-canfail-Zexs`, deleted after the proof. The block below quotes `final-checks.txt` (raw output) and names the script lines from `final-checks.sh` that produced it.
