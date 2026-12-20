@@ -1,0 +1,149 @@
+# THE single scored run of WP-4b: captured stdout, stderr and exit code. Start time: 15:47:32 CT, Dec 15 2026, head 0df0fd8. Committed as produced; never repeated.
+WP-4b retrieval measurement tally
+
+== Seen set: baseline (own cosine) ==
+WP-4 retrieval measurement tally
+test set id: lab01-ts-2
+method: k=4, display_k=20; gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
+hits: 9/16
+hit_rate@4: 0.5625
+MRR@4: 0.34375
+MRR within display k=20 (informational, not the reported MRR): 0.378463085
+bar: at least 12 of 16
+VERDICT: FAIL
+Q01: HIT gold_rank=1 gold_rank_display=1
+Q02: HIT gold_rank=3 gold_rank_display=3
+Q03: HIT gold_rank=1 gold_rank_display=1
+Q04: HIT gold_rank=4 gold_rank_display=4
+Q05: MISS gold_rank=- gold_rank_display=6
+Q06: MISS gold_rank=- gold_rank_display=9
+Q07: MISS gold_rank=- gold_rank_display=-
+Q08: MISS gold_rank=- gold_rank_display=10
+Q09: HIT gold_rank=3 gold_rank_display=3
+Q10: MISS gold_rank=- gold_rank_display=8
+Q11: MISS gold_rank=- gold_rank_display=-
+Q12: HIT gold_rank=3 gold_rank_display=3
+Q13: MISS gold_rank=- gold_rank_display=19
+Q14: HIT gold_rank=4 gold_rank_display=4
+Q15: HIT gold_rank=1 gold_rank_display=1
+Q16: HIT gold_rank=1 gold_rank_display=1
+Q17: not scored
+Q18: not scored
+Q19: not scored
+Q20: not scored
+
+== Seen set: window rule (WM-1) ==
+WP-4 retrieval measurement tally
+test set id: lab01-ts-2
+method: k=4, display_k=20; gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
+hits: 6/16
+hit_rate@4: 0.375
+MRR@4: 0.270833333
+MRR within display k=20 (informational, not the reported MRR): 0.31032197
+bar: at least 12 of 16
+VERDICT: FAIL
+Q01: HIT gold_rank=1 gold_rank_display=1
+Q02: HIT gold_rank=3 gold_rank_display=3
+Q03: HIT gold_rank=1 gold_rank_display=1
+Q04: MISS gold_rank=- gold_rank_display=8
+Q05: MISS gold_rank=- gold_rank_display=-
+Q06: MISS gold_rank=- gold_rank_display=8
+Q07: MISS gold_rank=- gold_rank_display=-
+Q08: MISS gold_rank=- gold_rank_display=-
+Q09: MISS gold_rank=- gold_rank_display=11
+Q10: HIT gold_rank=2 gold_rank_display=2
+Q11: MISS gold_rank=- gold_rank_display=5
+Q12: MISS gold_rank=- gold_rank_display=11
+Q13: MISS gold_rank=- gold_rank_display=-
+Q14: MISS gold_rank=- gold_rank_display=-
+Q15: HIT gold_rank=1 gold_rank_display=1
+Q16: HIT gold_rank=2 gold_rank_display=2
+Q17: not scored
+Q18: not scored
+Q19: not scored
+Q20: not scored
+
+== Held-out set: baseline (own cosine) ==
+WP-4b set tally: Held-out set: baseline (own cosine)
+test set id: lab01-heldout-1
+method: k=4, display_k=20; gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
+n: 30
+hits: 16/30
+hit_rate@4: 0.533333333
+MRR@4: 0.411111111
+MRR within display k=20 (informational, not the reported MRR): 0.457028124
+informational line (75%): at least 23 of 30; informational verdict: BELOW
+H01: HIT gold_rank=1 gold_rank_display=1
+H02: HIT gold_rank=1 gold_rank_display=1
+H03: HIT gold_rank=1 gold_rank_display=1
+H04: MISS gold_rank=- gold_rank_display=17
+H05: HIT gold_rank=1 gold_rank_display=1
+H06: HIT gold_rank=2 gold_rank_display=2
+H07: MISS gold_rank=- gold_rank_display=6
+H08: HIT gold_rank=2 gold_rank_display=2
+H09: HIT gold_rank=3 gold_rank_display=3
+H10: MISS gold_rank=- gold_rank_display=11
+H11: HIT gold_rank=4 gold_rank_display=4
+H12: MISS gold_rank=- gold_rank_display=-
+H13: HIT gold_rank=1 gold_rank_display=1
+H14: MISS gold_rank=- gold_rank_display=20
+H15: MISS gold_rank=- gold_rank_display=-
+H16: HIT gold_rank=1 gold_rank_display=1
+H17: HIT gold_rank=1 gold_rank_display=1
+H18: MISS gold_rank=- gold_rank_display=9
+H19: HIT gold_rank=2 gold_rank_display=2
+H20: MISS gold_rank=- gold_rank_display=6
+H21: HIT gold_rank=1 gold_rank_display=1
+H22: HIT gold_rank=1 gold_rank_display=1
+H23: HIT gold_rank=4 gold_rank_display=4
+H24: MISS gold_rank=- gold_rank_display=5
+H25: HIT gold_rank=1 gold_rank_display=1
+H26: MISS gold_rank=- gold_rank_display=-
+H27: MISS gold_rank=- gold_rank_display=-
+H28: MISS gold_rank=- gold_rank_display=6
+H29: MISS gold_rank=- gold_rank_display=5
+H30: MISS gold_rank=- gold_rank_display=6
+
+== Held-out set: window rule (WM-1) ==
+WP-4b set tally: Held-out set: window rule (WM-1)
+test set id: lab01-heldout-1
+method: k=4, display_k=20; gold chunk matched by text sha256; HIT = gold chunk in top-k; MRR@k as defined in wp4-measurement-protocol.md
+n: 30
+hits: 15/30
+hit_rate@4: 0.5
+MRR@4: 0.333333333
+MRR within display k=20 (informational, not the reported MRR): 0.368731236
+informational line (75%): at least 23 of 30; informational verdict: BELOW
+H01: HIT gold_rank=3 gold_rank_display=3
+H02: HIT gold_rank=1 gold_rank_display=1
+H03: MISS gold_rank=- gold_rank_display=13
+H04: HIT gold_rank=4 gold_rank_display=4
+H05: HIT gold_rank=2 gold_rank_display=2
+H06: MISS gold_rank=- gold_rank_display=9
+H07: HIT gold_rank=1 gold_rank_display=1
+H08: MISS gold_rank=- gold_rank_display=6
+H09: HIT gold_rank=2 gold_rank_display=2
+H10: MISS gold_rank=- gold_rank_display=-
+H11: MISS gold_rank=- gold_rank_display=8
+H12: MISS gold_rank=- gold_rank_display=17
+H13: HIT gold_rank=1 gold_rank_display=1
+H14: HIT gold_rank=4 gold_rank_display=4
+H15: MISS gold_rank=- gold_rank_display=7
+H16: HIT gold_rank=1 gold_rank_display=1
+H17: MISS gold_rank=- gold_rank_display=-
+H18: MISS gold_rank=- gold_rank_display=18
+H19: HIT gold_rank=1 gold_rank_display=1
+H20: HIT gold_rank=1 gold_rank_display=1
+H21: HIT gold_rank=1 gold_rank_display=1
+H22: HIT gold_rank=2 gold_rank_display=2
+H23: HIT gold_rank=3 gold_rank_display=3
+H24: MISS gold_rank=- gold_rank_display=5
+H25: HIT gold_rank=3 gold_rank_display=3
+H26: MISS gold_rank=- gold_rank_display=-
+H27: MISS gold_rank=- gold_rank_display=-
+H28: MISS gold_rank=- gold_rank_display=-
+H29: MISS gold_rank=- gold_rank_display=-
+H30: MISS gold_rank=- gold_rank_display=8
+--- stderr (empty if nothing follows):
+--- exit:
+RUN EXIT=1

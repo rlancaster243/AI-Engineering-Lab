@@ -1,0 +1,19 @@
+I001 SUPPORTED The passage contains this sentence verbatim, attributed to Mr. Enfield.
+I002 SUPPORTED The passage states verbatim that his imagination was now engaged and Enfield's tale passed before his mind in a scroll of lighted pictures.
+I003 SUPPORTED The passage states verbatim that six o'clock struck on the church bells near Utterson's dwelling while he was still digging at the problem.
+I004 SUPPORTED The passage contains Enfield's statement verbatim that he sees no harm and that the man was named Hyde.
+I005 SUPPORTED The passage states verbatim that his fear was momentary and that he answered coolly, "That is my name. What do you want?"
+I006 SUPPORTED The passage names Mr. Richard Enfield as Utterson's distant kinsman and "the well-known man about town."
+I007 SUPPORTED The passage states verbatim his approved tolerance for others, his near-envy at their misdeeds, and his inclination to help rather than reprove.
+I008 SUPPORTED The passage reports the old woman saying his habits were very irregular, he was often absent, and she had not seen him for nearly two months till yesterday.
+I009 UNSUPPORTED The passage presents the cheque-drawer as the honest victim paying blackmail, not as someone carrying out blackmailing activities.
+I010 SUPPORTED The passage states he recognised the stick as one he had himself presented many years before to Henry Jekyll.
+I011 SUPPORTED The speaker, "the doctor" (Jekyll per the question, not named in the passage), calls Lanyon a "hide-bound pedant" twice.
+I012 SUPPORTED The passage states verbatim that the door had neither bell nor knocker and was blistered and distained.
+I013 SUPPORTED The passage states verbatim that he was austere with himself, drank gin alone to mortify a taste for vintages, and had avoided the theatre for twenty years.
+I014 SUPPORTED The passage states verbatim that Mr. Hyde shrank back with a hissing intake of the breath.
+I015 SUPPORTED The passage's opening sentence gives this description of Mr. Utterson verbatim.
+I016 SUPPORTED The passage contains the lawyer's request verbatim for the name of the man who walked over the child.
+I017 SUPPORTED The passage calls Enfield his distant kinsman and says they counted the Sunday walks the chief jewel of each week, setting aside pleasure and resisting business for them.
+I018 SUPPORTED The passage states verbatim that something eminently human beaconed from his eye at friendly meetings and spoke in the acts of his life.
+I019 SUPPORTED The passage has Enfield say "Black Mail House is what I call the place with the door."

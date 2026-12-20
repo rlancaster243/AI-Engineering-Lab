@@ -1,0 +1,1 @@
+{"E_dil":3,"E_gap":1,"E_max":7,"E_stats":7,"chosen_change":"H-S","label":"STATS","mechanism":"STATS","mixed":false,"rule":"pre-registration 2.1 label rule (E_max>=5; MIXED margin 1; tie order STATS>DIL>GAP; all-zero -> STATS)"}

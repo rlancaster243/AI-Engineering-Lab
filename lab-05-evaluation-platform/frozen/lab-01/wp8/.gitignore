@@ -1,0 +1,11 @@
+# WP-8: bulky or local-only paths, never committed (pre-registration 7.4)
+store-copy/
+models/
+output/scratch/
+output/raw/
+*.onnx
+*.npy
+*.bin
+*.log
+__pycache__/
+*.pyc

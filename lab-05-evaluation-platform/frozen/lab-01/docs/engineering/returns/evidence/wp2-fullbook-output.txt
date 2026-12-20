@@ -1,0 +1,15 @@
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 1-1: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 3-3: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 5-5: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 7-7: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 9-9: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 11-11: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 13-13: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 15-15: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 17-17: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 19-19: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 21-21: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 23-23: no section
+SKIP lab-01-document-assistant/tests/corpus/pg43-cleaned-full.txt lines 25-25: no section
+SUMMARY: files=1 chunks=339 skipped=13 dropped=0 errors=0
+SUMMARY: 339 chunks, 0 provenance problems

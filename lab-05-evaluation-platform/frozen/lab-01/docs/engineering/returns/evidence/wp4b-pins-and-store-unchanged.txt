@@ -1,0 +1,32 @@
+# WP-3 store, chunks, WP-4 artifacts and both test sets are unchanged by WP-4b, 2026-12-15 15:51 CST, run at head c54c3d8 (the evidence files are committed in the next commit)
+eb40cf9c436cdda84c0a5eee6307967f59d4cdcbe9125a4916889c7c2000e5a1  store/output/pg43-chapters-1-5.store/records.jsonl
+8df9f49c541c8e6f0970d1717779d16571186bb0bf065579645ab854b58f5e62  store/output/pg43-chapters-1-5.store/manifest.json
+a9cfd3edda52573457890a60d50c6603aab7bf1421ad453ca22b1ce92538f9a6  chunker/output/pg43-chapters-1-5.chunks.jsonl
+5301e8f94a3aafebf290f481ad1364c8d4961c244b80bcdc98466b59f4e7e1d4  tests/test-set.json
+9a44ae4f8191e51830bfe0a192208caa6bd8b548efca8a1a0bcabf1789198fad  tests/test-set-heldout.json
+47603395256f27ef5356257af17dd4cbd7aadcda14733b683e7f5eb52caaec54  retriever/output/pg43-chapters-1-5.results.json
+41edc69110293a29a5a7ae7ce8785c631a88efdabf29db3d285fec630474f783  retriever/output/pg43-chapters-1-5.tally.txt
+50d16ca733bdb9ac0010f35f857b67e393d9e2b8eeb5398cd4a66bf43c9668f7  retriever/output/pg43-chapters-1-5.query-vectors.jsonl
+files changed under chunker/ embedder/ store/ tests/test-set.json retriever/output/pg43* since main 8ceb2ff (only the step-4 README fix is expected):
+lab-01-document-assistant/embedder/README.md
+(end of list)
+runtime pins:
+lab-01-document-assistant/embedder/requirements.txt:2:onnxruntime==1.32.0
+lab-01-document-assistant/embedder/requirements.txt:3:tokenizers==0.23.3
+lab-01-document-assistant/embedder/requirements.txt:4:numpy==2.5.5
+lab-01-document-assistant/embedder/requirements-lock.txt:12:numpy==2.5.5
+lab-01-document-assistant/embedder/requirements-lock.txt:13:onnxruntime==1.32.0
+lab-01-document-assistant/embedder/requirements-lock.txt:17:tokenizers==0.23.3
+dsh lock: 0dd7bf226cb573892189d4ef100c8ee96860a07d75fdafe67889fe9bbde0766d mode 444
+PR #4 driver offline check: OK: committed artifacts are consistent
+WP-4b driver offline check: OK: committed WP-4b artifacts are consistent
+commit order proof:
+01e5fc5 (pre-registration) is an ancestor of 0df0fd8 (run head)
+01e5fc5 is an ancestor of 8288b7a (scored-run commit)
+8288b7a is an ancestor of HEAD
+files changed between the run head 0df0fd8 and the scored-run commit 8288b7a (only the four artifacts; no code):
+ .../output/wp4b/wp4b.heldout-query-vectors.jsonl   |    30 +
+ .../retriever/output/wp4b/wp4b.report.md           |   129 +
+ .../retriever/output/wp4b/wp4b.results.json        | 16149 +++++++++++++++++++
+ .../retriever/output/wp4b/wp4b.tally.txt           |   145 +
+ 4 files changed, 16453 insertions(+)
