@@ -244,6 +244,22 @@ class CheckerTests(unittest.TestCase):
         self.assertNotIn('sides need distinct sources and claims', result.stdout)
         self.assertNotIn('side passage must appear in supporting_passages', result.stdout)
 
+    def test_duplicate_question_text_with_different_ground_truth(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q18').update(
+            text=self.question(d, 'L04-Q12')['text']))
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FAIL schema', result.stdout)
+        self.assertIn('duplicate question text', result.stdout)
+
+    def test_duplicate_question_text_normalized(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q18').update(
+            text='  \t'.join(self.question(d, 'L04-Q12')['text'].upper().split())))
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FAIL schema', result.stdout)
+        self.assertIn('duplicate question text', result.stdout)
+
     def test_duplicate_question_content(self):
         def change(d):
             q = self.question(d, 'L04-Q03')

@@ -116,7 +116,7 @@ def main():
         fail('schema', 'questions must be a non-empty list')
         questions = []
     ids, counts, conflicts, injection = set(), {}, [], []
-    question_contents = set()
+    question_contents, question_texts = set(), set()
     for q in questions:
         if not isinstance(q, dict):
             fail('schema', 'question must be an object')
@@ -140,6 +140,11 @@ def main():
         label = str(ident)
         if not isinstance(q.get('text'), str) or not q['text'].strip():
             fail('schema', f'{label}: text must be non-empty')
+        else:
+            text = normalize(q['text'])
+            if text in question_texts:
+                fail('schema', f'{label}: duplicate question text')
+            question_texts.add(text)
         if typ not in ('answerable', 'conflict', 'not_answerable'):
             fail('schema', f'{label}: invalid question_type')
         else:
