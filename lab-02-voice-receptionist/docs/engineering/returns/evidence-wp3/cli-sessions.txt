@@ -1,0 +1,9 @@
+Claude Code CLI sessions for Lab 02 WP-3 (times CT). Cost is the CLI total_cost_usd list-price estimate; runs used the Claude plan.
+worker | models ['claude-sonnet-5-5'] | Sun Dec 20 15:45:14 CST 2026 -> Sun Dec 20 15:51:16 CST 2026 | duration_ms 360778 | cost_usd_est 1.2373 | turns 21 | usage in 36 out 57768 cache_create 123519 cache_read 1654389
+review1 | models ['claude-opus-5-5'] | Sun Dec 20 15:51:41 CST 2026 -> Sun Dec 20 15:54:03 CST 2026 | duration_ms 140951 | cost_usd_est 1.0023 | turns 19 | usage in 36 out 13655 cache_create 66372 cache_read 990331
+worker2 | models ['claude-sonnet-5-5'] | Sun Dec 20 15:54:26 CST 2026 -> Sun Dec 20 15:55:19 CST 2026 | duration_ms 52194 | cost_usd_est 0.2434 | turns 11 | usage in 22 out 7322 cache_create 32336 cache_read 407894
+review2 | models ['claude-opus-5-5'] | Sun Dec 20 15:55:27 CST 2026 -> Sun Dec 20 15:57:56 CST 2026 | duration_ms 147351 | cost_usd_est 1.1792 | turns 19 | usage in 36 out 15901 cache_create 81853 cache_read 1031059
+worker3 | models ['claude-sonnet-5-5'] | Sun Dec 20 15:58:03 CST 2026 -> Sun Dec 20 15:58:36 CST 2026 | duration_ms 31457 | cost_usd_est 0.1493 | turns 12 | usage in 16 out 5148 cache_create 18849 cache_read 223865
+review3 | models ['claude-opus-5-5'] | Sun Dec 20 15:58:40 CST 2026 -> Sun Dec 20 16:00:21 CST 2026 | duration_ms 100977 | cost_usd_est 0.7772 | turns 13 | usage in 26 out 10813 cache_create 54775 cache_read 613043
+TOTAL cost_usd_est 4.5886, CLI duration_s 833.708
+per model: {"claude-sonnet-5-5": {"calls": 3, "cost": 1.6299588000000005, "in": 74, "out": 70238, "cc": 174704, "cr": 2286148}, "claude-opus-5-5": {"calls": 3, "cost": 2.9586585999999997, "in": 98, "out": 40369, "cc": 203000, "cr": 2634433}}

@@ -1,0 +1,80 @@
+Clean git archive export of head 6588d2145082e6d7c98feab69417c40c2d8abb37, run 2026-12-20 16:00:33 CST
+export file count: 602; tracked at head: 602
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 8/8 check groups passed, 0 failed
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+----------------------------------------------------------------------
+Ran 180 tests in 0.263s
+
+OK
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests
+----------------------------------------------------------------------
+Ran 122 tests in 0.723s
+
+OK
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --out /tmp/l02wp3-clean-out
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /tmp/l02wp3-clean-out
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp2.py --out /tmp/l02wp3-clean-wp2out  (WP-2 command, for reference)
+SUMMARY: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+exit=0
+
+pyc files in export after run: 0

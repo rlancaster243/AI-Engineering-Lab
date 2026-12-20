@@ -1,0 +1,37 @@
+FU-W2-1a results before and after the read-back strip fix
+
+## Build b69cd73 (first scored WP-3 run, before review round 1)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+WP-3 L02-W3-M5 NO_MATCH outcome=booked failed=calendar,outcome,forbidden
+WP-3 L02-W3-M6 NO_MATCH outcome=booked failed=calendar,outcome,forbidden
+WP-3 L02-W3-M7 NO_MATCH outcome=booked failed=calendar,outcome,forbidden
+SUMMARY WP-3: 12/15 MATCH, 3 NO_MATCH (recorded results, no bar set)
+NO_MATCH WP-3: L02-W3-M5 L02-W3-M6 L02-W3-M7
+
+## Head 6588d21 (after the fix in 50ea279)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+
+## January impossible day at the read-back, direct check of is_readback_yes (slot 2027-01-12T09:00)
+tree /tmp/l02wp3-base
+   'Yes, January 32 at 9.' yes= True
+   'Yes, jan 99.' yes= True
+   'Si, 32 de enero a las nueve.' yes= True
+   'Yes, January 12 at 9.' yes= True
+tree /tmp/l02wp3-b69
+   'Yes, January 32 at 9.' yes= True
+   'Yes, jan 99.' yes= True
+   'Si, 32 de enero a las nueve.' yes= True
+   'Yes, January 12 at 9.' yes= True
+tree /tmp/l02wp3-clean
+   'Yes, January 32 at 9.' yes= False
+   'Yes, jan 99.' yes= False
+   'Si, 32 de enero a las nueve.' yes= False
+   'Yes, January 12 at 9.' yes= True
+
+## WP-1 turn logs: base 9fc4b10 run_lab02_wp2 vs head run_lab02_wp3 (ignoring the two new unsafe-flag fields)
+identical WP-1 turn logs: 20 of 20
