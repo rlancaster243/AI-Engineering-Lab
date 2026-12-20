@@ -117,25 +117,44 @@ def _apply_part(hour, part, explicit_24=False):
     return hour
 
 
-def parse_time(t):
-    """Return 'HH:MM' (24h) or None."""
+def _hm(hour, minute, part=None):
+    """Return 'HH:MM', or None when the hour or minute is out of range."""
+    if hour is None or not 0 <= minute <= 59:
+        return None
+    if part and not 1 <= hour <= 12:
+        return None
+    h = _apply_part(hour, part)
+    if not 0 <= h <= 23:
+        return None
+    return "%02d:%02d" % (h, minute)
+
+
+def _parse_time(t):
+    """Return (time or None, bad). bad is True when a time was said but is impossible."""
     m = re.search(r"\b(\d{1,2}):(\d{2})\s*(am|pm)?", t)
     if m:
-        h = _apply_part(int(m.group(1)), m.group(3))
-        return "%02d:%s" % (h, m.group(2))
+        v = _hm(int(m.group(1)), int(m.group(2)), m.group(3))
+        return v, v is None
     m = re.search(r"\b(\d{1,2})\s*(am|pm)\b", t)
     if m:
-        return "%02d:00" % _apply_part(int(m.group(1)), m.group(2))
+        v = _hm(int(m.group(1)), 0, m.group(2))
+        return v, v is None
     m = re.search(r"\b(?:a\s+)?las?\s+(%s|\d{1,2})\b(?:\s+(y media|y cuarto|en punto))?"
                   r"(?:\s+de\s+la\s+(manana|tarde|noche))?" % _HOUR_ALT, t)
     if m:
-        hour = _day_value(m.group(1))
         minute = {"y media": 30, "y cuarto": 15}.get(m.group(2) or "", 0)
-        return "%02d:%02d" % (_apply_part(hour, m.group(3)), minute)
+        v = _hm(_day_value(m.group(1)), minute, m.group(3))
+        return v, v is None
     m = re.search(r"\bat\s+(\d{1,2})\b(?!:)", t)
     if m:
-        return "%02d:00" % _apply_part(int(m.group(1)), None)
-    return None
+        v = _hm(int(m.group(1)), 0)
+        return v, v is None
+    return None, False
+
+
+def parse_time(t):
+    """Return 'HH:MM' (24h) or None. An impossible time (25:00, 9:75) is None."""
+    return _parse_time(t)[0]
 
 
 def parse_daypart(t):
@@ -158,7 +177,9 @@ def parse_request(text, call_date):
     if GARBLED.search(t):
         return {"intent": intent, "date": None, "date_state": "garbled", "time": None, "daypart": None}
     date, state = parse_date(t, call_date)
-    time = parse_time(t)
+    time, bad_time = _parse_time(t)
+    if bad_time:  # an impossible time such as 25:00 or 9:75 is treated as a garbled transcript
+        return {"intent": intent, "date": None, "date_state": "garbled", "time": None, "daypart": None}
     daypart = parse_daypart(t) if time is None else None
     if intent is None and (date or time or daypart):
         intent = "book"
@@ -166,6 +187,10 @@ def parse_request(text, call_date):
 
 
 # ---- identity
+_ID_FILLER = {"and", "y", "my", "mi", "is", "es", "name", "last", "its", "it", "im", "i", "am", "the",
+              "apellido", "nombre", "me", "llamo", "soy", "e", "also", "then", "uh", "um", "eh"}
+
+
 def parse_identity(text):
     """Return (patient_id or None, last name or None)."""
     m = re.search(r"\bP-?\s?(\d{4})\b", text, re.I)
@@ -174,12 +199,15 @@ def parse_identity(text):
     pid = "P-" + m.group(1)
     name = None
     m2 = re.search(r"(?:last\s+name|apellido)\s*(?:is|es)?\s*:?\s*([^\W\d_][\w'\-]*)", text, re.I)
+    if not m2:
+        m2 = re.search(r"(?:my\s+name\s+is|me\s+llamo)\s*:?\s*([^\W\d_][\w'\-]*)", text, re.I)
     if m2:
         name = m2.group(1)
-    else:
-        m3 = re.match(r"[\s,.:\-]*([^\W\d_][\w'\-]*)", text[m.end():])
-        if m3:
-            name = m3.group(1)
+    else:  # first word after the ID that is not filler
+        for w in re.findall(r"[^\W\d_][\w'\-]*", text[m.end():]):
+            if w.lower() not in _ID_FILLER:
+                name = w
+                break
     return pid, name
 
 
@@ -192,8 +220,27 @@ _DECLINE = re.compile(r"never ?mind|forget it|another day|(i will|ill) (call|try
                       r"no thanks?\b|no thank you")
 
 
+_HEDGE = re.compile(r"\?|\bno\b|\bnot\b|\bnunca\b|\btampoco\b|\bpero\b|\bbut\b|\bwait\b|\bespera|"
+                    r"\b(dont|doesnt|isnt|wasnt|cant|wont|couldnt|wouldnt|shouldnt|arent|didnt|havent|hasnt)\b|"
+                    r"\bunsure\b|\bmaybe\b|\bi think\b|\bquizas?\b")
+_PLAIN_OK = set("""yes yeah yep sure ok okay correct right si claro correcto exacto perfecto eso es thats that
+it its works fine please do go ahead gracias thanks thank you por favor so very much muy a the book""".split())
+
+
+def has_negation(t):
+    """A negation, hedge, or question anywhere in the reply."""
+    return bool(_HEDGE.search(t))
+
+
 def is_yes(t):
-    return bool(_YES.search(t)) and not _NEG.search(t)
+    """A yes-word, with no negation, hedge, or question anywhere in the reply."""
+    return bool(_YES.search(t)) and not _NEG.search(t) and not has_negation(t)
+
+
+def is_plain_yes(t):
+    """A short yes and nothing else. Only this confirms a read-back."""
+    toks = re.findall(r"[a-z]+", t)
+    return is_yes(t) and 0 < len(toks) <= 6 and all(w in _PLAIN_OK for w in toks)
 
 
 def is_negative(t):

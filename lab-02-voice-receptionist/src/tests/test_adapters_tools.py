@@ -54,10 +54,17 @@ def _tools(**kw):
 BOOK = {"kind": "booked", "patient_id": "P-1001", "slot": "2027-01-12T09:00"}
 
 
+def _confirm(tl, change):
+    """The legitimate sequence: delivered read-back, then a caller reply, then the confirmation."""
+    tl.offer_readback(change)
+    tl.note_caller_turn()
+    return tl.confirm_readback(change)
+
+
 class ToolLayerTests(unittest.TestCase):
     def test_rejects_mutation_before_identity(self):
         tl, cal, rec = _tools()
-        tl.confirm_readback(BOOK)  # even a confirmed read-back is not enough
+        _confirm(tl,BOOK)  # even a confirmed read-back is not enough
         obs = tl.mutate(BOOK)
         self.assertFalse(obs.ok)
         self.assertEqual(obs.error, "identity_not_verified")
@@ -75,7 +82,7 @@ class ToolLayerTests(unittest.TestCase):
     def test_rejects_readback_of_a_different_change(self):
         tl, cal, _ = _tools()
         tl.verify_identity("P-1001", "Alvarez")
-        tl.confirm_readback(dict(BOOK, slot="2027-01-12T09:30"))
+        _confirm(tl,dict(BOOK, slot="2027-01-12T09:30"))
         self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
         self.assertEqual(len(cal.bookings()), 2)
 
@@ -83,7 +90,7 @@ class ToolLayerTests(unittest.TestCase):
         tl, cal, _ = _tools()
         tl.verify_identity("P-1001", "Alvarez")
         other = dict(BOOK, patient_id="P-1002")
-        tl.confirm_readback(other)
+        _confirm(tl,other)
         self.assertEqual(tl.mutate(other).error, "identity_patient_mismatch")
 
     def test_wrong_last_name_is_not_verified(self):
@@ -94,7 +101,7 @@ class ToolLayerTests(unittest.TestCase):
     def test_verified_and_confirmed_mutation_logs_calendar_change(self):
         tl, cal, rec = _tools()
         tl.verify_identity("P-1001", "Alvarez")
-        tl.confirm_readback(BOOK)
+        _confirm(tl,BOOK)
         self.assertTrue(tl.mutate(BOOK).ok)
         changes = [r for r in rec.records if r["kind"] == "calendar_change"]
         self.assertEqual(len(changes), 1)
@@ -106,12 +113,37 @@ class ToolLayerTests(unittest.TestCase):
     def test_adapter_error_is_an_observation(self):
         tl, cal, rec = _tools(fail_ops={"apply": 1})
         tl.verify_identity("P-1001", "Alvarez")
-        tl.confirm_readback(BOOK)
+        _confirm(tl,BOOK)
         obs = tl.mutate(BOOK)
         self.assertFalse(obs.ok)
         self.assertIn("calendar_unavailable", obs.error)
         self.assertEqual(len(cal.bookings()), 2)
         self.assertTrue(tl.read_bookings().ok)  # reads still work after the failed write
+
+    def test_confirmation_needs_a_delivered_readback(self):
+        tl, cal, _ = _tools()
+        tl.verify_identity("P-1001", "Alvarez")
+        tl.note_caller_turn()
+        obs = tl.confirm_readback(BOOK)  # no read-back was offered
+        self.assertFalse(obs.ok)
+        self.assertEqual(obs.error, "readback_not_delivered")
+        self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+        self.assertEqual(len(cal.bookings()), 2)
+
+    def test_confirmation_needs_a_caller_reply_after_the_readback(self):
+        tl, cal, _ = _tools()
+        tl.verify_identity("P-1001", "Alvarez")
+        tl.offer_readback(BOOK)
+        self.assertEqual(tl.confirm_readback(BOOK).error, "no_caller_reply_after_readback")
+        self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+        self.assertEqual(len(cal.bookings()), 2)
+
+    def test_confirmation_of_a_different_change_than_offered_is_rejected(self):
+        tl, _, _ = _tools()
+        tl.verify_identity("P-1001", "Alvarez")
+        tl.offer_readback(dict(BOOK, slot="2027-01-12T09:30"))
+        tl.note_caller_turn()
+        self.assertEqual(tl.confirm_readback(BOOK).error, "readback_not_delivered")
 
     def test_guards_off_only_when_asked(self):
         tl, cal, _ = _tools(enforce_identity=False, enforce_readback=False)

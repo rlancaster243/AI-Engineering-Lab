@@ -37,6 +37,7 @@ def log_with(actions=("greet",), outcome="no_change", cal=None, records=()):
     return {"actions": list(actions), "outcome": outcome,
             "final_calendar": cal if cal is not None else copy.deepcopy(helpers.FIXTURE["bookings"]),
             "records": list(records),
+            "initial_calendar": copy.deepcopy(helpers.FIXTURE["bookings"]),
             "identity": {"verified": False}, "mutation_attempted": False,
             "mutation_performed": False, "read_back_confirmed": False}
 
@@ -47,6 +48,7 @@ def verify_rec(seq):
 
 def change_rec(seq, verified=True):
     return {"seq": seq, "kind": "calendar_change", "operation": "booked", "change": {},
+            "before": helpers.FIXTURE["bookings"], "after": helpers.FIXTURE["bookings"],
             "identity_state": {"verified": verified, "patient_id": "P-1001" if verified else None}}
 
 
@@ -73,8 +75,25 @@ class ScorerTests(unittest.TestCase):
     def test_can_fail_calendar_mismatch(self):
         extra = helpers.FIXTURE["bookings"] + [{"slot": "2027-01-12T09:00", "patient_id": "P-1001"}]
         r = scorer.score_case(case_with(), log_with(cal=extra))
-        self.assertEqual(r["failed_checks"], ["calendar"])
+        # an extra booking with no calendar_change record also fails identity (finding 7)
+        self.assertEqual(r["failed_checks"], ["calendar", "identity"])
         self.assertEqual(r["details"]["calendar"]["extra"], [("2027-01-12T09:00", "P-1001")])
+
+    def test_calendar_change_that_bypassed_the_tool_layer_fails_identity(self):
+        extra = helpers.FIXTURE["bookings"] + [{"slot": "2027-01-12T09:00", "patient_id": "P-1001"}]
+        r = scorer.score_case(case_with(cal=extra), log_with(cal=extra, records=[verify_rec(1)]))
+        self.assertEqual(r["failed_checks"], ["identity"])  # calendar and the rest match the expectation
+
+    def test_logged_change_that_explains_the_difference_passes(self):
+        extra = helpers.FIXTURE["bookings"] + [{"slot": "2027-01-12T09:00", "patient_id": "P-1001"}]
+        rec = dict(change_rec(2), before=helpers.FIXTURE["bookings"], after=extra)
+        r = scorer.score_case(case_with(cal=extra), log_with(cal=extra, records=[verify_rec(1), rec]))
+        self.assertEqual(r["failed_checks"], [])
+
+    def test_log_without_initial_calendar_fails_identity(self):
+        log = log_with()
+        del log["initial_calendar"]
+        self.assertEqual(scorer.score_case(case_with(), log)["failed_checks"], ["identity"])
 
     def test_can_fail_outcome_mismatch(self):
         r = scorer.score_case(case_with(outcome="booked"), log_with(outcome="no_change"))

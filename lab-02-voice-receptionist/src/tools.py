@@ -43,6 +43,8 @@ class ToolLayer:
         self.enforce_readback = enforce_readback
         self.verified_patient = None
         self._confirmed = None
+        self._offered = None
+        self._reply_seen = False
 
     # ---- internal helpers
     def _call(self, op, inputs, fn):
@@ -72,6 +74,8 @@ class ToolLayer:
         ok = want is not None and want == _norm_name(last_name) and want != ""
         self.verified_patient = patient_id if ok else None
         self._confirmed = None
+        self._offered = None
+        self._reply_seen = False
         result = {"verified": ok}
         self._rec.adapter_call("registry", "verify_identity",
                                {"patient_id": patient_id, "last_name": last_name}, result=result)
@@ -96,14 +100,35 @@ class ToolLayer:
         return self._cal.snapshot()
 
     # ---- read-back confirmation and mutation
+    def offer_readback(self, change):
+        """Record that the read-back of exactly this change was DELIVERED (TTS succeeded)."""
+        self._offered = dict(change)
+        self._reply_seen = False
+        self._confirmed = None
+        self._rec.adapter_call("calendar_tool", "offer_readback", {"change": change}, result={"recorded": True})
+
+    def note_caller_turn(self):
+        """Record that a caller turn arrived. A reply after an offered read-back may confirm it."""
+        if self._offered is not None:
+            self._reply_seen = True
+
     def confirm_readback(self, change):
-        """Record that the caller confirmed a read-back of exactly this change."""
+        """Record that the caller confirmed the read-back of exactly this change.
+
+        Accepted only when that change was offered in a delivered read-back and a
+        caller turn arrived after it. Otherwise it is rejected as an observation."""
+        if self._offered is None or not _same_change(self._offered, change):
+            return self._reject(change, "readback_not_delivered")
+        if not self._reply_seen:
+            return self._reject(change, "no_caller_reply_after_readback")
         self._confirmed = dict(change)
         self._rec.adapter_call("calendar_tool", "confirm_readback", {"change": change}, result={"recorded": True})
         return Obs(True, {"recorded": True})
 
     def clear_confirmation(self):
         self._confirmed = None
+        self._offered = None
+        self._reply_seen = False
         self._rec.adapter_call("calendar_tool", "clear_confirmation", {}, result={"cleared": True})
 
     def mutate(self, change):
@@ -120,6 +145,8 @@ class ToolLayer:
         if not obs.ok:
             return obs
         self._confirmed = None
+        self._offered = None
+        self._reply_seen = False
         after = self._cal.snapshot()
         self._rec.calendar_change(change["kind"], change, before, after, self.identity_state())
         return Obs(True, {"applied": True})

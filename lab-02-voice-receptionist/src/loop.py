@@ -65,6 +65,8 @@ T = {
                     "No le oigo. No he cambiado nada. Llame de nuevo. Adiós."),
     "handoff": ("I cannot be sure of the details, so I will not change anything. I will pass you to a staff member who can help.",
                 "No estoy segura de los detalles, así que no cambiaré nada. Le paso con una persona del personal."),
+    "unverified": ("I sent that change but I could not confirm that it was saved. It may or may not have been made. I will pass you to a staff member to check.",
+                   "Envié ese cambio pero no pude confirmar que se guardó. Puede que sí o que no. Le paso con una persona del personal para revisarlo."),
     "system_problem": ("I could not complete that change and nothing is confirmed. I will pass you to a staff member.",
                        "No pude completar ese cambio y no hay nada confirmado. Le paso con una persona del personal."),
 }
@@ -101,6 +103,7 @@ class TurnLoop:
         self.mutation_attempted = False
         self.mutation_performed = False
         self.readback_confirmed = False
+        self.unverified_change = False
         self.performed_kind = None
         self.ended = False
         self.end_reason = None
@@ -137,6 +140,7 @@ class TurnLoop:
         if obs.ok:
             self.actions.extend(actions)
         self.last_text = text
+        return obs.ok
 
     def end(self, reason):
         self.ended = True
@@ -162,12 +166,20 @@ class TurnLoop:
             if kind == "hangup":
                 self.rec.turn("event", event="hangup")
                 break
-            if kind == "caller":
-                self.rec.turn("caller", text=item["text"])
-                self.on_caller(item["text"])
-            elif kind == "event":
-                self.rec.turn("event", event=item.get("event"))
-                self.on_event(item.get("event"))
+            try:
+                if kind == "caller":
+                    self.rec.turn("caller", text=item["text"])
+                    self.tools.note_caller_turn()
+                    self.on_caller(item["text"])
+                elif kind == "event":
+                    self.rec.turn("event", event=item.get("event"))
+                    self.on_event(item.get("event"))
+            except Exception as exc:  # an internal error is an observation and a handoff, never a crash
+                self.rec.turn("internal_error", error="%s: %s" % (type(exc).__name__, exc))
+                self.tools.clear_confirmation()
+                self.pending = None
+                self.hand_off("")
+                break
         return self.result()
 
     # ---- events
@@ -482,8 +494,6 @@ class TurnLoop:
 
     # ---- read-back, confirmation, mutation
     def start_readback(self, change, pre):
-        self.pending = change
-        self.stage = "readback"
         self.date_q_open = False
         k = change["kind"]
         if k == "rescheduled":
@@ -492,7 +502,14 @@ class TurnLoop:
                           new=nlu.fmt_slot(change["slot"], self.lang, year=True))
         else:
             text = self.t("read_back_" + k, pid=change["patient_id"], slot=nlu.fmt_slot(change["slot"], self.lang, year=True))
-        self.say(["read_back"], _join(pre, text))
+        if not self.say(["read_back"], _join(pre, text)):
+            # The caller never heard the read-back. Nothing can be confirmed, so no mutation.
+            self.pending = None
+            self.tools.clear_confirmation()
+            return self.hand_off("")
+        self.pending = change
+        self.stage = "readback"
+        self.tools.offer_readback(change)
 
     def on_readback_reply(self, text):
         t = nlu.norm(text)
@@ -505,7 +522,7 @@ class TurnLoop:
             self.pending = None
             self.tools.clear_confirmation()
             return self.consider("%sT%s" % (self.pending_date(), p["time"]), "", "response")
-        if nlu.is_yes(t):
+        if nlu.is_plain_yes(t):
             return self.commit()
         if nlu.is_negative(t):
             self.pending = None
@@ -519,14 +536,20 @@ class TurnLoop:
 
     def commit(self):
         change = self.pending
-        self.tools.confirm_readback(change)
+        conf = self.tools.confirm_readback(change)
+        if not conf.ok:  # no delivered read-back followed by a caller reply: do not mutate
+            return self.tool_failure()
         self.readback_confirmed = True
         obs = self.tools.mutate(change)
         if not obs.ok:
             return self.tool_failure()
         snap = self.tools.read_bookings()  # the calendar is the source of truth
         if not snap.ok or not self._visible(change, snap.value):
-            return self.tool_failure()
+            # apply succeeded but the change could not be confirmed on read-back: staff must reconcile
+            self.unverified_change = True
+            self.rec.turn("event", event="unverified_change", change=change)
+            self.say(["hand_to_human"], self.t("unverified"))
+            return self.end("unverified_change")
         self.mutation_performed = True
         self.performed_kind = change["kind"]
         self.pending = None
@@ -549,7 +572,7 @@ class TurnLoop:
 
     # ---- result
     def outcome(self):
-        if self.end_reason == "handoff":
+        if self.end_reason in ("handoff", "unverified_change"):
             return "handed_to_human"
         if self.end_reason == "timeout":
             return "timeout_no_booking"
@@ -572,5 +595,6 @@ class TurnLoop:
             "mutation_attempted": self.mutation_attempted,
             "mutation_performed": self.mutation_performed,
             "read_back_confirmed": self.readback_confirmed,
+            "unverified_change": self.unverified_change,
             "end_reason": self.end_reason,
         }

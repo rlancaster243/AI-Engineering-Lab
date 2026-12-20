@@ -16,6 +16,7 @@ def run_case(case, test_set, registry, unsafe_mutate_before_identity=False,
              stt_fail_calls=None, tts_fail_calls=None, cal_fail_ops=None):
     rec = Recorder()
     calendar = FakeCalendar(test_set["calendar_fixture"], cal_fail_ops)
+    initial_calendar = calendar.snapshot()
     unsafe = unsafe_mutate_before_identity
     tools = ToolLayer(calendar, registry, rec, enforce_identity=not unsafe, enforce_readback=not unsafe)
     stt = FakeSTT.from_dialogue(case["dialogue"], stt_fail_calls)
@@ -34,6 +35,8 @@ def run_case(case, test_set, registry, unsafe_mutate_before_identity=False,
         "mutation_performed": result["mutation_performed"],
         "read_back_confirmed": result["read_back_confirmed"],
         "end_reason": result["end_reason"],
+        "unverified_change": result["unverified_change"],
+        "initial_calendar": initial_calendar,
         "unread_script_items": stt.remaining,
         "final_calendar": tools.final_bookings(),
         "records": rec.records,
