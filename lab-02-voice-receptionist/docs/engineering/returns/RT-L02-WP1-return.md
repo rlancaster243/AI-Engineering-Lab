@@ -94,7 +94,7 @@ The pre-registration commit `a87cb96` is the first commit after the base. It is 
 ## Review rounds (Opus `claude-opus-5-5`, medium, read-only)
 | Round | Head reviewed | Verdict | Findings | Action |
 |---|---|---|---|---|
-| 1 | `1581e0f` | NOT CLEAN | 4 MAJOR, 7 MINOR, 2 NIT | Fixed in `c37ec74` |
+| 1 | `1581e0f` | NOT CLEAN | 4 MAJOR, 8 MINOR, 2 NIT | Fixed in `c37ec74` |
 | 2 | `c37ec74` | NOT CLEAN | 0 MAJOR, 6 MINOR, 4 NIT | Fixed in `b5a348d` |
 | 3 | `b5a348d` | CLEAN | 3 MINOR, 3 NIT (checker time check, README definitions, record items) | Fixed in `0ac0332` |
 | 4 | `0ac0332` | CLEAN | 3 NIT | Fixed in `4ae4309` |
@@ -102,6 +102,7 @@ The pre-registration commit `a87cb96` is the first commit after the base. It is 
 | 6 | `64917ee` | CLEAN | 1 NIT (Spanish reschedule split) | Fixed in `9f103c6` |
 | 7 | `9f103c6` | CLEAN | 2 NIT (`hasta` form, README wording) | Fixed in `e179ac1` |
 | 8 | `e179ac1` | CLEAN | none material; 1 cosmetic docstring wrap | No change |
+| 9 | `92264d8` | NOT CLEAN | 2 MINOR (return file counts), 1 NIT (manifest and report written later) | Return file counts fixed in the next commit |
 
 Round 1 MAJOR findings: `mutation_attempted` had no single meaning. The checker could not catch a silent wrong booking (wrong slot or patient). Reschedule and cancel shapes were not checked. The `L02-C11` dialogue contradicted itself.
 The builder checked the round 1 MAJOR checker gaps on scratch copies: all three bad copies passed before the fix, and all three fail after the fix.
@@ -111,7 +112,7 @@ The builder checked the round 1 MAJOR checker gaps on scratch copies: all three 
 2. DEV-L02-2: `mutation_attempted` is defined as "the caller asked for a calendar change during the call". `L02-C13`, `L02-C14`, `L02-C16`, and `L02-C18` changed to true. Reason: review round 1 found that the field meant different things in different cases.
 3. DEV-L02-3: the checker adds rules that are stricter than section 5. Examples: read-back tied to the dialogue, `audio_state` around an interrupt, no duplicate bookings, no overlap of actions and forbidden actions, integer turn numbers, real slot dates. Reason: review rounds found checker gaps. The stricter rules do not weaken any pre-registered rule.
 4. DEV-L02-4: the 12..24 case count is a prediction in section 9. The first checker enforced it as a hard rule. After review round 1, the checker prints it as a `NOTE` and does not fail on it.
-5. DEV-L02-5: the golden subset was locked once at `1581e0f` (sha256 `5fcb3450f5cc3b251a3baebb47b2b951c295c5bd02b63a5adc6de06b4cb56fa3`). Review fixes changed golden cases after the lock. `c37ec74` changed `L02-C01`, `L02-C04`, `L02-C08`, `L02-C13`, and `L02-C17`, and re-locked to `60351bbf2b09ad7bdbefb1bd2aa47127ad651ea7a04019bfa1a469aac3fa7b7f`. `b5a348d` changed `L02-C01`, `L02-C08`, and `L02-C10`, and re-locked to `3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41`. The golden ids did not change. Section 7 says a later change to a golden case is a deviation. This is that record.
+5. DEV-L02-5: the golden subset was locked once at `1581e0f` (sha256 `5fcb3450f5cc3b251a3baebb47b2b951c295c5bd02b63a5adc6de06b4cb56fa3`). Review fixes changed golden cases after the lock. `c37ec74` changed all seven golden cases (it added `confirmed_change` to each), and re-locked to `60351bbf2b09ad7bdbefb1bd2aa47127ad651ea7a04019bfa1a469aac3fa7b7f`. `b5a348d` changed `L02-C01`, `L02-C08`, and `L02-C10`, and re-locked to `3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41`. The golden ids did not change. Section 7 says a later change to a golden case is a deviation. This is that record.
 6. DEV-L02-6: the CLI path `~/.local/bin/claude` does not exist on the box. The builder used the same CLI version 2.1.328 at `~/.local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe`.
 
 ## Predictions (pre-registration section 9)
@@ -120,7 +121,7 @@ The builder checked the round 1 MAJOR checker gaps on scratch copies: all three 
 | The clean check exits 0 | HELD |
 | Both can-fail proofs exit non-zero | HELD |
 | The set holds 12 to 24 cases | HELD (20) |
-| The first Opus review round finds at least one finding | HELD (13 findings) |
+| The first Opus review round finds at least one finding | HELD (14 findings) |
 
 ## Class B decisions (one line each, with default)
 - Case count 20, with at least 2 cases per required type. Default of the builder.
@@ -144,7 +145,7 @@ Inside the worktree, all under `lab-02-voice-receptionist/`:
 
 Outside the worktree:
 - `/workspace/swarm/repos/ael-claude-l02/`: new local clone that holds this worktree and branch `claude/lab02-wp1`.
-- `/workspace/handoffs/l0205-w1-l02-wp1/`: prompts, CLI JSON outputs, review texts, evidence copies, Handoff Manifest, run-end report.
+- `/workspace/handoffs/l0205-w1-l02-wp1/`: prompts, CLI JSON outputs, review texts, evidence copies. The Handoff Manifest and the run-end report are written there after this file. The manifest sha256 is recorded in `handoff-manifest-v1.sha256` beside the manifest and in the run-end report.
 - `/workspace/telemetry/cost-ledger.jsonl`: one appended row.
 - `/tmp/l02gen/`, `/tmp/l02probe/`, `/tmp/l02-canfail/`, `/tmp/l02_cases.txt`, `/tmp/l02_cases2.txt`, `/tmp/l02_cases3.txt`: scratch files.
 
