@@ -762,6 +762,22 @@ class ReviewRound3(Base):
         code, out = self.run_check()
         self.assertIn("must have the form", out)
 
+    def test_spanish_reschedule_natural_form_passes(self):
+        for rb in ("Para confirmar: mover a P-1004 del 13 de enero a las 9:00 de la mañana al 12 de enero a las 9:00 de la mañana. ¿Es correcto?",
+                   "Para confirmar: cambiar la cita de P-1004, del 13 de enero a las 9:00 de la mañana al 12 de enero a las 9:00 de la mañana. ¿Es correcto?"):
+            with self.subTest(rb=rb):
+                self.setUp()
+                self.cross_day_reschedule(rb)
+                self.relock()
+                code, out = self.run_check()
+                self.assertEqual(code, 0, out)
+
+    def test_spanish_reschedule_days_swapped_fails(self):
+        self.cross_day_reschedule("Para confirmar: mover a P-1004 del 12 de enero a las 9:00 de la mañana al 13 de enero a las 9:00 de la mañana. ¿Es correcto?")
+        self.assert_group_fails("invariant_1_calendar_truth")
+        code, out = self.run_check()
+        self.assertIn("does not contain day 13 of confirmed_change.from_slot", out)
+
 
 if __name__ == "__main__":
     unittest.main()

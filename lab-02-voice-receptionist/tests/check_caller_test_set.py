@@ -249,6 +249,30 @@ def check_read_back_slot(text, slot, key, n, e):
         e.append(f"{n}: receptionist read-back does not show the correct AM/PM (or mañana/tarde) for {label} of confirmed_change.{key}")
 
 
+def split_reschedule_read_back(rb):
+    """Split a reschedule read-back into [old part, new part].
+
+    English form: 'from <old slot> to <new slot>'.
+    Spanish form: '(de|del|desde) <old slot> (a|al) <new slot>'. The separator is the last 'al', or else the
+    last 'a' that is followed by 'las', 'la', 'el', or a digit. This keeps 'a las' inside the old slot on the old side.
+    Returns None when the read-back has no such form.
+    """
+    m = re.search(r"\bfrom\b(?P<old>.*?)\bto\b(?P<new>.*)$", rb, flags=re.IGNORECASE)
+    if m:
+        return [m.group("old"), m.group("new")]
+    start = re.search(r"\b(?:de|del|desde)\b", rb, flags=re.IGNORECASE)
+    if not start:
+        return None
+    rest = rb[start.end():]
+    seps = list(re.finditer(r"\bal\b", rest, flags=re.IGNORECASE))
+    if not seps:
+        seps = list(re.finditer(r"\ba\b(?=\s+(?:(?:las|la|el)\b|\d))", rest, flags=re.IGNORECASE))
+    if not seps:
+        return None
+    sep = seps[-1]
+    return [rest[:sep.start()], rest[sep.end():]]
+
+
 def index_of(lst, item):
     return lst.index(item) if item in lst else None
 
@@ -468,11 +492,7 @@ def check_inv1(ts, lock):
         else:
             rb = rb_turns[-1]
             if cc["kind"] == "rescheduled":
-                m = re.search(r"\bfrom\b(?P<old>.*?)\bto\b(?P<new>.*)$|\bde\b(?P<esold>.*?)\ba\b(?P<esnew>.*)$",
-                              rb, flags=re.IGNORECASE)
-                parts = None
-                if m:
-                    parts = [m.group("old"), m.group("new")] if m.group("old") is not None else [m.group("esold"), m.group("esnew")]
+                parts = split_reschedule_read_back(rb)
                 if parts is None:
                     e.append(f"{n}: reschedule read-back must have the form 'from <old slot> to <new slot>'")
                     parts = [rb, rb]
