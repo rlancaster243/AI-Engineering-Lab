@@ -42,7 +42,7 @@
             }
           ],
           "status": "unresolved",
-          "conflict_summary": "When did the library open?"
+          "conflict_summary": "charter.txt says 1912; anniversary.txt says 1913."
         },
         "not_answerable_reason": null,
         "notes": ""
@@ -67,6 +67,12 @@
             "start_line": 2,
             "end_line": 2,
             "quote": "The opening collection contained 950 books."
+          },
+          {
+            "source": "catalogue.txt",
+            "start_line": 2,
+            "end_line": 2,
+            "quote": "The opening collection contained 800 books."
           }
         ],
         "conflict": {
@@ -87,7 +93,7 @@
             }
           ],
           "status": "unresolved",
-          "conflict_summary": "How many books were in the opening collection?"
+          "conflict_summary": "charter.txt says 800 books; ledger.txt says 950 books."
         },
         "not_answerable_reason": null,
         "notes": ""
@@ -112,6 +118,12 @@
             "start_line": 2,
             "end_line": 2,
             "quote": "The memoir names Elian Reed as first librarian."
+          },
+          {
+            "source": "charter.txt",
+            "start_line": 4,
+            "end_line": 4,
+            "quote": "The council appointed Mara Vale as first librarian."
           }
         ],
         "conflict": {
@@ -132,7 +144,7 @@
             }
           ],
           "status": "unresolved",
-          "conflict_summary": "Who was the first librarian?"
+          "conflict_summary": "council.txt says Mara Vale; memoir.txt says Elian Reed."
         },
         "not_answerable_reason": null,
         "notes": ""
@@ -188,9 +200,9 @@
         "supporting_passages": [
           {
             "source": "council.txt",
-            "start_line": 4,
+            "start_line": 3,
             "end_line": 4,
-            "quote": "The table was made of oak."
+            "quote": "The council approved a reading table in 1914.\nThe table was made of oak."
           }
         ],
         "conflict": null,
@@ -328,9 +340,9 @@
         "supporting_passages": [
           {
             "source": "poster.txt",
-            "start_line": 5,
+            "start_line": 2,
             "end_line": 5,
-            "quote": "Its border showed a rope pattern."
+            "quote": "A 1948 poster advertised a harbour map exhibition.\nThe exhibition took place in the reading room.\nThe poster used blue and black ink.\nIts border showed a rope pattern."
           }
         ],
         "conflict": null,
@@ -348,9 +360,9 @@
         "supporting_passages": [
           {
             "source": "garden.txt",
-            "start_line": 3,
+            "start_line": 2,
             "end_line": 3,
-            "quote": "The tree grew near the south wall."
+            "quote": "In 1962 volunteers planted a pear tree beside the library.\nThe tree grew near the south wall."
           }
         ],
         "conflict": null,

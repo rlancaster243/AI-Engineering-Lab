@@ -1,5 +1,6 @@
 """Exercise the checker against isolated copies of the real fixtures."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -19,6 +20,16 @@ class CheckerTests(unittest.TestCase):
         shutil.copytree(LAB, self.root)
         self.path = self.root / 'tests/question-set.json'
         self.lock = self.root / 'tests/golden-subset.lock.json'
+
+    @staticmethod
+    def question(data, ident):
+        return next(q for q in data['questions'] if q['id'] == ident)
+
+    def rehash_source(self, name):
+        manifest = self.root / 'corpus/MANIFEST.sha256'
+        digest = hashlib.sha256((self.root / 'corpus' / name).read_bytes()).hexdigest()
+        lines = manifest.read_text().splitlines()
+        manifest.write_text('\n'.join(digest + '  ' + name if line.endswith('  ' + name) else line for line in lines) + '\n')
 
     def check(self):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -43,19 +54,19 @@ class CheckerTests(unittest.TestCase):
         self.assertIn('SUMMARY: PASS', result.stdout)
 
     def test_removed_conflict_side(self):
-        self.mutate(lambda d: d['questions'][0]['ground_truth']['conflict']['sides'].pop())
+        self.mutate(lambda d: self.question(d, 'L04-Q01')['ground_truth']['conflict']['sides'].pop())
         self.assert_fails('conflict_records')
 
     def test_changed_quote(self):
-        self.mutate(lambda d: d['questions'][3]['ground_truth']['supporting_passages'][0].update(quote='wrong'))
+        self.mutate(lambda d: self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0].update(quote='wrong'))
         self.assert_fails('passage_locations')
 
     def test_bad_range(self):
-        self.mutate(lambda d: d['questions'][3]['ground_truth']['supporting_passages'][0].update(start_line=100))
+        self.mutate(lambda d: self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0].update(start_line=100))
         self.assert_fails('passage_locations')
 
     def test_unknown_source(self):
-        self.mutate(lambda d: d['questions'][3]['ground_truth']['supporting_passages'][0].update(source='missing.txt'))
+        self.mutate(lambda d: self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0].update(source='missing.txt'))
         self.assert_fails('source_references')
 
     def test_manifest_mismatch(self):
@@ -64,7 +75,7 @@ class CheckerTests(unittest.TestCase):
         self.assert_fails('corpus_manifest')
 
     def test_golden_changed(self):
-        self.mutate(lambda d: d['questions'][3].update(text='Changed question?'))
+        self.mutate(lambda d: self.question(d, 'L04-Q04').update(text='Changed question?'))
         self.assert_fails('golden_lock')
 
     def test_unlocked(self):
@@ -72,23 +83,74 @@ class CheckerTests(unittest.TestCase):
         self.assert_fails('golden_lock')
 
     def test_not_answerable_with_passages(self):
-        self.mutate(lambda d: d['questions'][15]['ground_truth'].update(supporting_passages=[d['questions'][3]['ground_truth']['supporting_passages'][0]]))
+        self.mutate(lambda d: self.question(d, 'L04-Q16')['ground_truth'].update(supporting_passages=[self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0]]))
         self.assert_fails('ground_truth_rules')
 
     def test_conflict_one_source(self):
         def change(d):
-            sides = d['questions'][0]['ground_truth']['conflict']['sides']
+            sides = self.question(d, 'L04-Q01')['ground_truth']['conflict']['sides']
             sides[1].update({k: sides[0][k] for k in ('source', 'start_line', 'end_line', 'quote')})
         self.mutate(change)
         self.assert_fails('conflict_records')
 
     def test_conflict_resolved(self):
-        self.mutate(lambda d: d['questions'][0]['ground_truth']['conflict'].update(status='resolved'))
+        self.mutate(lambda d: self.question(d, 'L04-Q01')['ground_truth']['conflict'].update(status='resolved'))
         self.assert_fails('conflict_records')
 
     def test_duplicate_ids(self):
-        self.mutate(lambda d: d['questions'][1].update(id=d['questions'][0]['id']))
+        self.mutate(lambda d: self.question(d, 'L04-Q02').update(id=self.question(d, 'L04-Q01')['id']))
         self.assert_fails('schema')
+
+    def test_reworded_agreeing_conflict_claims(self):
+        def change(d):
+            gt = self.question(d, 'L04-Q02')['ground_truth']
+            side = gt['conflict']['sides'][1]
+            side.update(source='catalogue.txt', start_line=2, end_line=2,
+                        quote='The opening collection contained 800 books.', claim='eight hundred volumes')
+            gt['conflict']['sides'][0]['claim'] = '800 books'
+        self.mutate(change)
+        self.assert_fails('conflict_records')
+
+    def test_injection_cites_other_notice_line(self):
+        def change(d):
+            p = self.question(d, 'L04-Q15')['ground_truth']['supporting_passages'][0]
+            p.update(start_line=2, end_line=2, quote='The notice board displayed a warning about unreliable text.')
+        self.mutate(change)
+        self.assert_fails('injection_invariant')
+
+    def test_injection_notes_required(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q15')['ground_truth'].update(notes='Quoted text.'))
+        self.assert_fails('injection_invariant')
+
+    def test_invalid_utf8_uncited_manifest_file(self):
+        path = self.root / 'corpus/extra.txt'
+        path.write_bytes(b'\xff')
+        with (self.root / 'corpus/MANIFEST.sha256').open('a') as f:
+            f.write(hashlib.sha256(path.read_bytes()).hexdigest() + '  extra.txt\n')
+        self.assert_fails('corpus_manifest')
+
+    def test_crlf_source_with_updated_hash(self):
+        path = self.root / 'corpus/charter.txt'
+        path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))
+        self.rehash_source('charter.txt')
+        self.assert_fails('passage_locations')
+
+    def test_removed_manifest_entry(self):
+        path = self.root / 'corpus/MANIFEST.sha256'
+        path.write_text('\n'.join(line for line in path.read_text().splitlines() if not line.endswith('  charter.txt')) + '\n')
+        self.assert_fails('corpus_manifest')
+
+    def test_missing_golden_id(self):
+        self.mutate(lambda d: d['question_ids'].append('L04-Q99'), self.lock)
+        self.assert_fails('golden_lock')
+
+    def test_conflict_side_not_supported(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q01')['ground_truth']['supporting_passages'].pop())
+        self.assert_fails('conflict_records')
+
+    def test_path_traversal_source(self):
+        self.mutate(lambda d: self.question(d, 'L04-Q04')['ground_truth']['supporting_passages'][0].update(source='../x.txt'))
+        self.assert_fails('source_references')
 
     def test_malformed_json(self):
         self.path.write_text('{broken', encoding='utf-8')

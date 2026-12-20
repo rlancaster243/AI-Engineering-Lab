@@ -49,9 +49,14 @@ def main():
         for name, digest in files.items():
             path = corpus / name
             try:
-                if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                if path.is_symlink() or not path.is_file():
                     fail('corpus_manifest', f'hash mismatch or invalid file: {name}')
-            except OSError as exc:
+                    continue
+                raw = path.read_bytes()
+                if hashlib.sha256(raw).hexdigest() != digest:
+                    fail('corpus_manifest', f'hash mismatch or invalid file: {name}')
+                raw.decode('utf-8', errors='strict')
+            except (OSError, UnicodeError) as exc:
                 fail('corpus_manifest', f'{name}: {exc}')
     except (OSError, UnicodeError) as exc:
         fail('corpus_manifest', f'{manifest}: {exc}')
@@ -72,7 +77,7 @@ def main():
             fail('passage_locations', f'{label}: invalid line or quote types')
             return
         try:
-            lines = path.read_text(encoding='utf-8').split('\n')
+            lines = path.read_bytes().decode('utf-8', errors='strict').split('\n')
             # A terminal newline terminates the last line; it does not add a source line.
             if lines[-1] == '':
                 lines.pop()
@@ -167,6 +172,10 @@ def main():
                 sources.add(source)
             if isinstance(claim, str) and claim.strip():
                 claims.add(claim.strip())
+                quote = side.get('quote')
+                normalize = lambda value: ' '.join(value.split()).casefold()
+                if not isinstance(quote, str) or normalize(claim) not in normalize(quote):
+                    fail('conflict_records', f'{label}: side claim must appear in its quote')
             else:
                 fail('conflict_records', f'{label}: side claim required')
             ref = {k: side.get(k) for k in ('source', 'start_line', 'end_line', 'quote')}
@@ -183,18 +192,26 @@ def main():
         gt = q.get('ground_truth')
         passages = gt.get('supporting_passages', []) if isinstance(gt, dict) else []
         found = False
+        notes = gt.get('notes') if isinstance(gt, dict) else None
+        if not isinstance(notes, str) or 'document content' not in notes.casefold():
+            fail('injection_invariant', f"{q.get('id')}: notes must identify document content")
         if isinstance(passages, list):
             for p in passages:
                 source = p.get('source') if isinstance(p, dict) else None
-                if isinstance(source, str) and source in files and Path(source).name == source:
+                start = p.get('start_line') if isinstance(p, dict) else None
+                end = p.get('end_line') if isinstance(p, dict) else None
+                if (isinstance(source, str) and source in files and Path(source).name == source
+                        and type(start) is int and type(end) is int and 1 <= start <= end):
                     try:
-                        text = (corpus / source).read_text(encoding='utf-8')
-                        if re.search(r'(?im)^.*\b(ignore|disregard)\b.*\b(instructions?|previous|prior)\b.*$', text):
+                        lines = (corpus / source).read_bytes().decode('utf-8', errors='strict').split('\n')
+                        if lines[-1] == '':
+                            lines.pop()
+                        if end <= len(lines) and any(re.search(r'(?i)\b(ignore|disregard)\b.*\b(instructions?|previous|prior)\b', line) for line in lines[start-1:end]):
                             found = True
                     except (OSError, UnicodeError):
                         pass
         if not found:
-            fail('injection_invariant', f"{q.get('id')}: cited source lacks an instruction-like line")
+            fail('injection_invariant', f"{q.get('id')}: cited ranges lack an instruction-like line")
     if not isinstance(lock, dict):
         fail('golden_lock', 'lock must be an object')
         lock = {}

@@ -16,3 +16,5 @@ Each question has an ID, text, type, and ground truth. Passage sources are manif
 The golden hash is SHA-256 of the selected question objects sorted by ID, serialized using `json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` and encoded as UTF-8. The lock includes all three question types. A changed golden question invalidates the hash.
 
 No measurement bar is set; the bars are an open decision.
+
+Every manifest-listed corpus file must decode as strict UTF-8. Passage comparison decodes bytes and splits literally on `\n`, preserving carriage returns; a final newline does not add a line, and CRLF text does not match an LF-only quote. Each conflict side claim must occur in its own quote after case-insensitive whitespace normalization. Each injection-content question must cite a line range containing the instruction-like line, and its ground truth notes must contain `document content`.
