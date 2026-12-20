@@ -71,3 +71,19 @@
 3. Run the checks A1 to A5.
 4. Run the review loop. Fix each finding.
 5. Write the return file.
+
+## 8. Amendment A1 (2026-12-20, after review round 2)
+
+This amendment was written after the check runs and after review round 2. It changes no earlier rule except to add the reserve described below.
+
+Review round 2 found that the 250-line reserve for the return file was not registered.
+
+Rule added: the 7,500 added-line cap counts every file of this PR, including the return file. The untracked-file choice (section 2 rules 4-5) keeps a reserve of 250 lines for the return file, so copied files are untracked, largest first, until the added lines of the other files are at or below 7,250.
+
+Result: 7 copied files stay untracked (mapping-descriptive.json, mapping-generate.json, unchanged-proof.txt, rank.A6.jsonl, wp4-live-model-output.txt, wp4-unittest-output.txt, dsh-session-log.md).
+
+Dated deviations (2026-12-20) that change no check outcome:
+
+- (a) check_frozen.py exits 2 also for an invalid --source-ref.
+- (b) It reads source blobs with git cat-file blob instead of git show.
+- (c) It exits 1 also for a symlink, an empty manifest, and a source mismatch.

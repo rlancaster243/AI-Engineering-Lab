@@ -5,7 +5,7 @@ Exit 0: every listed file is present and matches, no unlisted file present.
 Exit 1: a listed file is missing, a sha256 differs, a manifest line is
         malformed (including a carriage return) or the manifest has no entries,
         an unlisted file or a symlink is present, or a --source-ref mismatch.
-Exit 2: the manifest is missing or unreadable.
+Exit 2: the manifest is missing or unreadable, or --source-ref is invalid.
 
 Manifest line: <sha256><two spaces><frozen path><TAB><source path at base commit>
 The script never reads lab-01-document-assistant/ from disk. With --source-ref
@@ -73,6 +73,10 @@ def main():
             continue
         if rel in listed:
             print(f"MALFORMED manifest line {n}: duplicate path {rel}")
+            problems += 1
+            continue
+        if src != "lab-01-document-assistant/" + rel:
+            print(f"MALFORMED manifest line {n}: source path")
             problems += 1
             continue
         listed.add(rel)
