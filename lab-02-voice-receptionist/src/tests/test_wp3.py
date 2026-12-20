@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import shutil
 import tempfile
 import unittest
 
@@ -174,6 +175,9 @@ class DateParserTests(unittest.TestCase):
         self.assertEqual(self.parse("may 2"), ("2027-05-02", "ok"))
         self.assertEqual(self.parse("2 de mayo"), ("2027-05-02", "ok"))
         self.assertEqual(self.parse("mayo 2 por favor"), ("2027-05-02", "ok"))
+        for text in ("may 9 please", "may 9, at 9", "may 9 , at 9", "may 9 thanks", "may 9, please.", "may 9 por favor"):
+            self.assertEqual(self.parse(text), ("2027-05-09", "ok"), text)
+        self.assertEqual(self.parse("i may 2 come please"), (None, "missing"))
 
     def test_feb_29_in_a_non_leap_year_uses_the_next_leap_year(self):
         self.assertEqual(self.parse("February 29"), ("2028-02-29", "ok"))
@@ -240,8 +244,8 @@ class TakenSlotTests(Wp3Base):
         self.assertEqual(held["2027-01-12T10:00"], "P-1002")  # the taken slot is never booked
         self.assertNotIn("2027-01-12T10:00", [r["change"]["slot"] for r in log["records"] if r["kind"] == "calendar_change"])
 
-    def test_tool_layer_rejects_a_double_booking_even_with_a_confirmed_readback(self):
-        # Defence in depth: the fake calendar refuses a taken slot, and the loop sees an adapter error observation.
+    def test_calendar_adapter_refuses_a_taken_slot(self):
+        # Defence in depth, adapter level only: the fake calendar refuses a taken slot.
         log = self.run_case("T1")
         self.assertFalse([r for r in log["records"] if r["kind"] == "adapter_call" and r.get("error")])
         from adapters import FakeCalendar, AdapterError
@@ -542,6 +546,7 @@ class RunnerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.out = tempfile.mkdtemp(prefix="lab02-wp3-test-")
+        cls.addClassCleanup(shutil.rmtree, cls.out, True)
         cls.code = runner_main(["--out", cls.out])
         with open(os.path.join(cls.out, "scorer-results.json"), encoding="utf-8") as fh:
             cls.res = json.load(fh)
@@ -560,8 +565,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.res["sets"]["WP-1"]["no_match_ids"], ["L02-C17"])
 
     def test_wp3_recorded_result(self):
-        # a recorded result, not a bar. M5 to M7 (FU-W2-1a) now match: the loop re-asks and does not book.
-        self.assertEqual(self.res["sets"]["WP-3"]["no_match_ids"], [])
+        # a recorded result, not a bar: every case has a verdict, and the two lists are exactly the 15 WP-3 ids.
+        wp3 = self.res["sets"]["WP-3"]
+        self.assertEqual(len(wp3["results"]), 15)
+        self.assertTrue(all(r["verdict"] in ("MATCH", "NO_MATCH") for r in wp3["results"]))
+        ids = {r["case_id"] for r in wp3["results"]}
+        self.assertEqual(len(ids), 15)
+        self.assertEqual(sorted(wp3["match_ids"] + wp3["no_match_ids"]), sorted(ids))
 
     def test_wp3_cases_ran_with_the_wp3_registry(self):
         # P-2001 verifies only in the WP-3 registry
@@ -570,6 +580,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_deterministic(self):
         out2 = tempfile.mkdtemp(prefix="lab02-wp3-test-")
+        self.addCleanup(shutil.rmtree, out2, True)
         self.assertEqual(runner_main(["--out", out2]), 0)
         with open(os.path.join(out2, "scorer-results.json"), encoding="utf-8") as fh:
             res2 = json.load(fh)
@@ -583,13 +594,16 @@ class RunnerTests(unittest.TestCase):
     def test_exit_2_on_unreadable_or_invalid_input(self):
         self.assertEqual(runner_main(["--wp3-cases", "/nonexistent/x.json"]), 2)
         self.assertEqual(runner_main(["--wp1-test-set", "/nonexistent/x.json"]), 2)
-        bad = os.path.join(tempfile.mkdtemp(), "bad.json")
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        bad = os.path.join(tmp, "bad.json")
         with open(bad, "w") as fh:
             fh.write('{"cases": []}')
         self.assertEqual(runner_main(["--wp3-cases", bad]), 2)
 
     def test_unsafe_taken_slot_run_reports_failure_via_command(self):
         out = tempfile.mkdtemp(prefix="lab02-wp3-unsafe-")
+        self.addCleanup(shutil.rmtree, out, True)
         self.assertEqual(runner_main(["--unsafe-book-taken-slot", "--wp3-cases", CANFAIL_PATH, "--out", out]), 0)
         with open(os.path.join(out, "scorer-results.json"), encoding="utf-8") as fh:
             res = json.load(fh)
@@ -598,6 +612,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_unsafe_after_timeout_run_reports_failure_via_command(self):
         out = tempfile.mkdtemp(prefix="lab02-wp3-unsafe-")
+        self.addCleanup(shutil.rmtree, out, True)
         self.assertEqual(runner_main(["--unsafe-mutate-after-timeout", "--out", out]), 0)
         with open(os.path.join(out, "scorer-results.json"), encoding="utf-8") as fh:
             res = json.load(fh)

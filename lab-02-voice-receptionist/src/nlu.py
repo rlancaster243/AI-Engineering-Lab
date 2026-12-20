@@ -92,13 +92,15 @@ def _day_value(tok):
 
 def _may_is_month(t, m):
     """Bare English 'may' is a month only when the number has an ordinal suffix, or a time follows the
-    phrase, or the phrase ends the reply ("may 20", "may 2 at 9"). "i may 2 come" is not a date."""
+    phrase, or the phrase ends the reply, optionally with a courtesy word ("may 20", "may 2 at 9", "may 9 please"). "i may 2 come" is not a date."""
     if not m.group(0).startswith("may"):  # "9 of may" / "9th may" read the other way round
         return True
     if re.search(r"\d" + _ORD + r"\b", m.group(0)):
         return True
     rest = t[m.end():]
-    return not rest.strip(" .,!?") or bool(re.match(r"\s*(?:at\b|a las?\b|\d{1,2}\s*(?:am|pm)\b|\d{1,2}:\d{2})", rest))
+    if re.fullmatch(r"[\s.,!?]*(?:(?:please|thanks|thank you|por favor|gracias)[\s.,!?]*)?", rest):
+        return True  # the phrase ends the reply, perhaps with a courtesy word
+    return bool(re.match(r"[\s,]*(?:at\b|a las?\b|\d{1,2}\s*(?:am|pm)\b|\d{1,2}:\d{2})", rest))
 
 
 def find_date_text(t):

@@ -47,15 +47,21 @@ Exit 0 when the run completes, whatever the per-case results. Exit 2 only when i
 Input overrides: `--wp1-test-set`, `--wp1-patients`, `--wp3-cases`, `--wp3-patients`.
 `run_lab02_wp2.py` still runs the 20 WP-1 cases alone.
 
-Loop changes for WP-3 (all made before the first scored WP-3 run):
+Loop changes for WP-3 made before the first scored WP-3 run:
 - `nlu.parse_date` accepts all twelve months in English and Spanish (full names and short forms such as `mar`, `sept`),
-  and `March 9`, `March 9th`, `9th of March`, `9th March`, `9 de marzo`, `nueve de marzo`. January parses as before. "may" is a
-  month only when a day follows it. An impossible day (`March 32`) is not a date.
-- `nlu.strip_slot_text` uses the same date finder as `parse_date`, so the read-back check strips what the parser reads.
+  and `March 9`, `March 9th`, `9th of March`, `9th March`, `9 de marzo`, `nueve de marzo`. January parses as before. Bare English "may" is a
+  month only when a day follows it and the day has an ordinal suffix, a time follows, or the reply ends (optionally with
+  "please", "thanks" or "por favor"). "i may 2 come" is not a date. An impossible day (`March 32`) is not a date.
 - More vague phrasings: `sometime`, `soon`, `in a bit`, `middle of the month`, `pronto`, `mitad de mes`.
 - When an alternative slot reaches the read-back, `slot_unavailable_reported` is cleared. A call that ends after the caller
   refused that read-back is `no_change`. A call that ends on the unavailable slot stays `slot_unavailable`. WP-1 results do not change.
 - Identity check, read-back check and adapter-error observations are unchanged. They live in `tools.py` and `loop.py`.
+
+Changes made after the first scored WP-3 run:
+- `nlu.strip_slot_text` read-back fix (FU-W2-1a, below): it uses the same date finder as `parse_date`, so the read-back check strips what the
+  parser reads. It came from a review round 1 BLOCKER and is recorded as a deviation
+  in the return file.
+- `nlu._may_is_month` accepts a comma before a following time and a trailing courtesy word (review round 2, minor).
 
 FU-W2-1a (fixed in the WP-3 fix pass): at the read-back, `nlu.strip_slot_text` removes a date phrase only when it names
 exactly the pending slot's month and day. An impossible day ("Yes, March 32 at 9.", "Yes, mar 99.", "Sí, 32 de marzo a las
