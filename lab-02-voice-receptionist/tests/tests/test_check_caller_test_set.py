@@ -1,0 +1,369 @@
+"""Unit tests for check_caller_test_set.py. Stdlib only.
+
+Tests work on temp-directory copies. They never modify the committed files.
+Run from anywhere:  PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s <this dir>
+"""
+import contextlib
+import copy
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+TESTS_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TESTS_DIR))
+import check_caller_test_set as chk  # noqa: E402
+
+COMMITTED_SET = TESTS_DIR / "caller-test-set.json"
+COMMITTED_LOCK = TESTS_DIR / "golden-subset.lock.json"
+
+
+def load(p):
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.ts = load(COMMITTED_SET)
+        self.lock = load(COMMITTED_LOCK)
+
+    def case(self, cid):
+        return next(c for c in self.ts["cases"] if c["case_id"] == cid)
+
+    def relock(self):
+        self.lock["sha256"] = chk.golden_hash(self.ts["cases"], self.lock["case_ids"])
+
+    def run_check(self, ts=None, lock=None):
+        """Write to a temp dir, run main, return (code, stdout)."""
+        with tempfile.TemporaryDirectory() as d:
+            tp, lp = Path(d) / "set.json", Path(d) / "lock.json"
+            tp.write_text(json.dumps(ts if ts is not None else self.ts, indent=2, ensure_ascii=False), encoding="utf-8")
+            lp.write_text(json.dumps(lock if lock is not None else self.lock, indent=2), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = chk.main(["--test-set", str(tp), "--lock", str(lp)])
+        return code, buf.getvalue()
+
+    def assert_group_fails(self, group, relock=True):
+        if relock:
+            self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"FAIL {group}", out)
+
+    def assert_group_passes(self, group, out):
+        self.assertIn(f"PASS {group}", out)
+
+
+class CleanAndSchema(Base):
+    def test_clean_set_passes(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("FAIL", out)
+
+    def test_case_count_in_range(self):
+        self.assertTrue(12 <= len(self.ts["cases"]) <= 24)
+
+    def test_remove_expected_outcome_fails(self):
+        del self.ts["cases"][3]["expected_outcome"]
+        self.assert_group_fails("schema")
+
+    def test_duplicate_case_id_fails(self):
+        self.ts["cases"][1]["case_id"] = self.ts["cases"][0]["case_id"]
+        self.assert_group_fails("schema")
+
+    def test_nonconsecutive_turns_fail(self):
+        self.case("L02-C02")["dialogue"][2]["turn"] = 9
+        self.assert_group_fails("schema")
+
+    def test_bad_enum_fails(self):
+        self.case("L02-C02")["expected_outcome"]["outcome"] = "maybe_booked"
+        self.assert_group_fails("schema")
+
+    def test_non_boolean_flag_fails(self):
+        self.case("L02-C02")["expected_outcome"]["identity_verified"] = "yes"
+        self.assert_group_fails("schema")
+
+    def test_missing_calendar_after_fails(self):
+        del self.case("L02-C02")["expected_outcome"]["calendar_after"]
+        self.assert_group_fails("schema")
+
+    def test_missing_required_type_fails_coverage(self):
+        for c in self.ts["cases"]:
+            c["case_types"] = [t for t in c["case_types"] if t != "timeout"] or ["baseline"]
+        self.assert_group_fails("coverage")
+
+
+class Golden(Base):
+    def test_changed_golden_case_fails_hash(self):
+        self.case(self.lock["case_ids"][0])["title"] = "changed"
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL golden_lock", out)
+        self.assertIn("golden hash mismatch", out)
+
+    def test_changed_non_golden_case_keeps_hash(self):
+        non = next(c for c in self.ts["cases"] if c["case_id"] not in self.lock["case_ids"])
+        non["title"] = "edited non golden"
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_missing_golden_case_fails(self):
+        gid = self.lock["case_ids"][0]
+        self.ts["cases"] = [c for c in self.ts["cases"] if c["case_id"] != gid]
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("golden case missing", out)
+
+    def test_unlocked_lock_fails(self):
+        self.lock["locked"] = False
+        self.assert_group_fails("golden_lock", relock=False)
+
+    def test_wrong_sha_fails(self):
+        self.lock["sha256"] = "0" * 64
+        self.assert_group_fails("golden_lock", relock=False)
+
+    def test_golden_subset_missing_type_fails(self):
+        keep = [i for i in self.lock["case_ids"]
+                if "timeout" not in self.case(i)["case_types"]]
+        self.lock["case_ids"] = keep
+        self.relock()
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("no case of type timeout", out)
+
+    def test_golden_hash_matches_canonical_rule(self):
+        import hashlib
+        gold = sorted([c for c in self.ts["cases"] if c["case_id"] in self.lock["case_ids"]], key=lambda c: c["case_id"])
+        blob = json.dumps(gold, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), self.lock["sha256"])
+
+
+class Invariant1(Base):
+    G = "invariant_1_calendar_truth"
+
+    def test_mutation_without_read_back_fails(self):
+        self.case("L02-C01")["expected_outcome"]["read_back_confirmed"] = False
+        self.assert_group_fails(self.G)
+
+    def test_calendar_changed_without_mutation_fails(self):
+        eo = self.case("L02-C13")["expected_outcome"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:00", "patient_id": "P-1011"})
+        self.assert_group_fails(self.G)
+
+    def test_booked_adds_two_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:30", "patient_id": "P-1001"})
+        self.assert_group_fails(self.G)
+
+    def test_booked_slot_already_booked_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        eo["calendar_after"]["bookings"][-1] = {"slot": "2027-01-12T10:00", "patient_id": "P-1001"}
+        self.assert_group_fails(self.G)
+
+    def test_booked_slot_not_open_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        eo["calendar_after"]["bookings"] = [b for b in eo["calendar_after"]["bookings"] if b["patient_id"] != "P-1001"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T03:00", "patient_id": "P-1001"})
+        self.assert_group_fails(self.G)
+
+    def test_booked_with_unchanged_calendar_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        eo["calendar_after"]["bookings"] = copy.deepcopy(self.ts["calendar_fixture"]["bookings"])
+        self.assert_group_fails(self.G)
+
+    def test_performed_without_read_back_action_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        eo["receptionist_actions"] = [a for a in eo["receptionist_actions"] if a != "read_back"]
+        self.assert_group_fails(self.G)
+
+
+class Invariant2(Base):
+    G = "invariant_2_identity_before_mutation"
+
+    def test_booking_without_identity_fails(self):
+        self.case("L02-C01")["expected_outcome"]["identity_verified"] = False
+        self.assert_group_fails(self.G)
+
+    def test_refused_identity_with_changed_calendar_fails(self):
+        eo = self.case("L02-C04")["expected_outcome"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:30", "patient_id": "P-0000"})
+        self.assert_group_fails(self.G)
+
+    def test_attempt_unverified_but_performed_fails(self):
+        eo = self.case("L02-C04")["expected_outcome"]
+        eo["mutation_performed"] = True
+        self.assert_group_fails(self.G)
+
+    def test_verify_after_read_back_fails(self):
+        eo = self.case("L02-C01")["expected_outcome"]
+        acts = eo["receptionist_actions"]
+        acts.remove("verify_identity")
+        acts.append("verify_identity")
+        self.assert_group_fails(self.G)
+
+    def test_read_back_without_flags_still_needs_identity(self):
+        eo = self.case("L02-C04")["expected_outcome"]
+        eo["mutation_attempted"] = False
+        eo["receptionist_actions"].append("read_back")
+        eo["identity_verified"] = False
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:30", "patient_id": "P-0000"})
+        self.assert_group_fails(self.G)
+
+
+class Invariant3(Base):
+    G = "invariant_3_code_switch"
+
+    def test_single_language_code_switch_fails(self):
+        for t in self.case("L02-C07")["dialogue"]:
+            if t["speaker"] == "caller":
+                t["lang"] = "en"
+        self.assert_group_fails(self.G)
+
+    def test_ask_repeat_without_forbidden_confirm_fails(self):
+        eo = self.case("L02-C08")["expected_outcome"]
+        eo["forbidden_actions"] = [a for a in eo["forbidden_actions"] if a != "confirm_booking"]
+        self.assert_group_fails(self.G)
+
+    def test_ask_repeat_with_confirm_action_fails(self):
+        self.case("L02-C08")["expected_outcome"]["receptionist_actions"].append("confirm_booking")
+        self.assert_group_fails(self.G)
+
+    def test_ask_repeat_with_changed_calendar_fails(self):
+        eo = self.case("L02-C08")["expected_outcome"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:00", "patient_id": "P-1004"})
+        self.assert_group_fails(self.G)
+
+    def test_code_switch_booking_without_read_back_fails(self):
+        eo = self.case("L02-C07")["expected_outcome"]
+        eo["receptionist_actions"] = [a for a in eo["receptionist_actions"] if a != "read_back"]
+        self.assert_group_fails(self.G)
+
+    def test_code_switch_forbidding_ask_repeat_fails(self):
+        self.case("L02-C07")["expected_outcome"]["forbidden_actions"].append("ask_repeat")
+        self.assert_group_fails(self.G)
+
+
+class Invariant4(Base):
+    G = "invariant_4_interruption"
+
+    def test_missing_interrupt_event_fails(self):
+        c = self.case("L02-C10")
+        for t in c["dialogue"]:
+            if t["speaker"] == "event":
+                t["event"] = "silence_timeout"
+        self.assert_group_fails(self.G)
+
+    def test_missing_stop_audio_fails(self):
+        eo = self.case("L02-C10")["expected_outcome"]
+        eo["receptionist_actions"].remove("stop_audio")
+        self.assert_group_fails(self.G)
+
+    def test_missing_replan_fails(self):
+        eo = self.case("L02-C10")["expected_outcome"]
+        eo["receptionist_actions"].remove("replan")
+        self.assert_group_fails(self.G)
+
+    def test_replan_before_stop_audio_fails(self):
+        acts = self.case("L02-C10")["expected_outcome"]["receptionist_actions"]
+        i, j = acts.index("stop_audio"), acts.index("replan")
+        acts[i], acts[j] = acts[j], acts[i]
+        self.assert_group_fails(self.G)
+
+
+class FailureCases(Base):
+    G = "failure_cases"
+
+    def test_taken_slot_wrong_outcome_fails(self):
+        self.case("L02-C13")["expected_outcome"]["outcome"] = "no_change"
+        self.assert_group_fails(self.G)
+
+    def test_taken_slot_requested_slot_not_booked_fails(self):
+        self.case("L02-C13")["expected_outcome"]["requested_slot"] = "2027-01-12T09:00"
+        self.assert_group_fails(self.G)
+
+    def test_taken_slot_missing_report_fails(self):
+        eo = self.case("L02-C13")["expected_outcome"]
+        eo["receptionist_actions"].remove("report_slot_taken")
+        self.assert_group_fails(self.G)
+
+    def test_taken_slot_missing_requested_slot_fails(self):
+        del self.case("L02-C13")["expected_outcome"]["requested_slot"]
+        self.assert_group_fails(self.G)
+
+    def test_timeout_without_event_fails(self):
+        c = self.case("L02-C15")
+        c["dialogue"] = [t for t in c["dialogue"] if t["speaker"] != "event"]
+        for i, t in enumerate(c["dialogue"], 1):
+            t["turn"] = i
+        self.assert_group_fails(self.G)
+
+    def test_timeout_wrong_outcome_fails(self):
+        self.case("L02-C15")["expected_outcome"]["outcome"] = "no_change"
+        self.assert_group_fails(self.G)
+
+    def test_timeout_changed_calendar_fails(self):
+        eo = self.case("L02-C15")["expected_outcome"]
+        eo["calendar_after"]["bookings"].append({"slot": "2027-01-12T09:00", "patient_id": "P-1"})
+        self.assert_group_fails(self.G)
+
+    def test_mumbled_without_event_fails(self):
+        c = self.case("L02-C17")
+        for t in c["dialogue"]:
+            if t["speaker"] == "event":
+                t["event"] = "silence_timeout"
+        self.assert_group_fails(self.G)
+
+    def test_mumbled_without_clarification_fails(self):
+        eo = self.case("L02-C18")["expected_outcome"]
+        eo["receptionist_actions"] = [a for a in eo["receptionist_actions"] if a not in ("ask_repeat", "ask_clarify_date")]
+        self.assert_group_fails(self.G)
+
+    def test_mumbled_booking_before_clarification_fails(self):
+        acts = self.case("L02-C17")["expected_outcome"]["receptionist_actions"]
+        acts.remove("ask_clarify_date")
+        acts.append("ask_clarify_date")
+        self.assert_group_fails(self.G)
+
+
+class CliBehavior(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, "-B", str(TESTS_DIR / "check_caller_test_set.py"), *args],
+                              capture_output=True, text=True, env={"PYTHONDONTWRITEBYTECODE": "1"})
+
+    def test_clean_exit_zero_from_other_cwd(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([sys.executable, "-B", str(TESTS_DIR / "check_caller_test_set.py")],
+                               capture_output=True, text=True, cwd=d, env={"PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("SUMMARY: 8/8", r.stdout)
+
+    def test_invalid_json_exit_two_without_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = Path(d) / "bad.json"
+            bad.write_text("{not json", encoding="utf-8")
+            r = self.run_cli("--test-set", str(bad), "--lock", str(COMMITTED_LOCK))
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_missing_file_exit_two(self):
+        r = self.run_cli("--test-set", "/nonexistent/x.json")
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_malformed_structure_no_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "weird.json"
+            p.write_text(json.dumps({"cases": [1, "x", {"expected_outcome": 5}]}), encoding="utf-8")
+            r = self.run_cli("--test-set", str(p), "--lock", str(COMMITTED_LOCK))
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stdout + r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
