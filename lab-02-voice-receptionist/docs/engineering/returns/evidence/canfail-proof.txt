@@ -1,0 +1,43 @@
+== Can-fail proof A: expected_outcome removed from L02-C02 (non-golden) in a scratch copy
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py --test-set /tmp/l02-canfail/no-expected-C02.json --lock /tmp/l02-canfail/golden-subset.lock.json
+FAIL schema
+  - L02-C02: expected_outcome missing or not an object
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 7/8 check groups passed, 1 failed
+exit=1
+
+== Can-fail proof B: golden case L02-C01 title changed in a scratch copy
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py --test-set /tmp/l02-canfail/golden-C01-changed.json --lock /tmp/l02-canfail/golden-subset.lock.json
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+FAIL golden_lock
+  - golden hash mismatch: lock 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41, computed e492fc0a9034c455746ea959e68204533114888e8d60abe1fd422be05babc446 (a golden case changed)
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 7/8 check groups passed, 1 failed
+exit=1
+
+== Control: non-golden case L02-C02 title changed in a scratch copy (golden hash must hold)
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py --test-set /tmp/l02-canfail/nongolden-C02-changed.json --lock /tmp/l02-canfail/golden-subset.lock.json
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 8/8 check groups passed, 0 failed
+exit=0

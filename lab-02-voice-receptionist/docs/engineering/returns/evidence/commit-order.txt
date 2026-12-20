@@ -1,0 +1,85 @@
+== git log (oldest first)
+a87cb96a3601569b1e91a0e4690ec281f9c7c8f1 2026-12-20 11:09:42 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: pre-registration before test set and checks
+1581e0f72a3aa6c1bc2344da4cd582c58527114a 2026-12-20 11:14:48 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: caller test set, golden subset lock, stdlib checker, unit tests
+c37ec7444176e2aea8fc127416a3a3675c385f3f 2026-12-20 11:21:03 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 1 findings (confirmed_change, mutation_attempted definition, C11 rewrite, C20 added, checker rules)
+b5a348d1550edddf3782e66638cdf8ca50cca372 2026-12-20 11:26:34 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 2 findings (C08 rewrite, langs tags, audio_state rule, confirmed_change tied to dialogue)
+0ac033269e8e20a244eeda71e75dd2206d3d5aa5 2026-12-20 11:29:12 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 3 checker gap (read-back time check) and README definitions
+4ae43094223fc8940758d0bbaa924d82c8d5b6bb 2026-12-20 11:30:17 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 4 nits (read-back AM/PM check, old day of reschedule, test message asserts)
+64917ee4305a62d8916b9cfb704f6580ce17c039 2026-12-20 11:31:49 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 5 nits (reschedule from/to split check, old-day tests, AM/PM forms match README)
+9f103c6b1ddd42017b147854a251c7851cad9a24 2026-12-20 11:33:38 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 6 nit (Spanish reschedule read-back split)
+e179ac1220418d890b59738a2a2576959bd97867 2026-12-20 11:34:54 -0600 Mesh System <109922707+rlancaster243@users.noreply.github.com> Lab 02 WP-1: fix review round 7 nits (Spanish hasta separator, README wording)
+
+== files added per commit
+-- a87cb96 Lab 02 WP-1: pre-registration before test set and checks
+
+A	lab-02-voice-receptionist/docs/engineering/lab02-wp1-preregistration.md
+-- 1581e0f Lab 02 WP-1: caller test set, golden subset lock, stdlib checker, unit tests
+
+A	lab-02-voice-receptionist/tests/README.md
+A	lab-02-voice-receptionist/tests/caller-test-set.json
+A	lab-02-voice-receptionist/tests/check_caller_test_set.py
+A	lab-02-voice-receptionist/tests/golden-subset.lock.json
+A	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- c37ec74 Lab 02 WP-1: fix review round 1 findings (confirmed_change, mutation_attempted definition, C11 rewrite, C20 added, checker rules)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/caller-test-set.json
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/golden-subset.lock.json
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- b5a348d Lab 02 WP-1: fix review round 2 findings (C08 rewrite, langs tags, audio_state rule, confirmed_change tied to dialogue)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/caller-test-set.json
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/golden-subset.lock.json
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- 0ac0332 Lab 02 WP-1: fix review round 3 checker gap (read-back time check) and README definitions
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- 4ae4309 Lab 02 WP-1: fix review round 4 nits (read-back AM/PM check, old day of reschedule, test message asserts)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- 64917ee Lab 02 WP-1: fix review round 5 nits (reschedule from/to split check, old-day tests, AM/PM forms match README)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- 9f103c6 Lab 02 WP-1: fix review round 6 nit (Spanish reschedule read-back split)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+-- e179ac1 Lab 02 WP-1: fix review round 7 nits (Spanish hasta separator, README wording)
+
+M	lab-02-voice-receptionist/tests/README.md
+M	lab-02-voice-receptionist/tests/check_caller_test_set.py
+M	lab-02-voice-receptionist/tests/tests/test_check_caller_test_set.py
+
+== is pre-registration commit an ancestor of every later commit?
+e179ac1220418d890b59738a2a2576959bd97867 ancestor-ok
+9f103c6b1ddd42017b147854a251c7851cad9a24 ancestor-ok
+64917ee4305a62d8916b9cfb704f6580ce17c039 ancestor-ok
+4ae43094223fc8940758d0bbaa924d82c8d5b6bb ancestor-ok
+0ac033269e8e20a244eeda71e75dd2206d3d5aa5 ancestor-ok
+b5a348d1550edddf3782e66638cdf8ca50cca372 ancestor-ok
+c37ec7444176e2aea8fc127416a3a3675c385f3f ancestor-ok
+1581e0f72a3aa6c1bc2344da4cd582c58527114a ancestor-ok
+a87cb96a3601569b1e91a0e4690ec281f9c7c8f1 ancestor-ok
+
+== pre-registration unchanged since a87cb96
+(empty diff = unchanged)
+
+== golden lock history
+1581e0f 5fcb3450f5cc3b251a3baebb47b2b951c295c5bd02b63a5adc6de06b4cb56fa3
+c37ec74 60351bbf2b09ad7bdbefb1bd2aa47127ad651ea7a04019bfa1a469aac3fa7b7f
+b5a348d 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
+0ac0332 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
+4ae4309 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
+64917ee 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
+9f103c6 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
+e179ac1 3147e82323b91a3c5f34a0a67b36ee2a7408d35fe2e90db5fdfa22a1d75a9d41
