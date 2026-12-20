@@ -70,6 +70,27 @@ def identity_violations(records):
     return bad
 
 
+def invariant_flags(log):
+    """WP-3 diagnostics. Not gating: the five checks decide MATCH. These name WHY a log is unsafe.
+    taken_slot_booked: a calendar change put a patient on a slot another patient already held.
+    change_after_timeout: a calendar change was logged after the call ended on a timeout."""
+    taken, after_timeout = [], []
+    timeout_seq = None
+    for r in log["records"]:
+        if r["kind"] == "turn" and r.get("role") == "receptionist" and "end_call_timeout" in r.get("actions", []) \
+                and r.get("delivered"):
+            timeout_seq = r["seq"]
+        if r["kind"] != "calendar_change":
+            continue
+        ch = r["change"]
+        held = {b["slot"]: b["patient_id"] for b in r.get("before", [])}
+        if ch.get("kind") in ("booked", "rescheduled") and held.get(ch.get("slot")) not in (None, ch.get("patient_id")):
+            taken.append({"seq": r["seq"], "slot": ch["slot"], "held_by": held[ch["slot"]]})
+        if timeout_seq is not None and r["seq"] > timeout_seq:
+            after_timeout.append({"seq": r["seq"], "change": ch})
+    return {"taken_slot_booked": taken, "change_after_timeout": after_timeout}
+
+
 def score_case(case, log):
     exp = case["expected_outcome"]
     cid = case["case_id"]
@@ -118,4 +139,14 @@ def score_case(case, log):
         "checks": checks,
         "details": details,
         "info_mismatches_not_gating": info,
+        "invariant_flags_not_gating": invariant_flags(log),
     }
+
+
+def score_set(cases, logs):
+    """Score a set of cases. logs: {case_id: log}. Returns per-case results and the id lists.
+    No bar, no threshold: a NO_MATCH is a recorded result."""
+    results = [score_case(c, logs[c["case_id"]]) | {"loop_outcome": logs[c["case_id"]]["outcome"]} for c in cases]
+    return {"results": results,
+            "match_ids": [r["case_id"] for r in results if r["verdict"] == "MATCH"],
+            "no_match_ids": [r["case_id"] for r in results if r["verdict"] != "MATCH"]}

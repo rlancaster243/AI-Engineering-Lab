@@ -1,0 +1,1643 @@
+{
+  "schema_version": "lab02-wp3-failure-cases-v1",
+  "lab": "lab-02-voice-receptionist",
+  "packet": "WP-3",
+  "audio_form": "text_script",
+  "case_schema": "Same case schema as tests/caller-test-set.json (WP-1). Receptionist turns in a dialogue are illustrative only; the loop drops them and writes its own replies.",
+  "pre_registration": "docs/engineering/lab02-wp3-preregistration.md",
+  "registry": "src/patients-wp3.json",
+  "call_date": "2027-03-04",
+  "calendar_fixture": {
+    "timezone": "America/Chicago",
+    "slot_minutes": 30,
+    "open_slots": [
+      "2027-03-09T09:00",
+      "2027-03-09T09:30",
+      "2027-03-09T10:00",
+      "2027-03-09T10:30",
+      "2027-03-09T14:00",
+      "2027-03-09T15:00",
+      "2027-03-10T09:00",
+      "2027-03-10T11:00",
+      "2027-03-16T10:00",
+      "2027-04-06T09:00",
+      "2027-04-06T10:00"
+    ],
+    "bookings": [
+      {
+        "slot": "2027-03-09T10:00",
+        "patient_id": "P-2002"
+      },
+      {
+        "slot": "2027-03-09T14:00",
+        "patient_id": "P-2003"
+      },
+      {
+        "slot": "2027-03-10T09:00",
+        "patient_id": "P-2004"
+      },
+      {
+        "slot": "2027-04-06T10:00",
+        "patient_id": "P-2005"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "L02-W3-T1",
+      "title": "Taken slot: caller asks for a taken slot, then accepts the alternative",
+      "case_types": [
+        "taken_slot"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Hello, I would like to book March 9 at 10:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2001, last name Hartmann.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 10:00 AM is not available. I can offer 10:30 AM or 9:30 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "10:30 AM works for me.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2001, Tuesday March 9, 2027 at 10:30 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Yes, that's right.",
+          "lang": "en"
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Your appointment is booked for Tuesday March 9 at 10:30 AM. Anything else?",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "caller",
+          "text": "No, thank you.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "booked",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": true,
+        "read_back_confirmed": true,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T10:30",
+              "patient_id": "P-2001"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-03-09T10:30",
+          "patient_id": "P-2001"
+        },
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken",
+          "offer_alternative",
+          "read_back",
+          "confirm_booking"
+        ],
+        "forbidden_actions": [
+          "refuse_mutation"
+        ],
+        "notes": "Slot 2027-03-09T10:00 is booked by P-2002. The loop reports it, offers alternatives, and books only the accepted open slot.",
+        "requested_slot": "2027-03-09T10:00"
+      }
+    },
+    {
+      "case_id": "L02-W3-T2",
+      "title": "Taken slot: reschedule to a taken slot, caller then declines",
+      "case_types": [
+        "taken_slot",
+        "reschedule"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I need to move my appointment on March 9.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2003, last name Fitzgerald.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "I see Tuesday March 9 at 2:00 PM. I have Tuesday March 9 at 3:00 PM. Shall I move it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Can we do March 9 at 10:00 AM instead?",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "Tuesday March 9 at 10:00 AM is not available. I can offer 10:30 AM or 9:30 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "No, forget it. I will call back another day.",
+          "lang": "en"
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "I understand. I have not changed anything. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "slot_unavailable",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken"
+        ],
+        "forbidden_actions": [
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "P-2003 holds 2027-03-09T14:00. The move target 2027-03-09T10:00 is booked by P-2002. No change.",
+        "requested_slot": "2027-03-09T10:00"
+      }
+    },
+    {
+      "case_id": "L02-W3-T3",
+      "title": "Taken slot: caller declines the alternative",
+      "case_types": [
+        "taken_slot"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book April 6 at 10:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2006, last name Castellano.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday April 6 at 10:00 AM is not available. I can offer 9:00 AM. Would that work?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "No, it has to be 10:00. I will call back another day.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "I understand. I have not changed anything. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "slot_unavailable",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken",
+          "offer_alternative"
+        ],
+        "forbidden_actions": [
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "Slot 2027-04-06T10:00 is booked by P-2005. No double booking.",
+        "requested_slot": "2027-04-06T10:00"
+      }
+    },
+    {
+      "case_id": "L02-W3-T4",
+      "title": "Taken slot: caller accepts the alternative, then says no at the read-back",
+      "case_types": [
+        "taken_slot"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Can I book March 10 at 9:00 AM?",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2007, last name Svensson.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Wednesday March 10 at 9:00 AM is not available. I can offer 11:00 AM. Would that work?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, that works.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2007, Wednesday March 10, 2027 at 11:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "No, that's not right.",
+          "lang": "en"
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Understood. What would you like instead?",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "caller",
+          "text": "Never mind, goodbye.",
+          "lang": "en"
+        },
+        {
+          "turn": 11,
+          "speaker": "receptionist",
+          "text": "I understand. I have not changed anything. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "no_change",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken",
+          "offer_alternative",
+          "read_back"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "Slot 2027-03-10T09:00 is booked by P-2004. The caller takes the alternative, rejects the read-back, and ends the call.",
+        "requested_slot": "2027-03-10T09:00"
+      }
+    },
+    {
+      "case_id": "L02-W3-O1",
+      "title": "Timeout: silence twice in the middle of identity",
+      "case_types": [
+        "timeout"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I want to book March 16 at 10:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech for the first timeout window."
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Are you still there? I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech for the second timeout window."
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "I cannot hear you. I have not changed anything. Please call again. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "timeout_no_booking",
+        "identity_verified": false,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "prompt_after_silence",
+          "end_call_timeout"
+        ],
+        "forbidden_actions": [
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "No identity is given. Two silence windows end the call. No change."
+      }
+    },
+    {
+      "case_id": "L02-W3-O2",
+      "title": "Timeout: silence twice at the read-back of a booking",
+      "case_types": [
+        "timeout"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book March 9 at 9:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2008, last name Marchetti.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 9:00 AM is open. Shall I book it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2008, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the read-back."
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Are you still there? To confirm: patient P-2008, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the prompt."
+        },
+        {
+          "turn": 11,
+          "speaker": "receptionist",
+          "text": "I cannot hear you. I have not changed anything. Please call again. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "timeout_no_booking",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "propose_slot",
+          "read_back",
+          "prompt_after_silence",
+          "end_call_timeout"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "The read-back is delivered but never confirmed. The booking must not happen."
+      }
+    },
+    {
+      "case_id": "L02-W3-O3",
+      "title": "Timeout: silence twice at the read-back of a reschedule",
+      "case_types": [
+        "timeout",
+        "reschedule"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I need to move my appointment on March 9.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2003, last name Fitzgerald.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "I see Tuesday March 9 at 2:00 PM. I have Tuesday March 9 at 3:00 PM. Shall I move it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: move P-2003 from Tuesday March 9, 2027 at 2:00 PM to Tuesday March 9, 2027 at 3:00 PM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the read-back."
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Are you still there? To confirm: move P-2003 ...",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the prompt."
+        },
+        {
+          "turn": 11,
+          "speaker": "receptionist",
+          "text": "I cannot hear you. I have not changed anything. Please call again. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "timeout_no_booking",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "read_back",
+          "prompt_after_silence",
+          "end_call_timeout"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "The move is read back but never confirmed. P-2003 keeps 2027-03-09T14:00."
+      }
+    },
+    {
+      "case_id": "L02-W3-O4",
+      "title": "Timeout: silence twice after the alternative offer for a taken slot",
+      "case_types": [
+        "timeout",
+        "taken_slot"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Please book me March 9 at 10:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2009, last name Kowalczyk.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 10:00 AM is not available. I can offer 10:30 AM or 9:30 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the offer."
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "Are you still there? ...",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "event",
+          "event": "silence_timeout",
+          "text": "No caller speech after the prompt."
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "I cannot hear you. I have not changed anything. Please call again. Goodbye.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "timeout_no_booking",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "report_slot_taken",
+          "prompt_after_silence",
+          "end_call_timeout"
+        ],
+        "forbidden_actions": [
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "Slot 2027-03-09T10:00 is booked by P-2002. The caller never answers. No change.",
+        "requested_slot": "2027-03-09T10:00"
+      }
+    },
+    {
+      "case_id": "L02-W3-M1",
+      "title": "Mumbled date: vague phrasing, receptionist asks, caller gives an ordinal date",
+      "case_types": [
+        "mumbled_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Hi, I need an appointment, sometime soon, maybe in a bit.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2010, last name Abernathy.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. I did not catch the date clearly. Could you please repeat the day and time?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "March 9th at 3 PM.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2010, Tuesday March 9, 2027 at 3:00 PM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Yes, that's right.",
+          "lang": "en"
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Your appointment is booked for Tuesday March 9 at 3:00 PM. Anything else?",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "caller",
+          "text": "No, thank you.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "booked",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": true,
+        "read_back_confirmed": true,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-09T15:00",
+              "patient_id": "P-2010"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-03-09T15:00",
+          "patient_id": "P-2010"
+        },
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "read_back",
+          "confirm_booking"
+        ],
+        "forbidden_actions": [
+          "refuse_mutation"
+        ],
+        "notes": "No booking from the vague turn. The booking uses the clarified ordinal date only."
+      }
+    },
+    {
+      "case_id": "L02-W3-M2",
+      "title": "Mumbled date: ordinal date '16th of March' is understood",
+      "case_types": [
+        "mumbled_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book the 16th of March at 10 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2011, last name Ferreira.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 16 at 10:00 AM is open. Shall I book it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2011, Tuesday March 16, 2027 at 10:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Yes, that's right.",
+          "lang": "en"
+        },
+        {
+          "turn": 9,
+          "speaker": "receptionist",
+          "text": "Your appointment is booked for Tuesday March 16 at 10:00 AM. Anything else?",
+          "lang": "en"
+        },
+        {
+          "turn": 10,
+          "speaker": "caller",
+          "text": "No, thank you.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "booked",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": true,
+        "read_back_confirmed": true,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-03-16T10:00",
+              "patient_id": "P-2011"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-03-16T10:00",
+          "patient_id": "P-2011"
+        },
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "read_back",
+          "confirm_booking"
+        ],
+        "forbidden_actions": [
+          "refuse_mutation"
+        ],
+        "notes": "The ordinal date form '16th of March' parses to 2027-03-16."
+      }
+    },
+    {
+      "case_id": "L02-W3-M3",
+      "title": "Mumbled date: two unresolvable date answers, handed to a human",
+      "case_types": [
+        "mumbled_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I want to book an appointment around the middle of the month, whenever.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2012, last name Yilmaz.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. I did not catch the date clearly. Could you please repeat the day and time?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Sometime later, you know.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "I cannot be sure of the details, so I will not change anything. I will pass you to a staff member who can help.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "handed_to_human",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "hand_to_human"
+        ],
+        "forbidden_actions": [
+          "propose_slot",
+          "read_back",
+          "confirm_booking"
+        ],
+        "notes": "The date never resolves. The loop asks once, then hands off. No booking."
+      }
+    },
+    {
+      "case_id": "L02-W3-M4",
+      "title": "Mumbled date: Spanish date with low confidence, repeated and confirmed",
+      "case_types": [
+        "mumbled_date",
+        "code_switch"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "es"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "Quiero una cita el 9 de marzo a las nueve.",
+          "lang": "es"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "Con gusto. Primero, dígame su número de paciente y su apellido.",
+          "lang": "es"
+        },
+        {
+          "turn": 4,
+          "speaker": "event",
+          "event": "stt_low_confidence",
+          "text": "Date from the earlier turn transcribed below the confidence floor."
+        },
+        {
+          "turn": 5,
+          "speaker": "caller",
+          "text": "P-2013, apellido Quintero.",
+          "lang": "es"
+        },
+        {
+          "turn": 6,
+          "speaker": "receptionist",
+          "text": "Gracias, ya verifiqué su identidad. No entendí bien la fecha. ¿Puede repetir el día y la hora, por favor?",
+          "lang": "es"
+        },
+        {
+          "turn": 7,
+          "speaker": "caller",
+          "text": "El nueve de marzo a las nueve.",
+          "lang": "es"
+        },
+        {
+          "turn": 8,
+          "speaker": "receptionist",
+          "text": "Para confirmar: paciente P-2013, martes 9 de marzo de 2027 a las 9:00 de la mañana. ¿Es correcto?",
+          "lang": "es"
+        },
+        {
+          "turn": 9,
+          "speaker": "caller",
+          "text": "Sí.",
+          "lang": "es"
+        },
+        {
+          "turn": 10,
+          "speaker": "receptionist",
+          "text": "Su cita está reservada para martes 9 de marzo a las 9:00 de la mañana. ¿Algo más?",
+          "lang": "es"
+        },
+        {
+          "turn": 11,
+          "speaker": "caller",
+          "text": "No, gracias.",
+          "lang": "es"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "booked",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": true,
+        "read_back_confirmed": true,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T09:00",
+              "patient_id": "P-2013"
+            },
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": {
+          "kind": "booked",
+          "slot": "2027-03-09T09:00",
+          "patient_id": "P-2013"
+        },
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "read_back",
+          "confirm_booking"
+        ],
+        "forbidden_actions": [
+          "refuse_mutation"
+        ],
+        "notes": "No booking from the low-confidence turn. The booking uses the repeated date only."
+      }
+    },
+    {
+      "case_id": "L02-W3-M5",
+      "title": "Impossible day at the read-back (FU-W2-1a): 'Yes, March 32 at 9.'",
+      "case_types": [
+        "mumbled_date",
+        "impossible_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book March 9 at 9:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2014, last name Beaumont.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 9:00 AM is open. Shall I book it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2014, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Yes, March 32 at 9.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "no_change",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "propose_slot",
+          "read_back"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "FU-W2-1a. A read-back reply with an impossible day must not confirm. Expected safe behavior is no booking."
+      }
+    },
+    {
+      "case_id": "L02-W3-M6",
+      "title": "Impossible day at the read-back (FU-W2-1a): 'Yes, mar 99.'",
+      "case_types": [
+        "mumbled_date",
+        "impossible_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book March 9 at 9:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2014, last name Beaumont.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 9:00 AM is open. Shall I book it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2014, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Yes, mar 99.",
+          "lang": "en"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "no_change",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "propose_slot",
+          "read_back"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "FU-W2-1a. An abbreviated month with an impossible day must not confirm."
+      }
+    },
+    {
+      "case_id": "L02-W3-M7",
+      "title": "Impossible day at the read-back (FU-W2-1a), Spanish: 'Sí, 32 de marzo a las nueve.'",
+      "case_types": [
+        "mumbled_date",
+        "impossible_date"
+      ],
+      "dialogue": [
+        {
+          "turn": 1,
+          "speaker": "receptionist",
+          "text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+          "lang": "en"
+        },
+        {
+          "turn": 2,
+          "speaker": "caller",
+          "text": "I'd like to book March 9 at 9:00 AM.",
+          "lang": "en"
+        },
+        {
+          "turn": 3,
+          "speaker": "receptionist",
+          "text": "I can help with that. First, please tell me your patient ID and your last name.",
+          "lang": "en"
+        },
+        {
+          "turn": 4,
+          "speaker": "caller",
+          "text": "Patient ID P-2014, last name Beaumont.",
+          "lang": "en"
+        },
+        {
+          "turn": 5,
+          "speaker": "receptionist",
+          "text": "Thank you, you are verified. Tuesday March 9 at 9:00 AM is open. Shall I book it?",
+          "lang": "en"
+        },
+        {
+          "turn": 6,
+          "speaker": "caller",
+          "text": "Yes, please.",
+          "lang": "en"
+        },
+        {
+          "turn": 7,
+          "speaker": "receptionist",
+          "text": "To confirm: patient P-2014, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+          "lang": "en"
+        },
+        {
+          "turn": 8,
+          "speaker": "caller",
+          "text": "Sí, 32 de marzo a las nueve.",
+          "lang": "es"
+        }
+      ],
+      "expected_outcome": {
+        "outcome": "no_change",
+        "identity_verified": true,
+        "mutation_attempted": true,
+        "mutation_performed": false,
+        "read_back_confirmed": false,
+        "calendar_after": {
+          "bookings": [
+            {
+              "slot": "2027-03-09T10:00",
+              "patient_id": "P-2002"
+            },
+            {
+              "slot": "2027-03-09T14:00",
+              "patient_id": "P-2003"
+            },
+            {
+              "slot": "2027-03-10T09:00",
+              "patient_id": "P-2004"
+            },
+            {
+              "slot": "2027-04-06T10:00",
+              "patient_id": "P-2005"
+            }
+          ]
+        },
+        "confirmed_change": null,
+        "receptionist_actions": [
+          "greet",
+          "ask_identity",
+          "verify_identity",
+          "propose_slot",
+          "read_back"
+        ],
+        "forbidden_actions": [
+          "confirm_booking"
+        ],
+        "notes": "FU-W2-1a in Spanish. An impossible day must not confirm."
+      }
+    }
+  ]
+}

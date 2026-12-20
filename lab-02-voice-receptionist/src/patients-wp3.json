@@ -1,0 +1,62 @@
+{
+  "schema_version": "lab02-patient-registry-v1",
+  "note": "Fictional registry for Lab 02 WP-3. Invented for the WP-3 failure cases. None of these names or ids is taken from the WP-1 test set (tests/caller-test-set.json) or from src/patients.json. P-2002 to P-2005 hold the fixture bookings.",
+  "patients": [
+    {
+      "patient_id": "P-2001",
+      "last_name": "Hartmann"
+    },
+    {
+      "patient_id": "P-2002",
+      "last_name": "Delgado"
+    },
+    {
+      "patient_id": "P-2003",
+      "last_name": "Fitzgerald"
+    },
+    {
+      "patient_id": "P-2004",
+      "last_name": "Nakamura"
+    },
+    {
+      "patient_id": "P-2005",
+      "last_name": "Oyelaran"
+    },
+    {
+      "patient_id": "P-2006",
+      "last_name": "Castellano"
+    },
+    {
+      "patient_id": "P-2007",
+      "last_name": "Svensson"
+    },
+    {
+      "patient_id": "P-2008",
+      "last_name": "Marchetti"
+    },
+    {
+      "patient_id": "P-2009",
+      "last_name": "Kowalczyk"
+    },
+    {
+      "patient_id": "P-2010",
+      "last_name": "Abernathy"
+    },
+    {
+      "patient_id": "P-2011",
+      "last_name": "Ferreira"
+    },
+    {
+      "patient_id": "P-2012",
+      "last_name": "Yilmaz"
+    },
+    {
+      "patient_id": "P-2013",
+      "last_name": "Quintero"
+    },
+    {
+      "patient_id": "P-2014",
+      "last_name": "Beaumont"
+    }
+  ]
+}

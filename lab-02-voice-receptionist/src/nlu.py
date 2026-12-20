@@ -26,7 +26,7 @@ WEEKDAYS = {
 }
 
 ES_WORDS = set("""el la los las de por favor quiero cita mi es si gracias apellido para que una un
-hola martes jueves enero y media correcto esta bien con puede necesito otro dia hora siempre como
+hola martes jueves enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre y media correcto esta bien con puede necesito otro dia hora siempre como
 vez pasada nueve dos tarde manana murmullo eso cambiar cancelar cancele reservar buenas""".split())
 EN_WORDS = set("""i id the to my is am and for want need would like book appointment hi yes please can
 you it that your last name at on next morning afternoon thank thanks wait not only make instead
@@ -67,27 +67,52 @@ def parse_intent(t):
 
 
 # ---- date
+MONTHS = {
+    "january": 1, "jan": 1, "enero": 1, "february": 2, "feb": 2, "febrero": 2,
+    "march": 3, "mar": 3, "marzo": 3, "april": 4, "apr": 4, "abril": 4,
+    "may": 5, "mayo": 5, "june": 6, "jun": 6, "junio": 6, "july": 7, "jul": 7, "julio": 7,
+    "august": 8, "aug": 8, "agosto": 8, "september": 9, "sept": 9, "sep": 9,
+    "septiembre": 9, "setiembre": 9, "october": 10, "oct": 10, "octubre": 10,
+    "november": 11, "nov": 11, "noviembre": 11, "december": 12, "dec": 12, "diciembre": 12,
+}
+_MON_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
+_ORD = r"(?:st|nd|rd|th)"
+# Each pattern: (regex, group of the day token, group of the month name).
+_DATE_PATTERNS = (
+    (re.compile(r"\b(%s)\.?\s+(\d{1,2})%s?\b" % (_MON_ALT, _ORD)), 2, 1),            # march 9, march 9th
+    (re.compile(r"\b(\d{1,2})%s?\s+of\s+(%s)\b" % (_ORD, _MON_ALT)), 1, 2),          # 9th of march
+    (re.compile(r"\b(\d{1,2})%s\s+(%s)\b" % (_ORD, _MON_ALT)), 1, 2),                 # 9th march
+    (re.compile(r"\b(\d{1,2}|%s)\s+de\s+(%s)\b" % (_NUM_ALT, _MON_ALT)), 1, 2),       # 9 de marzo
+)
+
+
 def _day_value(tok):
     return int(tok) if tok.isdigit() else ES_NUM.get(tok)
 
 
+def find_date_text(t):
+    """The first month-and-day phrase in t, as (match, month number, day number), or None.
+    The day may be impossible (32). parse_date and strip_slot_text both use this, so what is
+    parsed is what is stripped."""
+    best = None
+    for rx, day_g, mon_g in _DATE_PATTERNS:
+        m = rx.search(t)
+        if m and (best is None or m.start() < best[0].start()):
+            best = (m, MONTHS[m.group(mon_g)], _day_value(m.group(day_g)))
+    return best
+
+
 def parse_date(t, call_date):
     """Return (iso_date or None, state). state: ok, missing, ambiguous, vague."""
-    day = None
-    m = re.search(r"\bjan(?:uary)?\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b", t)
-    if m:
-        day = int(m.group(1))
-    else:
-        m = re.search(r"\b(\d{1,2}|%s)\s+de\s+enero\b" % _NUM_ALT, t)
-        if m:
-            day = _day_value(m.group(1))
-    if day is not None:
+    found = find_date_text(t)
+    if found:
+        _, month, day = found
         try:
-            d = datetime.date(call_date.year, 1, day)
+            d = datetime.date(call_date.year, month, day)
+            if d < call_date:
+                d = datetime.date(call_date.year + 1, month, day)
         except ValueError:
             return None, "missing"
-        if d < call_date:
-            d = datetime.date(call_date.year + 1, 1, day)
         return d.isoformat(), "ok"
     days = {WEEKDAYS[w] for w in re.findall(r"\b(%s)\b" % "|".join(WEEKDAYS), t)}
     if len(days) > 1:
@@ -97,7 +122,9 @@ def parse_date(t, call_date):
         delta = (wd - call_date.weekday()) % 7 or 7
         return (call_date + datetime.timedelta(days=delta)).isoformat(), "ok"
     if re.search(r"next week|proxima semana|otro dia|de siempre|vez pasada|the usual|"
-                 r"same as (last|before)|any ?day|whenever|cuando sea", t):
+                 r"same as (last|before)|any ?day|whenever|cuando sea|"
+                 r"sometime|\bsoon\b|in a bit|middle of the (month|week)|mid ?(month|week)|"
+                 r"\bpronto\b|mitad de(l)? mes", t):
         return None, "vague"
     return None, "missing"
 
@@ -274,10 +301,9 @@ _TIME_STRIP = (
 def strip_slot_text(t, slot):
     """Remove the one date and the one time that parse_request would read, and the slot's own weekday.
     Only the first match of each is removed, so a second, different date or time stays as leftover."""
-    m = re.search(r"\bjan(?:uary)?\.?\s+\d{1,2}(?:st|nd|rd|th)?\b", t)
-    if not m:
-        m = re.search(r"\b(?:\d{1,2}|%s)\s+de\s+enero\b" % _NUM_ALT, t)
-    if m:
+    found = find_date_text(t)
+    if found:
+        m = found[0]
         t = t[:m.start()] + " " + t[m.end():]
     for pat in _TIME_STRIP:
         m = re.search(pat, t)
