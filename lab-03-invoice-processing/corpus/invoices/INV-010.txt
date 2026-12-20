@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-010
+Vendor ID: V-002
+Vendor: Bramblewood Office Fixtures
+Invoice Date: 2026-05-19
+Currency: USD
+Line Items:
+1 | Archival storage box | 8 | 12.75 | 102.00
+2 | Binders 2-inch pack | 3 | 16.45 | 49.35
+3 | Whiteboard marker set | 1 | 11.20 | 11.20
+Subtotal: 162.55
+Tax: 8.13
+Total: 170.68

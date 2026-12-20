@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-023
+Vendor ID: V-007
+Vendor: Glimmerstone Packaging LLC
+Invoice Date: 2026-12-03
+Currency: USD
+Line Items:
+1 | Corrugated shipping carton | 50 | 2.60 | 130.00
+2 | Heavy-duty packing tape roll | 6 | 4.25 | 25.50
+3 | Thermal label roll | 2 | 15.00 | 30.00
+Subtotal: 185.50
+Tax: 17.62
+Total: 203.12

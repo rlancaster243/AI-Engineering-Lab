@@ -1,0 +1,14 @@
+INVOICE
+Invoice ID: INV-019
+Vendor ID: V-003
+Vendor: Copperridge Logistics Co.
+Invoice Date: 2026-10-05
+Currency: USD
+Line Items:
+1 | Heavy-duty packing tape roll | 8 | 4.25 | 34.00
+2 | Corrugated shipping carton | 20 | 2.60 | 52.00
+3 | Pallet wrap stretch film | 3 | 29.80 | 89.40
+4 | Thermal label roll | 1 | 15.00 | 15.00
+Subtotal: 190.40
+Tax: 11.90
+Total: 202.30

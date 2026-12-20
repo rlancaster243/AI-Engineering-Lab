@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-030
+Vendor ID: V-902
+Vendor: Northwick Sealant Group
+Invoice Date: 2026-09-25
+Currency: USD
+Line Items:
+1 | Desktop cable organizer | 2 | 22.30 | 44.60
+2 | Drafting notepad pack | 3 | 8.75 | 26.25
+Subtotal: 70.85
+Tax: 0.00
+Total: 70.85

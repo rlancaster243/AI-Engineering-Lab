@@ -1,0 +1,45 @@
+{
+  "schema_version": "1",
+  "vendors": [
+    {
+      "vendor_id": "V-001",
+      "name": "Alderbrook Paperworks Ltd.",
+      "tax_rate": "0.0000"
+    },
+    {
+      "vendor_id": "V-002",
+      "name": "Bramblewood Office Fixtures",
+      "tax_rate": "0.0500"
+    },
+    {
+      "vendor_id": "V-003",
+      "name": "Copperridge Logistics Co.",
+      "tax_rate": "0.0625"
+    },
+    {
+      "vendor_id": "V-004",
+      "name": "Duskhollow Print & Bind",
+      "tax_rate": "0.0700"
+    },
+    {
+      "vendor_id": "V-005",
+      "name": "Emberpine Facility Services",
+      "tax_rate": "0.0825"
+    },
+    {
+      "vendor_id": "V-006",
+      "name": "Fernvale Industrial Supply",
+      "tax_rate": "0.0875"
+    },
+    {
+      "vendor_id": "V-007",
+      "name": "Glimmerstone Packaging LLC",
+      "tax_rate": "0.0950"
+    },
+    {
+      "vendor_id": "V-008",
+      "name": "Hawthorn Cloud Utilities",
+      "tax_rate": "0.0750"
+    }
+  ]
+}

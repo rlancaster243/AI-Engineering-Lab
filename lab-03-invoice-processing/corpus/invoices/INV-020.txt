@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-020
+Vendor ID: V-004
+Vendor: Duskhollow Print & Bind
+Invoice Date: 2026-10-18
+Currency: USD
+Line Items:
+1 | Binders 2-inch pack | 5 | 16.45 | 82.25
+2 | Drafting notepad pack | 4 | 8.75 | 35.00
+Subtotal: 117.25
+Tax: 8.21
+Total: 125.46

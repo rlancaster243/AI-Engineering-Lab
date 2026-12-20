@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-009
+Vendor ID: V-001
+Vendor: Alderbrook Paperworks Ltd.
+Invoice Date: 2026-05-06
+Currency: USD
+Line Items:
+1 | Drafting notepad pack | 5 | 8.75 | 43.75
+2 | Recycled copy paper case | 1 | 34.50 | 34.50
+3 | Blue gel pens box of 12 | 2 | 9.40 | 18.80
+Subtotal: 97.05
+Tax: 0.00
+Total: 97.05

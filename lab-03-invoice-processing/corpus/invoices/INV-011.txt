@@ -1,0 +1,11 @@
+INVOICE
+Invoice ID: INV-011
+Vendor ID: V-003
+Vendor: Copperridge Logistics Co.
+Invoice Date: 2026-06-04
+Currency: USD
+Line Items:
+1 | Corrugated shipping carton | 15 | 2.60 | 39.00
+Subtotal: 39.00
+Tax: 2.44
+Total: 41.44

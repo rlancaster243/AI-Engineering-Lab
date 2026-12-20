@@ -1,0 +1,13 @@
+INVOICE
+Invoice ID: INV-005
+Vendor ID: V-005
+Vendor: Emberpine Facility Services
+Invoice Date: 2026-03-03
+Currency: USD
+Line Items:
+1 | Filtered water dispenser cartridge | 1 | 41.15 | 41.15
+2 | Anti-fatigue floor mat | 2 | 56.00 | 112.00
+3 | Ergonomic wrist rest | 1 | 18.90 | 18.90
+Subtotal: 172.05
+Tax: 14.19
+Total: 186.24

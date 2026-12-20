@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-025
+Vendor ID: V-003
+Vendor: Copperridge Logistics Co.
+Invoice Date: 2026-03-11
+Currency: USD
+Line Items:
+1 | Corrugated shipping carton | 10 | 2.60 | 26.00
+2 | Heavy-duty packing tape roll | 4 | 4.25 | 17.00
+Subtotal: 43.00
+Tax: 2.69
+Total: 46.69
