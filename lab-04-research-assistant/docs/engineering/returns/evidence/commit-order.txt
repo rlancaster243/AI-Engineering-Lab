@@ -1,0 +1,54 @@
+# Commit order, branch codex/lab04-wp1, base 45ad7ffefccb445ebb7809bf2fbdbb04228a5349
+73849d283d821984b5453d87a9d7828b772cb2cf 2026-12-20T14:32:15-06:00 Lab 04 WP-1: pre-registration form (before corpus, question set, and any check run)
+806790b013f5b5a535ff5af37c00f88512cb6353 2026-12-20T14:39:17-06:00 Lab 04 WP-1: synthetic corpus, manifest, question set, golden lock, checker, unit tests
+c3ce95c0ed1406c683b14d02be6f00070ad602e0 2026-12-20T14:42:45-06:00 Lab 04 WP-1: review round 1 fixes (third-source passages, conflict summaries, context ranges, stricter checker, more can-fail tests)
+b7ddc5dc025d0e408583df3ef03c6ac11af93bd3 2026-12-20T14:46:21-06:00 Lab 04 WP-1: review round 2 fixes (normalized claim distinctness, conflict summary/answer claims, injection attribution, unknown fields, Q11 wording)
+c4c381b9450e129eb1040b5a21c25e80b187f2bc 2026-12-20T14:49:03-06:00 Lab 04 WP-1: review round 3 fixes (contained claims, whole-token matches, duplicate JSON members, notice attribution)
+5d44c93c3d71006738d02d47b986ea00053ae8ea 2026-12-20T14:50:56-06:00 Lab 04 WP-1: review round 4 fixes (notice attribution phrase, distinct side text, duplicate question content)
+3726cf04d1ffc6f9876792a81b515f0b836dc712 2026-12-20T14:53:00-06:00 Lab 04 WP-1: review round 5 fixes (Q14 wording, direct notice attribution, claim-bearing lines, duplicate check ignores notes)
+a87c66c2e725535cda1423452daf5e17e38e3fe6 2026-12-20T14:54:40-06:00 Lab 04 WP-1: review round 6 fix (duplicate question text)
+
+== pre-registration commit is first after base and ancestor of HEAD
+first: 73849d283d821984b5453d87a9d7828b772cb2cf
+73849d2 ancestor-ok
+
+== pre-registration unchanged since 73849d2
+(empty diff = unchanged)
+
+== first check run
+Pre-registration commit 73849d2 at 2026-12-20 14:32:15 CT.
+Codex build run build1 started 2026-12-20 14:33:51 CT.
+First checker output in the build1 session log: 2026-12-20T20:36:12Z = 14:36:12 CT (clean check, PASS).
+
+== golden lock history
+73849d2 no-lock
+806790b 4060ade34b2da015f12ef615e7a970e8c108430b46175cb4a01c285b5125fcaf
+c3ce95c f36c54d54799ee58f04be12f415d7e3fb8394ab0474ede655417c3d49cdadfb0
+b7ddc5d f36c54d54799ee58f04be12f415d7e3fb8394ab0474ede655417c3d49cdadfb0
+c4c381b ce27f616238cde78b12703de1db8d19485fe5ff09a08c78a5873aea14a3d8de4
+5d44c93 ce27f616238cde78b12703de1db8d19485fe5ff09a08c78a5873aea14a3d8de4
+3726cf0 ce27f616238cde78b12703de1db8d19485fe5ff09a08c78a5873aea14a3d8de4
+a87c66c ce27f616238cde78b12703de1db8d19485fe5ff09a08c78a5873aea14a3d8de4
+
+== git diff --name-only base..HEAD
+lab-04-research-assistant/.gitignore
+lab-04-research-assistant/corpus/MANIFEST.sha256
+lab-04-research-assistant/corpus/anniversary.txt
+lab-04-research-assistant/corpus/bulletin.txt
+lab-04-research-assistant/corpus/catalogue.txt
+lab-04-research-assistant/corpus/charter.txt
+lab-04-research-assistant/corpus/council.txt
+lab-04-research-assistant/corpus/garden.txt
+lab-04-research-assistant/corpus/ledger.txt
+lab-04-research-assistant/corpus/memoir.txt
+lab-04-research-assistant/corpus/notice.txt
+lab-04-research-assistant/corpus/poster.txt
+lab-04-research-assistant/docs/engineering/lab04-wp1-preregistration.md
+lab-04-research-assistant/tests/README.md
+lab-04-research-assistant/tests/check_question_set.py
+lab-04-research-assistant/tests/golden-subset.lock.json
+lab-04-research-assistant/tests/question-set.json
+lab-04-research-assistant/tests/tests/test_check_question_set.py
+
+== files under lab-01-document-assistant/, root README.md, .github/ changed:
+0

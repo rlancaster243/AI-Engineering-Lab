@@ -1,0 +1,42 @@
+# Can-fail proof. Scratch copy of the git archive export of a87c66c: /workspace/codexbot-l04-wp1/canfail-a87c66c
+$ python3 -B lab-04-research-assistant/tests/check_question_set.py   # control: run before the change, SUMMARY PASS, exit=0
+# mutation: remove the ledger.txt side (claim "950 books") of conflict L04-Q02 from tests/question-set.json
+sides now: [('charter.txt', '800 books')]
+$ python3 -B lab-04-research-assistant/tests/check_question_set.py   # after change
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+FAIL conflict_records
+  - L04-Q02: at least two sides required
+  - L04-Q02: sides need distinct claim-bearing lines
+  - L04-Q02: sides need distinct passage text
+  - L04-Q02: sides need distinct sources and claims
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: FAIL; problems=4
+exit=1
+
+# Second proof on golden conflict L04-Q01. Scratch copy: /workspace/codexbot-l04-wp1/canfail-a87c66c-q01
+removed side: anniversary.txt 1913 (second side of L04-Q01)
+$ python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+FAIL conflict_records
+  - L04-Q01: at least two sides required
+  - L04-Q01: sides need distinct claim-bearing lines
+  - L04-Q01: sides need distinct passage text
+  - L04-Q01: sides need distinct sources and claims
+PASS coverage
+FAIL golden_lock
+  - hash mismatch: computed c0ea97a55a3cf4e762beb4588b436b555381569e30726020c1c0124570393556
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: FAIL; problems=5
+exit=1
