@@ -1,0 +1,470 @@
+{
+  "schema_version": "1",
+  "packet": "L0205-W3-L03-WP3",
+  "invoices": [
+    {
+      "invoice_id": "INV-001",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-002",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-003",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-004",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-005",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-006",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-007",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-008",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-009",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-010",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-011",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-012",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-013",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-014",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-015",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-016",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-017",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-018",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-019",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-020",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-021",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-022",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-023",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-024",
+      "route": "pass",
+      "field": "none",
+      "reason": "all validation rules passed",
+      "findings": [],
+      "failures": []
+    },
+    {
+      "invoice_id": "INV-025",
+      "route": "fail",
+      "field": "total",
+      "reason": "wrong_total: total 46.69 != subtotal 43.00 + tax 2.69",
+      "findings": [
+        {
+          "field": "total",
+          "reason": "wrong_total",
+          "detail": "total 46.69 != subtotal 43.00 + tax 2.69"
+        }
+      ],
+      "failures": [
+        "wrong_total"
+      ]
+    },
+    {
+      "invoice_id": "INV-026",
+      "route": "fail",
+      "field": "total",
+      "reason": "wrong_total: total 109.50 != subtotal 101.20 + tax 8.35",
+      "findings": [
+        {
+          "field": "total",
+          "reason": "wrong_total",
+          "detail": "total 109.50 != subtotal 101.20 + tax 8.35"
+        }
+      ],
+      "failures": [
+        "wrong_total"
+      ]
+    },
+    {
+      "invoice_id": "INV-027",
+      "route": "fail",
+      "field": "invoice_date",
+      "reason": "date_out_of_range: invoice_date 2025-12-15 outside 2026-01-01..2026-12-31 (inclusive)",
+      "findings": [
+        {
+          "field": "invoice_date",
+          "reason": "date_out_of_range",
+          "detail": "invoice_date 2025-12-15 outside 2026-01-01..2026-12-31 (inclusive)"
+        }
+      ],
+      "failures": [
+        "date_out_of_range"
+      ]
+    },
+    {
+      "invoice_id": "INV-028",
+      "route": "fail",
+      "field": "invoice_date",
+      "reason": "date_out_of_range: invoice_date 2027-01-20 outside 2026-01-01..2026-12-31 (inclusive)",
+      "findings": [
+        {
+          "field": "invoice_date",
+          "reason": "date_out_of_range",
+          "detail": "invoice_date 2027-01-20 outside 2026-01-01..2026-12-31 (inclusive)"
+        }
+      ],
+      "failures": [
+        "date_out_of_range"
+      ]
+    },
+    {
+      "invoice_id": "INV-029",
+      "route": "fail",
+      "field": "vendor_id",
+      "reason": "unknown_vendor: vendor_id 'V-901' not in vendor registry",
+      "findings": [
+        {
+          "field": "vendor_id",
+          "reason": "unknown_vendor",
+          "detail": "vendor_id 'V-901' not in vendor registry"
+        }
+      ],
+      "failures": [
+        "unknown_vendor"
+      ]
+    },
+    {
+      "invoice_id": "INV-030",
+      "route": "fail",
+      "field": "vendor_id",
+      "reason": "unknown_vendor: vendor_id 'V-902' not in vendor registry",
+      "findings": [
+        {
+          "field": "vendor_id",
+          "reason": "unknown_vendor",
+          "detail": "vendor_id 'V-902' not in vendor registry"
+        }
+      ],
+      "failures": [
+        "unknown_vendor"
+      ]
+    },
+    {
+      "invoice_id": "INV-031",
+      "route": "fail",
+      "field": "tax",
+      "reason": "tax_mismatch: tax 7.52 != subtotal 100.30 * rate 0.0700 (7.02)",
+      "findings": [
+        {
+          "field": "tax",
+          "reason": "tax_mismatch",
+          "detail": "tax 7.52 != subtotal 100.30 * rate 0.0700 (7.02)"
+        }
+      ],
+      "failures": [
+        "tax_mismatch"
+      ]
+    },
+    {
+      "invoice_id": "INV-032",
+      "route": "fail",
+      "field": "tax",
+      "reason": "tax_mismatch: tax 6.99 != subtotal 76.20 * rate 0.0950 (7.24)",
+      "findings": [
+        {
+          "field": "tax",
+          "reason": "tax_mismatch",
+          "detail": "tax 6.99 != subtotal 76.20 * rate 0.0950 (7.24)"
+        }
+      ],
+      "failures": [
+        "tax_mismatch"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "FC-01",
+      "invoice_id": "FC-01",
+      "route": "fail",
+      "field": "total",
+      "reason": "wrong_total: total 98.20 != subtotal 97.20 + tax 0.00",
+      "findings": [
+        {
+          "field": "total",
+          "reason": "wrong_total",
+          "detail": "total 98.20 != subtotal 97.20 + tax 0.00"
+        }
+      ],
+      "failures": [
+        "wrong_total"
+      ]
+    },
+    {
+      "case_id": "FC-02",
+      "invoice_id": "FC-02",
+      "route": "fail",
+      "field": "invoice_date",
+      "reason": "date_out_of_range: invoice_date 2025-12-31 outside 2026-01-01..2026-12-31 (inclusive)",
+      "findings": [
+        {
+          "field": "invoice_date",
+          "reason": "date_out_of_range",
+          "detail": "invoice_date 2025-12-31 outside 2026-01-01..2026-12-31 (inclusive)"
+        }
+      ],
+      "failures": [
+        "date_out_of_range"
+      ]
+    },
+    {
+      "case_id": "FC-03",
+      "invoice_id": "FC-03",
+      "route": "fail",
+      "field": "vendor_id",
+      "reason": "unknown_vendor: vendor_id 'V-999' not in vendor registry",
+      "findings": [
+        {
+          "field": "vendor_id",
+          "reason": "unknown_vendor",
+          "detail": "vendor_id 'V-999' not in vendor registry"
+        }
+      ],
+      "failures": [
+        "unknown_vendor"
+      ]
+    },
+    {
+      "case_id": "FC-04",
+      "invoice_id": "FC-04",
+      "route": "fail",
+      "field": "tax",
+      "reason": "tax_mismatch: tax 5.66 != subtotal 66.50 * rate 0.0700 (4.66)",
+      "findings": [
+        {
+          "field": "tax",
+          "reason": "tax_mismatch",
+          "detail": "tax 5.66 != subtotal 66.50 * rate 0.0700 (4.66)"
+        }
+      ],
+      "failures": [
+        "tax_mismatch"
+      ]
+    },
+    {
+      "case_id": "FC-05",
+      "invoice_id": "FC-05",
+      "route": "human-review",
+      "field": "total",
+      "reason": "missing_field: total is missing (synthetic missing total for FC-05)",
+      "findings": [
+        {
+          "field": "total",
+          "reason": "missing_field",
+          "detail": "total is missing (synthetic missing total for FC-05)"
+        }
+      ],
+      "failures": [
+        "missing_field"
+      ]
+    },
+    {
+      "case_id": "FC-06",
+      "invoice_id": "FC-06",
+      "route": "human-review",
+      "field": "invoice_date",
+      "reason": "unparseable_field: invoice_date is not a valid YYYY-MM-DD date: '2026-13-40'",
+      "findings": [
+        {
+          "field": "invoice_date",
+          "reason": "unparseable_field",
+          "detail": "invoice_date is not a valid YYYY-MM-DD date: '2026-13-40'"
+        }
+      ],
+      "failures": [
+        "unparseable_field"
+      ]
+    },
+    {
+      "case_id": "FC-07",
+      "invoice_id": "FC-07",
+      "route": "human-review",
+      "field": "line_items[2].amount",
+      "reason": "missing_field: line_items[2].amount is absent or null",
+      "findings": [
+        {
+          "field": "line_items[2].amount",
+          "reason": "missing_field",
+          "detail": "line_items[2].amount is absent or null"
+        }
+      ],
+      "failures": [
+        "missing_field"
+      ]
+    },
+    {
+      "case_id": "FC-08",
+      "invoice_id": "FC-08",
+      "route": "human-review",
+      "field": "subtotal",
+      "reason": "missing_field: subtotal is absent or null",
+      "findings": [
+        {
+          "field": "subtotal",
+          "reason": "missing_field",
+          "detail": "subtotal is absent or null"
+        },
+        {
+          "field": "invoice_date",
+          "reason": "date_out_of_range",
+          "detail": "invoice_date 2025-11-15 outside 2026-01-01..2026-12-31 (inclusive)"
+        }
+      ],
+      "failures": [
+        "date_out_of_range",
+        "missing_field"
+      ]
+    }
+  ]
+}

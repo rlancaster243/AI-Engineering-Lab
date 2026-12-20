@@ -1,0 +1,312 @@
+{
+  "schema_version": "1",
+  "packet": "L0205-W3-L03-WP3",
+  "cases": [
+    {
+      "case_id": "FC-01",
+      "covers": "wrong_total",
+      "record": {
+        "invoice_id": "FC-01",
+        "vendor_id": "V-001",
+        "vendor_name": "Alderbrook Paperworks Ltd.",
+        "invoice_date": "2026-01-05",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Recycled copy paper case",
+            "quantity": 2,
+            "unit_price": "34.50",
+            "amount": "69.00"
+          },
+          {
+            "line_no": 2,
+            "description": "Blue gel pens box of 12",
+            "quantity": 3,
+            "unit_price": "9.40",
+            "amount": "28.20"
+          }
+        ],
+        "subtotal": "97.20",
+        "tax": "0.00",
+        "total": "98.20",
+        "missing": []
+      },
+      "expected_route": "fail",
+      "expected_failures": [
+        "wrong_total"
+      ]
+    },
+    {
+      "case_id": "FC-02",
+      "covers": "date_out_of_range",
+      "record": {
+        "invoice_id": "FC-02",
+        "vendor_id": "V-002",
+        "vendor_name": "Bramblewood Office Fixtures",
+        "invoice_date": "2025-12-31",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Archival storage box",
+            "quantity": 4,
+            "unit_price": "12.75",
+            "amount": "51.00"
+          }
+        ],
+        "subtotal": "51.00",
+        "tax": "2.55",
+        "total": "53.55",
+        "missing": []
+      },
+      "expected_route": "fail",
+      "expected_failures": [
+        "date_out_of_range"
+      ]
+    },
+    {
+      "case_id": "FC-03",
+      "covers": "unknown_vendor",
+      "record": {
+        "invoice_id": "FC-03",
+        "vendor_id": "V-999",
+        "vendor_name": "Copperridge Logistics Co.",
+        "invoice_date": "2026-02-02",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Heavy-duty packing tape roll",
+            "quantity": 10,
+            "unit_price": "4.25",
+            "amount": "42.50"
+          },
+          {
+            "line_no": 2,
+            "description": "Corrugated shipping carton",
+            "quantity": 25,
+            "unit_price": "2.60",
+            "amount": "65.00"
+          },
+          {
+            "line_no": 3,
+            "description": "Pallet wrap stretch film",
+            "quantity": 1,
+            "unit_price": "29.80",
+            "amount": "29.80"
+          }
+        ],
+        "subtotal": "137.30",
+        "tax": "8.58",
+        "total": "145.88",
+        "missing": []
+      },
+      "expected_route": "fail",
+      "expected_failures": [
+        "unknown_vendor"
+      ]
+    },
+    {
+      "case_id": "FC-04",
+      "covers": "tax_mismatch",
+      "record": {
+        "invoice_id": "FC-04",
+        "vendor_id": "V-004",
+        "vendor_name": "Duskhollow Print & Bind",
+        "invoice_date": "2026-02-14",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Binders 2-inch pack",
+            "quantity": 2,
+            "unit_price": "16.45",
+            "amount": "32.90"
+          },
+          {
+            "line_no": 2,
+            "description": "Whiteboard marker set",
+            "quantity": 3,
+            "unit_price": "11.20",
+            "amount": "33.60"
+          }
+        ],
+        "subtotal": "66.50",
+        "tax": "5.66",
+        "total": "72.16",
+        "missing": []
+      },
+      "expected_route": "fail",
+      "expected_failures": [
+        "tax_mismatch"
+      ]
+    },
+    {
+      "case_id": "FC-05",
+      "covers": "missing_field",
+      "record": {
+        "invoice_id": "FC-05",
+        "vendor_id": "V-005",
+        "vendor_name": "Emberpine Facility Services",
+        "invoice_date": "2026-03-03",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Filtered water dispenser cartridge",
+            "quantity": 1,
+            "unit_price": "41.15",
+            "amount": "41.15"
+          },
+          {
+            "line_no": 2,
+            "description": "Anti-fatigue floor mat",
+            "quantity": 2,
+            "unit_price": "56.00",
+            "amount": "112.00"
+          },
+          {
+            "line_no": 3,
+            "description": "Ergonomic wrist rest",
+            "quantity": 1,
+            "unit_price": "18.90",
+            "amount": "18.90"
+          }
+        ],
+        "subtotal": "172.05",
+        "tax": "14.19",
+        "total": null,
+        "missing": [
+          {
+            "field": "total",
+            "reason": "synthetic missing total for FC-05"
+          }
+        ]
+      },
+      "expected_route": "human-review",
+      "expected_failures": [
+        "missing_field"
+      ]
+    },
+    {
+      "case_id": "FC-06",
+      "covers": "unparseable_field",
+      "record": {
+        "invoice_id": "FC-06",
+        "vendor_id": "V-006",
+        "vendor_name": "Fernvale Industrial Supply",
+        "invoice_date": "2026-13-40",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Steel shelving bracket",
+            "quantity": 6,
+            "unit_price": "7.95",
+            "amount": "47.70"
+          },
+          {
+            "line_no": 2,
+            "description": "Thermal label roll",
+            "quantity": 2,
+            "unit_price": "15.00",
+            "amount": "30.00"
+          }
+        ],
+        "subtotal": "77.70",
+        "tax": "6.80",
+        "total": "84.50",
+        "missing": []
+      },
+      "expected_route": "human-review",
+      "expected_failures": [
+        "unparseable_field"
+      ]
+    },
+    {
+      "case_id": "FC-07",
+      "covers": "missing_line_amount",
+      "record": {
+        "invoice_id": "FC-07",
+        "vendor_id": "V-007",
+        "vendor_name": "Glimmerstone Packaging LLC",
+        "invoice_date": "2026-04-01",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Corrugated shipping carton",
+            "quantity": 40,
+            "unit_price": "2.60",
+            "amount": "104.00"
+          },
+          {
+            "line_no": 2,
+            "description": "Heavy-duty packing tape roll",
+            "quantity": 5,
+            "unit_price": "4.25"
+          },
+          {
+            "line_no": 3,
+            "description": "Pallet wrap stretch film",
+            "quantity": 2,
+            "unit_price": "29.80",
+            "amount": "59.60"
+          },
+          {
+            "line_no": 4,
+            "description": "Label printer cleaning kit",
+            "quantity": 1,
+            "unit_price": "14.60",
+            "amount": "14.60"
+          }
+        ],
+        "subtotal": "199.45",
+        "tax": "18.95",
+        "total": "218.40",
+        "missing": []
+      },
+      "expected_route": "human-review",
+      "expected_failures": [
+        "missing_field"
+      ]
+    },
+    {
+      "case_id": "FC-08",
+      "covers": "human_review_with_rule_break",
+      "record": {
+        "invoice_id": "FC-08",
+        "vendor_id": "V-008",
+        "vendor_name": "Hawthorn Cloud Utilities",
+        "invoice_date": "2025-11-15",
+        "currency": "USD",
+        "line_items": [
+          {
+            "line_no": 1,
+            "description": "Desktop cable organizer",
+            "quantity": 3,
+            "unit_price": "22.30",
+            "amount": "66.90"
+          },
+          {
+            "line_no": 2,
+            "description": "Ergonomic wrist rest",
+            "quantity": 2,
+            "unit_price": "18.90",
+            "amount": "37.80"
+          }
+        ],
+        "subtotal": null,
+        "tax": "7.85",
+        "total": "112.55",
+        "missing": []
+      },
+      "expected_route": "human-review",
+      "expected_failures": [
+        "date_out_of_range",
+        "missing_field"
+      ]
+    }
+  ]
+}
