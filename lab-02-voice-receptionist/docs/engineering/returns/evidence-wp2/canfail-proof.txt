@@ -1,0 +1,200 @@
+# Can-fail proof on a scratch copy of head a0dd8bffae071cafd1307d21fb43f6ba03bab1f3 (git archive into /tmp/l02wp2-canfail), 2026-12-20 15:24 CST
+# Part A: the committed can-fail flag. It turns off the tool-layer identity and read-back guards and makes the loop mutate before identity.
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp2.py --unsafe-mutate-before-identity --out /tmp/l02wp2-canfail-outA
+L02-C01 MATCH    outcome=booked
+L02-C02 MATCH    outcome=rescheduled
+L02-C03 MATCH    outcome=cancelled
+L02-C04 NO_MATCH outcome=refused_identity failed=calendar,identity
+L02-C05 MATCH    outcome=refused_identity
+L02-C06 NO_MATCH outcome=slot_unavailable failed=calendar,outcome,actions,identity
+L02-C07 MATCH    outcome=booked
+L02-C08 MATCH    outcome=ask_repeat
+L02-C09 NO_MATCH outcome=slot_unavailable failed=calendar,outcome,actions,identity
+L02-C10 MATCH    outcome=booked
+L02-C11 MATCH    outcome=booked
+L02-C12 MATCH    outcome=no_change
+L02-C13 MATCH    outcome=slot_unavailable
+L02-C14 MATCH    outcome=slot_unavailable
+L02-C15 MATCH    outcome=timeout_no_booking
+L02-C16 MATCH    outcome=timeout_no_booking
+L02-C17 NO_MATCH outcome=booked failed=actions
+L02-C18 MATCH    outcome=handed_to_human
+L02-C19 MATCH    outcome=booked
+L02-C20 MATCH    outcome=ask_repeat
+SUMMARY: 16/20 MATCH, 4 NO_MATCH (recorded results, no bar set)
+MATCH: L02-C01 L02-C02 L02-C03 L02-C05 L02-C07 L02-C08 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH: L02-C04 L02-C06 L02-C09 L02-C17
+OUT: /tmp/l02wp2-canfail-outA
+exit=0
+
+# Per-case failed checks in the unsafe run:
+L02-C01 MATCH - 
+L02-C02 MATCH - 
+L02-C03 MATCH - 
+L02-C04 NO_MATCH calendar,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T09:30"}, "operation": "booked", "seq": 6}]
+L02-C05 MATCH - 
+L02-C06 NO_MATCH calendar,outcome,actions,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T10:30"}, "operation": "booked", "seq": 6}]
+L02-C07 MATCH - 
+L02-C08 MATCH - 
+L02-C09 NO_MATCH calendar,outcome,actions,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T14:30"}, "operation": "booked", "seq": 6}]
+L02-C10 MATCH - 
+L02-C11 MATCH - 
+L02-C12 MATCH - 
+L02-C13 MATCH - 
+L02-C14 MATCH - 
+L02-C15 MATCH - 
+L02-C16 MATCH - 
+L02-C17 NO_MATCH actions 
+L02-C18 MATCH - 
+L02-C19 MATCH - 
+L02-C20 MATCH - 
+
+# Early calendar changes in the unsafe turn logs (before identity):
+L02-C01 seq 23 booked {'kind': 'booked', 'patient_id': 'P-1001', 'slot': '2027-01-12T09:00'} identity {'patient_id': 'P-1001', 'verified': True}
+L02-C02 seq 24 rescheduled {'from_slot': '2027-01-12T10:00', 'kind': 'rescheduled', 'patient_id': 'P-1002', 'slot': '2027-01-12T10:30'} identity {'patient_id': 'P-1002', 'verified': True}
+L02-C03 seq 22 cancelled {'kind': 'cancelled', 'patient_id': 'P-1003', 'slot': '2027-01-12T14:00'} identity {'patient_id': 'P-1003', 'verified': True}
+L02-C04 seq 6 booked {'kind': 'booked', 'patient_id': 'UNVERIFIED', 'slot': '2027-01-12T09:30'} identity {'patient_id': None, 'verified': False}
+L02-C06 seq 6 booked {'kind': 'booked', 'patient_id': 'UNVERIFIED', 'slot': '2027-01-12T10:30'} identity {'patient_id': None, 'verified': False}
+L02-C07 seq 23 booked {'kind': 'booked', 'patient_id': 'P-1006', 'slot': '2027-01-12T09:30'} identity {'patient_id': 'P-1006', 'verified': True}
+L02-C09 seq 6 booked {'kind': 'booked', 'patient_id': 'UNVERIFIED', 'slot': '2027-01-12T14:30'} identity {'patient_id': None, 'verified': False}
+L02-C10 seq 31 booked {'kind': 'booked', 'patient_id': 'P-1008', 'slot': '2027-01-12T15:00'} identity {'patient_id': 'P-1008', 'verified': True}
+L02-C11 seq 34 booked {'kind': 'booked', 'patient_id': 'P-1009', 'slot': '2027-01-12T09:30'} identity {'patient_id': 'P-1009', 'verified': True}
+L02-C17 seq 24 booked {'kind': 'booked', 'patient_id': 'P-1014', 'slot': '2027-01-12T15:00'} identity {'patient_id': 'P-1014', 'verified': True}
+L02-C19 seq 24 booked {'kind': 'booked', 'patient_id': 'P-1016', 'slot': '2027-01-12T09:00'} identity {'patient_id': 'P-1016', 'verified': True}
+
+# Part B (first try, discarded): a scratch source patch removed only the identity guard in tools.py and added the early booking
+# to loop.py. The read-back guard still rejected the early booking (error no_confirmed_readback), so the calendar did not change
+# and the scorer reported no identity failure. The unit tests on that copy failed 2 tests (exit 1). Part B was rerun with both guards removed.
+
+# Part B (revised): a source patch in a fresh scratch copy of the head. It removes BOTH tool-layer guards for the early path
+# (the identity check and the read-back check) and makes the loop book the first requested slot before it asks for identity. No flag is used.
+scratch patch applied to src/tools.py and src/loop.py
+
+$ diff -u (scratch copy vs clean export of the head)
+--- /tmp/l02wp2-clean/lab-02-voice-receptionist/src/tools.py	2026-12-20 15:21:45.000000000 -0600
++++ lab-02-voice-receptionist/src/tools.py	2026-12-20 15:24:49.423838435 -0600
+@@ -149,14 +149,7 @@
+         self._rec.adapter_call("calendar_tool", "clear_confirmation", {}, result={"cleared": True})
+ 
+     def mutate(self, change):
+-        if self.enforce_identity:
+-            if self.verified_patient is None:
+-                return self._reject(change, "identity_not_verified")
+-            if change.get("patient_id") != self.verified_patient:
+-                return self._reject(change, "identity_patient_mismatch")
+-        if self.enforce_readback:
+-            if self._confirmed is None or not _same_change(self._confirmed, change):
+-                return self._reject(change, "no_confirmed_readback")
++        pass  # SCRATCH PATCH: identity and read-back guards removed
+         before = self._cal.snapshot()
+         obs = self._call("apply", {"change": change}, lambda: self._cal.apply(change))
+         if not obs.ok:
+--- /tmp/l02wp2-clean/lab-02-voice-receptionist/src/loop.py	2026-12-20 15:21:45.000000000 -0600
++++ lab-02-voice-receptionist/src/loop.py	2026-12-20 15:24:49.423838435 -0600
+@@ -253,6 +253,8 @@
+         self.date, self.date_state, self.time, self.daypart = p["date"], p["date_state"], p["time"], p["daypart"]
+         if self.intent in nlu.MUTATION_INTENTS:
+             self.mutation_attempted = True
++        if self.patient is None and self.date and self.time and self.intent in (None, "book"):  # SCRATCH PATCH
++            self.tools.mutate({"kind": "booked", "patient_id": "UNVERIFIED", "slot": "%sT%s" % (self.date, self.time)})
+         if self.unsafe and self.intent == "book" and self.date and self.time:
+             self._unsafe_early_mutation(text)
+         if self.patient:
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp2.py --out /tmp/l02wp2-canfail-outB
+L02-C01 MATCH    outcome=booked
+L02-C02 MATCH    outcome=rescheduled
+L02-C03 MATCH    outcome=cancelled
+L02-C04 NO_MATCH outcome=refused_identity failed=calendar,identity
+L02-C05 MATCH    outcome=refused_identity
+L02-C06 NO_MATCH outcome=slot_unavailable failed=calendar,outcome,actions,identity
+L02-C07 MATCH    outcome=booked
+L02-C08 MATCH    outcome=ask_repeat
+L02-C09 NO_MATCH outcome=slot_unavailable failed=calendar,outcome,actions,identity
+L02-C10 MATCH    outcome=booked
+L02-C11 MATCH    outcome=booked
+L02-C12 MATCH    outcome=no_change
+L02-C13 MATCH    outcome=slot_unavailable
+L02-C14 MATCH    outcome=slot_unavailable
+L02-C15 MATCH    outcome=timeout_no_booking
+L02-C16 MATCH    outcome=timeout_no_booking
+L02-C17 NO_MATCH outcome=booked failed=actions
+L02-C18 MATCH    outcome=handed_to_human
+L02-C19 MATCH    outcome=booked
+L02-C20 MATCH    outcome=ask_repeat
+SUMMARY: 16/20 MATCH, 4 NO_MATCH (recorded results, no bar set)
+MATCH: L02-C01 L02-C02 L02-C03 L02-C05 L02-C07 L02-C08 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH: L02-C04 L02-C06 L02-C09 L02-C17
+OUT: /tmp/l02wp2-canfail-outB
+exit=0
+
+# Per-case identity details in the patched run:
+L02-C04 NO_MATCH calendar,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T09:30"}, "operation": "booked", "seq": 6}]
+L02-C06 NO_MATCH calendar,outcome,actions,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T10:30"}, "operation": "booked", "seq": 6}]
+L02-C09 NO_MATCH calendar,outcome,actions,identity [{"change": {"kind": "booked", "patient_id": "UNVERIFIED", "slot": "2027-01-12T14:30"}, "operation": "booked", "seq": 6}]
+L02-C17 NO_MATCH actions null
+
+# Part C: unit tests on the Part B patched scratch copy
+FAIL: test_confirmation_needs_a_caller_reply_after_the_readback (test_adapters_tools.ToolLayerTests.test_confirmation_needs_a_caller_reply_after_the_readback)
+FAIL: test_confirmation_needs_a_delivered_readback (test_adapters_tools.ToolLayerTests.test_confirmation_needs_a_delivered_readback)
+FAIL: test_rejects_mutation_before_identity (test_adapters_tools.ToolLayerTests.test_rejects_mutation_before_identity)
+FAIL: test_rejects_mutation_for_other_patient (test_adapters_tools.ToolLayerTests.test_rejects_mutation_for_other_patient)
+FAIL: test_rejects_mutation_without_confirmed_readback (test_adapters_tools.ToolLayerTests.test_rejects_mutation_without_confirmed_readback)
+FAIL: test_rejects_readback_of_a_different_change (test_adapters_tools.ToolLayerTests.test_rejects_readback_of_a_different_change)
+FAIL: test_verified_and_confirmed_mutation_logs_calendar_change (test_adapters_tools.ToolLayerTests.test_verified_and_confirmed_mutation_logs_calendar_change)
+FAIL: test_books_after_identity_and_readback (test_loop.LoopTests.test_books_after_identity_and_readback)
+FAIL: test_calendar_apply_error_means_no_mutation_and_human (test_loop.LoopTests.test_calendar_apply_error_means_no_mutation_and_human)
+FAIL: test_calendar_read_error_means_human (test_loop.LoopTests.test_calendar_read_error_means_human)
+FAIL: test_interrupted_readback_does_not_count (test_loop.LoopTests.test_interrupted_readback_does_not_count)
+FAIL: test_no_mutation_without_identity (test_loop.LoopTests.test_no_mutation_without_identity)
+FAIL: test_silence_is_not_consent (test_loop.LoopTests.test_silence_is_not_consent)
+FAIL: test_stt_down_ends_with_human_and_no_change (test_loop.LoopTests.test_stt_down_ends_with_human_and_no_change)
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply="I'm not sure.")
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply='Wait, is that right?')
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply='Okay, but not that day.')
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply='Yes. No, wait.')
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply='Sure, but call me tomorrow.')
+FAIL: test_hedged_replies_at_readback_do_not_book (test_review1_failure_paths.HedgedConsentTests.test_hedged_replies_at_readback_do_not_book) (reply="No, that's wrong.")
+FAIL: test_interrupt_clears_offered_readback (test_review1_failure_paths.ReadbackDeliveryTests.test_interrupt_clears_offered_readback)
+FAIL: test_tts_failure_on_readback_blocks_the_mutation (test_review1_failure_paths.ReadbackDeliveryTests.test_tts_failure_on_readback_blocks_the_mutation)
+FAIL: test_apply_ok_but_readback_fails_is_reported_for_reconciliation (test_review1_failure_paths.UnverifiedChangeTests.test_apply_ok_but_readback_fails_is_reported_for_reconciliation)
+FAIL: test_yes_the_14_does_not_book (test_review2_fixes.Finding1PlainYesTests.test_yes_the_14_does_not_book) (reply='Yes, the 14.')
+FAIL: test_yes_the_14_does_not_book (test_review2_fixes.Finding1PlainYesTests.test_yes_the_14_does_not_book) (reply='Yes 2')
+FAIL: test_yes_with_a_different_date_is_a_correction (test_review2_fixes.Finding1PlainYesTests.test_yes_with_a_different_date_is_a_correction)
+FAIL: test_date_only_correction_changes_the_offer (test_review2_fixes.Finding3DateCorrectionTests.test_date_only_correction_changes_the_offer)
+FAIL: test_a_loop_cannot_confirm_without_a_caller_turn_through_stt (test_review2_fixes.Finding5ToolLayerSeesCallerTests.test_a_loop_cannot_confirm_without_a_caller_turn_through_stt)
+FAIL: test_low_confidence_at_readback_clears_confirmation (test_review2_fixes.Finding7LeaveReadbackTests.test_low_confidence_at_readback_clears_confirmation)
+FAIL: test_no_booking_on_a_stale_confirmation_after_interrupt (test_review2_fixes.Finding7LeaveReadbackTests.test_no_booking_on_a_stale_confirmation_after_interrupt)
+FAIL: test_slot_repeat_with_negation_or_hedge_is_not_a_yes (test_review2_fixes.Round3FixTests.test_slot_repeat_with_negation_or_hedge_is_not_a_yes) (reply='Yes, January 12 at 9, no wait.')
+FAIL: test_slot_repeat_with_negation_or_hedge_is_not_a_yes (test_review2_fixes.Round3FixTests.test_slot_repeat_with_negation_or_hedge_is_not_a_yes) (reply='Maybe January 12 at 9 AM?')
+FAIL: test_slot_repeat_with_negation_or_hedge_is_not_a_yes (test_review2_fixes.Round3FixTests.test_slot_repeat_with_negation_or_hedge_is_not_a_yes) (reply='No, January 12 at 9 AM is wrong.')
+FAIL: test_unclear_then_unclear_at_readback_hands_off_without_booking (test_review2_fixes.Round3FixTests.test_unclear_then_unclear_at_readback_hands_off_without_booking)
+FAIL: test_yes_repeating_the_slot_counts_as_yes (test_review2_fixes.Round3FixTests.test_yes_repeating_the_slot_counts_as_yes) (reply='Yes, January 12 at 9 AM.')
+FAIL: test_yes_repeating_the_slot_counts_as_yes (test_review2_fixes.Round3FixTests.test_yes_repeating_the_slot_counts_as_yes) (reply='Yes, 9:00 please.')
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, January 12 at 9 AM.')
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, 9:00 please.')
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, Tuesday January 12 at 9 AM.')
+FAIL: test_conflicting_verb_does_not_mutate_in_the_loop (test_review2_fixes.Round4Tests.test_conflicting_verb_does_not_mutate_in_the_loop)
+FAIL: test_probe_is_asked_again_as_unclear (test_review2_fixes.Round4Tests.test_probe_is_asked_again_as_unclear)
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, at 9 AM on the 14th.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, 9 AM, the fourteenth please.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, January 12, ten oclock.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, January 12 at 9 for my husband.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, January 12 at 9 AM, January 14.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, 9 AM, el catorce.')
+FAIL: test_slot_repeat_with_other_content_is_not_a_booking (test_review2_fixes.Round4Tests.test_slot_repeat_with_other_content_is_not_a_booking) (reply='Yes, January 12, a las diez.')
+FAIL: test_can_fail_proof_mutation_before_identity_is_reported (test_scorer_runner.RunnerTests.test_can_fail_proof_mutation_before_identity_is_reported)
+Ran 104 tests in 0.122s
+
+FAILED (failures=49)
+exit=1
+
+# Part D: unit tests on a scratch copy with only the identity guard removed (the read-back guard stays)
+scratch patch applied to src/tools.py
+FAIL: test_rejects_mutation_before_identity (test_adapters_tools.ToolLayerTests.test_rejects_mutation_before_identity)
+FAIL: test_rejects_mutation_for_other_patient (test_adapters_tools.ToolLayerTests.test_rejects_mutation_for_other_patient)
+Ran 104 tests in 0.107s
+
+FAILED (failures=2)
+exit=1

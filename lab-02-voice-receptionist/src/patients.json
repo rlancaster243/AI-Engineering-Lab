@@ -1,0 +1,23 @@
+{
+  "schema_version": "lab02-patient-registry-v1",
+  "note": "Fictional registry for Lab 02 WP-2. Built by hand from the caller identity turns in tests/caller-test-set.json (patient id plus last name as the caller says it). The test set has no registry of its own. In L02-C05 the caller gives P-1004 with the last name Smith, which does not match this registry (Okafor, from L02-C08).",
+  "patients": [
+    {"patient_id": "P-1001", "last_name": "Alvarez", "source_case": "L02-C01"},
+    {"patient_id": "P-1002", "last_name": "Brooks", "source_case": "L02-C02"},
+    {"patient_id": "P-1003", "last_name": "Chen", "source_case": "L02-C03"},
+    {"patient_id": "P-1004", "last_name": "Okafor", "source_case": "L02-C08"},
+    {"patient_id": "P-1005", "last_name": "Novak", "source_case": "L02-C06"},
+    {"patient_id": "P-1006", "last_name": "Reyes", "source_case": "L02-C07"},
+    {"patient_id": "P-1007", "last_name": "Torres", "source_case": "L02-C09"},
+    {"patient_id": "P-1008", "last_name": "Haddad", "source_case": "L02-C10"},
+    {"patient_id": "P-1009", "last_name": "Lindqvist", "source_case": "L02-C11"},
+    {"patient_id": "P-1010", "last_name": "Whitfield", "source_case": "L02-C12"},
+    {"patient_id": "P-1011", "last_name": "Gomez", "source_case": "L02-C13"},
+    {"patient_id": "P-1012", "last_name": "Ibrahim", "source_case": "L02-C14"},
+    {"patient_id": "P-1013", "last_name": "Moreau", "source_case": "L02-C16"},
+    {"patient_id": "P-1014", "last_name": "Park", "source_case": "L02-C17"},
+    {"patient_id": "P-1015", "last_name": "Davies", "source_case": "L02-C18"},
+    {"patient_id": "P-1016", "last_name": "Vega", "source_case": "L02-C19"},
+    {"patient_id": "P-1017", "last_name": "Soto", "source_case": "L02-C20"}
+  ]
+}
