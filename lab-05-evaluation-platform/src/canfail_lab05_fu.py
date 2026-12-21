@@ -182,7 +182,7 @@ def proof_b(work):
     bk_ok, bk_line = run_tests(lab, BACKSTOP_MOD)
     cal_ok, cal_line = run_tests(lab, ["test_calibration"])
     print("base: command: python3 -B -m unittest test_fu_backstop -> %s" % bk_line)
-    print("base: behavior failures (the base accepts names it should reject): %s"
+    print("base: behavior failures (checks the head adds that the base does not meet: the base accepts names these tests reject, or lacks the compact-seat check): %s"
           % "; ".join(failing_names(lab, BACKSTOP_MOD, ("FAIL: ",))))
     print("base: errors only because the base has no agent_rule or _tokens (not a behavior difference): %s"
           % "; ".join(failing_names(lab, BACKSTOP_MOD, ("ERROR: ",))))

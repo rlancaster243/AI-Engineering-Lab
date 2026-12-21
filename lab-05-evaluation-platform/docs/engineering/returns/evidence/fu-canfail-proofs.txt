@@ -1,55 +1,55 @@
 MEASUREMENT: four mutations, each in its own scratch copy (the pair is test_canfail + test_wp6_record_probes)
-control (no mutation): pair + pin: Ran 42 tests in 5.812s OK -> green
+control (no mutation): pair + pin: Ran 42 tests in 5.106s OK -> green
 mutation 1 committed CF-FU4 label to INFERRED
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.529s OK
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.393s FAILED (failures=3)
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.987s OK
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.410s FAILED (failures=3)
    pin failing tests: test_each_pinned_field_of_each_probe_is_equal; test_fresh_probe_rows_match_the_committed_wp6_record; test_mutation_1_committed_label_to_inferred
 mutation 2 fresh probe observed_signal with a suffix
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.806s OK
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.422s FAILED (failures=2)
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.007s OK
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.424s FAILED (failures=2)
    pin failing tests: test_each_pinned_field_of_each_probe_is_equal; test_fresh_probe_rows_match_the_committed_wp6_record
 mutation 3 extra top-level key in the fresh record
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.149s OK
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.571s FAILED (failures=1)
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.058s OK
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.415s FAILED (failures=1)
    pin failing tests: test_fresh_probe_rows_match_the_committed_wp6_record
 mutation 4 reordered probe rows
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.210s FAILED (failures=1)
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.751s FAILED (failures=1)
    pair failing tests: test_two_runs_are_byte_identical_and_exit_zero
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.510s FAILED (failures=2)
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy) -> Ran 9 tests in 0.386s FAILED (failures=2)
    pin failing tests: test_fresh_case_ids_are_in_suite_order; test_fresh_probe_rows_match_the_committed_wp6_record
 counts: the pair fails 1 of 4 mutations; the pair plus the new test fails 4 of 4
 
 (a) remove the new pin logic (probe_pin_problems returns [] and the two direct live tests do nothing): the missed mutations pass again
 mutation 1 committed CF-FU4 label to INFERRED
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.367s FAILED (failures=5)
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.382s FAILED (failures=5)
    live pin tests that failed: none; in-memory mutation tests that failed: test_missing_pinned_field_and_detected_flip_are_problems, test_mutation_1_committed_label_to_inferred, test_mutation_2_observed_signal_suffix, test_mutation_3_extra_top_level_key, test_mutation_4_probe_rows_reordered
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.468s OK
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.827s OK
    mutation PASSES again (not caught) with the pin logic removed
 mutation 2 fresh probe observed_signal with a suffix
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.396s FAILED (failures=5)
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.418s FAILED (failures=5)
    live pin tests that failed: none; in-memory mutation tests that failed: test_missing_pinned_field_and_detected_flip_are_problems, test_mutation_1_committed_label_to_inferred, test_mutation_2_observed_signal_suffix, test_mutation_3_extra_top_level_key, test_mutation_4_probe_rows_reordered
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.380s OK
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.941s OK
    mutation PASSES again (not caught) with the pin logic removed
 mutation 3 extra top-level key in the fresh record
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.413s FAILED (failures=5)
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.383s FAILED (failures=5)
    live pin tests that failed: none; in-memory mutation tests that failed: test_missing_pinned_field_and_detected_flip_are_problems, test_mutation_1_committed_label_to_inferred, test_mutation_2_observed_signal_suffix, test_mutation_3_extra_top_level_key, test_mutation_4_probe_rows_reordered
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.261s OK
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.065s OK
    mutation PASSES again (not caught) with the pin logic removed
 mutation 4 reordered probe rows
-   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.443s FAILED (failures=5)
+   command: python3 -B -m unittest test_fu_probe_pin   (scratch copy, logic removed) -> Ran 9 tests in 0.407s FAILED (failures=5)
    live pin tests that failed: none; in-memory mutation tests that failed: test_missing_pinned_field_and_detected_flip_are_problems, test_mutation_1_committed_label_to_inferred, test_mutation_2_observed_signal_suffix, test_mutation_3_extra_top_level_key, test_mutation_4_probe_rows_reordered
-   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 5.544s FAILED (failures=1)
+   command: python3 -B -m unittest test_canfail test_wp6_record_probes   (scratch copy) -> Ran 33 tests in 4.856s FAILED (failures=1)
    mutation still caught (by the pair) with the pin logic removed
 expected: with the logic removed the live pin tests pass for every mutation (mutations 1, 2, 3 pass again in the pair too; mutation 4 stays caught by the pair), and the in-memory tests go red -> RED as expected
 
 (b) restore the base backstop (calibration.py from the committed base copy): the WP-4 example names pass again
-head: command: python3 -B -m unittest test_fu_backstop -> Ran 26 tests in 0.031s OK; set A names that pass: 0 of 22
+head: command: python3 -B -m unittest test_fu_backstop -> Ran 38 tests in 0.072s OK; set A names that pass: 0 of 22
 planted: in the scratch copy, src/calibration.py is the base version (docs/engineering/fu-base-versions/calibration.py.base, sha256-pinned)
-base: command: python3 -B -m unittest test_fu_backstop -> Ran 26 tests in 0.043s FAILED (failures=128, errors=69)
-base: behavior failures (the base accepts names it should reject): test_count_of_set_a_names_that_pass_is_zero; test_each_set_a_name_as_a_human_file_writer_is_rejected; test_each_set_a_name_on_human_reviewers_is_rejected; test_each_set_b_name_is_rejected; test_each_set_c_name_as_a_human_file_writer_is_rejected; test_each_set_c_name_is_rejected; test_register_agent_seats_are_still_honored; test_temp_register_file_round_trip
-base: errors only because the base has no agent_rule or _tokens (not a behavior difference): test_all_cyrillic_name_is_not_folded; test_camel_case_is_split; test_each_set_c_name_is_rejected; test_every_rejection_has_a_named_rule; test_invisible_removal_and_lookalike_tokens; test_mixed_script_token_is_folded; test_nfkc_folds_fullwidth; test_one_maps_to_l_as_well_as_i; test_only_fillers_is_rejected; test_ordinary_human_names_are_not_rejected; test_review_controls_pass; test_whitespace_runs_and_punctuation_split_tokens; test_wholly_non_latin_name_with_a_filler_is_not_folded; test_zero_width_and_format_characters_are_removed
+base: command: python3 -B -m unittest test_fu_backstop -> Ran 38 tests in 0.059s FAILED (failures=238, errors=162)
+base: behavior failures (checks the head adds that the base does not meet: the base accepts names these tests reject, or lacks the compact-seat check): test_count_of_set_a_names_that_pass_is_zero; test_each_set_a_name_as_a_human_file_writer_is_rejected; test_each_set_a_name_on_human_reviewers_is_rejected; test_each_set_b_name_is_rejected; test_each_set_c_name_as_a_human_file_writer_is_rejected; test_each_set_c_name_is_rejected; test_ed3ce67_rejections_that_still_reject_are_pinned; test_register_agent_seat_compact_match_is_a_new_check; test_set_d_names_are_rejected; test_set_f_names_are_rejected; test_sets_d_e_f_as_human_file_writers_are_rejected; test_temp_register_file_round_trip
+base: errors only because the base has no agent_rule or _tokens (not a behavior difference): test_all_cyrillic_name_is_not_folded; test_camel_case_is_split; test_each_set_c_name_is_rejected; test_every_rejection_has_a_named_rule; test_invisible_removal_and_lookalike_tokens; test_limit_names_are_rejected_as_recorded; test_mixed_script_token_is_folded; test_nfkc_folds_fullwidth; test_one_maps_to_l_as_well_as_i; test_only_fillers_is_rejected; test_ordinary_human_names_are_not_rejected; test_review_2_controls_pass; test_review_controls_pass; test_set_e_look_alike_names_are_rejected_by_a_rule; test_set_e_names_that_the_fixed_table_misses_are_caught_by_the_wildcard; test_spaced_bot_with_an_unlisted_word_passes; test_whitespace_runs_and_punctuation_split_tokens; test_wholly_non_latin_name_with_a_filler_is_not_folded; test_wholly_non_latin_words_get_no_wildcard; test_wildcard_reads_at_most_three_non_latin_letters_in_a_word; test_zero_width_and_format_characters_are_removed
 base: set A names that pass: 21 of 22
-base: command: python3 -B -m unittest test_calibration -> Ran 69 tests in 0.756s OK
+base: command: python3 -B -m unittest test_calibration -> Ran 69 tests in 0.667s OK
 expected: head 0 of 22 pass and test_fu_backstop green; base 21 of 22 pass and test_fu_backstop red; test_calibration green on both -> RED as expected
 
 measurement: pair fails 1 of 4, pair plus new test fails 4 of 4 -> as expected

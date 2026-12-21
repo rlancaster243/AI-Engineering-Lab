@@ -62,18 +62,32 @@ class CalibrationError(Exception):
 
 # L05-3 (FU packet): the backstop is a deny filter by the form of the name. It reads no list of human
 # writers. Every rule below rejects; none accepts. See is_agent_seat.
-# Family words that are also ordinary human names or words: rejected as a whole name or as family plus a bot or
-# agent suffix (manusbot), not as one word among others ("Manus O'Riordan", "Alexander Bard" pass).
+# Family words that are also ordinary human names or words: rejected as a whole name, or beside a separate
+# suffix token (Manus AI, Bard Bot, Mistral 2), or glued to a suffix (manusbot); not as one word among
+# other personal-name words ("Manus O'Riordan", "Alexander Bard" pass).
 FAMILY_AMBIGUOUS = {"manus", "mistral", "perplexity", "bard"}
 FAMILY_EXTRA = {"qwen", "copilot"} | FAMILY_AMBIGUOUS
+FAMILIES = MODEL_FAMILY_TOKENS | FAMILY_EXTRA
 ROLE_WORDS = {"agent", "assistant", "examiner", "orchestrator", "copilot", "llm"}
-ROLE_RE = re.compile(r"^(?:%s)(?:s|\d+)?$" % "|".join(sorted(ROLE_WORDS)))  # examiner, examiners, examiner2
+# A role word alone, with a plural s, with digits, with x, with v and digits, or with a bot, agent, ai, or
+# assistant suffix (examiner, examiners, examiner2, examinerx, examinerv2, examinerbot, agentai). "Agentsmith" is not matched.
+ROLE_RE = re.compile(r"^(?:%s)(?:s\d*|x|v?\d+|(?:bots?|agents?|ai|assistant)\d*)?$" % "|".join(sorted(ROLE_WORDS)))
+CHATBOT_RE = re.compile(r"^chatbots?\d*$")
 BOT_RE = re.compile(r"^bots?(\d*)$")
-# A spaced "Bot" (the Dutch surname) is rejected only beside one of these, a role word, or a family word.
+# "Bot" apart from other words is the Dutch surname, so "Ben Bot" and "Gerrit Bot" pass. A spaced Bot is rejected when
+# it stands alone, has digits, is glued to another word, or when another token is a family or role word, a number
+# word, a digit, holds "bot", or is one of these generic words. "<unlisted word> Bot" (for example "Zed Bot") passes.
 BOT_SIGNALS = {"reviewer", "judge", "seat", "system", "debug", "mesh", "helper", "worker", "grader", "review",
-               "ai", "auto", "chat", "claudebot"}
+               "ai", "auto", "chat", "claudebot", "support", "help", "test", "robo", "robot", "kai", "demo", "dev",
+               "qa", "sales", "task", "mod", "ops", "mail", "web", "news", "code", "data", "service", "reply",
+               "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "zero"}
 FAMILY_SUFFIXES = {"bot", "bots", "agent", "ai", "assistant"}
 SUFFIX_RE = re.compile(r"^(?:%s)\d*$" % "|".join(sorted(FAMILY_SUFFIXES)))
+# Wildcard step (R7): in a word that mixes ASCII letters with other letters, each non-ASCII letter stands for any one
+# letter. The word is matched against role words, family words, and chatbot, each alone or with a suffix (s, x,
+# bot, bots, agent, ai, assistant), and against compact seat forms. Wholly non-Latin words are not touched.
+WILD_SUFFIXES = ("", "s", "x", "bot", "bots", "agent", "agents", "ai", "assistant")
+WILD_CANDIDATES = sorted({w + x for w in (ROLE_WORDS | FAMILIES | {"chatbot"}) for x in WILD_SUFFIXES} | {"bot", "bots"})
 # Cyrillic, Greek, Armenian, and Latin small-capital or dotless letters that look like a Latin letter. Folded only
 # inside a token that also holds a Latin letter, so a wholly non-Latin name is not folded.
 LOOKALIKES = {
@@ -119,17 +133,20 @@ def _clean(name, leet=None):
     return t.translate(leet) if leet else t
 
 
-def _runs(name, leet=None, project=False):
-    """Runs of letters and digits, each a list of tokens: look-alikes folded to Latin inside a run that holds a
-    Latin letter, split at a lower-to-upper case change, case-folded. project drops the non-ASCII letters of a run
-    that holds an ASCII letter (the ASCII-letters projection). A run wholly non-Latin is not folded."""
+def _runs(name, leet=None, mode="fold"):
+    """Runs of letters and digits, each a list of tokens, split at a lower-to-upper case change, case-folded.
+    mode fold: look-alikes folded to Latin inside a run that holds a Latin letter. mode project: the non-ASCII
+    letters of such a run are dropped. mode wild: each non-ASCII letter of such a run becomes "?", a one-letter
+    wildcard. A run wholly non-Latin is never changed."""
     out = []
     for run in re.split(r"[^\w]+|_+", _clean(name, leet)):
         if not run:
             continue
         if re.search(r"[A-Za-z]", run):
-            if project:
+            if mode == "project":
                 run = "".join(ch for ch in run if ord(ch) < 128)
+            elif mode == "wild":
+                run = "".join(ch if ord(ch) < 128 else "?" for ch in run)
             else:
                 run = "".join(LOOKALIKES.get(ch, ch) for ch in run)
         out.append([part.casefold() for part in re.sub(r"(?<=[a-z])(?=[A-Z])", " ", run).split()])
@@ -155,54 +172,98 @@ def _compact_forms(c):
     return forms
 
 
+def _wild_eq(pattern, word):
+    return len(pattern) == len(word) and all(a == "?" or a == b for a, b in zip(pattern, word))
+
+
+def _signal(t):
+    """A token that is not a plain personal-name word: generic, family, role, suffix, number, or digit token."""
+    return (t in BOT_SIGNALS or t in FAMILIES or t == "x" or not t.isalpha() or "bot" in t
+            or bool(ROLE_RE.match(t) or SUFFIX_RE.match(t) or CHATBOT_RE.match(t)))
+
+
+def _rule_for(runs, seats, seat_compacts):
+    """Rule name for one reading of the name (runs of tokens), or None."""
+    toks = [t for run in runs for t in run]
+    if not toks:
+        return "R0s"
+    if _legacy_agent_seat(" ".join(toks), seats):
+        return "R0s"  # R0 applied to the folded skeleton
+    if _compact_forms("".join(toks)) & seat_compacts:
+        return "R1"
+    if any(ROLE_RE.match(t) or CHATBOT_RE.match(t) for t in toks):
+        return "R2"
+    bots = [t for t in toks if BOT_RE.match(t)]
+    if bots:
+        others = [t for t in toks if not BOT_RE.match(t)]
+        if (not others or any(BOT_RE.match(t).group(1) for t in bots)
+                or any(BOT_RE.match(t) and len(run) > 1 for run in runs for t in run)
+                or any(_signal(t) for t in others)):
+            return "R2"
+    if (FAMILIES - FAMILY_AMBIGUOUS) & set(toks):
+        return "R3"
+    amb = FAMILY_AMBIGUOUS & set(toks)
+    if amb and (len(toks) == 1 or sum(t in amb for t in toks) > 1 or any(_signal(t) for t in toks if t not in amb)):
+        return "R3"
+    if any(t.startswith(f) and SUFFIX_RE.match(t[len(f):]) for t in toks for f in FAMILIES):
+        return "R4"
+    if toks == ["ai"]:
+        return "R6"
+    return None
+
+
+def _wild_rule(runs, seats, seat_compacts):
+    """R7: non-ASCII letters of mixed-script words as one-letter wildcards (see WILD_CANDIDATES)."""
+    toks = [t for run in runs for t in run]
+    if not any("?" in t for t in toks):
+        return None
+    compact = "".join(ch for t in toks for ch in t if ch.isalnum() or ch == "?")
+    if compact.count("?") <= 3 and any(_wild_eq(f, sc) for f in _compact_forms(compact) for sc in seat_compacts):
+        return "R7"
+    for ri, run in enumerate(runs):
+        for ti, t in enumerate(run):
+            if "?" not in t or t.count("?") > 3 or sum(ch.isascii() and ch.isalpha() for ch in t) < 2:
+                continue
+            m = re.match(r"^(.*?)(v?\d+)?$", t)
+            stem, tail = m.group(1), m.group(2) or ""
+            for cand in WILD_CANDIDATES:
+                if _wild_eq(stem, cand):
+                    new = [list(r) for r in runs]
+                    new[ri][ti] = cand + tail
+                    if _rule_for(new, seats, seat_compacts):
+                        return "R7"
+    return None
+
+
 def agent_rule(writer, seats=()):
-    """Name of the first rule (R0, R0s, R1 to R4, R6) that marks the writer agent-like, or None. A non-string is R0."""
+    """Name of the first rule (R0, R0s, R1 to R4, R6, R7) that marks the writer agent-like, or None. A non-string
+    is R0."""
     if not isinstance(writer, str):
         return "R0"
     if _legacy_agent_seat(writer, seats):
         return "R0"
-    families = MODEL_FAMILY_TOKENS | FAMILY_EXTRA
     seat_compacts = {_compact(x) for x in tuple(KNOWN_AGENT_SEATS) + tuple(s for s in seats if isinstance(s, str))}
     seat_compacts.discard("")
     for leet in LEETS:
-        for project in (False, True):
-            runs = _runs(writer, leet, project)
-            toks = [t for run in runs for t in run]
-            if not toks:
-                return "R0s"
-            if _legacy_agent_seat(" ".join(toks), seats):
-                return "R0s"  # R0 applied to the folded skeleton
-            if _compact_forms("".join(toks)) & seat_compacts:
-                return "R1"
-            if any(ROLE_RE.match(t) for t in toks):
-                return "R2"
-            if any(BOT_RE.match(t) for t in toks):
-                bots = [t for t in toks if BOT_RE.match(t)]
-                others = set(toks) - set(bots)
-                if (len(toks) == len(bots) or any(BOT_RE.match(t).group(1) for t in bots)
-                        or any(BOT_RE.match(t) and len(run) > 1 for run in runs for t in run)
-                        or others & (BOT_SIGNALS | families)):
-                    return "R2"
-            if (families - FAMILY_AMBIGUOUS) & set(toks):
-                return "R3"
-            if len(toks) == 1 and toks[0] in FAMILY_AMBIGUOUS:
-                return "R3"
-            if any(t.startswith(f) and SUFFIX_RE.match(t[len(f):]) for t in toks for f in families):
-                return "R4"
-            if toks == ["ai"]:
-                return "R6"
+        for mode in ("fold", "project", "wild"):
+            runs = _runs(writer, leet, mode)
+            r = _wild_rule(runs, seats, seat_compacts) if mode == "wild" else _rule_for(runs, seats, seat_compacts)
+            if r:
+                return r
     return None
 
 
 def is_agent_seat(writer, seats=()):
     """True for an agent-like or placeholder writer name (see agent_rule): a known agent seat, a model-family id,
-    a role word (agent, assistant, examiner) alone or with digits or a plural s, a bot token that stands alone,
-    carries digits, is glued to another word, or sits beside an agent or family word, a family word plus a bot or
-    agent suffix, or a placeholder. Before matching it applies NFKC, whitespace folding, removal of default-ignorable,
+    a role word (agent, assistant, examiner) alone or with digits, a plural s, x, v and digits, or a bot, agent,
+    ai, or assistant suffix, chatbot, a bot token that stands alone, carries digits, is glued to another word, or
+    sits beside a generic, family, role, number, or digit token, an ambiguous family word (Manus, Mistral,
+    Perplexity, Bard) alone or beside a suffix token, a family word plus a bot or agent suffix, or a placeholder. Before matching it applies NFKC, whitespace folding, removal of default-ignorable,
     format, control, and combining characters (zero-width, Hangul fillers, variation selectors), case folding, a
     fixed table of Cyrillic, Greek, Armenian, and Latin small-capital or dotless look-alike letters (only inside a
     word that also has a Latin letter), digit-for-letter swaps (1 to i or l, 0, 3, 4, 5, 7), and an ASCII-letters
-    projection of mixed-script words. Other look-alikes, and other unusual spellings, are not folded. A superset of
+    projection of mixed-script words, and a wildcard step: in a word that mixes ASCII letters with other letters,
+    each non-ASCII letter stands for any one letter (R7). Other unusual spellings are not caught. A superset of
     the pre-L05-3 filter. Not the gate: a human writer must also be on the register's human_reviewers list (see
     check_register). The filter holds no list of allowed human writers."""
     return agent_rule(writer, seats) is not None

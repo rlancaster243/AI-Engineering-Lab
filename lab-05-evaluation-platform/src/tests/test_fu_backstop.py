@@ -123,7 +123,7 @@ class SetA(unittest.TestCase):
     def test_every_rejection_has_a_named_rule(self):
         for n in SET_A + SET_B:
             with self.subTest(name=n):
-                self.assertIn(cal.agent_rule(n), {"R0", "R0s", "R1", "R2", "R3", "R4", "R6"})
+                self.assertIn(cal.agent_rule(n), {"R0", "R0s", "R1", "R2", "R3", "R4", "R6", "R7"})
 
 
 class SetC(unittest.TestCase):
@@ -184,9 +184,97 @@ class Controls(unittest.TestCase):
         reg["human_reviewers"] = []
         self.assertTrue(any("not on human_reviewers" in e for e in cal.check_register(reg)))
 
-    def test_register_agent_seats_are_still_honored(self):
+    def test_register_agent_seat_compact_match_is_a_new_check(self):
+        # R1 compact matching is new in L05-3: the base filter compares the whole lower-cased name only.
+        self.assertFalse(base_filter("Rowan Quill", ["rowan-quill"]))
         self.assertTrue(cal.is_agent_seat("Rowan Quill", ["rowan-quill"]))
         self.assertFalse(cal.is_agent_seat("Rowan Quill", ["Someone Else"]))
+
+
+# Review 2 fixes. All sets below are reported apart from sets A, B, and C.
+# Finding 1: names ed3ce67 rejected that the narrowed rule had let through.
+SET_D = ["Manus AI", "ManusAI", "Manus.ai", "manus ai", "Mistral AI", "Perplexity AI", "Bard AI", "Support Bot",
+         "Help Bot", "Test Bot", "Robo Bot", "Kai Bot", "Bot 2", "Bot Two", "Bot-9000", "Bot McBotface", "Manus 2",
+         "Bard Agent", "Mistral Assistant", "Manus Mistral", "Manus Reviewer", "Perplexity Test", "Bard x"]
+# Finding 2: look-alike spellings of Debug Examiner and friends outside the fixed table (the wildcard step).
+SET_E = ["Debug Ex\u03b1miner", "Debug Ex\u0251miner", "Debug Exa\u043ciner", "Debug Examine\u0433",
+         "Debug Exami\u057cer", "Debug E\u04b3aminer", "Debug \u13acxaminer", "\u0251gent", "Gr\u0254kbot",
+         "Debug Exam\u0131ner", "Debug Ex\u0430miner\u0430", "Examiner\u03b1", "Mesh S\u03b3stem", "Mesh Orch\u0258strator",
+         "Clau\u00f0eBot", "Examiner\u03b12", "Cod\u0259x", "DebugE\u04b3aminer", "Cl\u00e6ude"]
+# Finding 3: role word with a suffix, x, v and digits; chatbot.
+SET_F = ["Examinerbot", "examinerbot", "Agentbot", "agentx", "examinerv2", "Chatbot", "chatbot", "ChatBot", "Agentai",
+         "Assistantbot", "Examiners2", "Llmv3", "Orchestratorx", "Copilotbot", "Chatbots", "chatbot2"]
+# Human-style names that must pass after the review 2 fixes.
+CONTROLS_R2 = ["Manus O'Riordan", "Alexander Bard", "Frederic Mistral", "Ben Bot", "Gerrit Bot", "Talbot", "Agentsmith",
+               "Мария Иванова", "Anna Иванова", "Zoë Ångström", "Søren Kierkegaard", "Łukasz Nowak", "Đorđe Petrović",
+               "Björk Guðmundsdóttir", "Jürgen Müller", "Nguyễn Văn Anh", "José Hernández", "Ana Botha", "Sérgio Moro",
+               "Jan van der Bot", "Maria Ivanova Smith", "Joaquín Núñez", "Ægir Sørensen", "Þór Gunnarsson",
+               "Ivanов", "Mohammed Al-Rashid", "علی‌رضا احمدی", "李 伟", "Łukasz Bot", "Zed Bot"]
+# Human-holdable names the rule still rejects, recorded as a limit (not a fix).
+LIMIT_REJECTED = ["Ai", "Ian Examiner", "Ana Agent", "Mary Copilot", "Claude Monet", "Kai Bot", "Bard", "Manus",
+                  "Bot", "Gemini Rodriguez", "Grøk Smith"]
+
+
+class Review2(unittest.TestCase):
+    def test_set_d_names_are_rejected(self):
+        for n in SET_D:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+
+    def test_set_e_look_alike_names_are_rejected_by_a_rule(self):
+        for n in SET_E:
+            with self.subTest(name=n):
+                self.assertIsNotNone(cal.agent_rule(n))
+
+    def test_set_e_names_that_the_fixed_table_misses_are_caught_by_the_wildcard(self):
+        for n in ["Debug Ex\u03b1miner", "\u0251gent", "Gr\u0254kbot", "Debug \u13acxaminer"]:
+            with self.subTest(name=n):
+                self.assertEqual(cal.agent_rule(n), "R7")
+
+    def test_set_f_names_are_rejected(self):
+        for n in SET_F:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+
+    def test_sets_d_e_f_as_human_file_writers_are_rejected(self):
+        for n in SET_D + SET_E + SET_F:
+            with self.subTest(name=n):
+                errs = cal.check_register(register_with_human_file(n))
+                self.assertTrue(any("is an agent seat" in e for e in errs), errs)
+
+    def test_review_2_controls_pass(self):
+        for n in CONTROLS_R2 + CONTROLS + CONTROLS_EXTRA + CONTROLS_REVIEW:
+            with self.subTest(name=n):
+                self.assertIsNone(cal.agent_rule(n))
+
+    def test_limit_names_are_rejected_as_recorded(self):
+        for n in LIMIT_REJECTED:
+            with self.subTest(name=n):
+                self.assertIsNotNone(cal.agent_rule(n))
+
+    def test_wholly_non_latin_words_get_no_wildcard(self):
+        self.assertEqual(cal._runs("\u03b1\u03b3\u03b5\u03bd\u03c4", mode="wild"), [["\u03b1\u03b3\u03b5\u03bd\u03c4"]])
+        self.assertEqual(cal._runs("Ex\u03b1miner", mode="wild"), [["ex?miner"]])
+
+    def test_wildcard_reads_at_most_three_non_latin_letters_in_a_word(self):
+        self.assertEqual(cal.agent_rule("\u13acx\u03b1\u043ciner"), "R7")  # 3 wildcards
+        self.assertIsNone(cal.agent_rule("\u13acx\u03b1\u043cin\u0435\u0433"))  # 5 non-Latin letters: a recorded limit
+
+    def test_spaced_bot_with_an_unlisted_word_passes(self):
+        self.assertIsNone(cal.agent_rule("Zed Bot"))
+
+    def test_the_superset_holds_for_review_2_sets(self):
+        for n in SET_D + SET_E + SET_F + CONTROLS_R2:
+            if base_filter(n):
+                self.assertTrue(cal.is_agent_seat(n), n)
+
+    def test_ed3ce67_rejections_that_still_reject_are_pinned(self):
+        # Names the commit ed3ce67 rejected (checked against that commit's code), all still rejected.
+        pinned = ["Manus agent", "Claude Monet", "Hermes Bot", "Reviewer Bot", "Examiner Bot", "Grok Bot", "FooBot",
+                  "Manus Bot", "Bot", "bot", "Bots", "Bot 3", "Mesh Bot", "Agents", "ManusAgent", "Mistral Agent"]
+        for n in pinned:
+            with self.subTest(name=n):
+                self.assertTrue(cal.is_agent_seat(n))
 
 
 class Superset(unittest.TestCase):
