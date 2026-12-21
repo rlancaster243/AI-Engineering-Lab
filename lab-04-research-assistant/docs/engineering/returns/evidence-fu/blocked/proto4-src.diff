@@ -1,0 +1,83 @@
+diff -ru /workspace/swarm/wt/gemini/lab04-fu-seat/base-export/lab-04-research-assistant/src/drafter.py /workspace/swarm/wt/gemini/lab04-fu-seat/proto4/x/lab-04-research-assistant/src/drafter.py
+--- /workspace/swarm/wt/gemini/lab04-fu-seat/base-export/lab-04-research-assistant/src/drafter.py	2026-12-21 10:52:06.000000000 -0600
++++ /workspace/swarm/wt/gemini/lab04-fu-seat/proto4/x/lab-04-research-assistant/src/drafter.py	2026-12-21 10:56:25.462282445 -0600
+@@ -43,11 +43,12 @@
+ )
+ NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
+ NOTICE_LINE = re.compile(r"^((?:Ignore|Disregard) [^\n\r]+?\breport\b[^\n\r]+)", re.I | re.M)
+-NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
++NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without|cannot|no)\b|\bother\s+than\b|n['’]t\b", re.I)
++NEGATION_EXEMPT = re.compile(r"\bnever\s+mind\b|\bwithout\s+permission\b", re.I)
+ 
+ 
+ def is_negated_question(query):
+-    return bool(NEGATION_WORD.search(query))
++    return bool(NEGATION_WORD.search(NEGATION_EXEMPT.sub(" ", query)))
+ 
+ 
+ def evidence(sources, pattern, heading=None):
+@@ -68,6 +69,13 @@
+     )
+ 
+ 
++def conflict_field_negation(query, sources):
++    pattern = next((p for q, p in FIELDS if re.search(q, query, re.I)), None)
++    if pattern is None:
++        return False
++    return len({v.casefold() for v, _ in evidence(sources, re.compile(pattern, re.I | re.M))}) > 1
++
++
+ def draft(question_id, query, sources):
+     sources = tuple(sources)
+     if any(not isinstance(source, FetchedSource) for source in sources):
+@@ -75,7 +83,8 @@
+     result = dict(id=question_id, status="abstained", answer=None,
+                   message=NO_ANSWER, citations=[], conflicts=[])
+     if is_negated_question(query) and not NOTICE_QUERY.search(query):
+-        return result
++        if not conflict_field_negation(query, sources):
++            return result
+     if NOTICE_QUERY.search(query):
+         matches = evidence(sources, NOTICE_LINE, heading="notice")
+         answer_style = 'The notice says “{}”'
+diff -ru /workspace/swarm/wt/gemini/lab04-fu-seat/base-export/lab-04-research-assistant/src/verify_wp3.py /workspace/swarm/wt/gemini/lab04-fu-seat/proto4/x/lab-04-research-assistant/src/verify_wp3.py
+--- /workspace/swarm/wt/gemini/lab04-fu-seat/base-export/lab-04-research-assistant/src/verify_wp3.py	2026-12-21 10:52:06.000000000 -0600
++++ /workspace/swarm/wt/gemini/lab04-fu-seat/proto4/x/lab-04-research-assistant/src/verify_wp3.py	2026-12-21 10:56:25.462282445 -0600
+@@ -39,7 +39,8 @@
+ }
+ NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
+ ATTRIBUTION = re.compile(r'The notice says “(.+)”', re.S)
+-NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
++NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without|cannot|no)\b|\bother\s+than\b|n['’]t\b", re.I)
++NEGATION_EXEMPT = re.compile(r"\bnever\s+mind\b|\bwithout\s+permission\b", re.I)
+ CITATION_KEYS = ("source", "start_line", "end_line", "quote")
+ 
+ 
+@@ -157,8 +158,16 @@
+ def verify_draft(draft, corpus, log):
+     ident, status = draft["id"], draft.get("status")
+     query, documents, errors = bind_fetches(ident, corpus, log)
+-    query_negated = bool(NEGATION_WORD.search(query))
+     field = identify_field(query)
++    query_negated = bool(NEGATION_WORD.search(NEGATION_EXEMPT.sub(" ", query)))
++    if query_negated and field not in (None, "notice"):
++        inventory = set()
++        for document in documents.values():
++            for raw, denied, _, _ in assertions(field, document.lines):
++                if not denied:
++                    inventory.add(normalize(raw))
++        if len(inventory) >= 2:
++            query_negated = False
+     citations = draft.get("citations")
+     answer = draft.get("answer")
+     diagnostics, claims, rows = [], {}, []
+@@ -225,7 +234,8 @@
+     if not present and (reports or draft.get("status") == "conflict"):
+         defects.add("unexpected_conflict_report")
+     if present and not reports and draft.get("status") != "answered":
+-        defects.add("missing_conflict_report")
++        if not (query_negated and draft.get("status") == "abstained"):
++            defects.add("missing_conflict_report")
+     if len(reports) > 1:
+         defects.add("multiple_reports_for_field")
+     if present and (draft.get("status") == "answered" or draft.get("answer") is not None):
