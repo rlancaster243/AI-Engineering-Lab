@@ -420,6 +420,7 @@ def _ignore(_d, names):
 
 FROZEN_PLANT = "checker/output/wp6/mapping-generate.json"
 FROZEN_REFUSAL = "REFUSING TO RUN: check_frozen.py exit"
+NESTED_ENV = "L05_WP3_NESTED"  # set for the copied command: it must not start a nested suite
 
 
 def case_frozen(work, frozen_root, lab_dir=LAB_DIR):
@@ -434,7 +435,8 @@ def case_frozen(work, frozen_root, lab_dir=LAB_DIR):
     _wr(target, data[:-1] + bytes([data[-1] ^ 0x01]))  # one byte changed
     out = os.path.join(work, "CF-FROZEN", "out")
     p = subprocess.run([sys.executable, "-B", os.path.join(lab, "src", "run_lab05_wp3.py"), "--out", out],
-                       capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                       capture_output=True, text=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **{NESTED_ENV: "1"}))
     wrote = os.path.exists(out) and bool(os.listdir(out))
     refused = FROZEN_REFUSAL in p.stderr
     named = ("MISMATCH " + FROZEN_PLANT) in p.stderr

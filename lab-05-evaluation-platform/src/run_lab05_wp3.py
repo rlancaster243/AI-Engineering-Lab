@@ -48,6 +48,12 @@ def main(argv=None):
         return 1
     print("check_frozen: %s (exit 0)" % (text.splitlines()[-1] if text else "ok"))
 
+    if os.environ.get(suite.NESTED_ENV):
+        # Guard: a copy run by CF-FROZEN refuses at check_frozen. If it got past that check, the
+        # refusal failed; do not start a nested suite (CF-FROZEN then reads not detected).
+        print("NESTED RUN: %s is set and check_frozen passed; not starting a nested suite" % suite.NESTED_ENV,
+              file=sys.stderr)
+        return 1
     try:
         rows = suite.run(a.frozen_root)
     except (ev.EvidenceError, suite.PlantError, RuntimeError, OSError, ValueError, KeyError) as e:

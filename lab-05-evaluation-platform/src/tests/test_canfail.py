@@ -183,13 +183,43 @@ class SuiteCanFail(unittest.TestCase):
                 self.assertEqual(row["label"], "OBSERVED")
                 self.assertEqual(row["outcome"], "grader_gap")
 
-    def test_gap_in_required_case_exits_zero_and_is_listed(self):
+    def test_build_record_lists_gaps_and_flags_required(self):
         rec = cs.build_record([
             {"case_id": "A", "required": True, "detected": False, "outcome": "grader_gap"},
             {"case_id": "B", "required": False, "detected": False, "outcome": "rejected_other_reason"},
             {"case_id": "C", "required": True, "detected": True, "outcome": "detected"}], "0" * 64)
         self.assertEqual(rec["gap_case_ids"], ["A", "B"])
         self.assertFalse(rec["required_cases_all_detected"])
+
+    def test_gap_in_required_case_exits_zero_via_command(self):
+        with tempfile.TemporaryDirectory() as t:
+            lab = os.path.join(t, "lab")
+            shutil.copytree(ts.LAB, lab, ignore=shutil.ignore_patterns("__pycache__", ".git", "*.pyc"))
+            dp = os.path.join(lab, "src", "diff.py")
+            with open(dp, encoding="utf-8") as f:
+                text = f.read()
+            good = '    return "unchanged" if b == r else ("improved" if r > b else "regressed")'
+            self.assertEqual(text.count(good), 1)
+            with open(dp, "w", encoding="utf-8") as f:
+                f.write(text.replace(good, '    return "unchanged"'))
+            out = os.path.join(t, "out")
+            p = subprocess.run([sys.executable, "-B", os.path.join(lab, "src", "run_lab05_wp3.py"), "--out", out],
+                               capture_output=True, text=True, env=ENV)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            with open(os.path.join(out, "wp3-canfail-record.json"), encoding="utf-8") as f:
+                rec = json.load(f)
+            self.assertFalse(rec["required_cases_all_detected"])
+            for cid in ("CF-EV-RH", "CF-EV-GR", "CF-EV-CV"):
+                self.assertIn(cid, rec["gap_case_ids"])
+                self.assertIn("GRADER GAP " + cid, p.stdout)
+
+    def test_nested_guard_refuses_to_start_suite(self):
+        with tempfile.TemporaryDirectory() as out:
+            p = subprocess.run([sys.executable, "-B", SCRIPT, "--out", out], capture_output=True, text=True,
+                               env=dict(ENV, **{cs.NESTED_ENV: "1"}))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("NESTED RUN", p.stderr)
+            self.assertEqual(os.listdir(out), [])
 
     def test_disabled_validator_is_reported_as_not_detected(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(validate, "validate_file", lambda *a, **k: []):
