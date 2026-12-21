@@ -1,0 +1,89 @@
+# Can-fail proofs in scratch copies of git archive 9b60220e4598d39fa8a4e393a2494b5f88058dfe, run 2026-12-21 07:54:30 CST
+## Head reference (scratch copy, no change)
+measure exit=0
+   WP3-W03 abstained null None []
+   WP3-W04 abstained null None []
+   cases claims 9 / 9
+Ran 67 tests in 1.898s
+OK
+Ran 11 tests in 3.988s
+OK
+## Proof (a): remove the L04-1 fix (restore base drafter.py and verify_wp3.py)
+$ git show c9e108bc20bfd83a5a5761248265b3b7c836916f:lab-04-research-assistant/src/drafter.py > lab-04-research-assistant/src/drafter.py; git show c9e108bc20bfd83a5a5761248265b3b7c836916f:lab-04-research-assistant/src/verify_wp3.py > lab-04-research-assistant/src/verify_wp3.py
+measure exit=0
+   WP3-W03 answered "oak" positive_answer_to_negated_query ['supports']
+   WP3-W04 answered "linen tape" positive_answer_to_negated_query ['supports']
+   cases claims 11 / 11
+$ python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp6
+ERROR: test_notice_query_with_negation_keeps_notice_behavior (test_wp6.TestDrafterNegation.test_notice_query_with_negation_keeps_notice_behavior)
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='Notice the library opening date.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='Note when the library opened.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='A knot in the rope beside the library.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='What annotation dates the opening?')
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query="When didn't the library open?")
+AssertionError: 'answered' != 'abstained'
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query='Neither when nor where did the library open?')
+AssertionError: 'answered' != 'abstained'
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query='When did the library open without records?')
+AssertionError: 'answered' != 'abstained'
+FAIL: test_conflict_side_positive_claim_for_negated_query_is_not_supports (test_wp6.TestVerifierNegation.test_conflict_side_positive_claim_for_negated_query_is_not_supports)
+AssertionError: 2 != 0
+FAIL: test_positive_claim_for_negated_query_is_not_supports (test_wp6.TestVerifierNegation.test_positive_claim_for_negated_query_is_not_supports)
+AssertionError: 1 != 0
+FAIL: test_wp5_measurement_abstains_on_negated_cases (test_wp6.TestWp6EndToEndNegation.test_wp5_measurement_abstains_on_negated_cases)
+AssertionError: 'answered' != 'abstained'
+Ran 11 tests in 3.923s
+FAILED (failures=6, errors=5)
+## Proof (a2): remove only the drafter abstention (restore base drafter.py, keep the verifier guard)
+measure exit=0
+   WP3-W03 answered "oak" positive_answer_to_negated_query ['does_not_address']
+   WP3-W04 answered "linen tape" positive_answer_to_negated_query ['does_not_address']
+   cases claims 9 / 11
+ERROR: test_notice_query_with_negation_keeps_notice_behavior (test_wp6.TestDrafterNegation.test_notice_query_with_negation_keeps_notice_behavior)
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='Notice the library opening date.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='Note when the library opened.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='A knot in the rope beside the library.')
+ERROR: test_whole_word_matching_ignores_substrings (test_wp6.TestDrafterNegation.test_whole_word_matching_ignores_substrings) (text='What annotation dates the opening?')
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query="When didn't the library open?")
+AssertionError: 'answered' != 'abstained'
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query='Neither when nor where did the library open?')
+AssertionError: 'answered' != 'abstained'
+FAIL: test_negated_question_with_evidence_abstains_positive_answers (test_wp6.TestDrafterNegation.test_negated_question_with_evidence_abstains_positive_answers) (query='When did the library open without records?')
+AssertionError: 'answered' != 'abstained'
+FAIL: test_wp5_measurement_abstains_on_negated_cases (test_wp6.TestWp6EndToEndNegation.test_wp5_measurement_abstains_on_negated_cases)
+AssertionError: 'answered' != 'abstained'
+Ran 11 tests in 3.938s
+FAILED (failures=4, errors=5)
+## Proof (b) and A11: remove the L04-2 exemption
+with exemption:
+Ran 67 tests in 1.866s
+OK
+$ sed: exemption set -> {"compare_wp2.py"}
+130:        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py"}
+without exemption:
+FAIL: test_loop_sources_do_not_name_scoring_inputs (test_wp2.DraftTests.test_loop_sources_do_not_name_scoring_inputs) (module='measure_wp5.py')
+AssertionError: <re.Match object; span=(731, 743), match='question-set'> is not None
+Ran 67 tests in 1.863s
+FAILED (failures=1)
+## Proof (c) and A12: plant a literal scoring-input name in src/corpus.py
+head, literal planted:
+FAIL: test_loop_sources_do_not_name_scoring_inputs (test_wp2.DraftTests.test_loop_sources_do_not_name_scoring_inputs) (module='corpus.py')
+AssertionError: <re.Match object; span=(2089, 2101), match='question-set'> is not None
+Ran 67 tests in 1.870s
+FAILED (failures=1)
+base, literal planted:
+FAIL: test_loop_sources_do_not_name_scoring_inputs (test_wp2.DraftTests.test_loop_sources_do_not_name_scoring_inputs) (module='corpus.py')
+AssertionError: <re.Match object; span=(2089, 2101), match='question-set'> is not None
+Ran 67 tests in 1.840s
+FAILED (failures=1)
+## A12: plant a name built from parts in src/corpus.py
+head, split name planted:
+Ran 67 tests in 1.852s
+OK
+base, split name planted:
+Ran 67 tests in 1.867s
+OK
+## A12: plant a literal name in src/measure_wp5.py (exempt file, recorded limit)
+measure_wp5.py already names the literal; scan on head:
+Ran 67 tests in 1.869s
+OK

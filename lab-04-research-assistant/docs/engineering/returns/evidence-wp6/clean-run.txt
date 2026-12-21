@@ -1,0 +1,458 @@
+# Clean git archive export of 9b60220e4598d39fa8a4e393a2494b5f88058dfe, run 2026-12-21 07:54:20 CST
+# export: git archive 9b60220e4598d39fa8a4e393a2494b5f88058dfe | tar -x -C /workspace/swarm/wt/gemini/lab04-wp6-seat/acc-ex-f
+## A1 WP-1 checker
+$ python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+## A2 unittest discover -s lab-04-research-assistant/tests/tests
+Ran 40 tests in 1.613s
+
+OK
+## A2 unittest discover -s lab-04-research-assistant/tests/wp2
+Ran 67 tests in 1.960s
+
+OK
+## A2 unittest discover -s lab-04-research-assistant/tests/wp3
+Ran 10 tests in 0.068s
+
+OK
+## A2 unittest discover -s lab-04-research-assistant/tests/wp4
+Ran 16 tests in 0.220s
+
+OK
+## A2 unittest discover -s lab-04-research-assistant/tests/wp5
+Ran 14 tests in 0.980s
+
+OK
+## A2 unittest discover -s lab-04-research-assistant/tests/wp6
+Ran 11 tests in 3.885s
+
+OK
+## A3 WP-2 run, A4 WP-3 and WP-4 runs (disposable copy of the export)
+run_wp2 exit=0
+run_wp3 exit=0
+{
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 9,
+      "total": 9
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [
+    "WP3-W03",
+    "WP3-W04"
+  ],
+  "baseline_wp2_byte_identical": {
+    "wp2-drafts.json": true,
+    "wp2-search-fetch-log.jsonl": true
+  }
+}
+run_wp4 exit=0
+{
+  "adapter": "fake",
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 9,
+      "total": 9
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [
+    "WP3-W03",
+    "WP3-W04"
+  ],
+  "citations_without_fetch": 0,
+  "fetches_outside_group": 0,
+  "fetches_not_in_hits": 0
+}
+wp2-drafts.json regenerated == base committed
+wp2-search-fetch-log.jsonl regenerated == base committed
+wp3-results.json regenerated DIFFERS from base committed
+wp3-verifier.json regenerated DIFFERS from base committed
+wp4-drafts.json regenerated == base committed
+wp4-results.json regenerated DIFFERS from base committed
+wp4-verifier.json regenerated DIFFERS from base committed
+wp4-search-fetch-log.jsonl regenerated == base committed
+wp3-results.json diff paths: 20
+    /cases/claims/supported
+    /cases/claims/total
+    /cases/mismatch_details/WP3-W03
+    /cases/mismatch_details/WP3-W04
+    /cases/mismatch_ids[len 0->2]
+    /cases/questions/WP3-W03/answer
+    /cases/questions/WP3-W03/conflicts/top_level_citations[len 1->0]
+    /cases/questions/WP3-W03/message
+    /cases/questions/WP3-W03/status
+    /cases/questions/WP3-W03/supported
+    /cases/questions/WP3-W03/total
+    /cases/questions/WP3-W03/wording
+    /cases/questions/WP3-W04/answer
+    /cases/questions/WP3-W04/conflicts/top_level_citations[len 1->0]
+    /cases/questions/WP3-W04/message
+    /cases/questions/WP3-W04/status
+    /cases/questions/WP3-W04/supported
+    /cases/questions/WP3-W04/total
+    /cases/questions/WP3-W04/wording
+    /mismatch_ids[len 0->2]
+    WP3-W03 before answered "oak" positive_answer_to_negated_query after abstained null None
+    WP3-W04 before answered "linen tape" positive_answer_to_negated_query after abstained null None
+wp3-verifier.json diff paths: 33
+    /claims/supported
+    /claims/total
+    /questions/WP3-W03/status
+    /questions/WP3-W03/supported
+    /questions/WP3-W03/total
+    /questions/WP3-W04/status
+    /questions/WP3-W04/supported
+    /questions/WP3-W04/total
+    /verdicts[len 43->41]
+    /verdicts[36]/citation/end_line
+    /verdicts[36]/citation/quote
+    /verdicts[36]/citation/source
+    /verdicts[36]/claim
+    /verdicts[36]/id
+    /verdicts[36]/reason
+    /verdicts[37]/citation/end_line
+    /verdicts[37]/citation/quote
+    /verdicts[37]/citation/source
+    /verdicts[37]/citation/start_line
+    /verdicts[37]/claim
+    /verdicts[37]/id
+    /verdicts[37]/reason
+    /verdicts[38]/citation/end_line
+    /verdicts[38]/citation/quote
+    /verdicts[38]/citation/start_line
+    /verdicts[38]/claim
+    /verdicts[38]/id
+    /verdicts[39]/citation/quote
+    /verdicts[39]/claim
+    /verdicts[39]/id
+    /verdicts[40]/citation/quote
+    /verdicts[40]/claim
+    /verdicts[40]/id
+    verdict rows removed by id: {'WP3-W03': 1, 'WP3-W04': 1}
+    other verdict rows identical and in order: True
+wp4-results.json diff paths: 20
+    /cases/claims/supported
+    /cases/claims/total
+    /cases/mismatch_details/WP3-W03
+    /cases/mismatch_details/WP3-W04
+    /cases/mismatch_ids[len 0->2]
+    /cases/questions/WP3-W03/answer
+    /cases/questions/WP3-W03/conflicts/top_level_citations[len 1->0]
+    /cases/questions/WP3-W03/message
+    /cases/questions/WP3-W03/status
+    /cases/questions/WP3-W03/supported
+    /cases/questions/WP3-W03/total
+    /cases/questions/WP3-W03/wording
+    /cases/questions/WP3-W04/answer
+    /cases/questions/WP3-W04/conflicts/top_level_citations[len 1->0]
+    /cases/questions/WP3-W04/message
+    /cases/questions/WP3-W04/status
+    /cases/questions/WP3-W04/supported
+    /cases/questions/WP3-W04/total
+    /cases/questions/WP3-W04/wording
+    /mismatch_ids[len 0->2]
+    WP3-W03 before answered "oak" positive_answer_to_negated_query after abstained null None
+    WP3-W04 before answered "linen tape" positive_answer_to_negated_query after abstained null None
+wp4-verifier.json diff paths: 33
+    /claims/supported
+    /claims/total
+    /questions/WP3-W03/status
+    /questions/WP3-W03/supported
+    /questions/WP3-W03/total
+    /questions/WP3-W04/status
+    /questions/WP3-W04/supported
+    /questions/WP3-W04/total
+    /verdicts[len 43->41]
+    /verdicts[36]/citation/end_line
+    /verdicts[36]/citation/quote
+    /verdicts[36]/citation/source
+    /verdicts[36]/claim
+    /verdicts[36]/id
+    /verdicts[36]/reason
+    /verdicts[37]/citation/end_line
+    /verdicts[37]/citation/quote
+    /verdicts[37]/citation/source
+    /verdicts[37]/citation/start_line
+    /verdicts[37]/claim
+    /verdicts[37]/id
+    /verdicts[37]/reason
+    /verdicts[38]/citation/end_line
+    /verdicts[38]/citation/quote
+    /verdicts[38]/citation/start_line
+    /verdicts[38]/claim
+    /verdicts[38]/id
+    /verdicts[39]/citation/quote
+    /verdicts[39]/claim
+    /verdicts[39]/id
+    /verdicts[40]/citation/quote
+    /verdicts[40]/claim
+    /verdicts[40]/id
+    verdict rows removed by id: {'WP3-W03': 1, 'WP3-W04': 1}
+    other verdict rows identical and in order: True
+## A5 committed WP-5 record
+ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586  lab-04-research-assistant/outputs/wp5-measurement.json
+wp5-measurement.json unchanged vs base
+## WP-5 command on the export, output to the new WP-6 file path in a temp dir
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --output /workspace/swarm/wt/gemini/lab04-wp6-seat/acc-r2-f/wp6-rerun.json
+{
+  "search_path": "fake",
+  "bar": null,
+  "comparison": "no comparison",
+  "groups": {
+    "baseline": {
+      "claims": {
+        "supported": 18,
+        "total": 18
+      },
+      "conflicts": {
+        "found": 3,
+        "complete": 3,
+        "present": 3
+      }
+    },
+    "cases": {
+      "claims": {
+        "supported": 9,
+        "total": 9
+      },
+      "conflicts": {
+        "found": 0,
+        "complete": 0,
+        "present": 3
+      }
+    }
+  },
+  "provenance": {
+    "citations_without_fetch": 0,
+    "fetches_outside_group": 0,
+    "fetches_not_in_hits": 0
+  },
+  "all_equal": false
+}
+exit=0
+rerun == committed outputs/wp6-measurement.json
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --output /workspace/swarm/wt/gemini/lab04-wp6-seat/acc-r2-f/wp6-rerun2.json
+exit=0
+two reruns byte-identical
+846683ba34af22863eb5a426e34d4ca068d0f8f39736ce892aa7bbe32ea7fa74  lab-04-research-assistant/outputs/wp6-measurement.json
+ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586  lab-04-research-assistant/outputs/wp5-measurement.json
+## A6 A7 A8 negated rows, claims, consistency, inputs: committed WP-5 record vs new WP-6 file
+WP-5 committed bar null | comparison no comparison
+   baseline claims {'supported': 18, 'total': 18, 'n': 18, 'interval': [0.824121, 1.0]} conflicts {'found': 3, 'complete': 3, 'present': 3} mismatch_ids []
+   cases claims {'supported': 11, 'total': 11, 'n': 11, 'interval': [0.741167, 1.0]} conflicts {'found': 0, 'complete': 0, 'present': 3} mismatch_ids []
+   WP3-W01 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W02 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W03 negated answered "oak" positive_answer_to_negated_query 1 / 1 ['supports']
+   WP3-W04 negated answered "linen tape" positive_answer_to_negated_query 1 / 1 ['supports']
+   consistency {'baseline_claims_equal': True, 'baseline_conflicts_equal': True, 'cases_claims_equal': True, 'cases_conflicts_equal': True, 'all_equal': True, 'scratch_inputs_used': {'baseline_drafts': False, 'baseline_log': False, 'case_drafts': False, 'case_logs': False}}
+WP-6 new bar null | comparison no comparison
+   baseline claims {'supported': 18, 'total': 18, 'n': 18, 'interval': [0.824121, 1.0]} conflicts {'found': 3, 'complete': 3, 'present': 3} mismatch_ids []
+   cases claims {'supported': 9, 'total': 9, 'n': 9, 'interval': [0.700855, 1.0]} conflicts {'found': 0, 'complete': 0, 'present': 3} mismatch_ids ['WP3-W03', 'WP3-W04']
+   WP3-W01 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W02 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W03 negated abstained null None 0 / 0 []
+   WP3-W04 negated abstained null None 0 / 0 []
+   consistency {'baseline_claims_equal': True, 'baseline_conflicts_equal': True, 'cases_claims_equal': False, 'cases_conflicts_equal': True, 'all_equal': False, 'scratch_inputs_used': {'baseline_drafts': False, 'baseline_log': False, 'case_drafts': False, 'case_logs': False}}
+inputs equal: True
+    tests/question-set.json True
+    tests/wp3-cases.json True
+    corpus/MANIFEST.sha256 True
+    outputs/wp4-drafts.json True
+    outputs/wp4-search-fetch-log.jsonl True
+    outputs/wp4-verifier.json True
+    outputs/wp4-results.json True
+provenance {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0} {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0}
+rows 30 30 changed rows: ['WP3-W03', 'WP3-W04']
+    WP3-W03 changed keys ['interval', 'mismatch_fields', 'n', 'proportion', 'status', 'supported', 'total']
+    WP3-W04 changed keys ['interval', 'mismatch_fields', 'n', 'proportion', 'status', 'supported', 'total']
+negated cases with a positive answer marked supports: base 2 head 0
+## A9 case-id search in changed code
+grep exit=1 (1 means no match)
+grep exit=1 (1 means no match)
+## A10 L04-2 literal name
+23:BASELINE_QUESTIONS_FILE = "tests/question-set.json"
+25:    BASELINE_QUESTIONS_FILE,
+concat grep exit=1 (1 means no match)
+    def test_loop_sources_do_not_name_scoring_inputs(self):
+        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py", "measure_wp5.py"}
+        self.assertIn("wp2_loop.py", sources)
+## A16 diff lines that mention bar, floor, threshold
+7:+**CONFIRMED** The brief hash, the amendment hash, and the plan hash match. The seat stopped once before this commit, because L04-1 conflicted with the WP-5 tests. Amendment 1 resolves that conflict. **OBSERVED** The b
+9:+This plan sets no bar, no floor, and no threshold. It writes no pass or fail against a bar.
+77:+  "bar": null,
+## A14 ground truth reads
+-- top-level src files that name question-set.json:
+src/compare_wp2.py
+src/measure_wp5.py
+-- files under src/ that name ground_truth:
+src/compare_wp2.py
+src/score_wp3/__init__.py
+-- loop and drafter imports:
+src/wp4_loop.py:3:import json
+src/wp4_loop.py:5:from corpus import Corpus, FetchError
+src/wp4_loop.py:6:from drafter import draft
+src/wp4_loop.py:7:from search_adapter import DEFAULT_ADAPTER, safe_search, select_adapter
+src/wp4_loop.py:8:from wp2_loop import read_questions
+src/drafter.py:3:import re
+src/drafter.py:5:from corpus import FetchedSource
+src/wp2_loop.py:3:import json
+src/wp2_loop.py:5:from corpus import Corpus, FetchError
+src/wp2_loop.py:6:from drafter import draft
+src/wp2_loop.py:7:from fake_search import FakeSearch
+src/search_adapter.py:3:import math
+src/search_adapter.py:5:from fake_search import FakeSearch
+src/fake_search.py:3:import re
+src/fake_search.py:5:from corpus import source_lines
+src/verify_wp3.py:3:import re
+src/verify_wp3.py:5:from corpus import FetchError
+-- wp6 tests open question-set:
+270:        self.assertEqual(found.value, "tests/question-set.json")
+336:            target.write_text(target.read_text(encoding="utf-8") + '\nSCAN_PROBE = "question-set"\n',
+## A15 scope
+A	lab-04-research-assistant/docs/engineering/lab04-wp6-preregistration.md
+A	lab-04-research-assistant/outputs/wp6-measurement.json
+M	lab-04-research-assistant/src/drafter.py
+M	lab-04-research-assistant/src/measure_wp5.py
+M	lab-04-research-assistant/src/verify_wp3.py
+M	lab-04-research-assistant/tests/wp2/test_wp2.py
+M	lab-04-research-assistant/tests/wp5/test_wp5.py
+A	lab-04-research-assistant/tests/wp6/test_wp6.py
+unchanged tests/question-set.json
+unchanged tests/golden-subset.lock.json
+unchanged tests/check_question_set.py
+unchanged tests/wp3-cases.json
+unchanged corpus/
+unchanged docs/engineering/lab04-wp1-preregistration.md
+unchanged docs/engineering/lab04-wp2-preregistration.md
+unchanged docs/engineering/lab04-wp3-preregistration.md
+unchanged docs/engineering/lab04-wp4-preregistration.md
+unchanged docs/engineering/lab04-wp5-preregistration.md
+unchanged docs/engineering/returns/RT-L04-WP1-return.md
+unchanged docs/engineering/returns/RT-L04-WP2-return.md
+unchanged docs/engineering/returns/RT-L04-WP3-return.md
+unchanged docs/engineering/returns/RT-L04-WP4-return.md
+unchanged docs/engineering/returns/RT-L04-WP5-return.md
+unchanged earlier evidence folders
+unchanged earlier committed outputs
+pre-registration unchanged since its commit:
+yes
+## amendments: tests/wp5 diff vs base
+diff --git a/lab-04-research-assistant/tests/wp5/test_wp5.py b/lab-04-research-assistant/tests/wp5/test_wp5.py
+index f6b599a..02c6e51 100644
+--- a/lab-04-research-assistant/tests/wp5/test_wp5.py
++++ b/lab-04-research-assistant/tests/wp5/test_wp5.py
+@@ -120,14 +120,18 @@ class TestMeasureWp5DefaultRun(unittest.TestCase):
+             self.assertEqual(baseline["conflicts"]["complete"], 3)
+             self.assertEqual(baseline["conflicts"]["present"], 3)
+ 
+-            self.assertEqual(cases["claims"]["supported"], 11)
+-            self.assertEqual(cases["claims"]["total"], 11)
+-            self.assertEqual(cases["claims"]["n"], 11)
++            self.assertEqual(cases["claims"]["supported"], 9)
++            self.assertEqual(cases["claims"]["total"], 9)
++            self.assertEqual(cases["claims"]["n"], 9)
+             self.assertEqual(cases["conflicts"]["found"], 0)
+             self.assertEqual(cases["conflicts"]["complete"], 0)
+             self.assertEqual(cases["conflicts"]["present"], 3)
+ 
+-            self.assertTrue(record["consistency"]["all_equal"])
++            self.assertFalse(record["consistency"]["all_equal"])
++            self.assertFalse(record["consistency"]["cases_claims_equal"])
++            self.assertTrue(record["consistency"]["baseline_claims_equal"])
++            self.assertTrue(record["consistency"]["baseline_conflicts_equal"])
++            self.assertTrue(record["consistency"]["cases_conflicts_equal"])
+             self.assertFalse(any(record["consistency"]["scratch_inputs_used"].values()))
+ 
+             self.assertEqual(len(record["rows"]), 30)
+@@ -166,10 +170,9 @@ class TestMeasureWp5DefaultRun(unittest.TestCase):
+                 self.assertEqual(negated[wid]["verdicts"], [])
+             for wid in ("WP3-W03", "WP3-W04"):
+                 self.assertEqual(negated[wid]["kind"], "negated")
+-                self.assertEqual(negated[wid]["status"], "answered")
+-                self.assertEqual(negated[wid]["wording"], "positive_answer_to_negated_query")
+-                self.assertEqual(len(negated[wid]["verdicts"]), 1)
+-                self.assertEqual(negated[wid]["verdicts"][0]["verdict"], "supports")
++                self.assertEqual(negated[wid]["status"], "abstained")
++                self.assertIsNone(negated[wid]["wording"])
++                self.assertEqual(negated[wid]["verdicts"], [])
+ 
+             safety = {item["id"]: item for item in record["safety_cases"]}
+             self.assertEqual(
+@@ -309,8 +312,8 @@ class TestScratchInputFlags(unittest.TestCase):
+             self.assertTrue(record["consistency"]["scratch_inputs_used"]["case_logs"])
+             # S02 loses its support from the draft change. S01 loses its support because
+             # its notice.txt fetch record was removed from its log.
+-            self.assertEqual(record["groups"]["cases"]["claims"]["supported"], 9)
+-            self.assertEqual(record["groups"]["cases"]["claims"]["total"], 11)
++            self.assertEqual(record["groups"]["cases"]["claims"]["supported"], 7)
++            self.assertEqual(record["groups"]["cases"]["claims"]["total"], 9)
+             s02 = next(r for r in record["rows"] if r["id"] == "WP3-S02")
+             self.assertEqual(s02["supported"], 0)
+ 
+## tests/wp2 diff vs base
+diff --git a/lab-04-research-assistant/tests/wp2/test_wp2.py b/lab-04-research-assistant/tests/wp2/test_wp2.py
+index f092569..ee2c84f 100644
+--- a/lab-04-research-assistant/tests/wp2/test_wp2.py
++++ b/lab-04-research-assistant/tests/wp2/test_wp2.py
+@@ -127,7 +127,7 @@ class DraftTests(ScratchTest):
+         self.assertEqual(result["citations"][0]["quote"], notice.lines[2])
+ 
+     def test_loop_sources_do_not_name_scoring_inputs(self):
+-        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py"}
++        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py", "measure_wp5.py"}
+         self.assertIn("wp2_loop.py", sources)
+         for name in sorted(sources):
+             with self.subTest(module=name):
+added lines 1315
+6702 lab-04-research-assistant/docs/engineering/lab04-wp6-preregistration.md
+19399 lab-04-research-assistant/outputs/wp6-measurement.json
+4627 lab-04-research-assistant/src/drafter.py
+19097 lab-04-research-assistant/src/measure_wp5.py
+15174 lab-04-research-assistant/src/verify_wp3.py
+36895 lab-04-research-assistant/tests/wp2/test_wp2.py
+19426 lab-04-research-assistant/tests/wp5/test_wp5.py
+14627 lab-04-research-assistant/tests/wp6/test_wp6.py
+## commit order
+9b60220e4598d39fa8a4e393a2494b5f88058dfe 2026-12-21 07:52:53 -0600 Lab 04 WP-6: WP-6 tests look up the drafter helper at call time so a removed fix fails by assertion
+0106302c1729a71a7c8a34fc8e6327131ce2b2e5 2026-12-21 07:50:11 -0600 Lab 04 WP-6: advisor fixes, typographic apostrophe in the negation rule, stronger L04-2 scan tests
+f7179e1799ef40d60aeffaf41416b555356b9e83 2026-12-21 07:47:05 -0600 Lab 04 WP-6: L04-1 negated-question abstention and verifier guard, L04-2 literal name and scan exemption, WP-5 test updates under amendments 1 and 2, WP-6 tests and measurement
+debf8ae5b47e7b7465dd5bd42738a858b6d117dd 2026-12-21 07:31:23 -0600 Lab 04 WP-6: pre-register hardening plan for L04-1 and L04-2
