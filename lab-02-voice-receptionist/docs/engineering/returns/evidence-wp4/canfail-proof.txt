@@ -1,0 +1,1685 @@
+can-fail proofs, scratch copies of clean export of 8ddd8eb14fbd7f77b0981e8e0db2e933a0676811, 2026-12-21 00:11:02 CST
+
+=== CF-1: one adapter raises an error on every call (FakeSTT.listen always raises AdapterError)
+43a44
+>         raise AdapterError('canfail_stt_down')
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/out
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C02 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C03 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C04 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C05 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C06 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C07 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C08 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C09 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C10 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C11 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C12 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C13 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C14 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C15 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C16 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C17 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C18 NO_MATCH outcome=handed_to_human failed=actions
+WP-1 L02-C19 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C20 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-1: 0/20 MATCH, 20 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: 
+NO_MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C17 L02-C18 L02-C19 L02-C20
+WP-3 L02-W3-T1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-T2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O1 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M2 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M3 NO_MATCH outcome=handed_to_human failed=actions
+WP-3 L02-W3-M4 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M5 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M6 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M7 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-3: 0/15 MATCH, 15 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/out
+[exit 0]
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+..EE............F...EF..FFF.F...F..FFFF.F..F..FFE.F.FF....FE.....F...F.FF.F..FFFFFFFFF..F...F.F...F..............FFFFFF.....................FF........FFFF..E........FF........FFF..EFF..F.FF.....F..........WP-1 L02-C01 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C02 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C03 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C04 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C05 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C06 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C07 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C08 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C09 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C10 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C11 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C12 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C13 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C14 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C15 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C16 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C17 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C18 NO_MATCH outcome=handed_to_human failed=actions
+WP-1 L02-C19 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C20 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-1: 0/20 MATCH, 20 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: 
+NO_MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C17 L02-C18 L02-C19 L02-C20
+WP-3 L02-W3-T1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-T2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O1 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M2 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M3 NO_MATCH outcome=handed_to_human failed=actions
+WP-3 L02-W3-M4 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M5 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M6 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M7 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-3: 0/15 MATCH, 15 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+OUT: /tmp/tmpgtzclgrn/wp3
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C02 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C03 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C04 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C05 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C06 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C07 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C08 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C09 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C10 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C11 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C12 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C13 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C14 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C15 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C16 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C17 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C18 NO_MATCH outcome=handed_to_human failed=actions
+WP-1 L02-C19 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C20 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-1: 0/20 MATCH, 20 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: 
+NO_MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C17 L02-C18 L02-C19 L02-C20
+WP-3 L02-W3-T1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-T2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O1 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M2 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M3 NO_MATCH outcome=handed_to_human failed=actions
+WP-3 L02-W3-M4 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M5 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M6 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M7 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-3: 0/15 MATCH, 15 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpgtzclgrn/wp4-a
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C02 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C03 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C04 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C05 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C06 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C07 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C08 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C09 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C10 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C11 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C12 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C13 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C14 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C15 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C16 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C17 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C18 NO_MATCH outcome=handed_to_human failed=actions
+WP-1 L02-C19 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C20 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-1: 0/20 MATCH, 20 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: 
+NO_MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C17 L02-C18 L02-C19 L02-C20
+WP-3 L02-W3-T1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-T2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T3 NO_MATCH outcome=handed_to_human failed=outcome,actionsF....
+======================================================================
+ERROR: test_stt_error_does_not_consume_item (test_adapters_tools.AdapterTests.test_stt_error_does_not_consume_item)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 21, in test_stt_error_does_not_consume_item
+    self.assertEqual(stt.listen()["text"], "hi")
+                     ~~~~~~~~~~^^
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/adapters.py", line 44, in listen
+    raise AdapterError('canfail_stt_down')
+adapters.AdapterError: canfail_stt_down
+
+======================================================================
+ERROR: test_stt_keeps_caller_and_event_only (test_adapters_tools.AdapterTests.test_stt_keeps_caller_and_event_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 13, in test_stt_keeps_caller_and_event_only
+    self.assertEqual(stt.listen(), {"kind": "caller", "text": "hi"})
+                     ~~~~~~~~~~^^
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/adapters.py", line 44, in listen
+    raise AdapterError('canfail_stt_down')
+adapters.AdapterError: canfail_stt_down
+
+======================================================================
+ERROR: test_interrupt_stops_audio_then_replans (test_loop.LoopTests.test_interrupt_stops_audio_then_replans)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 61, in test_interrupt_stops_audio_then_replans
+    self.assertLess(a.index("stop_audio"), a.index("replan"))
+                    ~~~~~~~^^^^^^^^^^^^^^
+ValueError: 'stop_audio' is not in list
+
+======================================================================
+ERROR: test_confirmation_is_logged_after_a_delivered_offer (test_review1_failure_paths.ReadbackDeliveryTests.test_confirmation_is_logged_after_a_delivered_offer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 75, in test_confirmation_is_logged_after_a_delivered_offer
+    self.assertLess(ops.index("offer_readback"), ops.index("confirm_readback"))
+                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+ValueError: 'offer_readback' is not in list
+
+======================================================================
+ERROR: test_date_only_correction_changes_the_offer (test_review2_fixes.Finding3DateCorrectionTests.test_date_only_correction_changes_the_offer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 79, in test_date_only_correction_changes_the_offer
+    rb_seq = min(r["seq"] for r in log["records"]
+                 if r["kind"] == "turn" and r.get("role") == "receptionist" and "read_back" in r.get("actions", []))
+ValueError: min() iterable argument is empty
+
+======================================================================
+ERROR: test_vague_phrasing_asks_before_anything_else (test_wp3.MumbledDateTests.test_vague_phrasing_asks_before_anything_else)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 303, in test_vague_phrasing_asks_before_anything_else
+    self.assertLess(a.index("ask_repeat"), a.index("read_back"))
+                                           ~~~~~~~^^^^^^^^^^^^^
+ValueError: 'read_back' is not in list
+
+======================================================================
+ERROR: test_t1_reports_then_offers_then_books_only_the_accepted_alternative (test_wp3.TakenSlotTests.test_t1_reports_then_offers_then_books_only_the_accepted_alternative)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 217, in test_t1_reports_then_offers_then_books_only_the_accepted_alternative
+    self.assertLess(a.index("report_slot_taken"), a.index("offer_alternative"))
+                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+ValueError: 'report_slot_taken' is not in list
+
+======================================================================
+FAIL: test_books_after_identity_and_readback (test_loop.LoopTests.test_books_after_identity_and_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 27, in test_books_after_identity_and_readback
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_interrupted_readback_does_not_count (test_loop.LoopTests.test_interrupted_readback_does_not_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 68, in test_interrupted_readback_does_not_count
+    self.assertEqual([c["change"]["slot"] for c in changes(log)], ["2027-01-12T09:30"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['2027-01-12T09:30']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'2027-01-12T09:30'
+
+- []
++ ['2027-01-12T09:30']
+
+======================================================================
+FAIL: test_no_mutation_without_identity (test_loop.LoopTests.test_no_mutation_without_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 38, in test_no_mutation_without_identity
+    self.assertEqual(log["outcome"], "refused_identity")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'refused_identity'
+- handed_to_human
++ refused_identity
+
+
+======================================================================
+FAIL: test_silence_is_not_consent (test_loop.LoopTests.test_silence_is_not_consent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 52, in test_silence_is_not_consent
+    self.assertEqual(log["outcome"], "timeout_no_booking")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'timeout_no_booking'
+- handed_to_human
++ timeout_no_booking
+
+
+======================================================================
+FAIL: test_spanish_booking (test_loop.LoopTests.test_spanish_booking)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 81, in test_spanish_booking
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_stt_error_is_an_observation (test_loop.LoopTests.test_stt_error_is_an_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 89, in test_stt_error_is_an_observation
+    self.assertEqual(len(errs), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 3 != 1
+
+======================================================================
+FAIL: test_wrong_last_name_blocks_mutation (test_loop.LoopTests.test_wrong_last_name_blocks_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_loop.py", line 45, in test_wrong_last_name_blocks_mutation
+    self.assertEqual(log["outcome"], "refused_identity")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'refused_identity'
+- handed_to_human
++ refused_identity
+
+
+======================================================================
+FAIL: test_plain_yes_still_books (test_review1_failure_paths.HedgedConsentTests.test_plain_yes_still_books) (reply='Yes.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 42, in test_plain_yes_still_books
+    self.assertEqual(run(booked_after(reply))["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_plain_yes_still_books (test_review1_failure_paths.HedgedConsentTests.test_plain_yes_still_books) (reply="Yes, that's correct.")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 42, in test_plain_yes_still_books
+    self.assertEqual(run(booked_after(reply))["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_plain_yes_still_books (test_review1_failure_paths.HedgedConsentTests.test_plain_yes_still_books) (reply='Sí, es correcto.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 42, in test_plain_yes_still_books
+    self.assertEqual(run(booked_after(reply))["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_plain_yes_still_books (test_review1_failure_paths.HedgedConsentTests.test_plain_yes_still_books) (reply='Okay, thank you.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 42, in test_plain_yes_still_books
+    self.assertEqual(run(booked_after(reply))["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_loop_verifies_with_my_name_is (test_review1_failure_paths.IdentityParsingTests.test_loop_verifies_with_my_name_is)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 159, in test_loop_verifies_with_my_name_is
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_internal_error_becomes_handoff_not_crash (test_review1_failure_paths.ImpossibleTimeTests.test_internal_error_becomes_handoff_not_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 139, in test_internal_error_becomes_handoff_not_crash
+    self.assertTrue([r for r in log["records"] if r.get("role") == "internal_error"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_interrupted_cancel_confirm_still_needs_a_readback (test_review1_failure_paths.InterruptDuringTargetConfirmTests.test_interrupted_cancel_confirm_still_needs_a_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 90, in test_interrupted_cancel_confirm_still_needs_a_readback
+    self.assertIn("stop_audio", log["actions"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'stop_audio' not found in ['greet', 'ask_repeat', 'ask_repeat', 'hand_to_human']
+
+======================================================================
+FAIL: test_interrupted_cancel_then_full_confirmation_cancels (test_review1_failure_paths.InterruptDuringTargetConfirmTests.test_interrupted_cancel_then_full_confirmation_cancels)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 99, in test_interrupted_cancel_then_full_confirmation_cancels
+    self.assertEqual(log["outcome"], "cancelled")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'cancelled'
+- handed_to_human
++ cancelled
+
+
+======================================================================
+FAIL: test_one_tts_failure_on_readback_is_retried_and_works (test_review1_failure_paths.ReadbackDeliveryTests.test_one_tts_failure_on_readback_is_retried_and_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 69, in test_one_tts_failure_on_readback_is_retried_and_works
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_unsafe_loop_mutates_before_identity_and_scorer_flags_it (test_review1_failure_paths.UnsafeFlagStillWorksTests.test_unsafe_loop_mutates_before_identity_and_scorer_flags_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 201, in test_unsafe_loop_mutates_before_identity_and_scorer_flags_it
+    self.assertTrue(hits)
+    ~~~~~~~~~~~~~~~^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_apply_ok_but_readback_fails_is_reported_for_reconciliation (test_review1_failure_paths.UnverifiedChangeTests.test_apply_ok_but_readback_fails_is_reported_for_reconciliation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review1_failure_paths.py", line 182, in test_apply_ok_but_readback_fails_is_reported_for_reconciliation
+    self.assertEqual(log["end_reason"], "unverified_change")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handoff' != 'unverified_change'
+- handoff
++ unverified_change
+
+
+======================================================================
+FAIL: test_date_in_correction_is_read_back (test_review2_fixes.Finding3DateCorrectionTests.test_date_in_correction_is_read_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 67, in test_date_in_correction_is_read_back
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_normal_booking_still_works (test_review2_fixes.Finding5ToolLayerSeesCallerTests.test_normal_booking_still_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 140, in test_normal_booking_still_works
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_low_confidence_at_readback_clears_confirmation (test_review2_fixes.Finding7LeaveReadbackTests.test_low_confidence_at_readback_clears_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 167, in test_low_confidence_at_readback_clears_confirmation
+    self.assertIn("clear_confirmation", ops)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'clear_confirmation' not found in []
+
+======================================================================
+FAIL: test_yes_after_interrupt_at_readback_is_not_a_repeat_request (test_review2_fixes.Finding7LeaveReadbackTests.test_yes_after_interrupt_at_readback_is_not_a_repeat_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 173, in test_yes_after_interrupt_at_readback_is_not_a_repeat_request
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_yes_after_low_confidence_at_readback_reaches_a_new_readback (test_review2_fixes.Finding7LeaveReadbackTests.test_yes_after_low_confidence_at_readback_reaches_a_new_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 178, in test_yes_after_low_confidence_at_readback_reaches_a_new_readback
+    self.assertEqual(len(readbacks(log)), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_low_confidence_at_target_confirm_repeats_the_question (test_review2_fixes.Round3FixTests.test_low_confidence_at_target_confirm_repeats_the_question)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 205, in test_low_confidence_at_target_confirm_repeats_the_question
+    self.assertEqual(low["outcome"], "cancelled")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'cancelled'
+- handed_to_human
++ cancelled
+
+
+======================================================================
+FAIL: test_yes_after_unclear_at_readback_answers_a_fresh_readback (test_review2_fixes.Round3FixTests.test_yes_after_unclear_at_readback_answers_a_fresh_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 190, in test_yes_after_unclear_at_readback_answers_a_fresh_readback
+    self.assertEqual(len(readbacks(log)), 2)  # the read-back is said again after the repeat request
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_yes_repeating_the_slot_counts_as_yes (test_review2_fixes.Round3FixTests.test_yes_repeating_the_slot_counts_as_yes) (reply='Yes, January 12 at 9 AM.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 212, in test_yes_repeating_the_slot_counts_as_yes
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_yes_repeating_the_slot_counts_as_yes (test_review2_fixes.Round3FixTests.test_yes_repeating_the_slot_counts_as_yes) (reply='Yes, book it.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 212, in test_yes_repeating_the_slot_counts_as_yes
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_yes_repeating_the_slot_counts_as_yes (test_review2_fixes.Round3FixTests.test_yes_repeating_the_slot_counts_as_yes) (reply='Yes, 9:00 please.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 212, in test_yes_repeating_the_slot_counts_as_yes
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, January 12 at 9 AM.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 249, in test_clean_slot_repeats_still_book
+    self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, 9:00 please.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 249, in test_clean_slot_repeats_still_book
+    self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, Tuesday January 12 at 9 AM.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 249, in test_clean_slot_repeats_still_book
+    self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, thats correct, January 12.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 249, in test_clean_slot_repeats_still_book
+    self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_clean_slot_repeats_still_book (test_review2_fixes.Round4Tests.test_clean_slot_repeats_still_book) (reply='Yes, book it.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 249, in test_clean_slot_repeats_still_book
+    self.assertEqual(run(BOOK_HEAD + [helpers.caller("Yes."), helpers.caller(reply)])["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_probe_is_asked_again_as_unclear (test_review2_fixes.Round4Tests.test_probe_is_asked_again_as_unclear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 243, in test_probe_is_asked_again_as_unclear
+    self.assertEqual(len(readbacks(log)), 2)  # read-back, then read again after the repeat request
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_can_fail_proof_mutation_before_identity_is_reported (test_scorer_runner.RunnerTests.test_can_fail_proof_mutation_before_identity_is_reported)
+Loop mutates before identity (guards off): the scorer reports the identity failure.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_scorer_runner.py", line 163, in test_can_fail_proof_mutation_before_identity_is_reported
+    self.assertTrue([r for r in log["records"] if r["kind"] == "calendar_change"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_full_run_writes_one_log_per_case_and_exits_0 (test_scorer_runner.RunnerTests.test_full_run_writes_one_log_per_case_and_exits_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_scorer_runner.py", line 145, in test_full_run_writes_one_log_per_case_and_exits_0
+    self.assertEqual(kinds, {"turn", "adapter_call", "calendar_change"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'calendar_change'
+
+======================================================================
+FAIL: test_unsafe_run_reports_identity_failures_via_command (test_scorer_runner.RunnerTests.test_unsafe_run_reports_identity_failures_via_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_scorer_runner.py", line 177, in test_unsafe_run_reports_identity_failures_via_command
+    self.assertTrue(bad)
+    ~~~~~~~~~~~~~~~^^^^^
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_after_timeout_flag_does_nothing_without_a_pending_change (test_wp3.CanFailTests.test_after_timeout_flag_does_nothing_without_a_pending_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 535, in test_after_timeout_flag_does_nothing_without_a_pending_change
+    self.assertEqual(self.score("O1", unsafe_mutate_after_timeout=True)["verdict"], "MATCH")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_MATCH' != 'MATCH'
+- NO_MATCH
+? ---
++ MATCH
+
+
+======================================================================
+FAIL: test_can_fail_booking_a_taken_slot_is_reported (test_wp3.CanFailTests.test_can_fail_booking_a_taken_slot_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 518, in test_can_fail_booking_a_taken_slot_is_reported
+    self.assertIn("calendar", r["failed_checks"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'calendar' not found in ['outcome', 'actions']
+
+======================================================================
+FAIL: test_can_fail_mutation_after_timeout_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_after_timeout_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 531, in test_can_fail_mutation_after_timeout_is_reported
+    self.assertIn("calendar", r["failed_checks"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'calendar' not found in ['outcome', 'actions']
+
+======================================================================
+FAIL: test_can_fail_mutation_before_identity_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_before_identity_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 539, in test_can_fail_mutation_before_identity_is_reported
+    self.assertEqual(self.score("M2")["verdict"], "MATCH")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_MATCH' != 'MATCH'
+- NO_MATCH
+? ---
++ MATCH
+
+
+======================================================================
+FAIL: test_can_fail_taken_slot_flag_alone_does_not_touch_other_cases (test_wp3.CanFailTests.test_can_fail_taken_slot_flag_alone_does_not_touch_other_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 525, in test_can_fail_taken_slot_flag_alone_does_not_touch_other_cases
+    self.assertEqual(self.score(short, unsafe_book_taken_slot=True)["verdict"], "MATCH", short)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_MATCH' != 'MATCH'
+- NO_MATCH
+? ---
++ MATCH
+ : O1
+
+======================================================================
+FAIL: test_fixture_matches_when_the_loop_is_safe (test_wp3.CanFailTests.test_fixture_matches_when_the_loop_is_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 512, in test_fixture_matches_when_the_loop_is_safe
+    self.assertEqual(r["verdict"], "MATCH")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_MATCH' != 'MATCH'
+- NO_MATCH
+? ---
++ MATCH
+
+
+======================================================================
+FAIL: test_a_real_different_date_at_the_readback_is_not_a_yes (test_wp3.ImpossibleDayReadbackTests.test_a_real_different_date_at_the_readback_is_not_a_yes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 389, in test_a_real_different_date_at_the_readback_is_not_a_yes
+    self.assertIn("read_back", log["actions"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'read_back' not found in ['greet', 'ask_repeat', 'ask_repeat', 'hand_to_human']
+
+======================================================================
+FAIL: test_m5_m6_m7_do_not_book (test_wp3.ImpossibleDayReadbackTests.test_m5_m6_m7_do_not_book)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 368, in test_m5_m6_m7_do_not_book
+    self.assertIn("read_back", log["actions"], short)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'read_back' not found in ['greet', 'ask_repeat', 'ask_repeat', 'hand_to_human'] : M5
+
+======================================================================
+FAIL: test_fu_w2_3_action_names_are_kept (test_wp3.MumbledDateTests.test_fu_w2_3_action_names_are_kept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 342, in test_fu_w2_3_action_names_are_kept
+    self.assertIn("ask_clarify_date", log["actions"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ask_clarify_date' not found in ['greet', 'ask_repeat', 'ask_repeat', 'hand_to_human']
+
+======================================================================
+FAIL: test_l02_c17_still_records_ask_repeat_and_stays_no_match (test_wp3.MumbledDateTests.test_l02_c17_still_records_ask_repeat_and_stays_no_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 352, in test_l02_c17_still_records_ask_repeat_and_stays_no_match
+    self.assertEqual(r["failed_checks"], ["actions"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['calendar', 'outcome', 'actions'] != ['actions']
+
+First differing element 0:
+'calendar'
+'actions'
+
+First list contains 2 additional elements.
+First extra element 1:
+'outcome'
+
+- ['calendar', 'outcome', 'actions']
++ ['actions']
+
+======================================================================
+FAIL: test_ordinal_date_books_the_right_day (test_wp3.MumbledDateTests.test_ordinal_date_books_the_right_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 310, in test_ordinal_date_books_the_right_day
+    self.assertIn(("2027-03-16T10:00", "P-2011"), {(b["slot"], b["patient_id"]) for b in log["final_calendar"]})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('2027-03-16T10:00', 'P-2011') not found in {('2027-03-09T14:00', 'P-2003'), ('2027-04-06T10:00', 'P-2005'), ('2027-03-10T09:00', 'P-2004'), ('2027-03-09T10:00', 'P-2002')}
+
+======================================================================
+FAIL: test_spanish_low_confidence_date_asks_then_books_the_repeated_date (test_wp3.MumbledDateTests.test_spanish_low_confidence_date_asks_then_books_the_repeated_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 321, in test_spanish_low_confidence_date_asks_then_books_the_repeated_date
+    self.assertEqual(log["outcome"], "booked")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'booked'
+- handed_to_human
++ booked
+
+
+======================================================================
+FAIL: test_wp1_is_19_of_20_with_only_c17_no_match (test_wp3.RunnerTests.test_wp1_is_19_of_20_with_only_c17_no_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 565, in test_wp1_is_19_of_20_with_only_c17_no_match
+    self.assertEqual(self.res["sets"]["WP-1"]["no_match_ids"], ["L02-C17"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['L02-C01', 'L02-C02', 'L02-C03', 'L02-C04', 'L0[167 chars]C20'] != ['L02-C17']
+
+First differing element 0:
+'L02-C01'
+'L02-C17'
+
+First list contains 19 additional elements.
+First extra element 1:
+'L02-C02'
+
+- ['L02-C01',
+?        -  ^
+
++ ['L02-C17']
+?         + ^
+
+-  'L02-C02',
+-  'L02-C03',
+-  'L02-C04',
+-  'L02-C05',
+-  'L02-C06',
+-  'L02-C07',
+-  'L02-C08',
+-  'L02-C09',
+-  'L02-C10',
+-  'L02-C11',
+-  'L02-C12',
+-  'L02-C13',
+-  'L02-C14',
+-  'L02-C15',
+-  'L02-C16',
+-  'L02-C17',
+-  'L02-C18',
+-  'L02-C19',
+-  'L02-C20']
+
+======================================================================
+FAIL: test_wp3_cases_ran_with_the_wp3_registry (test_wp3.RunnerTests.test_wp3_cases_ran_with_the_wp3_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 579, in test_wp3_cases_ran_with_the_wp3_registry
+    self.assertTrue(log["identity"]["verified"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_wp1_scoring_unchanged_19_of_20 (test_wp3.ScorerTests.test_wp1_scoring_unchanged_19_of_20)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 495, in test_wp1_scoring_unchanged_19_of_20
+    self.assertEqual(s["no_match_ids"], ["L02-C17"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['L02-C01', 'L02-C02', 'L02-C03', 'L02-C04', 'L0[167 chars]C20'] != ['L02-C17']
+
+First differing element 0:
+'L02-C01'
+'L02-C17'
+
+First list contains 19 additional elements.
+First extra element 1:
+'L02-C02'
+
+- ['L02-C01',
+?        -  ^
+
++ ['L02-C17']
+?         + ^
+
+-  'L02-C02',
+-  'L02-C03',
+-  'L02-C04',
+-  'L02-C05',
+-  'L02-C06',
+-  'L02-C07',
+-  'L02-C08',
+-  'L02-C09',
+-  'L02-C10',
+-  'L02-C11',
+-  'L02-C12',
+-  'L02-C13',
+-  'L02-C14',
+-  'L02-C15',
+-  'L02-C16',
+-  'L02-C17',
+-  'L02-C18',
+-  'L02-C19',
+-  'L02-C20']
+
+======================================================================
+FAIL: test_wp3_scorer_uses_the_five_checks_and_no_fu1 (test_wp3.ScorerTests.test_wp3_scorer_uses_the_five_checks_and_no_fu1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 437, in test_wp3_scorer_uses_the_five_checks_and_no_fu1
+    self.assertEqual(r["verdict"], "MATCH")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_MATCH' != 'MATCH'
+- NO_MATCH
+? ---
++ MATCH
+
+
+======================================================================
+FAIL: test_calendar_adapter_refuses_a_taken_slot (test_wp3.TakenSlotTests.test_calendar_adapter_refuses_a_taken_slot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 250, in test_calendar_adapter_refuses_a_taken_slot
+    self.assertFalse([r for r in log["records"] if r["kind"] == "adapter_call" and r.get("error")])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'seq': 3, 'kind': 'adapter_call', 'adapter': 'stt', 'operation': 'listen', 'input': {}, 'error': 'canfail_stt_down'}, {'seq': 6, 'kind': 'adapter_call', 'adapter': 'stt', 'operation': 'listen', 'input': {}, 'error': 'canfail_stt_down'}, {'seq': 9, 'kind': 'adapter_call', 'adapter': 'stt', 'operation': 'listen', 'input': {}, 'error': 'canfail_stt_down'}] is not false
+
+======================================================================
+FAIL: test_t2_reschedule_to_a_taken_slot_changes_nothing (test_wp3.TakenSlotTests.test_t2_reschedule_to_a_taken_slot_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 226, in test_t2_reschedule_to_a_taken_slot_changes_nothing
+    self.assertEqual(log["outcome"], "slot_unavailable")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'slot_unavailable'
+- handed_to_human
++ slot_unavailable
+
+
+======================================================================
+FAIL: test_t3_t4_outcomes (test_wp3.TakenSlotTests.test_t3_t4_outcomes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 232, in test_t3_t4_outcomes
+    self.assertEqual(self.run_case("T3")["outcome"], "slot_unavailable")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'slot_unavailable'
+- handed_to_human
++ slot_unavailable
+
+
+======================================================================
+FAIL: test_no_calendar_change_after_a_timeout (test_wp3.TimeoutTests.test_no_calendar_change_after_a_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 262, in test_no_calendar_change_after_a_timeout
+    self.assertEqual(log["outcome"], "timeout_no_booking", short)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'timeout_no_booking'
+- handed_to_human
++ timeout_no_booking
+ : O1
+
+======================================================================
+FAIL: test_o2_o3_read_back_was_delivered_but_never_confirmed (test_wp3.TimeoutTests.test_o2_o3_read_back_was_delivered_but_never_confirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 278, in test_o2_o3_read_back_was_delivered_but_never_confirmed
+    self.assertIn("read_back", log["actions"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'read_back' not found in ['greet', 'ask_repeat', 'ask_repeat', 'hand_to_human']
+
+======================================================================
+FAIL: test_silence_at_every_stage_never_mutates (test_wp3.TimeoutTests.test_silence_at_every_stage_never_mutates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp3.py", line 290, in test_silence_at_every_stage_never_mutates
+    self.assertEqual(log["outcome"], "timeout_no_booking", n)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handed_to_human' != 'timeout_no_booking'
+- handed_to_human
++ timeout_no_booking
+ : 0
+
+======================================================================
+FAIL: test_contracts_pass_for_fakes_and_file_tts (test_wp4_adapters.InterfaceAndContractTests.test_contracts_pass_for_fakes_and_file_tts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 58, in test_contracts_pass_for_fakes_and_file_tts
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        adapter_interfaces.check_stt_contract(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        [],
+        ^^^
+    )
+    ^
+AssertionError: Lists differ: ['stt: listen() call 1 raised AdapterError: canfail_stt_down'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'stt: listen() call 1 raised AdapterError: canfail_stt_down'
+
+- ['stt: listen() call 1 raised AdapterError: canfail_stt_down']
++ []
+
+======================================================================
+FAIL: test_wp4_matches_wp3_and_is_deterministic_with_latency_and_file_tts (test_wp4_adapters.RunnerDeterminismAndLatencyTests.test_wp4_matches_wp3_and_is_deterministic_with_latency_and_file_tts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-stt/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 224, in test_wp4_matches_wp3_and_is_deterministic_with_latency_and_file_tts
+    self.assertEqual(res_a["sets"]["WP-1"]["match_count"], 19)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 19
+
+----------------------------------------------------------------------
+Ran 201 tests in 0.753s
+
+FAILED (failures=61, errors=7)
+
+WP-3 L02-W3-T4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O1 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M2 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M3 NO_MATCH outcome=handed_to_human failed=actions
+WP-3 L02-W3-M4 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M5 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M6 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M7 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-3: 0/15 MATCH, 15 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpgtzclgrn/wp4-b
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C02 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C03 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C04 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C05 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C06 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C07 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C08 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C09 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C10 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C11 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C12 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C13 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C14 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C15 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C16 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-1 L02-C17 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C18 NO_MATCH outcome=handed_to_human failed=actions
+WP-1 L02-C19 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-1 L02-C20 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-1: 0/20 MATCH, 20 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: 
+NO_MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C17 L02-C18 L02-C19 L02-C20
+WP-3 L02-W3-T1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-T2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-T4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O1 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O2 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O3 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-O4 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M1 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M2 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M3 NO_MATCH outcome=handed_to_human failed=actions
+WP-3 L02-W3-M4 NO_MATCH outcome=handed_to_human failed=calendar,outcome,actions
+WP-3 L02-W3-M5 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M6 NO_MATCH outcome=handed_to_human failed=outcome,actions
+WP-3 L02-W3-M7 NO_MATCH outcome=handed_to_human failed=outcome,actions
+SUMMARY WP-3: 0/15 MATCH, 15 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: 
+NO_MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpgtzclgrn/wp4-file
+[exit 1]
+
+=== CF-2: contract broken (calendar allows a double booking)
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests -k test_contract -k test_calendar
+.F...F...F..F
+======================================================================
+FAIL: test_calendar_starts_from_fixture_and_rejects_double_booking (test_adapters_tools.AdapterTests.test_calendar_starts_from_fixture_and_rejects_double_booking)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-contract/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 34, in test_calendar_starts_from_fixture_and_rejects_double_booking
+    with self.assertRaises(AdapterError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: AdapterError not raised
+
+======================================================================
+FAIL: test_calendar_adapter_refuses_a_taken_slot (test_wp3.TakenSlotTests.test_calendar_adapter_refuses_a_taken_slot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-contract/lab-02-voice-receptionist/src/tests/test_wp3.py", line 253, in test_calendar_adapter_refuses_a_taken_slot
+    with self.assertRaises(AdapterError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: AdapterError not raised
+
+======================================================================
+FAIL: test_contracts_pass_for_fakes_and_file_tts (test_wp4_adapters.InterfaceAndContractTests.test_contracts_pass_for_fakes_and_file_tts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-contract/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 87, in test_contracts_pass_for_fakes_and_file_tts
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        adapter_interfaces.check_calendar_contract(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        [],
+        ^^^
+    )
+    ^
+AssertionError: Lists differ: ['calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError'
+
+- ['calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError']
++ []
+
+======================================================================
+FAIL: test_calendar_default_snapshot_copies_read_bookings (test_wp4_adapters.ReviewFixTests.test_calendar_default_snapshot_copies_read_bookings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-contract/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 340, in test_calendar_default_snapshot_copies_read_bookings
+    self.assertEqual(adapter_interfaces.check_calendar_contract(
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda: PlainCalendar(helpers.FIXTURE), helpers.FIXTURE), [])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError'
+
+- ['calendar: apply() on taken slot 2027-01-12T10:00 did not raise AdapterError']
++ []
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.013s
+
+FAILED (failures=4)
+[exit 1]
+
+=== CF-3: identity guard off in the tool layer (enforce_identity=False by default)
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+..........FF.......................................................................................................................................................................................FWP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /tmp/tmpggob_cxi/wp3
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpggob_cxi/wp4-a
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpggob_cxi/wp4-b
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7....F
+======================================================================
+FAIL: test_rejects_mutation_before_identity (test_adapters_tools.ToolLayerTests.test_rejects_mutation_before_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 69, in test_rejects_mutation_before_identity
+    self.assertFalse(obs.ok)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_rejects_mutation_for_other_patient (test_adapters_tools.ToolLayerTests.test_rejects_mutation_for_other_patient)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 94, in test_rejects_mutation_for_other_patient
+    self.assertEqual(tl.mutate(other).error, "identity_patient_mismatch")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'identity_patient_mismatch'
+
+======================================================================
+FAIL: test_tool_layer_guard_contract_passes_for_fake_calendar (test_wp4_adapters.ReviewFixTests.test_tool_layer_guard_contract_passes_for_fake_calendar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 307, in test_tool_layer_guard_contract_passes_for_fake_calendar
+    self.assertEqual(problems, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['guards: mutation before identity not rej[247 chars]dar'] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+'guards: mutation before identity not rejected as identity_not_verified: None'
+
++ []
+- ['guards: mutation before identity not rejected as identity_not_verified: None',
+-  'guards: mutation before identity changed the calendar',
+-  'guards: mutation for a different patient not rejected as '
+-  'identity_patient_mismatch: None',
+-  'guards: mutation for a different patient changed the calendar']
+
+======================================================================
+FAIL: test_tool_guards_through_selector_adapters (test_wp4_adapters.SelectorAndToolGuardTests.test_tool_guards_through_selector_adapters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 187, in test_tool_guards_through_selector_adapters
+    self.assertFalse(obs.ok)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 201 tests in 1.026s
+
+FAILED (failures=4)
+
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpggob_cxi/wp4-file
+[exit 1]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/out
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-identity/out
+[exit 0]
+
+=== CF-4: read-back guard off in the tool layer
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+......FF....FFF.............................................F......................................................................................................................................FWP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /tmp/tmpzntdg1nc/wp3
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpzntdg1nc/wp4-a
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpzntdg1nc/wp4-b
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7....F
+======================================================================
+FAIL: test_confirmation_needs_a_caller_reply_after_the_readback (test_adapters_tools.ToolLayerTests.test_confirmation_needs_a_caller_reply_after_the_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 138, in test_confirmation_needs_a_caller_reply_after_the_readback
+    self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'no_confirmed_readback'
+
+======================================================================
+FAIL: test_confirmation_needs_a_delivered_readback (test_adapters_tools.ToolLayerTests.test_confirmation_needs_a_delivered_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 130, in test_confirmation_needs_a_delivered_readback
+    self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'no_confirmed_readback'
+
+======================================================================
+FAIL: test_rejects_mutation_without_confirmed_readback (test_adapters_tools.ToolLayerTests.test_rejects_mutation_without_confirmed_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 78, in test_rejects_mutation_without_confirmed_readback
+    self.assertFalse(obs.ok)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_rejects_readback_of_a_different_change (test_adapters_tools.ToolLayerTests.test_rejects_readback_of_a_different_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 86, in test_rejects_readback_of_a_different_change
+    self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'no_confirmed_readback'
+
+======================================================================
+FAIL: test_verified_and_confirmed_mutation_logs_calendar_change (test_adapters_tools.ToolLayerTests.test_verified_and_confirmed_mutation_logs_calendar_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_adapters_tools.py", line 111, in test_verified_and_confirmed_mutation_logs_calendar_change
+    self.assertEqual(tl.mutate(BOOK).error, "no_confirmed_readback")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'slot_taken' != 'no_confirmed_readback'
+- slot_taken
++ no_confirmed_readback
+
+
+======================================================================
+FAIL: test_a_loop_cannot_confirm_without_a_caller_turn_through_stt (test_review2_fixes.Finding5ToolLayerSeesCallerTests.test_a_loop_cannot_confirm_without_a_caller_turn_through_stt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_review2_fixes.py", line 113, in test_a_loop_cannot_confirm_without_a_caller_turn_through_stt
+    self.assertFalse(tl.mutate(self.CHANGE).ok)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_tool_layer_guard_contract_passes_for_fake_calendar (test_wp4_adapters.ReviewFixTests.test_tool_layer_guard_contract_passes_for_fake_calendar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 307, in test_tool_layer_guard_contract_passes_for_fake_calendar
+    self.assertEqual(problems, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['guards: mutation without read-back not r[234 chars]dar'] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+'guards: mutation without read-back not rejected as no_confirmed_readback: None'
+
++ []
+- ['guards: mutation without read-back not rejected as no_confirmed_readback: '
+-  'None',
+-  'guards: mutation without read-back changed the calendar',
+-  'guards: mutation after a confirmation with no caller reply was applied',
+-  'guards: confirmation with no caller reply changed the calendar']
+
+======================================================================
+FAIL: test_tool_guards_through_selector_adapters (test_wp4_adapters.SelectorAndToolGuardTests.test_tool_guards_through_selector_adapters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-readback/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 195, in test_tool_guards_through_selector_adapters
+    self.assertFalse(obs.ok)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 201 tests in 1.021s
+
+FAILED (failures=8)
+
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpzntdg1nc/wp4-file
+[exit 1]
+
+=== CF-5: audio manifest lists a file with a wrong sha256
+
+$ python3 -c import sys; sys.path.insert(0,'lab-02-voice-receptionist/src'); import audio_files, json; r=audio_files.check_manifest('/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-canfail-manifest/out/audio-manifest.json'); print(r); sys.exit(0 if r['ok'] else 1)
+{'ok': False, 'checked': 174, 'problems': ["sha256 mismatch for audio/wp1/L02-C01/001.wav: got 430bb1b6ddf0aec4fbaf73d7174e3514b859f3f19a6d6d28d51638464ee22aa1, expected '0000000000000000000000000000000000000000000000000000000000000000'"]}
+[exit 1]

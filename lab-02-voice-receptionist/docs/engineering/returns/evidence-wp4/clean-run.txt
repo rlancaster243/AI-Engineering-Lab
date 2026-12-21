@@ -1,0 +1,474 @@
+clean export of 8ddd8eb14fbd7f77b0981e8e0db2e933a0676811 at /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1, 2026-12-21 00:10:50 CST
+files in export: 684; lab02 files: 54
+
+$ python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 8/8 check groups passed, 0 failed
+[exit 0]
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+....................................................................................................................................................................................................WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /tmp/tmpswxc5hha/wp3
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpswxc5hha/wp4-a
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpswxc5hha/wp4-b
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7.....
+----------------------------------------------------------------------
+Ran 201 tests in 1.095s
+
+OK
+
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmpswxc5hha/wp4-file
+[exit 0]
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests
+..........................................................................................................................
+----------------------------------------------------------------------
+Ran 122 tests in 0.649s
+
+OK
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp3-8ddd8eb1
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp3-8ddd8eb1
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4a-8ddd8eb1 --latency-out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../lat-a-8ddd8eb1.json
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4a-8ddd8eb1
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4b-8ddd8eb1 --latency-out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../lat-b-8ddd8eb1.json
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4b-8ddd8eb1
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --tts file --out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4f-8ddd8eb1 --latency-out /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../lat-f-8ddd8eb1.json
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4f-8ddd8eb1
+[exit 0]
+
+--- A3/expected 4: WP-4 fake vs WP-3 runner turn logs and scorer-results
+turn-logs/wp1 identical to WP-3 runner: yes
+turn-logs/wp3 identical to WP-3 runner: yes
+scorer-results.json identical to WP-3 runner: yes
+
+--- A10: two fake runs byte-identical
+scorer-results.json run1 == run2
+wp4-results.json run1 == run2
+turn-logs run1 == run2
+e7649505075957c4b66596df375ecd8234f5a7be0f456b4b7e3b12059d2ea96b  /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4a-8ddd8eb1/scorer-results.json
+e7649505075957c4b66596df375ecd8234f5a7be0f456b4b7e3b12059d2ea96b  /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4b-8ddd8eb1/scorer-results.json
+92635db0166b788b749c0272579cb05ac0c7b366239eeabee277550c9617def6  /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4a-8ddd8eb1/wp4-results.json
+92635db0166b788b749c0272579cb05ac0c7b366239eeabee277550c9617def6  /workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/../out-wp4b-8ddd8eb1/wp4-results.json
+
+--- expected 5: --tts file vs fake
+file-tts turn-logs/wp1 identical to fake: yes
+file-tts turn-logs/wp3 identical to fake: yes
+file-tts scorer-results identical to fake: yes
+adapters {'calendar': 'fake', 'stt': 'fake', 'tts': 'file'} audio_files 174 txt 174
+written audio manifest check: {'ok': True, 'checked': 174, 'problems': []}
+
+--- A4 unknown adapter names exit 2
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --stt whisper
+cannot run: unknown stt adapter 'whisper'; allowed: fake (real engines wait for the Scope B pick)
+[exit 2]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --calendar caldav
+cannot run: unknown calendar adapter 'caldav'; allowed: fake (real engines wait for the Scope B pick)
+[exit 2]
+
+--- A5 contract checks for shipped adapters
+
+$ python3 -B -m unittest -v lab-02-voice-receptionist/src/tests/test_wp4_adapters.py
+test_wp4_adapters (unittest.loader._FailedTest.test_wp4_adapters) ... ERROR
+
+======================================================================
+ERROR: test_wp4_adapters (unittest.loader._FailedTest.test_wp4_adapters)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_wp4_adapters
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/workspace/swarm/wt/gemini/lab02-wp4-seat/scratch-clean-8ddd8eb1/lab-02-voice-receptionist/src/tests/test_wp4_adapters.py", line 11, in <module>
+    import helpers
+ModuleNotFoundError: No module named 'helpers'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+[exit 1]
+
+--- A11 latency
+fake cpu_model Intel(R) Xeon(R) Processor clock time.process_time stages {'calendar': 0.00016348100000000698, 'loop': 0.013398099000000066, 'stt': 0.0001534490000000277, 'tts': 0.00022717999999991023} budget None cases 35
+file cpu_model Intel(R) Xeon(R) Processor stages {'calendar': 0.00022021800000017466, 'loop': 0.017527232000000698, 'stt': 0.0002214239999998313, 'tts': 0.4769051719999998} budget None
+
+--- A8 no network
+
+$ grep -nE socket|urllib|http\.client|requests|bind\(|subprocess lab-02-voice-receptionist/src/adapter_interfaces.py lab-02-voice-receptionist/src/adapter_select.py lab-02-voice-receptionist/src/audio_files.py lab-02-voice-receptionist/src/latency.py lab-02-voice-receptionist/src/run_lab02_wp4.py
+lab-02-voice-receptionist/src/audio_files.py:3:Stdlib only (wave, math, hashlib, json). No audio hardware, no network, no subprocesses.
+lab-02-voice-receptionist/src/run_lab02_wp4.py:9:No network, no downloads, no subprocess audio tools. No bar or latency budget is set.
+[exit 0]
+no network imports in lab-02 src/
+
+--- A9 diff vs base and protected files
+lab-02-voice-receptionist/audio/fixtures/README.md
+lab-02-voice-receptionist/audio/fixtures/manifest.json
+lab-02-voice-receptionist/docs/engineering/lab02-wp4-preregistration.md
+lab-02-voice-receptionist/src/adapter_interfaces.py
+lab-02-voice-receptionist/src/adapter_select.py
+lab-02-voice-receptionist/src/audio_files.py
+lab-02-voice-receptionist/src/latency.py
+lab-02-voice-receptionist/src/run_lab02_wp4.py
+lab-02-voice-receptionist/src/tests/test_wp4_adapters.py
+protected files changed:
+0
+added lines: 1580
+
+export status after checks (git-less):
+0
