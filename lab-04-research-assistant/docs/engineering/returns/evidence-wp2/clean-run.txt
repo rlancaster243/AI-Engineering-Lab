@@ -1,0 +1,51 @@
+# Clean git archive export of 5e4e8eac4a2e9b1972e71612394aa139b30e5301, 2026-12-20 19:34:25 CST
+$ sha256sum brief
+85acafdd586c50e8840de2316ef40ed0e54a17d5ca1baef68b07221bd9208fc8  /workspace/labs-02-05/briefs/L0205-W3-L04-WP2.md
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 1.520s
+
+OK
+exit=0
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp2.py . --output-dir <scratch>
+{
+  "drafts": 18,
+  "matches": 18,
+  "mismatches": 0,
+  "citations": 20,
+  "citation_checks": 20,
+  "citation_checks_passed": 20,
+  "conflict_reports": 3,
+  "abstentions": 3,
+  "mismatch_ids": [],
+  "mismatch_details": {}
+}
+exit=0
+
+$ committed outputs vs regenerated
+byte-identical
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2
+...................................................................
+----------------------------------------------------------------------
+Ran 67 tests in 1.881s
+
+OK
+exit=0

@@ -1,0 +1,50 @@
+# Can-fail proofs, scratch copies of the git archive export of 5e4e8ea, outside the repo
+# scratch copy: /workspace/codexbot-l04-wp2/final-canfail-5e4e8ea
+
+# Proof 1: remove the citation from the L04-Q04 draft claim
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/compare_wp2.py . --output-dir scratch
+{
+  "drafts": 18,
+  "matches": 17,
+  "mismatches": 1,
+  "citations": 19,
+  "citation_checks": 19,
+  "citation_checks_passed": 19,
+  "conflict_reports": 3,
+  "abstentions": 3,
+  "mismatch_ids": [
+    "L04-Q04"
+  ],
+  "mismatch_details": {
+    "L04-Q04": [
+      "answer claim lacks a verified supporting citation"
+    ]
+  }
+}
+exit=0
+
+# Proof 2: cite without a fetch. Remove the L04-Q05 fetch records from the log and renumber.
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/compare_wp2.py . --output-dir scratch2
+{
+  "drafts": 18,
+  "matches": 17,
+  "mismatches": 1,
+  "citations": 20,
+  "citation_checks": 20,
+  "citation_checks_passed": 19,
+  "conflict_reports": 3,
+  "abstentions": 3,
+  "mismatch_ids": [
+    "L04-Q05"
+  ],
+  "mismatch_details": {
+    "L04-Q05": [
+      "missing verified fetch for search result: anniversary.txt",
+      "missing verified fetch for search result: catalogue.txt",
+      "missing verified fetch for search result: garden.txt",
+      "citation lacks a verified fetch: catalogue.txt",
+      "answer claim lacks a verified supporting citation"
+    ]
+  }
+}
+exit=0
