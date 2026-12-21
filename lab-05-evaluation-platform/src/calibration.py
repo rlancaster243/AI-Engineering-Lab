@@ -12,6 +12,7 @@ human label. No blended score, no bar.
 import json
 import os
 import re
+import unicodedata
 
 import dimensions
 import evidence as ev
@@ -59,16 +60,290 @@ class CalibrationError(Exception):
     pass
 
 
-def is_agent_seat(writer, seats=()):
-    """True for a known agent seat, a model-family id, or a placeholder. Not the gate: a human writer
-    must also be on the register's human_reviewers list (see check_register)."""
-    if not isinstance(writer, str):
-        return True
+# L05-3 (FU packet): the backstop is a deny filter by the form of the name. It reads no list of human
+# writers. Every rule below rejects; none accepts. See is_agent_seat.
+# Family words that are also ordinary human names or words: rejected as a whole name, or beside a separate
+# suffix token (Manus AI, Bard Bot, Mistral 2), or glued to a suffix (manusbot); not as one word among
+# other personal-name words ("Manus O'Riordan", "Alexander Bard" pass).
+FAMILY_AMBIGUOUS = {"manus", "mistral", "perplexity", "bard"}
+FAMILY_EXTRA = {"qwen", "copilot"} | FAMILY_AMBIGUOUS
+FAMILIES = MODEL_FAMILY_TOKENS | FAMILY_EXTRA
+ROLE_WORDS = {"agent", "assistant", "examiner", "orchestrator", "copilot", "llm"}
+# A role word alone, with a plural s, with digits, with x, with v and digits, or with a bot, agent, ai, or
+# assistant suffix (examiner, examiners, examiner2, examinerx, examinerv2, examinerbot, agentai). "Agentsmith" is not matched.
+ROLE_RE = re.compile(r"^(?:%s)(?:s\d*|x|v?\d+|(?:bots?|agents?|ai|assistant)\d*)?$" % "|".join(sorted(ROLE_WORDS)))
+CHATBOT_RE = re.compile(r"^chatbots?\d*$")
+BOT_RE = re.compile(r"^bots?(\d*)$")
+# "Bot" apart from other words is the Dutch surname, so "Ben Bot" and "Gerrit Bot" pass. A spaced Bot is rejected when
+# it stands alone, has digits, is glued to another word, or when another token is a family or role word, a number
+# word, a digit, holds "bot", or is one of these generic words. "<unlisted word> Bot" (for example "Zed Bot") passes.
+BOT_SIGNALS = {"reviewer", "judge", "seat", "system", "debug", "mesh", "helper", "worker", "grader", "review",
+               "ai", "auto", "chat", "claudebot", "support", "help", "test", "robo", "robot", "kai", "demo", "dev",
+               "qa", "sales", "task", "mod", "ops", "mail", "web", "news", "code", "data", "service", "reply",
+               "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "zero"}
+FAMILY_SUFFIXES = {"bot", "bots", "agent", "ai", "assistant"}
+SUFFIX_RE = re.compile(r"^(?:%s)\d*$" % "|".join(sorted(FAMILY_SUFFIXES)))
+# A family word plus s or x (GPTs, Claudes, Groks, Grokx), digits allowed. Not for the ambiguous family words (Bards
+# is a surname). "Llamas" is a surname too, so llama takes x but not s (a recorded limit: "Llamax" is rejected).
+PLURAL_X_RE = re.compile(r"^(?:s|x)\d*$")
+PLURAL_FAMILIES = FAMILIES - FAMILY_AMBIGUOUS
+# Wildcard step (R7): in a word that mixes ASCII letters with other letters, each non-ASCII letter stands for any one
+# letter. The word is matched against role words, family words, and chatbot, each alone or with a suffix (s, x,
+# bot, bots, agent, ai, assistant), and against compact seat forms. Wholly non-Latin words are not touched.
+WILD_SUFFIXES = ("", "s", "x", "bot", "bots", "agent", "agents", "ai", "assistant")
+WILD_CANDIDATES = sorted({w + x for w in (ROLE_WORDS | FAMILIES | {"chatbot"}) for x in WILD_SUFFIXES} | {"bot", "bots"})
+# Cyrillic, Greek, Armenian, and Latin small-capital or dotless letters that look like a Latin letter. Folded only
+# inside a token that also holds a Latin letter, so a wholly non-Latin name is not folded.
+LOOKALIKES = {
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0443": "y",
+    "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0501": "d", "\u043a": "k", "\u04cf": "l",
+    "\u051b": "q", "\u051d": "w",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H", "\u041e": "O",
+    "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0423": "Y", "\u0406": "I", "\u0408": "J",
+    "\u0405": "S",
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K",
+    "\u039c": "M", "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+    "\u03bf": "o", "\u03bd": "v", "\u03c1": "p", "\u03c5": "u", "\u03c7": "x", "\u03b9": "i", "\u03ba": "k",
+    "\u0585": "o", "\u057d": "u", "\u0578": "n", "\u0581": "g", "\u0570": "h", "\u0584": "p",
+    "\u0131": "i", "\u0269": "i", "\u026a": "i", "\u0261": "g", "\u0274": "n", "\u0280": "r", "\u1d05": "d",
+    "\u1d07": "e", "\u029f": "l", "\u029c": "h", "\u1d0f": "o", "\u1d00": "a", "\u0299": "b", "\u1d04": "c",
+    "\u0262": "g", "\u1d0a": "j", "\u1d0b": "k", "\u1d0d": "m", "\u1d18": "p", "\ua731": "s", "\u1d1b": "t",
+    "\u1d1c": "u", "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z", "\u0138": "k",
+}
+LEET_COMMON = {"0": "o", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"}
+LEETS = (None, str.maketrans(dict(LEET_COMMON, **{"1": "i"})), str.maketrans(dict(LEET_COMMON, **{"1": "l"})))
+IGNORABLE_RANGES = ((0x34F, 0x34F), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F),
+                    (0x202A, 0x202E), (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+                    (0xFFA0, 0xFFA0), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF))
+
+
+def _compact(s):
+    return "".join(ch for ch in s.casefold() if ch.isalnum())
+
+
+def _ignorable(ch):
+    o = ord(ch)
+    return unicodedata.category(ch) in ("Cf", "Cc", "Mn", "Me") or any(lo <= o <= hi for lo, hi in IGNORABLE_RANGES)
+
+
+def _clean(name, leet=None):
+    """NFKC, whitespace to one space, drop default-ignorable, format, control, and combining characters (this
+    removes the Hangul fillers too). Original is untouched. leet is None or a digit-to-letter table."""
+    t = unicodedata.normalize("NFKC", name)
+    t = "".join(" " if ch.isspace() else ch for ch in t)
+    t = unicodedata.normalize("NFKD", t)
+    t = "".join(ch for ch in t if not _ignorable(ch))
+    t = unicodedata.normalize("NFC", t)
+    return t.translate(leet) if leet else t
+
+
+def _runs(name, leet=None, mode="fold", keep=False, camel=True):
+    """Runs of letters and digits, each a list of tokens, split at a lower-to-upper case change, case-folded.
+    mode fold: look-alikes folded to Latin inside a run that holds a Latin letter. mode project: the non-ASCII
+    letters of such a run are dropped. mode wild: each non-ASCII letter of such a run becomes "?", a one-letter
+    wildcard. A run wholly non-Latin is never changed. keep leaves the case; camel False leaves a run unsplit."""
+    out = []
+    for run in re.split(r"[^\w]+|_+", _clean(name, leet)):
+        if not run:
+            continue
+        if re.search(r"[A-Za-z]", run):
+            if mode == "project":
+                run = "".join(ch for ch in run if ord(ch) < 128)
+            elif mode == "wild":
+                run = "".join(ch if ord(ch) < 128 else "?" for ch in run)
+            else:
+                run = "".join(LOOKALIKES.get(ch, ch) for ch in run)
+        parts = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", run).split() if camel else [run]
+        out.append([part if keep else part.casefold() for part in parts])
+    return out
+
+
+def _tokens(name, leet=None):
+    return [t for run in _runs(name, leet) for t in run]
+
+
+def _legacy_agent_seat(writer, seats):
     w = writer.strip().casefold()
     if not w or w in PLACEHOLDERS or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats if isinstance(s, str)}:
         return True
     toks = set(re.split(r"[^a-z0-9]+", w))
     return bool(MODEL_FAMILY_TOKENS & toks) or any(FAMILY_DIGITS.match(t) for t in toks)
+
+
+def _compact_forms(c):
+    forms = {c, c.rstrip("0123456789")}
+    forms |= {f[:-1] for f in list(forms) if f.endswith("s")}
+    forms.discard("")
+    return forms
+
+
+def _wild_eq(pattern, word):
+    return len(pattern) == len(word) and all(a == "?" or a == b for a, b in zip(pattern, word))
+
+
+def _signal(t):
+    """A token that is not a plain personal-name word: generic, family, role, suffix, number, or digit token."""
+    return (t in BOT_SIGNALS or t in FAMILIES or t == "x" or not t.isalpha() or "bot" in t
+            or bool(ROLE_RE.match(t) or SUFFIX_RE.match(t) or CHATBOT_RE.match(t)))
+
+
+def _rule_for(runs, seats, seat_compacts):
+    """Rule name for one reading of the name (runs of tokens), or None."""
+    toks = [t for run in runs for t in run]
+    if not toks:
+        return "R0s"
+    if _legacy_agent_seat(" ".join(toks), seats):
+        return "R0s"  # R0 applied to the folded skeleton
+    if _compact_forms("".join(toks)) & seat_compacts:
+        return "R1"
+    if any(ROLE_RE.match(t) or CHATBOT_RE.match(t) for t in toks):
+        return "R2"
+    bots = [t for t in toks if BOT_RE.match(t)]
+    if bots:
+        others = [t for t in toks if not BOT_RE.match(t)]
+        if (not others or any(BOT_RE.match(t).group(1) for t in bots)
+                or any(BOT_RE.match(t) and len(run) > 1 for run in runs for t in run)
+                or any(_signal(t) for t in others)):
+            return "R2"
+    if (FAMILIES - FAMILY_AMBIGUOUS) & set(toks):
+        return "R3"
+    amb = FAMILY_AMBIGUOUS & set(toks)
+    if amb and (len(toks) == 1 or sum(t in amb for t in toks) > 1 or any(_signal(t) for t in toks if t not in amb)):
+        return "R3"
+    if any(t.startswith(f) and SUFFIX_RE.match(t[len(f):]) for t in toks for f in FAMILIES):
+        return "R4"
+    if any(t.startswith(f) and PLURAL_X_RE.match(t[len(f):]) and not (f == "llama" and t[len(f):].startswith("s"))
+           for t in toks for f in PLURAL_FAMILIES):
+        return "R4"
+    if toks == ["ai"]:
+        return "R6"
+    return None
+
+
+def _wild_rule(runs, seats, seat_compacts):
+    """R7: non-ASCII letters of mixed-script words as one-letter wildcards (see WILD_CANDIDATES)."""
+    toks = [t for run in runs for t in run]
+    if not any("?" in t for t in toks):
+        return None
+    compact = "".join(ch for t in toks for ch in t if ch.isalnum() or ch == "?")
+    if compact.count("?") <= 3 and any(_wild_eq(f, sc) for f in _compact_forms(compact) for sc in seat_compacts):
+        return "R7"
+    for ri, run in enumerate(runs):
+        for ti, t in enumerate(run):
+            if "?" not in t or t.count("?") > 3 or sum(ch.isascii() and ch.isalpha() for ch in t) < 2:
+                continue
+            m = re.match(r"^(.*?)(v?\d+)?$", t)
+            stem, tail = m.group(1), m.group(2) or ""
+            for cand in WILD_CANDIDATES:
+                if _wild_eq(stem, cand):
+                    new = [list(r) for r in runs]
+                    new[ri][ti] = cand + tail
+                    if _rule_for(new, seats, seat_compacts):
+                        return "R7"
+    return None
+
+
+# Keyboard look-alikes (R8): a second simplified form, compared with simplified seats, role words, and family words.
+# i, l, I, 1, |, and ! count as one letter, rn counts as m, and single-letter pieces split by spaces, hyphens, or
+# dots are joined (E-x-a-m-i-n-e-r). Vertical-bar and inverted-exclamation forms (U+2223, U+FF5C, U+FFE8, U+01C0,
+# U+00A1 and similar) are read after normalization and count as i. "llm" is left out (it would match the surname
+# Lim). A name of two or more pieces is also joined whole and compared with the long role and family words only,
+# so "Exam iner" is caught but a pair such as "Hai Ku" or "Son Net" is not. The short family words fable and llama
+# are different: "Fabie" and "Liama" are people's names, so their l/i swap applies only to a token that holds a 1,
+# a | or !, or a capital I that is not the first letter and not in an all-capitals token ("FabIe", "Fab1e",
+# "Fab|e"). Spelled out with true letters (F-a-b-l-e) they are still caught. "Claude" is joined whole only when a
+# piece is a single letter or the name has no space ("C-l-a-u-d-e", "Clau-De", "ClauDe"), so "Clau De" passes.
+KB_TABLE = str.maketrans({"l": "i", "1": "i", "|": "i", "!": "i"})
+KB_SUFFIXES = ("", "s", "x", "bot", "bots", "agent", "agents", "ai", "assistant")
+KB_JOIN_WORDS = {"examiner", "assistant", "orchestrator", "chatgpt", "deepseek", "claude", "copilot"}
+KB_BARS = str.maketrans({c: "1" for c in "|!\u00a1\u2223\u2502\u2503\u01c0\u01c3\u00a6\u2758\u23d0\u05c0"})
+KB_SHORT = {"fable", "llama"}
+
+
+def _simp(s):
+    return s.casefold().replace("rn", "m").translate(KB_TABLE)
+
+
+KB_ALL = (ROLE_WORDS | FAMILIES | {"chatbot"}) - FAMILY_AMBIGUOUS - {"llm"}
+KB_WORDS = {_simp(w + x) for w in KB_ALL - KB_SHORT for x in KB_SUFFIXES}
+KB_SHORT_PLAIN = {w + x for w in KB_SHORT for x in KB_SUFFIXES} - {"llamas"}  # the surname Llamas passes
+KB_SHORT_SIMP = {_simp(w) for w in KB_SHORT_PLAIN}
+KB_JOINED = {_simp(w + x) for w in KB_JOIN_WORDS for x in ("", "s", "x")}
+KB_CLAUDES = {_simp("claude" + x) for x in ("", "s", "x")}
+
+
+def _marked(t):
+    """A token that holds a 1, or a capital I past the first letter (not in an all-capitals token)."""
+    return "1" in t or ("I" in t[1:] and not t.isupper())
+
+
+def _keyboard_rule(writer, leet, seat_compacts):
+    text = _clean(writer).translate(KB_BARS)
+    runs = _runs(text, leet, "fold", keep=True)
+    flat = [t for run in runs for t in run]
+    singles = len(flat) > 1 and any(len(t) == 1 and t.isalpha() for t in flat)
+    joined, piece = [], ""
+    for t in flat + [""]:
+        if len(t) == 1 and t.isalpha():
+            piece += t
+            continue
+        if piece:
+            joined.append(piece)
+            piece = ""
+        if t:
+            joined.append(t)
+    whole_runs = [t for run in _runs(text, leet, "fold", keep=True, camel=False) for t in run]
+    for t in joined + whole_runs:
+        for c in (re.sub(r"v?\d+$", "", t), t):
+            if _simp(c) in KB_WORDS or c.casefold() in KB_SHORT_PLAIN or (_simp(c) in KB_SHORT_SIMP and _marked(c)):
+                return "R8"
+    whole = "".join(ch for t in joined for ch in t if ch.isalnum())
+    forms = {_simp(f) for f in _compact_forms(whole)}
+    if forms & {_simp(sc) for sc in seat_compacts}:
+        return "R8"
+    if len(joined) > 1 and forms & KB_JOINED:
+        if not forms & KB_CLAUDES or singles or " " not in text.strip():
+            return "R8"
+    return None
+
+
+def agent_rule(writer, seats=()):
+    """Name of the first rule (R0, R0s, R1 to R4, R6 to R8) that marks the writer agent-like, or None. A non-string
+    is R0."""
+    if not isinstance(writer, str):
+        return "R0"
+    if _legacy_agent_seat(writer, seats):
+        return "R0"
+    seat_compacts = {_compact(x) for x in tuple(KNOWN_AGENT_SEATS) + tuple(s for s in seats if isinstance(s, str))}
+    seat_compacts.discard("")
+    for leet in LEETS:
+        for mode in ("fold", "project", "wild"):
+            runs = _runs(writer, leet, mode)
+            r = _wild_rule(runs, seats, seat_compacts) if mode == "wild" else _rule_for(runs, seats, seat_compacts)
+            if r:
+                return r
+    for leet in LEETS:
+        r = _keyboard_rule(writer, leet, seat_compacts)
+        if r:
+            return r
+    return None
+
+
+def is_agent_seat(writer, seats=()):
+    """True for an agent-like or placeholder writer name (see agent_rule): a known agent seat, a model-family id,
+    a role word (agent, assistant, examiner) alone or with digits, a plural s, x, v and digits, or a bot, agent,
+    ai, or assistant suffix, chatbot, a bot token that stands alone, carries digits, is glued to another word, or
+    sits beside a generic, family, role, number, or digit token, an ambiguous family word (Manus, Mistral,
+    Perplexity, Bard) alone or beside a suffix token, a family word plus a bot or agent suffix, or a placeholder. Before matching it applies NFKC, whitespace folding, removal of default-ignorable,
+    format, control, and combining characters (zero-width, Hangul fillers, variation selectors), case folding, a
+    fixed table of Cyrillic, Greek, Armenian, and Latin small-capital or dotless look-alike letters (only inside a
+    word that also has a Latin letter), digit-for-letter swaps (1 to i or l, 0, 3, 4, 5, 7), and an ASCII-letters
+    projection of mixed-script words, and a wildcard step: in a word that mixes ASCII letters with other letters,
+    each non-ASCII letter stands for any one letter (R7), and a keyboard look-alike form (i, l, 1, |, ! as one letter,
+    rn as m, single letters joined, R8). A family word plus s or x is rejected (R4). Other unusual spellings are not caught. A superset of
+    the pre-L05-3 filter. Not the gate: a human writer must also be on the register's human_reviewers list (see
+    check_register). The filter holds no list of allowed human writers."""
+    return agent_rule(writer, seats) is not None
 
 
 def human_path_error(path):
