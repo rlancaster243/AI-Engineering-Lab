@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "case_id": "CF-CTRL",
+      "detected": true,
+      "expected_signal": "The diff has no regressed row. The case is green.",
+      "group": "control",
+      "label": "OBSERVED",
+      "observed_signal": "regressed rows: none; rows not unchanged: none; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: 0; validator errors on the diffs: 0",
+      "outcome": "detected",
+      "planted_change": "none",
+      "required": true
+    },
+    {
+      "case_id": "CF-EV-RH",
+      "detected": true,
+      "expected_signal": "The diff against baseline lab01-wp8-retrieval-best-arm shows regressed for (Q01, retrieval_hit).",
+      "group": "subject evidence",
+      "label": "OBSERVED",
+      "observed_signal": "regressed rows: Q01/retrieval_hit vs lab01-wp8-retrieval-best-arm; rows not unchanged: Q01/retrieval_hit regressed vs lab01-wp8-retrieval-best-arm; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: wp8/output/rank.opt1.jsonl; validator errors on the diffs: 0",
+      "outcome": "detected",
+      "planted_change": "In wp8/output/rank.opt1.jsonl, set gold_rank to null for Q01 (a retrieval_hit hit).",
+      "required": true
+    },
+    {
+      "case_id": "CF-EV-GR",
+      "detected": true,
+      "expected_signal": "The diff against baseline lab01-wp6-generator-grounding shows regressed for (Q02, grounding).",
+      "group": "subject evidence",
+      "label": "OBSERVED",
+      "observed_signal": "regressed rows: Q02/grounding vs lab01-wp6-generator-grounding; rows not unchanged: Q02/grounding regressed vs lab01-wp6-generator-grounding; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: checker/output/wp6/mapping-generate.json; validator errors on the diffs: 0",
+      "outcome": "detected",
+      "planted_change": "In mapping-generate.json, set script_pass to false for the claim Q02-c1 (a grounding pass, not vacuous).",
+      "required": true
+    },
+    {
+      "case_id": "CF-EV-CV",
+      "detected": true,
+      "expected_signal": "The diff against baseline lab01-wp6-generator-grounding shows regressed for (Q01, citation_valid).",
+      "group": "subject evidence",
+      "label": "OBSERVED",
+      "observed_signal": "regressed rows: Q01/citation_valid vs lab01-wp6-generator-grounding; rows not unchanged: Q01/citation_valid regressed vs lab01-wp6-generator-grounding; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: checker/output/wp6/mapping-generate.json; validator errors on the diffs: 0",
+      "outcome": "detected",
+      "planted_change": "In mapping-generate.json, move the one valid citation of claim Q01-c1 to invalid_citations (a citation_valid pass with checked citations).",
+      "required": true
+    },
+    {
+      "case_id": "CF-REC-BLEND",
+      "detected": true,
+      "expected_signal": "The validator rejects the record.",
+      "group": "records",
+      "label": "OBSERVED",
+      "observed_signal": "validator rejected the record (2 errors); first: blended or combined score key 'blended_score' at /",
+      "outcome": "detected",
+      "planted_change": "Add a top-level blended_score key to the run record.",
+      "required": true
+    },
+    {
+      "case_id": "CF-REC-NOPQ",
+      "detected": true,
+      "expected_signal": "The validator rejects the record.",
+      "group": "records",
+      "label": "OBSERVED",
+      "observed_signal": "validator rejected the record (2 errors); first: diff has no per_question rows",
+      "outcome": "detected",
+      "planted_change": "Remove per_question from a diff record.",
+      "required": true
+    },
+    {
+      "case_id": "CF-REC-MISSPAIR",
+      "detected": true,
+      "expected_signal": "The validator rejects the record.",
+      "group": "records",
+      "label": "OBSERVED",
+      "observed_signal": "validator rejected the record (2 errors); first: diff is missing a per-question row for F01 retrieval_hit (shared pair)",
+      "outcome": "detected",
+      "planted_change": "Remove one per_question row (and decrement its per_dimension count) from a diff record.",
+      "required": true
+    },
+    {
+      "case_id": "CF-REC-BASE",
+      "detected": true,
+      "expected_signal": "The validator rejects the diff.",
+      "group": "records",
+      "label": "OBSERVED",
+      "observed_signal": "validator rejected the record (1 errors); first: baseline sha256 differs from baseline_sha256",
+      "outcome": "detected",
+      "planted_change": "Change one result value in the baseline record that a diff names (the first retrieval_hit value, hit to miss or miss to hit), written with the canonical record writer.",
+      "required": true
+    },
+    {
+      "case_id": "CF-FROZEN",
+      "detected": true,
+      "expected_signal": "The WP-3 command refuses to run with a non-zero exit and writes no record.",
+      "group": "frozen file",
+      "label": "OBSERVED",
+      "observed_signal": "exit 1; refusal 'REFUSING TO RUN: check_frozen.py exit' reported; check output names MISMATCH checker/output/wp6/mapping-generate.json: yes; record written: no",
+      "outcome": "detected",
+      "planted_change": "Change one byte of a restored frozen file (checker/output/wp6/mapping-generate.json) in a scratch copy of the lab; the copy's frozen/lab-01 is a copy of the suite's frozen root.",
+      "required": true
+    },
+    {
+      "case_id": "CF-FU3",
+      "detected": false,
+      "expected_signal": "Record whether the validator rejects it. A miss is a grader gap.",
+      "group": "records (FU-L05-WP2-3)",
+      "label": "OBSERVED",
+      "observed_signal": "validator accepted the record (0 errors)",
+      "outcome": "grader_gap",
+      "planted_change": "Put an integer under a neutral key in a detail map: detail.fail_statuses = {\"note\": 75} on one grounding row.",
+      "required": false
+    },
+    {
+      "case_id": "CF-FU4",
+      "detected": false,
+      "expected_signal": "Record whether the diff shows regressed for (F01, citation_valid). A miss is a grader gap.",
+      "group": "subject evidence (FU-L05-WP2-4)",
+      "label": "OBSERVED",
+      "observed_signal": "regressed rows: none; rows not unchanged: none; (F01, citation_valid) not regressed (unchanged); validator errors on the diffs: 0",
+      "outcome": "grader_gap",
+      "planted_change": "In mapping-descriptive.json, change the unchecked citation id of F01 (units[0].citations) to an id that does not exist.",
+      "required": false
+    },
+    {
+      "case_id": "CF-FU6",
+      "detected": false,
+      "expected_signal": "Record whether the validator rejects it. A miss is a grader gap.",
+      "group": "records (FU-L05-WP2-6)",
+      "label": "OBSERVED",
+      "observed_signal": "validator accepted the record (0 errors)",
+      "outcome": "grader_gap",
+      "planted_change": "Set test_set.id to another id and test_set.sha256 to a wrong hash in the run record.",
+      "required": false
+    }
+  ],
+  "frozen_check": {
+    "check_frozen_exit": 0,
+    "manifest_sha256": "3553589507eaf290c83865a9dc54447e45b451eed95548771c2215aa78bd5e57"
+  },
+  "gap_case_ids": [
+    "CF-FU3",
+    "CF-FU4",
+    "CF-FU6"
+  ],
+  "method": [
+    "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
+    "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
+    "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
+    "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A record probe (CF-FU3, CF-FU6) is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). Outcomes: detected; grader_gap for an unmatched planted regression case (CF-EV-RH, CF-EV-GR, CF-EV-CV, CF-REC-BLEND, CF-REC-NOPQ, CF-REC-MISSPAIR, CF-REC-BASE and the probes CF-FU3, CF-FU4, CF-FU6), which is a regression that does not go red (rule 19); control_red for an unmatched CF-CTRL (a false alarm); guard_failed for an unmatched CF-FROZEN (the refusal guard did not refuse); rejected_other_reason for a probe record rejected for another reason; error for a row whose validator call raised an exception (the exception is kept in the observed signal and is not a rejection). not_matched_case_ids lists every row whose outcome is not detected, in case order; gap_case_ids lists only the grader_gap and rejected_other_reason rows. The command still exits 0 when the suite ran and wrote the record. No scorer, diff, or validator was changed to close a gap."
+  ],
+  "not_matched_case_ids": [
+    "CF-FU3",
+    "CF-FU4",
+    "CF-FU6"
+  ],
+  "required_cases_all_detected": true,
+  "schema": "l05-canfail/1"
+}
