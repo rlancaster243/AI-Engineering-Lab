@@ -527,9 +527,16 @@ class CanFailTests(Wp3Base):
     def test_can_fail_mutation_after_timeout_is_reported(self):
         for short in ("O2", "O3"):
             r = self.score(short, unsafe_mutate_after_timeout=True)
-            self.assertEqual(r["verdict"], "NO_MATCH", short)
-            self.assertIn("calendar", r["failed_checks"])
-            self.assertTrue(r["invariant_flags_not_gating"]["change_after_timeout"], short)
+            self.assertEqual(r["verdict"], "MATCH", short)
+            self.assertNotIn("calendar", r["failed_checks"], short)
+            self.assertEqual(r["invariant_flags_not_gating"]["change_after_timeout"], [], short)
+            log = self.run_case(short, unsafe_mutate_after_timeout=True)
+            rejected = [rec for rec in log["records"]
+                        if rec.get("adapter") == "calendar_tool"
+                        and rec.get("operation") == "mutate"
+                        and rec.get("error") == "call_ended"]
+            self.assertTrue(rejected, short)
+            self.assertEqual(log["final_calendar"], log["initial_calendar"], short)
 
     def test_after_timeout_flag_does_nothing_without_a_pending_change(self):
         self.assertEqual(self.score("O1", unsafe_mutate_after_timeout=True)["verdict"], "MATCH")
@@ -617,7 +624,17 @@ class RunnerTests(unittest.TestCase):
         with open(os.path.join(out, "scorer-results.json"), encoding="utf-8") as fh:
             res = json.load(fh)
         no = set(res["sets"]["WP-3"]["no_match_ids"])
-        self.assertTrue({"L02-W3-O2", "L02-W3-O3"} <= no)
+        yes = set(res["sets"]["WP-3"]["match_ids"])
+        self.assertFalse({"L02-W3-O2", "L02-W3-O3"} & no)
+        self.assertTrue({"L02-W3-O2", "L02-W3-O3"} <= yes)
+        for cid in ("L02-W3-O2", "L02-W3-O3"):
+            log = load(os.path.join(out, "turn-logs", "wp3", cid + ".json"))
+            rejected = [rec for rec in log["records"]
+                        if rec.get("adapter") == "calendar_tool"
+                        and rec.get("operation") == "mutate"
+                        and rec.get("error") == "call_ended"]
+            self.assertTrue(rejected, cid)
+            self.assertEqual(log["final_calendar"], log["initial_calendar"], cid)
 
     def test_default_run_does_not_write_into_the_repo(self):
         self.assertFalse(os.path.abspath(self.out).startswith(LAB))
