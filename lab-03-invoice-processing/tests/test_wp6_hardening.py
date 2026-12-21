@@ -430,7 +430,7 @@ class TestWP6Detector(unittest.TestCase):
             },
         )
 
-    def test_nan_inf_bool_and_non_dict_line_item_ignored(self) -> None:
+    def test_nan_inf_bool_ignored_and_non_dict_line_items_detected(self) -> None:
         records, routed = self._load_wp4()
         records[0]["flag"] = True
         records[0]["bad_nan"] = math.nan
