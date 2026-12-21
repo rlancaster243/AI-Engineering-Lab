@@ -279,7 +279,7 @@ class TestRunWp4Cli(unittest.TestCase):
                 self.assertIn("found", results[section]["conflicts"])
                 self.assertIn("present", results[section]["conflicts"])
             for key in ("citations_without_fetch", "fetches_outside_group", "fetches_not_in_hits"):
-                self.assertIsInstance(results[key], list)
+                self.assertEqual(results[key], [], msg=f"{key} is not empty on the default run")
             forbidden = ("score", "bar", "pass", "blended")
             for top_key in results:
                 lower = top_key.lower()

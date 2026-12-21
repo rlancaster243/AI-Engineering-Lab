@@ -132,7 +132,7 @@ class TestSafeSearchAndSelector(unittest.TestCase):
         self.assertIn("boom", error)
 
     def test_safe_search_rejects_malformed_results(self):
-        manifest = {"a.txt"}
+        manifest = {"a.txt", "b.txt"}
         cases = [
             ("not a list", ("tuple",)),
             ("more than 10", [self._valid_hit(start_line=i, end_line=i) for i in range(1, 12)]),
@@ -149,6 +149,14 @@ class TestSafeSearchAndSelector(unittest.TestCase):
             ("out of order hits", [
                 self._valid_hit(start_line=1, end_line=1, score=1),
                 self._valid_hit(start_line=2, end_line=2, score=2),
+            ]),
+            ("equal scores, source descending", [
+                self._valid_hit(source="b.txt", start_line=1, end_line=1, score=2),
+                self._valid_hit(source="a.txt", start_line=1, end_line=1, score=2),
+            ]),
+            ("equal scores and source, start_line descending", [
+                self._valid_hit(start_line=2, end_line=2, score=2),
+                self._valid_hit(start_line=1, end_line=1, score=2),
             ]),
         ]
         for label, bad in cases:
