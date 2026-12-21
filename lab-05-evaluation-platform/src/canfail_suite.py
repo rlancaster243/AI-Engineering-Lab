@@ -196,7 +196,35 @@ def _eval_case(case_id, evidence, baselines, work, plant):
     run = _score_scratch(scratch, evidence.manifest_sha256, "lab05-wp3-scratch-" + case_id.lower())
     diffs = _diffs(run, baselines)
     verrs = _validate_diffs(run, baselines, diffs, os.path.join(work, case_id, "records"))
-    return changed, _regressed(diffs), verrs
+    return changed, _regressed(diffs), verrs, _shape(baselines, diffs)
+
+
+def _shape(baselines, diffs):
+    """Row-level facts of the diffs. Each baseline covers only its own dimensions, so a run pair that is in
+    the other baseline only is expected to be `added` in this diff; every pair that is in this diff's own
+    baseline must be `unchanged` in an untouched run, and each diff must have one row for every pair in the
+    union of the baseline pairs (the run scores the same questions)."""
+    expected = set()
+    own = {}
+    for bid, (rec, _) in baselines.items():
+        own[bid] = set(diffmod.pair_values(rec))
+        expected |= own[bid]
+    not_unchanged, bad_rows, counts = [], [], []
+    for bid, d in sorted(diffs.items()):
+        pairs = [(r["question_id"], r["dimension"]) for r in d["per_question"]]
+        if len(pairs) != len(set(pairs)) or set(pairs) != expected:
+            bad_rows.append(bid)
+        counts.append("%s: %d rows (%d expected)" % (bid, len(pairs), len(expected)))
+        for r in d["per_question"]:
+            pair = (r["question_id"], r["dimension"])
+            if r["change"] == "unchanged" or (r["change"] == "added" and pair not in own[bid]):
+                continue
+            not_unchanged.append((bid, r["question_id"], r["dimension"], r["change"]))
+    return {"not_unchanged": sorted(not_unchanged), "row_set_mismatch": bad_rows, "counts": "; ".join(counts)}
+
+
+def _fmt_nu(nu):
+    return "; ".join("%s/%s %s vs %s" % (q, dim, ch, bid) for bid, q, dim, ch in nu) or "none"
 
 
 # ------------------------------------------------------------- evidence plants
@@ -271,19 +299,24 @@ def _label(required, detected):
 
 
 def case_control(evidence, baselines, work):
-    changed, reg, verrs = _eval_case("CF-CTRL", evidence, baselines, work, lambda s: None)
-    run_diffs_ok = not verrs and not changed
-    ok = run_diffs_ok and not reg
-    obs = "regressed rows: %s; scratch files changed: %d; validator errors on the diffs: %d" % (
-        _fmt_reg(reg), len(changed), len(verrs))
+    changed, reg, verrs, shape = _eval_case("CF-CTRL", evidence, baselines, work, lambda s: None)
+    ok = not verrs and not changed and not reg and not shape["not_unchanged"] and not shape["row_set_mismatch"]
+    obs = ("regressed rows: %s; rows not unchanged: %s; diffs with a row set differing from the union of the baseline pairs: %d; "
+           "row counts (%s); scratch files changed: %d; validator errors on the diffs: %d") % (
+        _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), len(shape["row_set_mismatch"]), shape["counts"],
+        len(changed), len(verrs))
     return _row("CF-CTRL", obs, ok, _label(True, ok))
 
 
 def _case_evidence(case_id, evidence, baselines, work, plant, target, planted_file):
-    changed, reg, verrs = _eval_case(case_id, evidence, baselines, work, plant)
-    ok = changed == [planted_file] and reg == [target] and not verrs
-    obs = "regressed rows: %s; scratch files changed: %s; validator errors on the diffs: %d" % (
-        _fmt_reg(reg), ", ".join(changed) or "none", len(verrs))
+    changed, reg, verrs, shape = _eval_case(case_id, evidence, baselines, work, plant)
+    only_target = [(b, q, d) for b, q, d, _ in shape["not_unchanged"]] == [target]
+    ok = (changed == [planted_file] and reg == [target] and only_target and not shape["row_set_mismatch"]
+          and not verrs)
+    obs = ("regressed rows: %s; rows not unchanged: %s; diffs with a row set differing from the union of the baseline pairs: %d; "
+           "row counts (%s); scratch files changed: %s; validator errors on the diffs: %d") % (
+        _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), len(shape["row_set_mismatch"]), shape["counts"],
+        ", ".join(changed) or "none", len(verrs))
     return _row(case_id, obs, ok, _label(True, ok))
 
 
@@ -303,12 +336,12 @@ def case_ev_cv(evidence, baselines, work):
 
 
 def case_fu4(evidence, baselines, work):
-    changed, reg, verrs = _eval_case("CF-FU4", evidence, baselines, work, _plant_fu4)
+    changed, reg, verrs, shape = _eval_case("CF-FU4", evidence, baselines, work, _plant_fu4)
     if changed != [bl.WP6_PATHS[1]]:
         raise PlantError("CF-FU4 did not change the mapping file")
     went_red = (GRD_ID, "F01", "citation_valid") in reg
-    obs = "regressed rows: %s; (F01, citation_valid) %s; validator errors on the diffs: %d" % (
-        _fmt_reg(reg), "regressed" if went_red else "not regressed (unchanged)", len(verrs))
+    obs = "regressed rows: %s; rows not unchanged: %s; (F01, citation_valid) %s; validator errors on the diffs: %d" % (
+        _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), "regressed" if went_red else "not regressed (unchanged)", len(verrs))
     return _row("CF-FU4", obs, went_red, _label(False, went_red))
 
 

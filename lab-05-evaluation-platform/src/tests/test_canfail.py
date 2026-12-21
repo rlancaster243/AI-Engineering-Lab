@@ -183,6 +183,42 @@ class SuiteCanFail(unittest.TestCase):
                 self.assertEqual(row["label"], "OBSERVED")
                 self.assertEqual(row["outcome"], "grader_gap")
 
+    def test_scratch_scoring_that_drops_a_question_makes_control_not_detected(self):
+        evidence = ev.Evidence(FROZEN)
+        baselines = cs._baselines(evidence)
+        real = cs.records.build_run_record
+
+        def dropping(run_id, desc, scored, *a, **k):
+            scored = {d: dict(v) if isinstance(v, dict) else v for d, v in scored.items()}
+            rec = real(run_id, desc, scored, *a, **k)
+            rec["results"] = [r for r in rec["results"] if not (r["question_id"] == "Q01" and r["dimension"] == "retrieval_hit")]
+            return rec
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(cs.records, "build_run_record", dropping):
+            row = cs.case_control(evidence, baselines, work)
+        self.assertFalse(row["detected"], row["observed_signal"])
+        self.assertEqual(row["outcome"], "grader_gap")
+        self.assertIn("removed", row["observed_signal"])
+
+    def test_scratch_scoring_that_changes_another_pair_is_not_an_evidence_hit(self):
+        evidence = ev.Evidence(FROZEN)
+        baselines = cs._baselines(evidence)
+        # An extra improved/changed pair (not a regression) must still stop the evidence case from counting.
+        orig_shape = cs._shape
+
+        def shape_with_extra(b, d):
+            out = orig_shape(b, d)
+            out["not_unchanged"] = out["not_unchanged"] + [("x", "Q99", "grounding", "improved")]
+            return out
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(cs, "_shape", shape_with_extra):
+            row = cs.case_ev_rh(evidence, baselines, work)
+        self.assertFalse(row["detected"], row["observed_signal"])
+
+    def test_control_and_evidence_record_row_facts(self):
+        by = {r["case_id"]: r["observed_signal"] for r in cs.run(FROZEN)}
+        self.assertIn("rows not unchanged: none;", by["CF-CTRL"])
+        self.assertIn("240 rows (240 expected)", by["CF-CTRL"])
+        self.assertIn("rows not unchanged: Q01/retrieval_hit", by["CF-EV-RH"])
+
     def test_build_record_lists_gaps_and_flags_required(self):
         rec = cs.build_record([
             {"case_id": "A", "required": True, "detected": False, "outcome": "grader_gap"},

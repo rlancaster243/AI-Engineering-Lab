@@ -55,7 +55,7 @@ def main():
         print("gap_case_ids: %s" % gaps)
         holds = (all(not cases[c]["detected"] and cases[c]["outcome"] == "grader_gap" and c in gaps for c in MUST_MISS)
                  and cases["CF-CTRL"]["detected"] and "CF-CTRL" not in gaps)
-        print("SELF-PROOF %s" % ("HOLDS: the suite reports the planted misses as not detected grader gaps"
+        print("SELF-PROOF %s" % ("HOLDS: the suite reports the planted misses as not matched (not detected)"
                                  if holds else "FAILS"))
         return 0 if holds else 1
     finally:
