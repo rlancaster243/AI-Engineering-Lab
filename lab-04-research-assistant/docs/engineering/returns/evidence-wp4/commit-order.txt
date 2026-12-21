@@ -17,3 +17,5 @@ d6dd8e527bcf7472084e44b278e9b94b0f00eb3d b4b03c92c31972f3db1c71f2d681f12680d3e69
 2026-12-20 23:59:31.709393166 -0600 lab-04-research-assistant/outputs/wp4-verifier.json
 
 # Pre-registration commit time vs first scored run: 23:57:00 CT vs 23:59:31 CT
+# Return commit
+48be0d8f488787ee91ede79922050e79186151b7 2026-12-21 00:06:11 -0600 Lab 04 WP-4: return bundle and evidence (Scope A)

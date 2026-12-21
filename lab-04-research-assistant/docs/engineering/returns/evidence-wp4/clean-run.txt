@@ -1,5 +1,5 @@
-# Clean git archive export of d6dd8e527bcf7472084e44b278e9b94b0f00eb3d, run 2026-12-21 00:05:14 CST
-# export: git archive d6dd8e527bcf7472084e44b278e9b94b0f00eb3d | tar -x -C /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-clean-d6dd8e52
+# Clean git archive export of 48be0d8f488787ee91ede79922050e79186151b7, run 2026-12-21 00:06:12 CST
+# export: git archive 48be0d8f488787ee91ede79922050e79186151b7 | tar -x -C /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-clean-final
 ## A1 WP-1 checker
 $ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
 PASS schema
@@ -18,7 +18,7 @@ exit=0
 $ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests
 ........................................
 ----------------------------------------------------------------------
-Ran 40 tests in 1.712s
+Ran 40 tests in 1.775s
 
 OK
 exit=0
@@ -26,7 +26,7 @@ exit=0
 $ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2
 ...................................................................
 ----------------------------------------------------------------------
-Ran 67 tests in 1.989s
+Ran 67 tests in 1.957s
 
 OK
 exit=0
@@ -34,7 +34,7 @@ exit=0
 $ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 0.086s
+Ran 10 tests in 0.068s
 
 OK
 exit=0
@@ -58,7 +58,7 @@ test_manifest_mismatch_logs_false_and_skips_source (test_wp4.TestWp4Loop.test_ma
 test_search_error_logs_and_abstains_and_continues (test_wp4.TestWp4Loop.test_search_error_logs_and_abstains_and_continues) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.241s
+Ran 16 tests in 0.227s
 
 OK
 exit=0
@@ -147,7 +147,7 @@ wp4-search-fetch-log.jsonl regenerated == committed
 wp4-verifier.json regenerated == committed
 wp4-results.json regenerated == committed
 ## A11 two runs of the WP-4 command
-$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py . --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py . --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-final
 exit=0
 wp4-drafts.json run1 == run2
 wp4-search-fetch-log.jsonl run1 == run2
@@ -165,10 +165,10 @@ baseline claims {'supported': 18, 'total': 18} conflicts {'found': 3, 'present':
 cases claims {'supported': 11, 'total': 11} conflicts {'found': 0, 'present': 3} mismatch_ids []
 top-level keys ['adapter', 'baseline', 'cases', 'citations_without_fetch', 'fetches_not_in_hits', 'fetches_outside_group', 'mismatch_ids']
 ## A4 unknown adapter
-$ python3 -B lab-04-research-assistant/src/run_wp4.py . --adapter nope --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52/nope
+$ python3 -B lab-04-research-assistant/src/run_wp4.py . --adapter nope --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-final/nope
 run_wp4.py: unknown adapter: 'nope'
 exit=1
-ls: cannot access '/workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52/nope': No such file or directory
+ls: cannot access '/workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-final/nope': No such file or directory
 ## export unchanged apart from regenerated outputs
 ./lab-04-research-assistant/outputs/wp4-drafts.json
 ./lab-04-research-assistant/outputs/wp4-results.json

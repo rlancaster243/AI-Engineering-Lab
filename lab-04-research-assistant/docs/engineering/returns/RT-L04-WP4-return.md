@@ -41,7 +41,7 @@ Paths in this table are relative to `lab-04-research-assistant/`.
 
 The pre-registration commit `7277723` is the first commit after the base. The pre-registration file did not change after `7277723`. Its sha256 is `b4b03c92…95c5` at each commit. The first scored run wrote the WP-4 outputs at 11:59:31 PM CT. That is about 2.5 minutes after the pre-registration commit.
 
-## Observed (OBSERVED, clean `git archive` export of `d6dd8e5`, 2026-12-21 12:05 AM CT)
+## Observed (OBSERVED, clean `git archive` export of `48be0d8`, 2026-12-21 12:05 AM CT)
 Full output: `evidence-wp4/clean-run.txt`.
 - A1. WP-1 checker: exit 0, 9 of 9 groups PASS.
 - A2. WP-1 unit tests: 40 OK. WP-2 unit tests: 67 OK. WP-3 unit tests: 10 OK.
