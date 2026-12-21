@@ -95,9 +95,19 @@ def run_tests(lab, modules):
 
 
 def failing_names(lab, modules, kinds=("FAIL: ", "ERROR: ")):
+    """Each failing test once. A test with any FAIL line counts as FAIL, even if it also has an ERROR line (a
+    subTest can do both); a test that only has ERROR lines counts as ERROR. kinds picks which label to return."""
     p = subprocess.run([sys.executable, "-B", "-m", "unittest"] + modules, capture_output=True, text=True, env=ENV,
                        cwd=os.path.join(lab, "src", "tests"))
-    return sorted({x.split(" ", 2)[1] for x in (p.stdout + p.stderr).splitlines() if x.startswith(kinds)})
+    lines = (p.stdout + p.stderr).splitlines()
+    fails = {x.split(" ", 2)[1] for x in lines if x.startswith("FAIL: ")}
+    errors = {x.split(" ", 2)[1] for x in lines if x.startswith("ERROR: ")} - fails
+    out = set()
+    if "FAIL: " in kinds:
+        out |= fails
+    if "ERROR: " in kinds:
+        out |= errors
+    return sorted(out)
 
 
 def count_set_a(lab):
@@ -182,9 +192,9 @@ def proof_b(work):
     bk_ok, bk_line = run_tests(lab, BACKSTOP_MOD)
     cal_ok, cal_line = run_tests(lab, ["test_calibration"])
     print("base: command: python3 -B -m unittest test_fu_backstop -> %s" % bk_line)
-    print("base: behavior failures (checks the head adds that the base does not meet: the base accepts names these tests reject, or lacks the compact-seat check): %s"
+    print("base: tests with a FAIL line (the base accepts names these tests reject, or lacks the compact-seat check; a test is listed once, here or below): %s"
           % "; ".join(failing_names(lab, BACKSTOP_MOD, ("FAIL: ",))))
-    print("base: errors only because the base has no agent_rule or _tokens (not a behavior difference): %s"
+    print("base: tests that only ERROR (no FAIL line; the base has no agent_rule, _tokens, or _simp to call): %s"
           % "; ".join(failing_names(lab, BACKSTOP_MOD, ("ERROR: ",))))
     print("base: set A names that pass: %s of %s" % (b_pass, n))
     print("base: command: python3 -B -m unittest test_calibration -> %s" % cal_line)

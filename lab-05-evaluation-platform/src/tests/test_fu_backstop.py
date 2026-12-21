@@ -277,6 +277,73 @@ class Review2(unittest.TestCase):
                 self.assertTrue(cal.is_agent_seat(n))
 
 
+# Review 3 fixes (findings 1 and 2). Sets G and H are reported apart from the earlier sets.
+# Finding 1: spellings that use only keyboard characters (i, l, I, 1, |, ! as one letter, rn as m, spaced letters).
+SET_G = ["Debug Examlner", "Debug Exam|ner", "Debug Exam!ner", "Debug Exarniner", "Principal Archltect", "CIaude",
+         "CIaude Bot", "E-x-a-m-i-n-e-r", "Exam iner", "E.x.a.m.i.n.e.r", "E x a m i n e r", "Solutions Archltecture",
+         "Delivery Englneer", "Mesh Systern", "Examlner", "Examlners", "Exarniner2", "G-P-T", "CIaudeBot", "Exam1ner",
+         "DebugExamlner", "Debug E-x-a-m-i-n-e-r", "Debug Exam iner", "Agent|"]
+# Finding 2: a model-family word plus s or x.
+SET_H = ["GPTs", "Claudes", "Groks", "Grokx", "Codexs", "Hermess", "Chatgpts", "Geminis", "Qwenx", "Opuss", "GPTx2",
+         "Groks2"]
+# Ordinary human-style names that must pass after review 3 (letters l, i, rn, initials, hyphens, apostrophes).
+CONTROLS_R3 = ["J. R. Smith", "Al Li", "Li Na", "Mary-Anne O'Neil", "Jean-Luc Picard", "Lim", "Kim Lim", "Liam Warner",
+               "Ilan Ramon", "Laila Haddad", "Lilly Turner", "Cornelius Kearney", "Hai Ku", "Son Net", "Gem Ini",
+               "Hailu Bekele", "Lisa Marnell", "Arnold Horn", "Ernie Learner", "Lloyd Llewellyn", "Llamas", "Isla Fisher",
+               "Lil Nas", "Ilya Ilyin", "Ilhan Omar", "Elliot Alderson", "Hermann Hesse", "Hermione Granger",
+               "Dr. A. B. Singh", "A. J. Ayer", "T. S. Eliot", "C. S. Lewis", "J. K. Rowling", "Liz Miner", "Eli Miner",
+               "Ann Ex", "Ai Li", "Lian Lai", "Noor Ali", "Agnes Gentile", "Gro Harlem Brundtland", "Marnie Stern",
+               "Phil Mann", "Lilian Ng", "Lai Ngo", "Ana Gent", "Mary Examine"]
+
+
+class Review3(unittest.TestCase):
+    def test_set_g_keyboard_look_alikes_are_rejected(self):
+        for n in SET_G:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+                self.assertIsNotNone(cal.agent_rule(n))
+
+    def test_set_h_family_word_plus_s_or_x_is_rejected(self):
+        for n in SET_H:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+
+    def test_sets_g_and_h_as_human_file_writers_are_rejected(self):
+        for n in SET_G + SET_H:
+            with self.subTest(name=n):
+                errs = cal.check_register(register_with_human_file(n))
+                self.assertTrue(any("is an agent seat" in e for e in errs), errs)
+
+    def test_review_3_controls_pass(self):
+        for n in CONTROLS_R3 + CONTROLS_R2 + CONTROLS + CONTROLS_EXTRA + CONTROLS_REVIEW:
+            with self.subTest(name=n):
+                self.assertIsNone(cal.agent_rule(n))
+
+    def test_the_superset_holds_for_sets_g_and_h(self):
+        for n in SET_G + SET_H + CONTROLS_R3:
+            if base_filter(n):
+                self.assertTrue(cal.is_agent_seat(n), n)
+
+    def test_keyboard_simplification(self):
+        self.assertEqual(cal._simp("Examlner"), cal._simp("Examiner"))
+        self.assertEqual(cal._simp("Exarniner"), cal._simp("Examiner"))
+        self.assertEqual(cal._simp("CIaude"), cal._simp("Claude"))
+        self.assertNotEqual(cal._simp("Exarniner"), cal._simp("Exarminer"))
+
+    def test_llm_is_not_a_keyboard_target(self):
+        self.assertIsNone(cal.agent_rule("Lim"))
+        self.assertIsNone(cal.agent_rule("Ilm Karim"))
+
+    def test_a_two_piece_name_is_joined_only_for_long_words(self):
+        self.assertEqual(cal.agent_rule("Exam iner"), "R8")
+        self.assertIsNone(cal.agent_rule("Hai Ku"))
+        self.assertIsNone(cal.agent_rule("Son Net"))
+
+    def test_llama_takes_x_but_not_s(self):
+        self.assertIsNone(cal.agent_rule("Llamas"))
+        self.assertIsNotNone(cal.agent_rule("Llamax"))
+
+
 class Superset(unittest.TestCase):
     def test_every_name_the_base_filter_rejects_is_still_rejected(self):
         for n in BASE_REJECTED:
