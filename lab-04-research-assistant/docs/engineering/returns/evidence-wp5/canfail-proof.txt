@@ -1,0 +1,44 @@
+# Can-fail proofs in scratch copies of git archive c14aeb64b404b94fe526cc9e1116d112182ea2af, run 2026-12-21 01:12:55 CST
+## Proof (a): remove the support of one claim in a scratch baseline draft
+changed L04-Q04 answer and citation quote in scratch drafts-a.json
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --baseline-drafts drafts-a.json --output out-a.json
+exit=0
+before baseline claims 18 / 18
+after  baseline claims 17 / 18 [0.742427, 0.990125]
+drop 1
+L04-Q04 row [(0, 1, ['supporting_evidence'])]
+## Proof (b): remove one side of a conflict in a scratch baseline draft
+kept one side of the L04-Q01 conflict in scratch drafts-b.json
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --baseline-drafts drafts-b.json --output out-b.json
+exit=0
+before baseline conflicts found/present 3 / 3 complete 3
+after  baseline conflicts found/present 2 / 3 complete 2 [0.20766, 0.938508]
+L04-Q01 row [(True, False, ['conflict_defects', 'complete_conflict', 'conflict_evidence'])]
+## Proof (c): remove one fetch record from a scratch baseline log
+removed fetch record: L04-Q04 charter.txt removed 1
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --baseline-log log-c.jsonl --output out-c.json
+exit=0
+before citations_without_fetch 0 []
+after  citations_without_fetch 1 [{"question_id": "L04-Q04", "source": "charter.txt", "reason": "source lacks manifest_ok fetch from group search hits"}]
+after baseline counts {'citations_without_fetch': 1, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0} cases counts {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0}
+## Proof (c2): remove one fetch record from a scratch in-memory case log (F4 path)
+removed fetch record from case log: WP3-W03 council.txt removed 1
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --case-drafts case-drafts-c2.json --case-logs case-logs-c2.json --output out-c2.json
+exit=0
+after cases citations_without_fetch 1 [{"question_id": "WP3-W03", "source": "council.txt", "reason": "source lacks manifest_ok fetch from group search hits"}]
+after counts {'citations_without_fetch': 1, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0}
+## Proof (d): Wilson function against hand-computed values
+$ python3 -B -c 'from measure_wp5 import wilson_interval; ...' (in lab-04-research-assistant/src)
+wilson 8 / 10 (0.8, [0.490162, 0.943318])
+wilson 18 / 18 (1.0, [0.824121, 1.0])
+wilson 3 / 3 (1.0, [0.438503, 1.0])
+wilson 0 / 3 (0.0, [0.0, 0.561497])
+wilson 0 / 0 (None, None)
+exit=0
+hand   8 / 10 (0.8, [0.490162, 0.943318])
+hand   18 / 18 (1.0, [0.824121, 1.0])
+hand   3 / 3 (1.0, [0.438503, 1.0])
+hand   0 / 3 (0.0, [0.0, 0.561497])
+hand-computed reference in pre-registration: 8/10 [0.490162, 0.943318]; 18/18 [0.824121, 1.000000]
+## Proof (e): committed files unchanged in the worktree
+(end of git status)
