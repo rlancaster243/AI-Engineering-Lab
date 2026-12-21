@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 
 from corpus import Corpus
 from drafter import NO_ANSWER, render_conflict_message
@@ -140,20 +141,25 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
             problems.append("conflict report side lacks a matching verified citation")
             continue
         value = side.get("value")
-        if not isinstance(value, str) or not value.strip() or value not in quote:
+        normalized_value = normalize(value) if isinstance(value, str) else ""
+        if not normalized_value or not re.search(
+            r"(?<!\w)" + re.escape(normalized_value) + r"(?!\w)", normalize(quote)
+        ):
             problems.append("conflict side value absent from its quote")
             continue
         if "claim" in side and side["claim"] != value:
             problems.append("conflict side claim differs from its value")
             continue
-        side_values.add(normalize(value))
+        side_values.add(normalized_value)
         verified_sides.append(side)
     if len(side_values) < 2:
         problems.append("conflict report requires at least two sides with different values")
     if len(verified_sides) == len(sides) and message != render_conflict_message(verified_sides):
         problems.append("conflict message differs from the rendered report sides")
     if (len({side["source"] for side in verified_sides}) < 2
-            or not all(any(overlaps(side, expected) for side in verified_sides)
+            or not all(any(overlaps(side, expected)
+                           and normalize(side["value"]) == normalize(expected["claim"])
+                           for side in verified_sides)
                        for expected in truth_sides)):
         problems.append("conflict report does not cover the ground-truth sides")
 

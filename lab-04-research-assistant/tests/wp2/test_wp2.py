@@ -15,7 +15,7 @@ sys.path.insert(0, str(SRC))
 
 from compare_wp2 import compare, default_fixture
 from corpus import Corpus, FetchError
-from drafter import NO_ANSWER, draft
+from drafter import NO_ANSWER, draft, render_conflict_message
 from fake_search import FakeSearch
 from wp2_loop import DRAFTS_FILE, LOG_FILE, read_questions, run_loop
 
@@ -331,6 +331,21 @@ class ComparisonTests(ScratchTest):
             value=row["conflicts"][0]["sides"][1]["value"]
         ))
         self.assert_mismatch("L04-Q01", "conflict side value absent from its quote")
+
+    def test_conflict_report_rejects_truncated_and_unrelated_values(self):
+        for value, problem in (
+            ("1", "conflict side value absent from its quote"),
+            ("library opening", "conflict report does not cover the ground-truth sides"),
+        ):
+            with self.subTest(value=value):
+                def replace_anniversary_value(row):
+                    sides = row["conflicts"][0]["sides"]
+                    anniversary = next(side for side in sides if side["source"] == "anniversary.txt")
+                    anniversary["value"] = value
+                    row["message"] = render_conflict_message(sides)
+
+                self.mutate_draft("L04-Q01", replace_anniversary_value)
+                self.assert_mismatch("L04-Q01", problem)
 
     def test_conflict_report_sides_without_quotes_reject_invented_values(self):
         def remove_quotes(row):
