@@ -134,7 +134,7 @@ def _fold_const(node: ast.AST):
                 kwargs[kw.arg] = fv
             try:
                 return tmpl.format(*args, **kwargs)
-            except (IndexError, KeyError, ValueError, TypeError):
+            except (IndexError, KeyError, ValueError, TypeError, AttributeError):
                 return _UNRESOLVED
         return _UNRESOLVED
     if isinstance(node, ast.JoinedStr):
@@ -145,7 +145,7 @@ def _fold_const(node: ast.AST):
             elif isinstance(val_node, ast.FormattedValue):
                 fv = _fold_const(val_node.value)
                 if fv is _UNRESOLVED:
-                    parts.append("")
+                    parts.append("\x00")
                 else:
                     if val_node.conversion == 114:
                         fv = repr(fv)
@@ -160,19 +160,44 @@ def _fold_const(node: ast.AST):
                     try:
                         parts.append(format(fv, spec))
                     except (ValueError, TypeError):
-                        parts.append("")
+                        parts.append("\x00")
             else:
-                parts.append("")
+                parts.append("\x00")
         return "".join(parts)
     return _UNRESOLVED
 
 
+def _flatten_add(node: ast.AST) -> list[ast.AST]:
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return _flatten_add(node.left) + _flatten_add(node.right)
+    return [node]
+
+
 def _collect_folded_strings(tree: ast.AST) -> list[str]:
     out: list[str] = []
+    child_adds: set[ast.AST] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            if isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Add):
+                child_adds.add(node.left)
+            if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Add):
+                child_adds.add(node.right)
     for node in ast.walk(tree):
         val = _fold_const(node)
         if isinstance(val, str):
             out.append(val)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) and node not in child_adds:
+            run: list[str] = []
+            for operand in _flatten_add(node):
+                fv = _fold_const(operand)
+                if isinstance(fv, str):
+                    run.append(fv)
+                else:
+                    if len(run) >= 2:
+                        out.append("".join(run))
+                    run = []
+            if len(run) >= 2:
+                out.append("".join(run))
     return out
 
 
@@ -183,6 +208,8 @@ def scan_src(src_dir: Path, recursive: bool = True, built_names: bool = True) ->
         files = sorted(p for p in src_root.rglob("*.py") if p.is_file())
     else:
         files = sorted(p for p in src_root.iterdir() if p.is_file() and p.suffix == ".py")
+    if not files:
+        return ["no .py files found"]
     findings: list[str] = []
     for path in files:
         rel = path.relative_to(src_root).as_posix()
@@ -190,12 +217,12 @@ def scan_src(src_dir: Path, recursive: bool = True, built_names: bool = True) ->
         words = ALWAYS_WORDS if is_allowlisted else ALWAYS_WORDS + REF_WORDS
         try:
             source = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             findings.append(f"{rel}: read error: {exc}")
             continue
         try:
             tree = ast.parse(source, filename=rel)
-        except SyntaxError as exc:
+        except (SyntaxError, ValueError) as exc:
             findings.append(f"{rel}: parse error (ast.parse): {exc}")
             continue
         for word in words:
@@ -230,6 +257,7 @@ class TestWP6Scan(unittest.TestCase):
         return dst
 
     def test_committed_src_is_clean(self) -> None:
+        self.assertTrue(any(p.is_file() for p in SRC_DIR.rglob("*.py")))
         self.assertEqual(scan_src(SRC_DIR), [])
 
     def test_all_plan_plants_detected(self) -> None:
@@ -247,15 +275,40 @@ class TestWP6Scan(unittest.TestCase):
             "pct": 'X = "corpus/%s-%s.json" % ("vendor", "registry")\n',
             "fmt": 'X = "tests/{}_{}.json".format("ground", "truth")\n',
             "fstr": 'X = f"corpus/{\'date\'}-{\'range\'}.json"\n',
+            "fstr_prefix": 'X = f"{prefix}/ground-{\'truth\'}.json"\n',
             "mult": 'X = "vendor" + "-" * 1 + "registry"\n',
             "chr_expr": 'X = "ground" + chr(40 + 5) + "truth"\n',
             "nested": 'X = "-".join(["ve" + "ndor", "reg" + "istry"])\n',
+            "add_chain_vendor": 'X = base_dir + "/vendor-" + "registry.json"\n',
+            "add_chain_chr": 'X = root + "/ground" + chr(45) + "truth.json"\n',
         }
         for name, code in extras.items():
             with self.subTest(form=name), tempfile.TemporaryDirectory() as tmp:
                 dst = self._copy_src(tmp)
                 (dst / f"extra_{name}.py").write_text(code, encoding="utf-8")
                 self.assertTrue(scan_src(dst), f"form {name} was not detected")
+
+    def test_fstring_unresolved_variable_does_not_join_across(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = self._copy_src(tmp)
+            (dst / "safe_fstr.py").write_text(
+                'A = f"ground{x}-truth"\nB = f"vendor{kind}-registry"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(scan_src(dst), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = self._copy_src(tmp)
+            (dst / "bad_fstr.py").write_text(
+                'C = f"{prefix}/ground-{\'truth\'}.json"\n',
+                encoding="utf-8",
+            )
+            self.assertTrue(scan_src(dst))
+
+    def test_empty_src_dir_reports_finding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = Path(tmp) / "empty_src"
+            empty.mkdir()
+            self.assertEqual(scan_src(empty), ["no .py files found"])
 
     def test_clean_helper_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -330,6 +383,10 @@ class TestWP6Detector(unittest.TestCase):
         records, routed = self._load_wp4()
         records[0]["scores"] = [0.5]
         records[1]["meta"] = {"score": 0.7}
+        records[2]["missing"].append({"score": 0.4})
+        records[3]["line_items"][0]["amount"] = 12.5
+        records[3]["line_items"][0]["quantity"] = 1.5
+        records[3]["line_items"][0]["confidence"] = 0.8
         routed[2]["details"] = {"signals": [0.3]}
         res = wp6_signals.detect_threshold_signals_wp6(records, routed)
         self.assertEqual(
@@ -338,6 +395,10 @@ class TestWP6Detector(unittest.TestCase):
                 "signals": [
                     "records[0].scores[0]",
                     "records[1].meta.score",
+                    f"records[2].missing[{len(records[2]['missing']) - 1}].score",
+                    "records[3].line_items[0].amount",
+                    "records[3].line_items[0].confidence",
+                    "records[3].line_items[0].quantity",
                     "routed[2].details.signals[0]",
                 ],
                 "routing_threshold": None,
@@ -346,13 +407,14 @@ class TestWP6Detector(unittest.TestCase):
 
     def test_nested_false_does_not_list_nested_plants(self) -> None:
         records, routed = self._load_wp4()
+        records[0]["confidence"] = 0.9
         records[0]["scores"] = [0.5]
         records[1]["meta"] = {"score": 0.7}
         routed[2]["details"] = {"signals": [0.3]}
         res = wp6_signals.detect_threshold_signals_wp6(records, routed, nested=False)
         self.assertEqual(
             res,
-            {"status": "no per-invoice routing signal on this path"},
+            {"signals": ["records[0].confidence"], "routing_threshold": None},
         )
 
     def test_compared_field_type_rule(self) -> None:
@@ -373,10 +435,19 @@ class TestWP6Detector(unittest.TestCase):
         records[0]["flag"] = True
         records[0]["bad_nan"] = math.nan
         records[0]["bad_inf"] = math.inf
+        num_idx = len(records[0]["line_items"])
         records[0]["line_items"].append(42)
+        list_idx = len(records[0]["line_items"])
+        records[0]["line_items"].append([0.5])
         self.assertEqual(
             wp6_signals.detect_threshold_signals_wp6(records, routed),
-            {"status": "no per-invoice routing signal on this path"},
+            {
+                "signals": [
+                    f"records[0].line_items[{num_idx}]",
+                    f"records[0].line_items[{list_idx}][0]",
+                ],
+                "routing_threshold": None,
+            },
         )
 
     def test_cli_prints_no_signal_status_on_committed_result(self) -> None:
@@ -391,6 +462,19 @@ class TestWP6Detector(unittest.TestCase):
             json.loads(proc.stdout),
             {"status": "no per-invoice routing signal on this path"},
         )
+
+    def test_cli_missing_file_returns_2_without_traceback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "does-not-exist.json"
+            proc = subprocess.run(
+                [sys.executable, str(TESTS_DIR / "wp6_signals.py"), "--result", str(missing)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertTrue(proc.stdout.startswith("error: "), proc.stdout)
+            self.assertNotIn("Traceback", proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":

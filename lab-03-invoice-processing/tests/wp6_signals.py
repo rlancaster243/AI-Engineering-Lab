@@ -49,13 +49,12 @@ def _walk_signals(
                 and isinstance(item, list)
             ):
                 for idx, line_item in enumerate(item):
-                    if isinstance(line_item, dict):
-                        _walk_signals(
-                            line_item,
-                            f"{child_path}[{idx}]",
-                            out,
-                            _LINE_ITEM_COMMITTED_TYPES,
-                        )
+                    _walk_signals(
+                        line_item,
+                        f"{child_path}[{idx}]",
+                        out,
+                        _LINE_ITEM_COMMITTED_TYPES if isinstance(line_item, dict) else None,
+                    )
                 continue
             expected = committed_types.get(key) if committed_types is not None else None
             if expected is not None:
@@ -108,12 +107,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--result", type=Path, default=DEFAULT_RESULT_PATH)
     parser.add_argument("--nested", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args(argv)
-    data = json.loads(args.result.read_text(encoding="utf-8"))
-    result = detect_threshold_signals_wp6(
-        data["records"],
-        data["routed"],
-        nested=args.nested,
-    )
+    try:
+        data = json.loads(args.result.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"error: {exc}")
+        return 2
+    if not isinstance(data, dict):
+        print("error: result JSON must be an object")
+        return 2
+    records = data.get("records")
+    routed = data.get("routed")
+    if not isinstance(records, list) or not isinstance(routed, list):
+        print("error: 'records' and 'routed' must be lists")
+        return 2
+    result = detect_threshold_signals_wp6(records, routed, nested=args.nested)
     print(json.dumps(result))
     return 0
 
