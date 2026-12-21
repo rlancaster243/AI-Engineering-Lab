@@ -1,0 +1,29 @@
+== lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP5-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (5 casual marker(s), contraction(s), emoji; 6 nuance marker(s) (0.4 per 100 words); 37% list lines; 6 structure or verdict marker(s))
+words=1342 hard_errors=0 (0.00/100w) warnings=26 (1.94/100w)
+  L4 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L23 warning 2.1: possible noun cluster of 4 words (max 3) | The first scored WP-5 run was the Helium build verification.
+  L32 warning 3.6: possible passive voice 'is built' | Scope B is not built.
+  L88 warning 2.1: possible noun cluster of 5 words (max 3) | Comparison, file path minus fake path, booking correctness:
+  L88 warning 3.5: possible -ing modifier 'booking correctness' | Comparison, file path minus fake path, booking correctness:
+  L95 warning 3.6: possible passive voice 'is expected' | So a difference of 0 is expected  X§ .
+  L97 warning 3.6: possible passive voice 'is written' | No blended score is written.
+  L108 warning 2.1: possible noun cluster of 4 words (max 3) | Fake against file comparison with difference and interval,  X§ .
+  L109 warning 2.1: possible noun cluster of 4 words (max 3) | No added diff line sets a bar.
+  L110 warning 2.1: possible noun cluster of 4 words (max 3) | Two runs give identical counts and intervals.
+  L113 warning 2.1: possible noun cluster of 4 words (max 3) | The one  X§  import is in the existing WP-4 test file  X§ .
+  L113 warning 3.5: possible -ing modifier 'existing wp-' | The one  X§  import is in the existing WP-4 test file  X§ .
+  L120 warning 2.1: possible noun cluster of 4 words (max 3) | X§  Scratch WP-1 case file,  X§  expected booking removed.
+  L120 warning 2.1: possible noun cluster of 4 words (max 3) | WP-1 correct count went from 19/20 to 18/20 on both paths.
+  L120 warning 3.5: possible -ing modifier 'booking removed' | X§  Scratch WP-1 case file,  X§  expected booking removed.
+  L122 warning 2.1: possible noun cluster of 4 words (max 3) | The AST guard test failed.
+  L124 warning 2.1: possible noun cluster of 4 words (max 3) | The AST guard test failed.
+  L125 warning 2.1: possible noun cluster of 5 words (max 3) | X§  Wilson function against hand computation for 19/20, 0/10, 10/10, 15/15, 2/3, and 0/20:
+  L128 warning 2.1: possible noun cluster of 4 words (max 3) | DEV-WP5-1: pre-registration section 6  X§  expected the identity violation count above 0 w
+  L129 warning 2.1: possible noun cluster of 4 words (max 3) | The later commits changed tests and one print statement for an empty set.
+  L134 warning 2.1: possible noun cluster of 4 words (max 3) | The guard-off plant alone changes no count, because the loop does not try the unsafe path.
+  L134 warning 3.6: possible passive voice 'is unchanged' | The WP-4 runner is unchanged, and the same plant there still gives 19/20 and 15/15 with al
+  L143 warning 2.1: possible noun cluster of 4 words (max 3) | WP-1 expected actions unchanged.
+  L152 warning 2.1: possible noun cluster of 5 words (max 3) | Small n per case type gives wide intervals.
+  L155 warning 3.6: possible passive voice 'is recorded' | Finding 3 is recorded as a known limit.
+  L157 warning 3.6: possible passive voice 'is counted' | It is not counted.
