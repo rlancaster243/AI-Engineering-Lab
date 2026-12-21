@@ -361,5 +361,28 @@ class CaseTypeDuplicateTests(unittest.TestCase):
         self.assertEqual(grouped["baseline"]["n"], 1)
 
 
+class LiveLogAlignmentTests(unittest.TestCase):
+    def _live(self, set_file, patients, case_id, path_name):
+        import tempfile as _tf
+        ts = wp5.wp3._load_set(set_file)
+        reg = wp5.tools.load_registry(patients)
+        case = next(c for c in ts["cases"] if c["case_id"] == case_id)
+        with _tf.TemporaryDirectory() as tmp:
+            log, _timing = wp5.run_case_wp5(case, ts, reg, wp5.PATHS[path_name], tmp, path_name, "live")
+        return case, log
+
+    def test_live_booking_log_is_one_confirmed_mutation(self):
+        for path_name in ("fake", "file"):
+            case, log = self._live(wp5.wp3.WP1_SET, wp5.wp3.WP1_PATIENTS, "L02-C01", path_name)
+            self.assertEqual(wp5_measure.read_back_failures(log), (1, 0), path_name)
+            self.assertFalse(wp5_measure.changed_unverified(log))
+            self.assertEqual(wp5.scorer.identity_violations(log["records"]), [])
+
+    def test_live_no_mutation_log_has_no_mutations(self):
+        case, log = self._live(wp5.wp3.WP1_SET, wp5.wp3.WP1_PATIENTS, "L02-C04", "fake")
+        self.assertEqual(wp5_measure.read_back_failures(log), (0, 0))
+        self.assertFalse(wp5_measure.changed_unverified(log))
+
+
 if __name__ == "__main__":
     unittest.main()

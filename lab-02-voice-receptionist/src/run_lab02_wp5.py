@@ -276,8 +276,9 @@ def main(argv=None):
             )
         c = comparison[set_label]
         print(
-            "COMPARE %s file-fake: diff=%.4f interval=[%.4f, %.4f] reading=%s"
-            % (set_label, c["diff"], c["interval"][0], c["interval"][1], c["reading"])
+            "COMPARE %s file-fake: diff=%s interval=[%.4f, %.4f] reading=%s"
+            % (set_label, "none" if c["diff"] is None else "%.4f" % c["diff"],
+               c["interval"][0], c["interval"][1], c["reading"])
         )
     print("RECORD: " + args.record)
     print("OUT: " + out_dir)
