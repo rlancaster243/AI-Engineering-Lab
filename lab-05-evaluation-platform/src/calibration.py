@@ -29,7 +29,8 @@ CLAUDEBOT = WP6 + "claudebot-reviewer-labels.txt"
 LAYER_B_AGENT_FILES = (EXAMINER, CLAUDEBOT)  # agent reader files, pinned in code
 LABEL_WORDS = ("SUPPORTED", "UNSUPPORTED")
 KNOWN_AGENT_SEATS = ("debug examiner", "claudebot reviewer seat", "claudebot", "codexbot", "dsh-judge",
-                     "mesh orchestrator", "mesh system")
+                     "mesh orchestrator", "mesh system", "principal architect", "solutions architecture",
+                     "delivery engineer")
 # The gate is the human_reviewers allowlist in the register. This filter is a backstop: it rejects a known
 # agent seat, a model-family word, a model-family word followed by digits (gpt6), or a placeholder. It is
 # blunt, not a judge of names: a human whose name contains such a word (for example "Claude Monet") is
@@ -38,6 +39,8 @@ MODEL_FAMILY_TOKENS = {"claude", "gpt", "chatgpt", "gemini", "codex", "deepseek"
                        "llama", "haiku", "hermes", "claudebot", "codexbot"}
 FAMILY_DIGITS = re.compile(r"^(?:%s)\d" % "|".join(sorted(MODEL_FAMILY_TOKENS)))
 # Known agent label files and the writer the register must name for each.
+# Pre-registered role to path: the judge is the ClaudeBot file, the agent reference is the Examiner file.
+ROLE_PATHS = {"judge": CLAUDEBOT, "agent_reference": EXAMINER}
 AGENT_FILE_WRITERS = {CLAUDEBOT: "claudebot reviewer seat", EXAMINER: "debug examiner"}
 PLACEHOLDERS = {"tbd", "unknown", "n/a", "none", "x"}
 HUMAN_DIR = "docs/engineering/human-labels/"
@@ -145,6 +148,8 @@ def check_register(reg):
             want = AGENT_FILE_WRITERS.get(path)
             if want and isinstance(writer, str) and writer.strip().casefold() != want:
                 errs.append("%s: writer %r does not match the known writer of %s" % (where, writer, path))
+        if isinstance(role, str) and role in ROLE_PATHS and path != ROLE_PATHS[role]:
+            errs.append("%s: role %s must use %s as pre-registered, not %r" % (where, role, ROLE_PATHS[role], path))
         if isinstance(role, str):
             roles[role] = roles.get(role, 0) + 1
             if isinstance(path, str):

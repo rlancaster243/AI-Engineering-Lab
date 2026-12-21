@@ -153,6 +153,23 @@ class RegisterTests(unittest.TestCase):
         r["files"][1]["path"] = r["files"][0]["path"]
         self.assertTrue(any("same file" in e for e in cal.check_register(r)))
 
+    def test_judge_and_reference_roles_tied_to_preregistered_paths(self):
+        r = copy.deepcopy(self.reg)
+        r["files"][0]["path"], r["files"][1]["path"] = r["files"][1]["path"], r["files"][0]["path"]
+        errs = cal.check_register(r)
+        self.assertTrue(any("role judge must use" in e for e in errs), errs)
+        self.assertTrue(any("role agent_reference must use" in e for e in errs), errs)
+        r = copy.deepcopy(self.reg)
+        r["files"][0]["path"] = "checker/output/wp6/other.txt"
+        self.assertTrue(any("role judge must use" in e for e in cal.check_register(r)))
+
+    def test_mesh_seats_rejected_even_on_allowlist(self):
+        for w in ("Principal Architect", "Solutions Architecture", "Delivery Engineer", "Mesh Orchestrator",
+                  "Debug Examiner", "CodexBot", "principal architect", "DELIVERY ENGINEER"):
+            self.assertTrue(cal.is_agent_seat(w), w)
+            self.assertTrue(any("agent" in e for e in self.human_entry(w, [w])), w)
+        self.assertFalse(cal.is_agent_seat("Rowan Architect"))
+
     def test_agent_file_writer_tied_to_known_path(self):
         for idx in (0, 1):
             r = copy.deepcopy(self.reg)
