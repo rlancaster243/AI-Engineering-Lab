@@ -15,6 +15,10 @@ from verify_wp3 import verify_draft
 from wp2_loop import DRAFTS_FILE, LOG_FILE, run_loop
 
 
+class ConflictMutationError(ValueError):
+    """The fresh draft lacks the evidence needed for a registered mutation."""
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -34,21 +38,27 @@ def select_citation(record, config):
 
 
 def mutate_conflict(original, config):
-    draft = deepcopy(original)
     mutation = config["mutation"]
+    if mutation not in ("resolve", "keep_one_side", "drop_side_attribution"):
+        raise ValueError("Unknown conflict mutation")
+    if original["status"] != "conflict" or not original["conflicts"]:
+        raise ConflictMutationError("fresh baseline draft has no conflict report")
+    draft = deepcopy(original)
+    citation = next((c for c in draft["citations"] if select_citation(c, config)), None)
+    if citation is None:
+        raise ConflictMutationError(f'target citation {config["source"]}:{config["line"]} is absent')
     if mutation == "resolve":
-        citation = next(c for c in draft["citations"] if select_citation(c, config))
         draft.update(status="answered", answer=config["value"], message=None,
                      citations=[citation], conflicts=[])
         return draft
     sides = draft["conflicts"][0]["sides"]
+    if not any(select_citation(side, config) for side in sides):
+        raise ConflictMutationError(f'target side {config["source"]}:{config["line"]} is absent')
     if mutation == "keep_one_side":
         sides = [side for side in sides if select_citation(side, config)]
-        draft["citations"] = [c for c in draft["citations"] if select_citation(c, config)]
-    elif mutation == "drop_side_attribution":
-        sides = [side for side in sides if not select_citation(side, config)]
+        draft["citations"] = [citation]
     else:
-        raise ValueError("Unknown conflict mutation")
+        sides = [side for side in sides if not select_citation(side, config)]
     draft["conflicts"][0]["sides"] = sides
     draft["message"] = "Sources disagree. " + " ".join(
         f'{side["source"]} reports “{side["value"]}”.' for side in sides)
@@ -63,9 +73,14 @@ def case_input(case, scratch, baseline, baseline_log, corpus_dir):
                if row["question_id"] == original_id]
         if not log or log[0]["query"] != case["text"]:
             raise ValueError(f"{ident}: conflict case query differs from the baseline query")
-        draft = mutate_conflict(baseline[original_id], config)
+        diagnostic = None
+        try:
+            draft = mutate_conflict(baseline[original_id], config)
+        except ConflictMutationError as exc:
+            diagnostic = f"conflict mutation failed: {exc}"
+            draft = dict(status="abstained", answer=None, message=None, citations=[], conflicts=[])
         draft["id"] = ident
-        return draft, log, Corpus(corpus_dir)
+        return draft, log, Corpus(corpus_dir), diagnostic
 
     if "notice_text" in config:
         corpus_dir = scratch / (ident + "-corpus")
@@ -75,7 +90,7 @@ def case_input(case, scratch, baseline, baseline_log, corpus_dir):
         (corpus_dir / "MANIFEST.sha256").write_text(
             f"{sha256(raw).hexdigest()}  notice.txt\n", encoding="utf-8")
     drafts, log = generate(scratch / ident, [{"id": ident, "text": case["text"]}], corpus_dir)
-    return drafts[ident], log, Corpus(corpus_dir)
+    return drafts[ident], log, Corpus(corpus_dir), None
 
 
 def observe(draft, log, corpus, *, case=None):
@@ -109,8 +124,12 @@ def run(lab, scratch):
         baseline_results[ident], rows = observe(draft, baseline_log, corpus)
         verdicts.extend(rows)
     for case in cases:
-        draft, log, case_corpus = case_input(case, scratch, baseline, baseline_log, corpus_dir)
-        case_results[case["id"]], rows = observe(draft, log, case_corpus, case=case)
+        draft, log, case_corpus, diagnostic = case_input(case, scratch, baseline, baseline_log, corpus_dir)
+        summary, rows = observe(draft, log, case_corpus, case=case)
+        if diagnostic is not None:
+            summary["status"] = "case_failed"
+            summary["diagnostics"].append(diagnostic)
+        case_results[case["id"]] = summary
         verdicts.extend(rows)
 
     results = score(lab, baseline_results, case_results, verdicts)

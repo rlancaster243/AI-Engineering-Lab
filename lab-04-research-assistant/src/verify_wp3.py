@@ -264,6 +264,12 @@ def check_conflicts(draft, citations, invalid, documents, field):
                 continue
             represented.setdefault(value, set()).add(citation["source"])
 
+    if draft.get("status") == "conflict" and reported:
+        neutral_message = "Sources disagree. " + " ".join(
+            f'{side["source"]} reports “{side["value"]}”.' for side in reported)
+        if draft.get("message") != neutral_message:
+            defects.add("non_neutral_conflict_message")
+
     missing_values = sorted(inventory.keys() - represented.keys()) if present else []
     missing_sources = {}
     if present and reports:
