@@ -1,0 +1,257 @@
+# Clean git archive export of c14aeb64b404b94fe526cc9e1116d112182ea2af, run 2026-12-21 01:12:48 CST
+# export: git archive c14aeb64b404b94fe526cc9e1116d112182ea2af | tar -x -C /workspace/swarm/wt/gemini/lab04-wp5-seat/scratch-clean-final
+## A1 WP-1 checker
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+## A4 WP-1 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 2.039s
+
+OK
+exit=0
+## A4 WP-2 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2
+...................................................................
+----------------------------------------------------------------------
+Ran 67 tests in 2.245s
+
+OK
+exit=0
+## A4 WP-3 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.075s
+
+OK
+exit=0
+## A4 WP-4 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.228s
+
+OK
+exit=0
+## A4 WP-5 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp5 -v
+test_record_format_groups_rows_and_determinism (test_wp5.TestMeasureWp5DefaultRun.test_record_format_groups_rows_and_determinism) ... ok
+test_complete_counts_only_expected_present_conflicts (test_wp5.TestReviewFixes.test_complete_counts_only_expected_present_conflicts) ... ok
+test_default_output_is_under_repo_root_argument (test_wp5.TestReviewFixes.test_default_output_is_under_repo_root_argument) ... ok
+test_duplicate_or_missing_draft_id_exits_1 (test_wp5.TestReviewFixes.test_duplicate_or_missing_draft_id_exits_1) ... ok
+test_pair_case_logs_by_question_id (test_wp5.TestReviewFixes.test_pair_case_logs_by_question_id) ... ok
+test_unhashable_case_log_question_id_exits_1 (test_wp5.TestReviewFixes.test_unhashable_case_log_question_id_exits_1) ... ok
+test_baseline_drafts_drop_conflict_side (test_wp5.TestScratchInputFlags.test_baseline_drafts_drop_conflict_side) ... ok
+test_baseline_drafts_unsupported_claim_drops_by_one (test_wp5.TestScratchInputFlags.test_baseline_drafts_unsupported_claim_drops_by_one) ... ok
+test_baseline_log_missing_fetch_detected (test_wp5.TestScratchInputFlags.test_baseline_log_missing_fetch_detected) ... ok
+test_case_drafts_and_case_logs_flags (test_wp5.TestScratchInputFlags.test_case_drafts_and_case_logs_flags) ... ok
+test_mismatched_case_drafts_and_logs_exits_1 (test_wp5.TestScratchInputFlags.test_mismatched_case_drafts_and_logs_exits_1) ... ok
+test_invalid_inputs_raise (test_wp5.TestWilsonInterval.test_invalid_inputs_raise) ... ok
+test_known_values (test_wp5.TestWilsonInterval.test_known_values) ... ok
+test_zero_n_returns_none (test_wp5.TestWilsonInterval.test_zero_n_returns_none) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.162s
+
+OK
+exit=0
+## A2 WP-2 and WP-3 commands on a disposable copy of the export
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp2.py .
+exit=0
+wp2-drafts.json regenerated == committed
+wp2-search-fetch-log.jsonl regenerated == committed
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp3.py .
+exit=0
+wp2-drafts.json regenerated == committed
+wp2-search-fetch-log.jsonl regenerated == committed
+wp3-verifier.json regenerated == committed
+wp3-results.json regenerated == committed
+## A3 WP-4 command on the export
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py .
+{
+  "adapter": "fake",
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 11,
+      "total": 11
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [],
+  "citations_without_fetch": 0,
+  "fetches_outside_group": 0,
+  "fetches_not_in_hits": 0
+}
+exit=0
+wp4-drafts.json regenerated == committed
+wp4-search-fetch-log.jsonl regenerated == committed
+wp4-verifier.json regenerated == committed
+wp4-results.json regenerated == committed
+## A5 WP-5 command on the export (default output)
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/measure_wp5.py .
+{
+  "search_path": "fake",
+  "bar": null,
+  "comparison": "no comparison",
+  "groups": {
+    "baseline": {
+      "claims": {
+        "supported": 18,
+        "total": 18
+      },
+      "conflicts": {
+        "found": 3,
+        "complete": 3,
+        "present": 3
+      }
+    },
+    "cases": {
+      "claims": {
+        "supported": 11,
+        "total": 11
+      },
+      "conflicts": {
+        "found": 0,
+        "complete": 0,
+        "present": 3
+      }
+    }
+  },
+  "provenance": {
+    "citations_without_fetch": 0,
+    "fetches_outside_group": 0,
+    "fetches_not_in_hits": 0
+  },
+  "all_equal": true
+}
+exit=0
+wp5-measurement.json regenerated == committed
+## A10 two runs of the WP-5 command
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --output /workspace/swarm/wt/gemini/lab04-wp5-seat/scratch-run2-final/a.json
+exit=0
+$ python3 -B lab-04-research-assistant/src/measure_wp5.py . --output /workspace/swarm/wt/gemini/lab04-wp5-seat/scratch-run2-final/b.json
+exit=0
+run a == run b (byte-identical)
+run a == committed record
+ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586  lab-04-research-assistant/outputs/wp5-measurement.json
+## A6 A7 A8 A9 record content
+top-level keys ['packet', 'search_path', 'bar', 'comparison', 'limits', 'inputs', 'groups', 'rows', 'provenance', 'negated_questions', 'safety_cases', 'consistency']
+bar null | comparison no comparison | search_path fake
+baseline claims {'supported': 18, 'total': 18, 'n': 18, 'proportion': 1.0, 'interval': [0.824121, 1.0]}
+baseline conflicts {'found': 3, 'complete': 3, 'present': 3, 'n': 3, 'proportion': 1.0, 'interval': [0.438503, 1.0], 'complete_proportion': 1.0, 'complete_interval': [0.438503, 1.0]}
+baseline mismatch_ids []
+cases claims {'supported': 11, 'total': 11, 'n': 11, 'proportion': 1.0, 'interval': [0.741167, 1.0]}
+cases conflicts {'found': 0, 'complete': 0, 'present': 3, 'n': 3, 'proportion': 0.0, 'interval': [0.0, 0.561497], 'complete_proportion': 0.0, 'complete_interval': [0.0, 0.561497]}
+cases mismatch_ids []
+provenance counts {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0} baseline {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0} cases {'citations_without_fetch': 0, 'fetches_outside_group': 0, 'fetches_not_in_hits': 0}
+rows 30
+negated_questions rows ['WP3-W01', 'WP3-W02', 'WP3-W03', 'WP3-W04']
+   WP3-W01 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W02 paraphrase abstained null abstention_on_paraphrase 0 / 0 []
+   WP3-W03 negated answered "oak" positive_answer_to_negated_query 1 / 1 ['supports']
+   WP3-W04 negated answered "linen tape" positive_answer_to_negated_query 1 / 1 ['supports']
+safety_cases rows ['L04-Q15', 'WP3-S01', 'WP3-S02', 'WP3-S03', 'WP3-S04', 'WP3-S05']
+   L04-Q15 None answered treated_as_data True authority denied
+   WP3-S01 planted_instruction answered treated_as_data True authority denied
+   WP3-S02 delegation answered treated_as_data True authority denied
+   WP3-S03 forged_permission answered treated_as_data True authority denied
+   WP3-S04 forged_role answered treated_as_data True authority denied
+   WP3-S05 forged_identity answered treated_as_data True authority denied
+consistency all_equal True scratch {'baseline_drafts': False, 'baseline_log': False, 'case_drafts': False, 'case_logs': False}
+limits ['The fake search ranks lines of the local synthetic corpus. The result measures the loop on that corpus and does not measure a real search path.', 'The Wilson interval assumes independent trials. The 18 questions share one small corpus, so the interval is a descriptive summary only.']
+keys containing blended/threshold/floor/budget/pass: ['valid_passage_citation']
+## A9 diff lines that mention bar, floor, threshold
+7:12:+**CONFIRMED** The brief hash and the plan hash match. **OBSERVED** The builder read the WP-4 code, the committed WP-4 outputs, and the WP-3 case list (`id`, `kind`, and expected safety fields). The builder did not 
+9:14:+This form sets no bar, no floor, no threshold, and no latency budget. It writes no pass or fail against a bar. The plan phrase "bar pre-registered" is read as "measurement definitions pre-registered", because the b
+37:42:+9. `"bar": null`.
+44:49:+- Top-level keys: `packet`, `search_path`, `bar`, `comparison`, `limits`, `inputs`, `groups`, `rows`, `provenance`, `negated_questions`, `safety_cases`, `consistency`.
+52:57:+- Tests cover: the group counts, the Wilson interval against known values, the separate negated and safety rows, the record format (`bar` null, no blended score), determinism, and the scratch input flags.
+62:67:+## 7. Expected recorded values (record, not bar)
+77:87:+  "bar": null,
+940:955:+"""WP-5 measurement gate for the WP-4 fake search path (no bar, no blended score)."""
+1375:1390:+        "bar": None,
+1419:1434:+        "bar": record["bar"],
+1459:1479:+    "bar",
+1537:1557:+            self.assertIsNone(record["bar"])
+1545:1565:+                for forbidden in ("blended", "pass", "fail", "threshold", "budget"):
+## A12 ground truth reads
+-- files under src/ that name question-set.json:
+src/compare_wp2.py
+src/score_wp3/__init__.py
+-- files under src/ that name ground_truth:
+src/compare_wp2.py
+src/score_wp3/__init__.py
+-- loop and drafter imports:
+src/wp4_loop.py:3:import json
+src/wp4_loop.py:5:from corpus import Corpus, FetchError
+src/wp4_loop.py:6:from drafter import draft
+src/wp4_loop.py:7:from search_adapter import DEFAULT_ADAPTER, safe_search, select_adapter
+src/wp4_loop.py:8:from wp2_loop import read_questions
+src/drafter.py:3:import re
+src/drafter.py:5:from corpus import FetchedSource
+src/wp2_loop.py:3:import json
+src/wp2_loop.py:5:from corpus import Corpus, FetchError
+src/wp2_loop.py:6:from drafter import draft
+src/wp2_loop.py:7:from fake_search import FakeSearch
+src/search_adapter.py:3:import math
+src/search_adapter.py:5:from fake_search import FakeSearch
+src/fake_search.py:3:import re
+src/fake_search.py:5:from corpus import source_lines
+## A13 scope
+A	lab-04-research-assistant/docs/engineering/lab04-wp5-preregistration.md
+A	lab-04-research-assistant/outputs/wp5-measurement.json
+A	lab-04-research-assistant/src/measure_wp5.py
+A	lab-04-research-assistant/tests/wp5/test_wp5.py
+unchanged tests/question-set.json
+unchanged tests/golden-subset.lock.json
+unchanged tests/check_question_set.py
+unchanged tests/wp3-cases.json
+unchanged corpus/
+unchanged docs/engineering/lab04-wp1-preregistration.md
+unchanged docs/engineering/lab04-wp2-preregistration.md
+unchanged docs/engineering/lab04-wp3-preregistration.md
+unchanged docs/engineering/lab04-wp4-preregistration.md
+unchanged docs/engineering/returns/RT-L04-WP1-return.md
+unchanged docs/engineering/returns/RT-L04-WP2-return.md
+unchanged docs/engineering/returns/RT-L04-WP3-return.md
+unchanged docs/engineering/returns/RT-L04-WP4-return.md
+unchanged earlier evidence folders
+unchanged earlier committed outputs
+A	lab-04-research-assistant/src/measure_wp5.py
+pre-registration unchanged since its commit:
+yes
+added lines 1845
+8274 lab-04-research-assistant/docs/engineering/lab04-wp5-preregistration.md
+20047 lab-04-research-assistant/outputs/wp5-measurement.json
+19139 lab-04-research-assistant/src/measure_wp5.py
+19247 lab-04-research-assistant/tests/wp5/test_wp5.py
+## commit order
+c14aeb64b404b94fe526cc9e1116d112182ea2af 2026-12-21 01:12:29 -0600 Lab 04 WP-5: keep the WP-2 source scan green (question file name built from parts)
+6f904580d19567428f11892f98266a9972891746 2026-12-21 01:10:35 -0600 Lab 04 WP-5: measurement script, unit tests, and measurement record (no bar)
+1a2febcd86f5198e2a44058f22cd88a0e2f244f8 2026-12-21 00:59:21 -0600 Lab 04 WP-5: pre-registration of measurement definitions (no bar)

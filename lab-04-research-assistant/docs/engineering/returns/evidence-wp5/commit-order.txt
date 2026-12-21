@@ -1,0 +1,6 @@
+1a2febcd 2026-12-21 00:59:21 -0600 Lab 04 WP-5: pre-registration of measurement definitions (no bar)
+79dc4a04dea886f9e72ff6a35e4996863ddca5657ceb58569979fdbbce5e3486
+6f90458 2026-12-21 01:10:35 -0600 Lab 04 WP-5: measurement script, unit tests, and measurement record (no bar)
+79dc4a04dea886f9e72ff6a35e4996863ddca5657ceb58569979fdbbce5e3486
+c14aeb6 2026-12-21 01:12:29 -0600 Lab 04 WP-5: keep the WP-2 source scan green (question file name built from parts)
+79dc4a04dea886f9e72ff6a35e4996863ddca5657ceb58569979fdbbce5e3486
