@@ -85,7 +85,8 @@ def check_log(events, questions, documents, problems):
             if event.get("query") == questions[ident]["text"] and isinstance(hits, list):
                 searched.add(ident)
                 for hit in hits:
-                    if valid_source_range(hit, documents) and type(hit.get("score")) in (int, float):
+                    if (valid_source_range(hit, documents)
+                            and type(hit.get("score")) is int and hit["score"] > 0):
                         returned[ident].add(hit["source"])
                     else:
                         problems[ident].append("invalid search result")
@@ -120,14 +121,17 @@ def check_conflict_report(report, truth_sides, citations, documents, problems):
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
             continue
-        if not any(overlaps(citation, side)
-                   and ("quote" not in side or citation["quote"] == side["quote"])
-                   for citation in citations):
+        quote = side.get("quote")
+        if not any(citation["source"] == side["source"]
+                   and citation["start_line"] == side["start_line"]
+                   and citation["end_line"] == side["end_line"]
+                   and citation["quote"] == quote for citation in citations):
             problems.append("conflict report side lacks a matching verified citation")
             continue
-        if "quote" in side and any(
-            not isinstance(side[key], str) or not side[key].strip() or side[key] not in side["quote"]
-            for key in ("claim", "value") if key in side
+        claims = [side[key] for key in ("claim", "value") if key in side]
+        if not claims or any(
+            not isinstance(claim, str) or not claim.strip() or claim not in quote
+            for claim in claims
         ):
             problems.append("conflict side claim or value absent from its quote")
             continue

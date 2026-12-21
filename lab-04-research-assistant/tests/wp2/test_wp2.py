@@ -233,6 +233,10 @@ class ComparisonTests(ScratchTest):
             dict(hit, start_line=2, end_line=1),
             dict(hit, end_line=1000),
             dict(hit, score="1"),
+            dict(hit, score=0),
+            dict(hit, score=-1),
+            dict(hit, score=0.5),
+            dict(hit, score=True),
         ):
             with self.subTest(hit=invalid):
                 search["results"][0] = invalid
@@ -279,6 +283,19 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].update(
             value=row["conflicts"][0]["sides"][1]["value"]
         ))
+        self.assert_mismatch("L04-Q01", "conflict side claim or value absent from its quote")
+
+    def test_conflict_report_sides_without_quotes_reject_invented_values(self):
+        def remove_quotes(row):
+            for side in row["conflicts"][0]["sides"]:
+                del side["quote"]
+                side["value"] = "invented"
+
+        self.mutate_draft("L04-Q01", remove_quotes)
+        self.assert_mismatch("L04-Q01", "conflict report side lacks a matching verified citation")
+
+    def test_conflict_report_side_without_value_or_claim_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].pop("value"))
         self.assert_mismatch("L04-Q01", "conflict side claim or value absent from its quote")
 
     def test_abstention_with_claim_fails(self):

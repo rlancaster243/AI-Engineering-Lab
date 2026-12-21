@@ -21,6 +21,9 @@ Compare saved artifacts without regenerating them:
 PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/compare_wp2.py . --output-dir PATH
 ```
 
+If you generated the artifacts with `--questions PATH`, pass the same
+`--questions PATH` to the comparison command.
+
 Search ranks manifest-listed corpus lines by distinct word overlap. Each draft
 uses only whole sources fetched from the search results and checked against the
 manifest. The drafter uses corpus-specific text patterns to extract field values,
