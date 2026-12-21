@@ -131,7 +131,8 @@ def contract_checks(
         passed.append("determinism")
 
         # 3. Missing file gives status error with reason and no crash.
-        missing_path = tmp_dir / "does-not-exist.txt"
+        ext = ".png" if input_kind == "image" else ".txt"
+        missing_path = tmp_dir / f"does-not-exist{ext}"
         res_missing = _safe_call(adapter, missing_path, "missing_file")
         validate_result_schema(res_missing, name)
         if res_missing["status"] != "error":
@@ -149,7 +150,8 @@ def contract_checks(
 
         # 5. Invalid UTF-8 / unreadable bytes gives status error with reason and no crash.
         check_name = "unreadable_bytes" if input_kind == "image" else "invalid_utf8"
-        bad_bytes_path = tmp_dir / "bad_utf8.txt"
+        bad_name = f"bad_image{ext}" if input_kind == "image" else f"bad_utf8{ext}"
+        bad_bytes_path = tmp_dir / bad_name
         bad_bytes_path.write_bytes(b"\xff\xfe\x80\x00invalid")
         res_bad = _safe_call(adapter, bad_bytes_path, check_name)
         validate_result_schema(res_bad, name)

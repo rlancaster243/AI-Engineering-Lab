@@ -78,7 +78,7 @@ class TestOcrContract(unittest.TestCase):
         with self.assertRaises(AssertionError):
             ocr_contract.contract_checks(bad_shape_adapter, "bad", _sample_factory)
 
-    def test_contract_image_mode_skips_invalid_utf8(self) -> None:
+    def test_contract_image_mode_runs_unreadable_bytes(self) -> None:
         passed = ocr_contract.contract_checks(
             ocr_adapter.fake_ocr_adapter,
             "fake_ocr",
@@ -576,46 +576,42 @@ class TestWp4Fixes(unittest.TestCase):
 
 class TestWp4AdvisorPass2(unittest.TestCase):
     def test_record_null_currency_without_missing_routes_human_review(self) -> None:
-        def null_currency_adapter(path: Path) -> dict:
-            return ocr_adapter.ok_record(
-                "null_curr",
-                str(path),
-                {
-                    "invoice_id": path.stem,
-                    "vendor_id": "V-001",
-                    "vendor_name": "Alderbrook Paperworks Ltd.",
-                    "invoice_date": "2026-01-05",
-                    "currency": None,
-                    "line_items": [
-                        {
-                            "line": 1,
-                            "description": "Paper case",
-                            "quantity": 1,
-                            "unit_price": 10.0,
-                            "line_total": 10.0,
-                        }
-                    ],
-                    "subtotal": 10.0,
-                    "tax": 0.0,
-                    "total": 10.0,
-                    "missing": [],
-                },
-            )
+        import extractor
+
+        drop_currency = True
+
+        def record_adapter(path: Path) -> dict:
+            base = extractor.extract(path.read_text(encoding='utf-8'), path.stem)
+            if drop_currency:
+                base = dict(base, currency=None, missing=[])
+            return ocr_adapter.ok_record('null_curr', str(path), base)
 
         with tempfile.TemporaryDirectory() as tmp:
-            lab = _copy_lab(Path(tmp) / "lab")
-            out = lab / "outputs" / "null_curr.json"
-            with mock.patch.dict(ocr_adapter.ADAPTERS, {"null_curr": null_currency_adapter}):
+            lab = _copy_lab(Path(tmp) / 'lab')
+            out_null = lab / 'outputs' / 'null_curr.json'
+            out_ctrl = lab / 'outputs' / 'ctrl_curr.json'
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {'null_curr': record_adapter}):
                 with contextlib.redirect_stdout(io.StringIO()):
-                    code = run_wp4.run_wp4(lab, adapter_cli="null_curr", out_path=out)
-            self.assertEqual(code, 0)
-            data = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(data["ocr_errors"], 0)
-            rec = data["records"][0]
-            missing_fields = {m["field"] for m in rec["missing"]}
-            self.assertIn("currency", missing_fields)
-            self.assertEqual(data["routed"][0]["route"], "human-review")
-            self.assertTrue(all(r["route"] == "human-review" for r in data["routed"]))
+                    code = run_wp4.run_wp4(lab, adapter_cli='null_curr', out_path=out_null)
+                self.assertEqual(code, 0)
+                drop_currency = False
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code_ctrl = run_wp4.run_wp4(lab, adapter_cli='null_curr', out_path=out_ctrl)
+                self.assertEqual(code_ctrl, 0)
+
+            data = json.loads(out_null.read_text(encoding='utf-8'))
+            rec = next(r for r in data['records'] if r['invoice_id'] == 'INV-001')
+            routed = next(r for r in data['routed'] if r['invoice_id'] == 'INV-001')
+            self.assertEqual([m['field'] for m in rec['missing']], ['currency'])
+            self.assertEqual(routed['route'], 'human-review')
+            self.assertEqual(routed['field'], 'currency')
+            self.assertEqual(len(routed['findings']), 1)
+
+            ctrl = json.loads(out_ctrl.read_text(encoding='utf-8'))
+            ctrl_rec = next(r for r in ctrl['records'] if r['invoice_id'] == 'INV-001')
+            ctrl_routed = next(r for r in ctrl['routed'] if r['invoice_id'] == 'INV-001')
+            self.assertEqual(ctrl_rec['currency'], 'USD')
+            self.assertEqual(ctrl_routed['route'], 'pass')
 
     def test_ok_with_non_null_reason_counts_as_ocr_error(self) -> None:
         def bad_reason_adapter(path: Path) -> dict:
