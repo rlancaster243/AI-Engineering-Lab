@@ -1,0 +1,4 @@
+FAIL: test_conflict_side_positive_claim_for_negated_query_is_not_supports (test_wp6.TestVerifierNegation.test_conflict_side_positive_claim_for_negated_query_is_not_supports)
+AssertionError: 2 != 0
+Ran 11 tests in 4.759s
+FAILED (failures=1)

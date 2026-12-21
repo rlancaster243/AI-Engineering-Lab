@@ -1,0 +1,37 @@
+== docs/engineering/returns/RT-L04-FU-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (5 casual marker(s), contraction(s), emoji; 2 nuance marker(s) (0.1 per 100 words); 42% list lines; 33 structure or verdict marker(s))
+words=1723 hard_errors=0 (0.00/100w) warnings=34 (1.97/100w)
+  L4 warning 2.1: possible noun cluster of 4 words (max 3) | Solutions Architecture decides pass or rework.
+  L4 warning 6.6: paragraph has 9 sentences (max 6) | 
+  L6 warning 2.1: possible noun cluster of 7 words (max 3) | Labels: CONFIRMED / OBSERVED / HELD / INFERRED / OPEN / BLOCKED.
+  L9 warning 6.6: paragraph has 13 sentences (max 6) | 
+  L24 warning 2.1: possible noun cluster of 4 words (max 3) | Lab 04 FU: lexical negation rule, record notes, L04-3 error contract tests, L04-4 case log
+  L24 warning 3.5: possible -ing modifier 'opposing check' | Lab 04 FU: lexical negation rule, record notes, L04-3 error contract tests, L04-4 case log
+  L29 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
+  L45 warning 2.1: possible noun cluster of 4 words (max 3) | No earlier test, earlier record, or earlier committed output changed  X§ .
+  L49 warning 2.1: possible noun cluster of 5 words (max 3) | Sources: WP-6 second read finding 1, PA WP-6 gate finding 1, DE WP-6 verdict finding 1.
+  L50 warning 2.1: possible noun cluster of 5 words (max 3) | Sources: PA WP-5 gate line 32, DE WP-5 verdict line 28.
+  L51 warning 2.1: possible noun cluster of 5 words (max 3) | Sources: PA WP-5 gate line 33, DE WP-5 verdict line 29.
+  L54 warning 3.6: possible passive voice 'is set' | No bar is set.
+  L68 warning 3.6: possible passive voice 'is answered' | The new test checks that the baseline notice question is answered  X§ .
+  L71 warning 2.1: possible noun cluster of 6 words (max 3) | L04-3 F2 adapter contract error tests  X§
+  L72 warning 2.1: possible noun cluster of 4 words (max 3) | None checks error behavior.
+  L73 warning 3.5: possible -ing modifier 'defining §' | A later adapter reuses it by subclassing and by defining  X§ .
+  L76 warning 2.1: possible noun cluster of 4 words (max 3) | L04-4 F4 case logs  X§
+  L81 warning 2.1: possible noun cluster of 5 words (max 3) | The earlier WP-4 outputs stay byte-identical to the base rerun  X§ .
+  L83 warning 2.1: possible noun cluster of 5 words (max 3) | L04-5 FU-WP3-F3 opposing conflict passages  X§
+  L83 warning 3.5: possible -ing modifier 'opposing conflict' | L04-5 FU-WP3-F3 opposing conflict passages  X§
+  L89 warning 3.5: possible -ing modifier 'opposing row' | An opposing row is a baseline conflict row whose cited passage is in the conflict inventor
+  L97 warning 2.1: possible noun cluster of 4 words (max 3) | This is the recorded WP-6 deviation DEV-WP6-2.
+  L98 warning 3.6: possible passive voice 'are unchanged' | X§   X§  and  X§   X§  are unchanged.
+  L104 warning 2.1: possible noun cluster of 4 words (max 3) | The case log file exists after the WP-4 run, and it regenerates byte-identical to the comm
+  L105 warning 3.5: possible -ing modifier 'opposing passages' | The L04-5 check reports 8 opposing passages, and 8 get  X§ .
+  L106 warning 3.6: possible passive voice 'are unchanged' | Rules 16 and 17 files, earlier tests, scorers, and paths outside lab-04 are unchanged.
+  L112 warning 2.1: possible noun cluster of 4 words (max 3) | Plant  X§  that accepts malformed hits: FAILED  X§ .
+  L114 warning 3.5: possible -ing modifier 'opposing row' | X§  Change the opposing row L04-Q01  X§   X§  line 2 to  X§ : the check reports 8 opposing
+  L117 warning 2.1: possible noun cluster of 5 words (max 3) | Carried follow-up: Negated conflict question
+  L126 warning 1.1: unapproved word 'require', use 'need / must' | Line 251:  X§ . Lines 253 to 255 require the reason  X§ . Line 256:  X§ .
+  L147 warning 3.5: possible -ing modifier 'field-matching form' | The field-matching form  X§  shows the release:  X§  before,  X§   X§  after.
+  L148 warning 2.1: possible noun cluster of 4 words (max 3) | This is the carried negated conflict behavior.
+  L152 warning 2.1: possible noun cluster of 4 words (max 3) | The HIGH said that the L04-3 error tests replaced the adapter and did not call it.
+  L158 warning 3.6: possible passive voice 'is split' | It can miss a negation that is split across clauses.
