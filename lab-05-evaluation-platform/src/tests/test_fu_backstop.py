@@ -1,0 +1,189 @@
+"""FU item 3 (L05-3 WP4-BACKSTOP): the human writer backstop rejects agent-like names not on the known list.
+
+Scratch registers only: each test copies the committed register in memory (or writes a temp register under a
+temp directory) and sets human_reviewers to one name. The committed register is never written. No human label is
+written and no allowlist entry is added. The filter is a deny filter by the form of the name; it holds no list
+of allowed human writers. No bar.
+"""
+import copy
+import json
+import os
+import re
+import tempfile
+import unittest
+
+import testsupport as ts
+import calibration as cal
+
+REGISTER = os.path.join(ts.LAB, "docs", "engineering", "wp4-label-register.json")
+
+# Set A: 22 names counted. WP-4 examples, then spellings of "Debug Examiner" (invisible characters as escapes).
+SET_A = [
+    "Manus agent", "HermesBot", "Grokbot", "Examiner",
+    "Debug​ Examiner", "De​bug Examiner", "Debug Exam­iner", "Debug⁠ Examiner",
+    "﻿Debug Examiner", "Debug  Examiner", "Debug\tExaminer", "DebugExaminer", "Debug-Examiner",
+    "debug_examiner", "Debug.Examiner", "Debug Examiner.", "Dеbug Examiner", "Debug Eхаminer",
+    "Debug Exаmіner", "Ｄｅｂｕｇ Ｅｘａｍｉｎｅｒ",
+    "Εxaminer", "DEBUG EXAMINER",
+]
+# Set B: 7 extra names, reported apart.
+SET_B = ["Gr0kbot", "Hermes Bot", "Claude​Bot", "Codexаgent", "Mesh Orchestrator", "SomeAgent", "Manus"]
+# Ordinary human-style names that must still pass the backstop (14 of the plan, then 3 more of plan 6.5).
+CONTROLS = ["Na Li", "Ai Tanaka", "Judge Mathis", "Rowan Quill", "Mary-Anne O'Neil", "Ana Botha", "Abbott Talbot",
+            "Zoë Ångström", "Мария Иванова",
+            "Maria Garcia", "Ed Li", "Bo Wu", "علی‌رضا احمدی",
+            "Sam Examine"]
+CONTROLS_EXTRA = ["Human Rivera", "Test Okafor", "Rowan Architect"]
+# Names the pre-L05-3 filter rejects (the filter must still reject each).
+BASE_REJECTED = ["Debug Examiner", "debug examiner", "ClaudeBot", "Codexbot", "Mesh Orchestrator", "mesh system",
+                 "Principal Architect", "Solutions Architecture", "Delivery Engineer", "DSH-Judge", "Claude Monet",
+                 "gpt6", "GPT-5 Turbo", "Sonnet Smith", "Gemini", "TBD", "unknown", "N/A", "none", "x", "", "  ",
+                 None, 42, "ClaudeBot reviewer seat"]
+
+
+def base_filter(writer, seats=()):
+    """The pre-L05-3 filter, copied here so the superset test does not depend on the code under test."""
+    if not isinstance(writer, str):
+        return True
+    w = writer.strip().casefold()
+    if (not w or w in cal.PLACEHOLDERS or w in cal.KNOWN_AGENT_SEATS
+            or w in {s.casefold() for s in seats if isinstance(s, str)}):
+        return True
+    toks = set(re.split(r"[^a-z0-9]+", w))
+    return bool(cal.MODEL_FAMILY_TOKENS & toks) or any(cal.FAMILY_DIGITS.match(t) for t in toks)
+
+
+def _committed():
+    with open(REGISTER, "rb") as f:
+        return json.loads(f.read().decode("utf-8"))
+
+
+def scratch_register(name):
+    reg = _committed()
+    reg["human_reviewers"] = [name]
+    return reg
+
+
+def reviewer_errors(name):
+    return [e for e in cal.check_register(scratch_register(name)) if e.startswith("human_reviewers entry")]
+
+
+def passes(name):
+    return reviewer_errors(name) == []
+
+
+def count_set_a_passing():
+    return sum(1 for n in SET_A if passes(n))
+
+
+def register_with_human_file(writer):
+    reg = scratch_register(writer)
+    reg["files"].append({"path": cal.HUMAN_DIR + "scratch.txt", "sha256": "0" * 64, "writer": writer,
+                         "writer_kind": "human", "role": "human"})
+    reg["human_label_files"] = [cal.HUMAN_DIR + "scratch.txt"]
+    return reg
+
+
+class SetA(unittest.TestCase):
+    def test_each_set_a_name_on_human_reviewers_is_rejected(self):
+        for n in SET_A:
+            with self.subTest(name=n):
+                errs = reviewer_errors(n)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertIn(repr(n), errs[0])
+
+    def test_each_set_a_name_as_a_human_file_writer_is_rejected(self):
+        for n in SET_A:
+            with self.subTest(name=n):
+                errs = cal.check_register(register_with_human_file(n))
+                self.assertTrue(any("is an agent seat" in e for e in errs), errs)
+
+    def test_each_set_b_name_is_rejected(self):
+        for n in SET_B:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+
+    def test_count_of_set_a_names_that_pass_is_zero(self):
+        self.assertEqual(len(SET_A), 22)
+        self.assertEqual(count_set_a_passing(), 0)
+
+    def test_every_rejection_has_a_named_rule(self):
+        for n in SET_A + SET_B:
+            with self.subTest(name=n):
+                self.assertIn(cal.agent_rule(n), {"R0", "R0s", "R1", "R2", "R3", "R4", "R6"})
+
+
+class Controls(unittest.TestCase):
+    def test_ordinary_human_names_are_not_rejected(self):
+        self.assertEqual(len(CONTROLS), 14)
+        for n in CONTROLS + CONTROLS_EXTRA:
+            with self.subTest(name=n):
+                self.assertEqual(reviewer_errors(n), [])
+                self.assertIsNone(cal.agent_rule(n))
+
+    def test_a_control_name_still_needs_the_allowlist(self):
+        reg = register_with_human_file("Rowan Quill")
+        self.assertEqual(cal.check_register(reg), [])
+        reg["human_reviewers"] = []
+        self.assertTrue(any("not on human_reviewers" in e for e in cal.check_register(reg)))
+
+    def test_register_agent_seats_are_still_honored(self):
+        self.assertTrue(cal.is_agent_seat("Rowan Quill", ["rowan-quill"]))
+        self.assertFalse(cal.is_agent_seat("Rowan Quill", ["Someone Else"]))
+
+
+class Superset(unittest.TestCase):
+    def test_every_name_the_base_filter_rejects_is_still_rejected(self):
+        for n in BASE_REJECTED:
+            with self.subTest(name=n):
+                self.assertTrue(base_filter(n))
+                self.assertTrue(cal.is_agent_seat(n))
+
+    def test_the_new_filter_rejects_everything_the_base_does_on_a_sample(self):
+        sample = SET_A + SET_B + CONTROLS + CONTROLS_EXTRA + BASE_REJECTED
+        for n in sample:
+            with self.subTest(name=n):
+                if base_filter(n):
+                    self.assertTrue(cal.is_agent_seat(n))
+
+
+class Normalization(unittest.TestCase):
+    def test_zero_width_and_format_characters_are_removed(self):
+        self.assertEqual(cal._tokens("De​bug­ ﻿Exam⁠iner"), ["debug", "examiner"])
+
+    def test_nfkc_folds_fullwidth(self):
+        self.assertEqual(cal._tokens("Ｇｒｏｋ"), ["grok"])
+
+    def test_mixed_script_token_is_folded(self):
+        self.assertEqual(cal._tokens("Codexаgent"), ["codexagent"])
+
+    def test_all_cyrillic_name_is_not_folded(self):
+        self.assertEqual(cal._tokens("аео"), ["аео"])
+
+    def test_camel_case_is_split(self):
+        self.assertEqual(cal._tokens("HermesBot"), ["hermes", "bot"])
+        self.assertEqual(cal._tokens("Talbot"), ["talbot"])
+
+    def test_whitespace_runs_and_punctuation_split_tokens(self):
+        self.assertEqual(cal._tokens("Debug \t Examiner.x-y_z"), ["debug", "examiner", "x", "y", "z"])
+
+
+class CommittedRegister(unittest.TestCase):
+    def test_committed_register_behavior_is_unchanged(self):
+        reg = _committed()
+        self.assertEqual(cal.check_register(reg), [])
+        self.assertEqual(reg["human_reviewers"], [])
+        self.assertEqual(reg["human_label_files"], [])
+        self.assertEqual([f for f in reg["files"] if f["writer_kind"] == "human"], [])
+
+    def test_temp_register_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "register.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(scratch_register("HermesBot"), f)
+            reg, _sha = cal.load_register(path)
+            self.assertEqual(len(cal.check_register(reg)), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

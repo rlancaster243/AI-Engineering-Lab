@@ -12,6 +12,7 @@ human label. No blended score, no bar.
 import json
 import os
 import re
+import unicodedata
 
 import dimensions
 import evidence as ev
@@ -59,16 +60,96 @@ class CalibrationError(Exception):
     pass
 
 
-def is_agent_seat(writer, seats=()):
-    """True for a known agent seat, a model-family id, or a placeholder. Not the gate: a human writer
-    must also be on the register's human_reviewers list (see check_register)."""
-    if not isinstance(writer, str):
-        return True
+# L05-3 (FU packet): the backstop is a deny filter by the form of the name. It reads no list of human
+# writers. Every rule below rejects; none accepts. See is_agent_seat.
+FAMILY_EXTRA = {"manus", "qwen", "mistral", "copilot", "perplexity", "bard"}
+ROLE_WORDS = {"agent", "agents", "bot", "bots", "assistant", "examiner", "orchestrator", "copilot", "llm"}
+FAMILY_SUFFIXES = {"bot", "bots", "agent", "ai", "assistant"}
+# Cyrillic and Greek letters that look like a Latin letter. Folded only inside a token that also holds a Latin letter.
+LOOKALIKES = {
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0443": "y",
+    "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0501": "d",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H", "\u041e": "O",
+    "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0423": "Y", "\u0406": "I", "\u0408": "J",
+    "\u0405": "S",
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K",
+    "\u039c": "M", "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+    "\u03bf": "o", "\u03bd": "v", "\u03c1": "p", "\u03c5": "u", "\u03c7": "x", "\u03b9": "i", "\u03ba": "k",
+}
+LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+
+
+def _compact(s):
+    return "".join(ch for ch in s.casefold() if ch.isalnum())
+
+
+def _clean(name, leet):
+    """NFKC, whitespace to one space, drop format, control, and combining characters. Original is untouched."""
+    t = unicodedata.normalize("NFKC", name)
+    t = "".join(" " if ch.isspace() else ch for ch in t)
+    t = unicodedata.normalize("NFKD", t)
+    t = "".join(ch for ch in t if unicodedata.category(ch) not in ("Cf", "Cc", "Mn"))
+    t = unicodedata.normalize("NFC", t)
+    return t.translate(LEET) if leet else t
+
+
+def _tokens(name, leet=False):
+    """Tokens of the skeleton: runs of letters and digits, mixed-script look-alikes folded to Latin, split at a
+    lower-to-upper case change, case-folded. A token wholly Cyrillic or Greek is not folded."""
+    out = []
+    for run in re.split(r"[^\w]+|_+", _clean(name, leet)):
+        if not run:
+            continue
+        if re.search(r"[A-Za-z]", run):
+            run = "".join(LOOKALIKES.get(ch, ch) for ch in run)
+        for part in re.sub(r"(?<=[a-z])(?=[A-Z])", " ", run).split():
+            out.append(part.casefold())
+    return out
+
+
+def _legacy_agent_seat(writer, seats):
     w = writer.strip().casefold()
     if not w or w in PLACEHOLDERS or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats if isinstance(s, str)}:
         return True
     toks = set(re.split(r"[^a-z0-9]+", w))
     return bool(MODEL_FAMILY_TOKENS & toks) or any(FAMILY_DIGITS.match(t) for t in toks)
+
+
+def agent_rule(writer, seats=()):
+    """Name of the first rule (R0, R0s, R1 to R6) that marks the writer agent-like, or None. A non-string is R0."""
+    if not isinstance(writer, str):
+        return "R0"
+    if _legacy_agent_seat(writer, seats):
+        return "R0"
+    families = MODEL_FAMILY_TOKENS | FAMILY_EXTRA
+    seat_compacts = {_compact(x) for x in tuple(KNOWN_AGENT_SEATS) + tuple(s for s in seats if isinstance(s, str))}
+    seat_compacts.discard("")
+    for leet in (False, True):
+        toks = _tokens(writer, leet)
+        if not toks:
+            return "R0s"
+        if _legacy_agent_seat(" ".join(toks), seats):
+            return "R0s"  # R0 applied to the folded skeleton
+        if "".join(toks) in seat_compacts:
+            return "R1"
+        if ROLE_WORDS & set(toks):
+            return "R2"
+        if families & set(toks):
+            return "R3"
+        if any(t.startswith(f) and t[len(f):] in FAMILY_SUFFIXES for t in toks for f in families):
+            return "R4"
+        if toks == ["ai"]:
+            return "R6"
+    return None
+
+
+def is_agent_seat(writer, seats=()):
+    """True for an agent-like or placeholder writer name (rules R0 to R6 of agent_rule): a known agent seat, a
+    model-family id, a role word (agent, bot, assistant, examiner), a family word plus a bot or agent suffix, or a
+    placeholder, after Unicode, zero-width, spacing, case, and look-alike letter folding. A superset of the
+    pre-L05-3 filter. Not the gate: a human writer must also be on the register's human_reviewers list (see
+    check_register). The filter holds no list of allowed human writers."""
+    return agent_rule(writer, seats) is not None
 
 
 def human_path_error(path):
