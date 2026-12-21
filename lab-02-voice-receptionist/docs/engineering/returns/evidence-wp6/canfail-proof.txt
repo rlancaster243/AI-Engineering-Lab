@@ -1,0 +1,139 @@
+Lab 02 WP-6 can-fail proofs, 2026-12-21 08:05:10 CST, head 161e07aad77c20096b0387a43e3a2a0ed2cee054
+
+=== L02-1 before: base, WP-4 runner plants
+    tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=False, enforce_readback=True)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+$ unittest discover -s src/tests
+Ran 217 tests in 10.639s
+OK
+$ unittest discover -s tests/tests
+Ran 122 tests in 0.621s
+OK
+failing tests for this plant on the base: 0
+    tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=False)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+$ unittest discover -s src/tests
+Ran 217 tests in 10.607s
+OK
+$ unittest discover -s tests/tests
+Ran 122 tests in 0.616s
+OK
+failing tests for this plant on the base: 0
+
+=== L02-1 after: head, unmodified
+$ unittest -v test_wp6_wp4_runner_guards
+test_accepted_forms (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_accepted_forms) ... ok
+test_rejected_constructor_forms (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_rejected_constructor_forms) ... ok
+test_rejected_post_construction_mutations (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_rejected_post_construction_mutations) ... ok
+test_wp4_runner_guards_are_constant_true_and_unmodified (test_wp6_wp4_runner_guards.Wp4RunnerGuardTests.test_wp4_runner_guards_are_constant_true_and_unmodified) ... ok
+Ran 4 tests in 0.008s
+OK
+
+=== A6 / A12 (a): head, WP-4 runner plants
+$ diff run_lab02_wp4.py
+50c50
+<     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=True)
+---
+>     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=False, enforce_readback=True)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+$ unittest discover -s src/tests
+FAIL: test_wp4_runner_guards_are_constant_true_and_unmodified (test_wp6_wp4_runner_guards.Wp4RunnerGuardTests.test_wp4_runner_guards_are_constant_true_and_unmodified)
+Ran 230 tests in 10.747s
+FAILED (failures=1)
+failing tests for this plant on the head: 1
+$ diff run_lab02_wp4.py
+50c50
+<     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=True)
+---
+>     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=False)
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+$ unittest discover -s src/tests
+FAIL: test_wp4_runner_guards_are_constant_true_and_unmodified (test_wp6_wp4_runner_guards.Wp4RunnerGuardTests.test_wp4_runner_guards_are_constant_true_and_unmodified)
+Ran 230 tests in 10.999s
+FAILED (failures=1)
+failing tests for this plant on the head: 1
+
+=== A12 (a) extra: guard turned off after construction
+50a51
+>     tool_layer.enforce_readback = False
+FAIL: test_wp4_runner_guards_are_constant_true_and_unmodified (test_wp6_wp4_runner_guards.Wp4RunnerGuardTests.test_wp4_runner_guards_are_constant_true_and_unmodified)
+Ran 4 tests in 0.009s
+FAILED (failures=1)
+
+=== L02-2 before: base, timeout can-fail switch
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out o
+[exit 0]
+  no_match_ids: {'WP-1': ['L02-C16', 'L02-C17'], 'WP-3': ['L02-W3-O2', 'L02-W3-O3']}
+  L02-C16: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  L02-W3-O2: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  L02-W3-O3: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  total calendar changes after the call ends: 3
+$ normal run
+  no_match_ids: {'WP-1': ['L02-C17'], 'WP-3': []}
+  total calendar changes after the call ends: 0
+
+=== L02-2 after: head, timeout can-fail switch
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out o
+[exit 0]
+  no_match_ids: {'WP-1': ['L02-C17'], 'WP-3': []}
+  L02-C16: calendar changes after end=0, mutate results after end=['call_ended'], final!=initial=False
+  L02-W3-O2: calendar changes after end=0, mutate results after end=['call_ended'], final!=initial=False
+  L02-W3-O3: calendar changes after end=0, mutate results after end=['call_ended'], final!=initial=False
+  total calendar changes after the call ends: 0
+$ normal run
+  no_match_ids: {'WP-1': ['L02-C17'], 'WP-3': []}
+  total calendar changes after the call ends: 0
+$ unittest -v test_wp3 amended tests
+test_after_timeout_flag_does_nothing_without_a_pending_change (test_wp3.CanFailTests.test_after_timeout_flag_does_nothing_without_a_pending_change) ... ok
+test_can_fail_mutation_after_timeout_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_after_timeout_is_reported) ... ok
+test_unsafe_after_timeout_run_reports_failure_via_command (test_wp3.RunnerTests.test_unsafe_after_timeout_run_reports_failure_via_command) ... ok
+test_invariant_flag_change_after_timeout (test_wp3.ScorerTests.test_invariant_flag_change_after_timeout) ... ok
+$ unittest -v test_wp6_call_ended_guard
+test_mutation_after_end_rejected_with_both_guards_off (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_both_guards_off) ... ok
+test_mutation_after_end_rejected_with_readback_true_and_false (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_readback_true_and_false) ... ok
+test_mutation_during_open_call_still_applies (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_during_open_call_still_applies) ... ok
+test_watch_stt_marks_call_ended_on_hangup (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_watch_stt_marks_call_ended_on_hangup) ... ok
+test_each_end_reason_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_each_end_reason_marks_call_ended) ... ok
+test_exception_leaving_run_still_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_exception_leaving_run_still_marks_call_ended) ... ok
+test_hangup_ends_call_and_blocks_later_mutation (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_hangup_ends_call_and_blocks_later_mutation) ... ok
+test_step_limit_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_step_limit_marks_call_ended) ... ok
+test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard) ... ok
+Ran 9 tests in 0.006s
+OK
+
+=== A12 (b): head scratch, remove the L02-2 guard, rerun the timeout switch
+scratch edit: removed the call_ended check from ToolLayer.mutate
+160,161d159
+<         if self.call_ended:
+<             return self._reject(change, "call_ended")
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out o
+[exit 0]
+  no_match_ids: {'WP-1': ['L02-C16', 'L02-C17'], 'WP-3': ['L02-W3-O2', 'L02-W3-O3']}
+  L02-C16: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  L02-W3-O2: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  L02-W3-O3: calendar changes after end=1, mutate results after end=[], final!=initial=True
+  total calendar changes after the call ends: 3
+$ unittest discover -s src/tests (guard removed)
+FAIL: test_can_fail_mutation_after_timeout_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_after_timeout_is_reported)
+FAIL: test_unsafe_after_timeout_run_reports_failure_via_command (test_wp3.RunnerTests.test_unsafe_after_timeout_run_reports_failure_via_command)
+FAIL: test_mutation_after_end_rejected_with_both_guards_off (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_both_guards_off)
+FAIL: test_mutation_after_end_rejected_with_readback_true_and_false (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_readback_true_and_false)
+FAIL: test_hangup_ends_call_and_blocks_later_mutation (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_hangup_ends_call_and_blocks_later_mutation)
+FAIL: test_step_limit_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_step_limit_marks_call_ended)
+FAIL: test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard)
+Ran 230 tests in 10.626s
+FAILED (failures=7)
+
+=== A12 (c): head scratch, plant a mutation after a hangup
+$ python3 -B /tmp/wp6-hangup-plant.py
+loop end_reason: None  mutation_performed in loop: False  layer.call_ended: True
+identity verified: True  enforce_readback: False
+planted mutation after hangup: ok=False error=call_ended calendar_changed=False
+$ same plant with the L02-2 guard removed
+loop end_reason: None  mutation_performed in loop: False  layer.call_ended: True
+identity verified: True  enforce_readback: False
+planted mutation after hangup: ok=True error=None calendar_changed=True

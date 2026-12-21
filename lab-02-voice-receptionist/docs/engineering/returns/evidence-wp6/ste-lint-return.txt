@@ -1,0 +1,26 @@
+== lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP6-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (6 casual marker(s), contraction(s), emoji; 4 nuance marker(s) (0.3 per 100 words); 43% list lines; 13 structure or verdict marker(s))
+words=1470 hard_errors=0 (0.00/100w) warnings=23 (1.56/100w)
+  L2 warning 3.5: possible -ing modifier 'hardening pick-two' | RT-L02-WP6: Lab 02 WP-6 return bundle, hardening pick-two  X§
+  L4 warning 6.6: paragraph has 12 sentences (max 6) | 
+  L20 warning 3.5: possible -ing modifier 'hardening plan' | X§  hardening plan, 7:47:12 AM CT.
+  L27 warning 2.1: possible noun cluster of 4 words (max 3) | The first Neon advisor review is also lost.
+  L27 warning 3.5: possible -ing modifier 'hardening plan' | The first hardening plan  X§   X§  and the first Helium build  X§   X§  are lost.
+  L27 warning 3.6: possible passive voice 'are lost' | The first hardening plan  X§   X§  and the first Helium build  X§   X§  are lost.
+  L27 warning 3.6: possible passive voice 'is lost' | The first Neon advisor review is also lost.
+  L50 warning 2.1: possible noun cluster of 5 words (max 3) | Timeout can-fail switch: rejection reason  .
+  L51 warning 2.1: possible noun cluster of 5 words (max 3) | Timeout can-fail switch: NO_MATCH ids  .
+  L78 warning 2.1: possible noun cluster of 4 words (max 3) | WP-4 fake: turn logs and  X§   .
+  L79 warning 2.1: possible noun cluster of 5 words (max 3) | WP-4 file TTS: turn logs and  X§   .
+  L80 warning 3.5: possible -ing modifier 'booking correctness' | WP-5 booking correctness  .
+  L92 warning 3.5: possible -ing modifier 'including wp-' | Unit tests  X§  and  X§ , including WP-4, WP-5, and WP-6 tests  .
+  L105 warning 3.6: possible passive voice 'is set' | the only added lines with these words say that no bar is set  .
+  L108 warning 2.1: possible noun cluster of 4 words (max 3) | A new WP-6 test fails when the guard is removed.
+  L108 warning 3.6: possible passive voice 'is deleted' | No test is deleted, skipped, or loosened.
+  L108 warning 3.6: possible passive voice 'is kept' | Proof 12  X§  is kept.
+  L108 warning 3.6: possible passive voice 'is removed' | A new WP-6 test fails when the guard is removed.
+  L160 warning 2.1: possible noun cluster of 4 words (max 3) | DEV-WP6-3: the first Helium rebuild run  X§  hit the 8192-token output limit on turn 8 and
+  L173 warning 3.6: possible passive voice 'is built' | Scope B is not built.
+  L176 warning 3.6: possible passive voice 'are held' | Lost first review, before the restore: findings are HELD, because the response file is los
+  L200 warning 3.6: possible passive voice 'is lost' | HELD, because the usage log is lost.
+  L201 warning 2.1: possible noun cluster of 4 words (max 3) | A Helium fix run started just before the restore.

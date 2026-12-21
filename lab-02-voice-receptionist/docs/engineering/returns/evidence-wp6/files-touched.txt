@@ -1,0 +1,6 @@
+A	lab-02-voice-receptionist/docs/engineering/lab02-wp6-hardening-plan.md
+M	lab-02-voice-receptionist/src/loop.py
+M	lab-02-voice-receptionist/src/tests/test_wp3.py
+A	lab-02-voice-receptionist/src/tests/test_wp6_call_ended_guard.py
+A	lab-02-voice-receptionist/src/tests/test_wp6_wp4_runner_guards.py
+M	lab-02-voice-receptionist/src/tools.py

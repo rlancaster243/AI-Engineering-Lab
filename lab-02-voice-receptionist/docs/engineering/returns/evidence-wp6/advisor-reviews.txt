@@ -1,0 +1,33 @@
+Advisor round 1 (rebuild), gemini-4-neon:
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 16 =====
+1. **MINOR** — `lab-02-voice-receptionist/src/tests/test_wp6_wp4_runner_guards.py` (`_check_mutation_after_construction`, `check_source`)
+   - **Problem**: The AST guard checker already blocks post-construction guard disabling via `tl.enforce_identity = False`, `setattr`/`delattr`, and `tl.__dict__['enforce_identity'] = False`, as well as aliasing via `from tools import ToolLayer as TL` and `getattr(tools, 'ToolLayer')`. However, it misses several straightforward ways to turn a guard off in `run_lab02_wp4.py` while leaving line 50's `ToolLayer(..., enforce_identity=True, enforce_readback=True)` intact:
+     - `tool_layer.__setattr__("enforce_identity", False)`, `object.__setattr__(tool_layer, "enforce_identity", False)`, and `__delattr__` (`fn_name` checks only `("setattr", "delattr")`).
+     - `tool_layer.__dict__.update({"enforce_identity": False})`, `tool_layer.__dict__.update(enforce_identity=False)`, `vars(tool_layer).update(enforce_identity=False)`, `tool_layer.__dict__.pop("enforce_identity")`, and `tool_layer.__dict__[key] = False` with a non-constant `key`.
+     - Dotted imports such as `from src.tools import ToolLayer as TL` / `from src.tools import *` (`node.module == "tools"` misses `.tools`), and `getattr(tools, name)` with a non-constant attribute name (`getattr` only rejects the literal `"ToolLayer"`, unlike `setattr`/`delattr`).
+   - **Fix**:
+     - In `_check_mutation_after_construction`: reject calls to `__setattr__` or `__delattr__`, reject any `ast.Attribute` with `attr == "__dict__"` and any call to `vars` (none of these appear in the unchanged `run_lab02_wp4.py`).
+     - In `check_source`: check `node.module == "tools" or (node.module is not None and node.module.endswith(".tools"))` for `ImportFrom` (or flag any `ImportFrom` aliasing `ToolLayer`), and reject `getattr` calls whose second argument is starred or not a string `ast.Constant` (line 77 of `run_lab02_wp4.py` uses literal `"remaining"`, so the unchanged runner still passes).
+     - Add corresponding negative cases to `GuardCheckerUnitTests`.
+
+2. **NIT** — `lab-02-voice-receptionist/src/tests/test_wp6_call_ended_guard.py` (`CallEndedLoopIntegrationTests.test_hangup_ends_call_and_blocks_later_mutation`, `CallEndedLoopIntegrationTests.test_exception_leaving_run_still_marks_call_ended`)
+   - **Problem**:
+     - In `test_hangup_ends_call_and_blocks_later_mutation`, `layer` is created with `enforce_readback=True` and the script hangs up before read-back confirmation. If the `call_ended` guard were removed, `obs.error == "call_ended"` would still fail (producing `"no_confirmed_readback"`), so the test can fail, but `cal.snapshot() == before` is masked by the read-back guard rather than independently proving the `call_ended` guard prevents the calendar change after hangup.
+     - In `test_exception_leaving_run_still_marks_call_ended`, the local `_ExplodingTTS` subclass is dead code because `loop._adapter` is replaced immediately afterward so `_ExplodingTTS.speak` is never called.
+   - **Fix**:
+     - In `test_hangup_ends_call_and_blocks_later_mutation`, construct the layer with `enforce_readback=False` (or call `_prepare_confirmed_change(layer)` before `layer.mutate(change)`, matching `test_step_limit_marks_call_ended`) so `cal.snapshot() == before` also fails if the `call_ended` guard is removed.
+     - In `test_exception_leaving_run_still_marks_call_ended`, remove `_ExplodingTTS` and pass `FakeTTS()`.
+
+Advisor round 2, gemini-4-neon:
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 13 =====
+1. **MINOR** — `lab-02-voice-receptionist/src/tests/test_wp6_wp4_runner_guards.py` (`check_source`, `GuardCheckerUnitTests`)
+   - **Problem**: The `getattr` check in `check_source` (lines 109–117) leaves two gaps that still let a guard be bypassed or disabled in `run_lab02_wp4.py` while returning `[]`:
+     - Line 110 checks `len(node.args) < 2 or isinstance(node.args[1], ast.Starred)` rather than `any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) < 2` (unlike the `setattr`/`__setattr__` checks on lines 66 and 75). A call like `getattr(*args, "fallback")(c, r, rec, False, False)`—where `args = (tools, "ToolLayer")` and `"fallback"` is `getattr`'s default argument—passes because `node.args[1]` is a string literal.
+     - Line 116 rejects only `arg.value == "ToolLayer"`, whereas `_check_mutation_after_construction` blocks `__dict__`, `__setattr__`, and `__delattr__` only on `ast.Attribute` nodes/calls. Consequently, `getattr(tl, "__dict__").update(enforce_identity=False)` and `getattr(tl, "__setattr__")("enforce_identity", False)` (or `"__delattr__"`) bypass both checks and return `[]`.
+   - **Fix**:
+     - In `check_source`, update the `getattr` branch to check `if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) < 2:` and reject `arg.value in ("ToolLayer", "__dict__", "__setattr__", "__delattr__")` (the unchanged `run_lab02_wp4.py` only calls `getattr(raw_stt, "remaining", None)`, so it continues to pass).
+     - Add negative test cases in `GuardCheckerUnitTests` for `getattr(*args, "fallback")(c, r, rec, False, False)`, `getattr(tl, "__dict__").update(enforce_identity=False)`, `getattr(tl, "__setattr__")("enforce_identity", False)`, and `getattr(tl, "__delattr__")("enforce_identity")`.
+
+Advisor round 3, gemini-4-neon:
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 11 =====
+no findings
