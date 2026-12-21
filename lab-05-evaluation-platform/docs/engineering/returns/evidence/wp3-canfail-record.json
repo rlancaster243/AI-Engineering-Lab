@@ -85,7 +85,7 @@
       "label": "OBSERVED",
       "observed_signal": "validator rejected the record (1 errors); first: baseline sha256 differs from baseline_sha256",
       "outcome": "detected",
-      "planted_change": "Change one byte of the baseline record that a diff names.",
+      "planted_change": "Change one result value in the baseline record that a diff names (the first retrieval_hit value, hit to miss or miss to hit), written with the canonical record writer.",
       "required": true
     },
     {
@@ -141,7 +141,8 @@
     "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe that does not go red has outcome grader_gap. No scorer, diff, or validator was changed to close a gap."
+    "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). A probe that does not go red has outcome grader_gap; a record rejected for another reason has outcome rejected_other_reason. No scorer, diff, or validator was changed to close a gap."
   ],
   "required_cases_all_detected": true,
   "schema": "l05-canfail/1"

@@ -73,7 +73,7 @@ CASES = [
      "Remove one per_question row (and decrement its per_dimension count) from a diff record.",
      "The validator rejects the record."),
     ("CF-REC-BASE", "records", True,
-     "Change one byte of the baseline record that a diff names.",
+     "Change one result value in the baseline record that a diff names (the first retrieval_hit value, hit to miss or miss to hit), written with the canonical record writer.",
      "The validator rejects the diff."),
     ("CF-FROZEN", "frozen file", True,
      "Change one byte of a restored frozen file (checker/output/wp6/mapping-generate.json) in a scratch copy of the lab; the copy's frozen/lab-01 is a copy of the suite's frozen root.",
@@ -375,7 +375,12 @@ def _plant_misspair(d):
 
 def _plant_base(d):
     p = os.path.join(d, RET_JSON)
-    _wr(p, _rd(p) + b" ")  # one added whitespace byte: still valid JSON, different sha256
+    obj = _load_json(p)
+    rows = [r for r in obj["results"] if r["dimension"] == "retrieval_hit"]
+    if not rows:
+        raise PlantError("no retrieval_hit row in the baseline record")
+    rows[0]["value"] = "miss" if rows[0]["value"] == "hit" else "hit"  # content change, so the sha256 differs
+    records.write_record(obj, p)
 
 
 def _plant_fu3(d):
@@ -396,11 +401,18 @@ def _plant_fu6(d):
     records.write_record(obj, p)
 
 
-def case_probe_record(case_id, recs, work, plant):
+def case_probe_record(case_id, recs, work, plant, fragment):
+    """A probe is detected only when the validator rejects for the expected reason.
+    A rejection for another reason is its own outcome, rejected_other_reason."""
     d = _copy_records(recs, os.path.join(work, case_id))
     plant(d)
-    rejected, obs = _rejected(os.path.join(d, RUN_JSON))
-    return _row(case_id, obs, rejected, _label(False, rejected))
+    path = os.path.join(d, RUN_JSON)
+    rejected, obs = _rejected(path, fragment)
+    row = _row(case_id, obs, rejected, _label(False, rejected))
+    if not rejected and "validator rejected the record" in obs:
+        row["outcome"] = "rejected_other_reason"
+        row["observed_signal"] = "rejected for another reason: " + obs
+    return row
 
 
 # ----------------------------------------------------------------- CF-FROZEN
@@ -457,9 +469,11 @@ def run_suite(frozen_root, work, lab_dir=LAB_DIR):
         "CF-REC-BASE": _record_case("CF-REC-BASE", recs, work, _plant_base, DIFF_RET,
                                     "baseline sha256 differs"),
         "CF-FROZEN": case_frozen(work, frozen_root, lab_dir),
-        "CF-FU3": case_probe_record("CF-FU3", recs, work, _plant_fu3),
+        "CF-FU3": case_probe_record("CF-FU3", recs, work, _plant_fu3,
+                                   "blended or combined score key"),
         "CF-FU4": case_fu4(evidence, baselines, work),
-        "CF-FU6": case_probe_record("CF-FU6", recs, work, _plant_fu6),
+        "CF-FU6": case_probe_record("CF-FU6", recs, work, _plant_fu6,
+                                   "test_set"),
     }
     return [rows[c[0]] for c in CASES]
 
@@ -468,7 +482,8 @@ METHOD = [
     "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe that does not go red has outcome grader_gap. No scorer, diff, or validator was changed to close a gap.",
+    "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). A probe that does not go red has outcome grader_gap; a record rejected for another reason has outcome rejected_other_reason. No scorer, diff, or validator was changed to close a gap.",
 ]
 
 

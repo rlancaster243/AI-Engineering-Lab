@@ -125,6 +125,26 @@ class Suite(unittest.TestCase):
             self.assertEqual(r["label"], "OBSERVED")
             self.assertEqual(r["outcome"], "detected" if r["detected"] else "grader_gap")
 
+    def test_base_plant_changes_content_not_length_only(self):
+        with tempfile.TemporaryDirectory() as t:
+            recs = os.path.join(t, "r")
+            self.assertEqual(cs.build_wp2_records(FROZEN, recs)[0], 0)
+            p = os.path.join(recs, cs.RET_JSON)
+            before = json.load(open(p))
+            cs._plant_base(recs)
+            after = json.load(open(p))
+            self.assertNotEqual(before, after)
+            self.assertEqual(len(before["results"]), len(after["results"]))
+
+    def test_probe_other_reason_is_not_detected(self):
+        with tempfile.TemporaryDirectory() as t:
+            recs = os.path.join(t, "r")
+            self.assertEqual(cs.build_wp2_records(FROZEN, recs)[0], 0)
+            r = cs.case_probe_record("CF-FU3", recs, os.path.join(t, "w"), cs._plant_blend, "test_set")
+            self.assertFalse(r["detected"])
+            self.assertEqual(r["outcome"], "rejected_other_reason")
+            self.assertIn("rejected for another reason", r["observed_signal"])
+
     def test_worktree_frozen_files_unchanged_after_suite(self):
         self.assertEqual(self.before, self.after)
 
