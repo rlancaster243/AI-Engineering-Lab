@@ -40,6 +40,9 @@ def validate_hits(hits, manifest_sources):
             return f"hit {index} has non-number score {score!r}"
         if not isinstance(hit["text"], str):
             return f"hit {index} has non-string text"
+    order_keys = [(-hit["score"], hit["source"], hit["start_line"]) for hit in hits]
+    if order_keys != sorted(order_keys):
+        return "hits are not in contract order"
     return None
 
 

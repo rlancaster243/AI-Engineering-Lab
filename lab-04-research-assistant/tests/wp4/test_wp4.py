@@ -1,6 +1,7 @@
 """WP-4 loop, fetch failure, provenance check, and CLI unit tests (temp dirs only)."""
 
 from hashlib import sha256
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +17,7 @@ if str(SRC_DIR) not in sys.path:
 from corpus import Corpus
 from score_wp4 import check_citation_fetches
 from search_adapter import FakeAdapter
-from wp4_loop import run_questions, wp3_log_view
+from wp4_loop import DRAFTS_FILE, LOG_FILE, run_questions, wp3_log_view
 
 
 def make_corpus(root, files):
@@ -60,8 +61,19 @@ class TestWp4Loop(unittest.TestCase):
 
             self.assertEqual([r["sequence"] for r in log], list(range(1, len(log) + 1)))
             self.assertTrue(all(r["adapter"] == "fake" for r in log))
-            self.assertEqual(log[0]["event"], "search")
-            self.assertEqual(log[0]["question_id"], "Q1")
+
+            pairs = [(r["question_id"], r["event"]) for r in log]
+            group_qids = []
+            idx = 0
+            while idx < len(pairs):
+                qid, event = pairs[idx]
+                self.assertIn(event, ("search", "search_error"))
+                group_qids.append(qid)
+                idx += 1
+                while idx < len(pairs) and pairs[idx][1] == "fetch":
+                    self.assertEqual(pairs[idx][0], qid)
+                    idx += 1
+            self.assertEqual(group_qids, [q[0] for q in questions])
 
             view = wp3_log_view(log)
             self.assertEqual(len(view), len(log))
@@ -149,6 +161,25 @@ class TestCitationFetchCheck(unittest.TestCase):
         self.assertEqual(len(result["citations_without_fetch"]), 1)
         self.assertEqual(result["citations_without_fetch"][0]["source"], "a.txt")
 
+    def test_rejects_q1_fetch_moved_after_q2_search(self):
+        drafts = [self._draft("Q1", "a.txt")]
+        log = [
+            {"adapter": "fake", "question_id": "Q1", "sequence": 1, "event": "search",
+             "query": "q1", "results": [{"source": "a.txt", "start_line": 1, "end_line": 1,
+                                         "score": 1, "text": "x"}]},
+            {"adapter": "fake", "question_id": "Q2", "sequence": 2, "event": "search",
+             "query": "q2", "results": []},
+            {"adapter": "fake", "question_id": "Q1", "sequence": 3, "event": "fetch",
+             "source": "a.txt", "sha256": "0" * 64, "manifest_ok": True},
+        ]
+        result = check_citation_fetches(drafts, log)
+        self.assertEqual(len(result["fetches_outside_group"]), 1)
+        self.assertEqual(result["fetches_outside_group"][0]["question_id"], "Q1")
+        self.assertEqual(result["fetches_outside_group"][0]["source"], "a.txt")
+        self.assertEqual(len(result["citations_without_fetch"]), 1)
+        self.assertEqual(result["citations_without_fetch"][0]["question_id"], "Q1")
+        self.assertEqual(result["citations_without_fetch"][0]["source"], "a.txt")
+
     def test_rejects_failed_fetch_outside_group_and_unhit_source(self):
         drafts = [self._draft("Q1", "a.txt"), self._draft("Q2", "b.txt")]
         log = [
@@ -215,6 +246,45 @@ class TestRunWp4Cli(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 1)
             self.assertFalse(out_dir.exists())
+
+    def test_run_wp4_writes_expected_deterministic_outputs(self):
+        output_names = (DRAFTS_FILE, LOG_FILE, "wp4-verifier.json", "wp4-results.json")
+        with TemporaryDirectory() as tmp1, TemporaryDirectory() as tmp2:
+            out1, out2 = Path(tmp1), Path(tmp2)
+            for out_dir in (out1, out2):
+                proc = subprocess.run(
+                    [
+                        sys.executable, "-B",
+                        str(SRC_DIR / "run_wp4.py"),
+                        str(REPO_ROOT),
+                        "--output-dir", str(out_dir),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+
+            for name in output_names:
+                p1, p2 = out1 / name, out2 / name
+                self.assertTrue(p1.is_file(), msg=f"missing {name}")
+                self.assertTrue(p2.is_file(), msg=f"missing {name}")
+                self.assertEqual(p1.read_bytes(), p2.read_bytes(), msg=f"{name} differs across runs")
+
+            results = json.loads((out1 / "wp4-results.json").read_text(encoding="utf-8"))
+            self.assertEqual(results["adapter"], "fake")
+            for section in ("baseline", "cases"):
+                self.assertIn(section, results)
+                self.assertIn("supported", results[section]["claims"])
+                self.assertIn("total", results[section]["claims"])
+                self.assertIn("found", results[section]["conflicts"])
+                self.assertIn("present", results[section]["conflicts"])
+            for key in ("citations_without_fetch", "fetches_outside_group", "fetches_not_in_hits"):
+                self.assertIsInstance(results[key], list)
+            forbidden = ("score", "bar", "pass", "blended")
+            for top_key in results:
+                lower = top_key.lower()
+                for token in forbidden:
+                    self.assertNotIn(token, lower)
 
 
 if __name__ == "__main__":

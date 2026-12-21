@@ -61,6 +61,7 @@ class AdapterContractMixin:
 
             hits = adapter.search(self.query)
             self.assertIsInstance(hits, list)
+            self.assertGreaterEqual(len(hits), 1)
             self.assertLessEqual(len(hits), MAX_HITS)
             self.assertIsNone(validate_hits(hits, set(corpus.hashes)))
             for hit in hits:
@@ -76,9 +77,18 @@ class AdapterContractMixin:
             adapter = self.make_adapter(corpus)
             first = adapter.search(self.query)
             second = adapter.search(self.query)
+            self.assertGreaterEqual(len(first), 2)
             self.assertEqual(first, second)
             keys = [(-h["score"], h["source"], h["start_line"]) for h in first]
             self.assertEqual(keys, sorted(keys))
+
+    def test_safe_search_succeeds(self):
+        with TemporaryDirectory() as tmp:
+            corpus = self._build_corpus(Path(tmp))
+            adapter = self.make_adapter(corpus)
+            hits, error = safe_search(adapter, self.query, set(corpus.hashes))
+            self.assertIsNone(error)
+            self.assertGreaterEqual(len(hits), 1)
 
     def test_empty_query_returns_valid_list(self):
         with TemporaryDirectory() as tmp:
@@ -136,6 +146,10 @@ class TestSafeSearchAndSelector(unittest.TestCase):
             ("bool score", [self._valid_hit(score=True)]),
             ("nan score", [self._valid_hit(score=float("nan"))]),
             ("non-string text", [self._valid_hit(text=123)]),
+            ("out of order hits", [
+                self._valid_hit(start_line=1, end_line=1, score=1),
+                self._valid_hit(start_line=2, end_line=2, score=2),
+            ]),
         ]
         for label, bad in cases:
             with self.subTest(label=label):
