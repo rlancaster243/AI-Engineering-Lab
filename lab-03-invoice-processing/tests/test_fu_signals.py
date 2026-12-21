@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 TESTS_DIR = Path(__file__).resolve().parent
 LAB_ROOT = TESTS_DIR.parent
@@ -65,7 +66,7 @@ class TestFuSignals(unittest.TestCase):
             self.assertIsNone(written["routing_threshold"])
 
             self.assertTrue(FU_OUT_PATH.is_file(), "committed outputs/fu-signals.json is missing")
-            self.assertEqual(written_text, FU_OUT_PATH.read_text(encoding="utf-8"))
+            self.assertEqual(out_path.read_bytes(), FU_OUT_PATH.read_bytes())
 
     def test_nested_plants_listed_3_of_3_and_wp5_misses_them(self) -> None:
         planted = copy.deepcopy(_load_committed_result())
@@ -118,6 +119,52 @@ class TestFuSignals(unittest.TestCase):
                 wp5_doc["threshold_signals"],
                 {"status": "no per-invoice routing signal on this path"},
             )
+
+    def test_can_fail_nested_plants_old_flat_detector_misses_them(self) -> None:
+        import measure_wp5
+
+        planted = copy.deepcopy(_load_committed_result())
+        planted["records"][0]["scores"] = [0.5]
+        planted["records"][1]["meta"] = {"score": 0.7}
+        planted["routed"][2]["details"] = {"signals": [0.3]}
+
+        expected_paths = [
+            "records[0].scores[0]",
+            "records[1].meta.score",
+            "routed[2].details.signals[0]",
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            planted_path = Path(tmp) / "planted-nested.json"
+            patched_out = Path(tmp) / "fu-patched.json"
+            unpatched_out = Path(tmp) / "fu-unpatched.json"
+            planted_path.write_text(json.dumps(planted, indent=2) + "\n", encoding="utf-8")
+
+            buf = io.StringIO()
+            with patch.object(
+                measure_fu_signals,
+                "detect_threshold_signals_wp6",
+                measure_wp5._detect_threshold_signals,
+            ):
+                with redirect_stdout(buf):
+                    rc = measure_fu_signals.main(
+                        ["--result", str(planted_path), "--out", str(patched_out)]
+                    )
+            self.assertEqual(rc, 0)
+            patched_doc = json.loads(patched_out.read_text(encoding="utf-8"))
+            self.assertEqual(
+                patched_doc["threshold_signals"],
+                {"status": "no per-invoice routing signal on this path"},
+            )
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = measure_fu_signals.main(
+                    ["--result", str(planted_path), "--out", str(unpatched_out)]
+                )
+            self.assertEqual(rc, 0)
+            unpatched_doc = json.loads(unpatched_out.read_text(encoding="utf-8"))
+            self.assertEqual(unpatched_doc["threshold_signals"]["signals"], expected_paths)
 
     def test_numeric_plants_listed_2_of_2(self) -> None:
         planted = copy.deepcopy(_load_committed_result())
@@ -177,31 +224,52 @@ class TestFuSignals(unittest.TestCase):
         self.assertEqual(imported & forbidden, set())
 
     def test_bad_input_exits_2_and_writes_no_output(self) -> None:
+        cases = (
+            ("missing_file", None),
+            ("invalid_json", "{not valid json\n"),
+            ("non_object_json", "[1, 2, 3]\n"),
+            ("non_list_records", '{"records": "not-a-list", "routed": []}\n'),
+            ("non_list_routed", '{"records": [], "routed": {}}\n'),
+        )
         with tempfile.TemporaryDirectory() as tmp:
-            bad_path = Path(tmp) / "bad.json"
-            out_path = Path(tmp) / "should-not-exist.json"
-            bad_path.write_text("[1, 2, 3]\n", encoding="utf-8")
+            for name, content in cases:
+                with self.subTest(case=name):
+                    bad_path = Path(tmp) / f"{name}.json"
+                    out_path = Path(tmp) / f"should-not-exist-{name}.json"
+                    if content is not None:
+                        bad_path.write_text(content, encoding="utf-8")
 
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                rc = measure_fu_signals.main(["--result", str(bad_path), "--out", str(out_path)])
-            self.assertEqual(rc, 2)
-            self.assertIn("error:", buf.getvalue())
-            self.assertFalse(out_path.exists())
+                    buf = io.StringIO()
+                    with redirect_stdout(buf):
+                        rc = measure_fu_signals.main(
+                            ["--result", str(bad_path), "--out", str(out_path)]
+                        )
+                    self.assertEqual(rc, 2)
+                    self.assertIn("error:", buf.getvalue())
+                    self.assertFalse(out_path.exists())
 
     def test_can_fail_flipped_byte_fails_comparison(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out_path = Path(tmp) / "fu-signals.json"
-            buf = io.StringIO()
-            with redirect_stdout(buf):
-                rc = measure_fu_signals.main(["--out", str(out_path)])
-            self.assertEqual(rc, 0)
-            original = out_path.read_bytes()
-            flipped = bytearray(original)
-            flipped[0] ^= 0x01
-            self.assertNotEqual(bytes(flipped), original)
-            with self.assertRaises(AssertionError):
-                self.assertEqual(bytes(flipped), original)
+        original = FU_OUT_PATH.read_bytes()
+        letter_idx = next(i for i, b in enumerate(original) if ord("a") <= b <= ord("z"))
+        letter_flipped = bytearray(original)
+        letter_flipped[letter_idx] = ord("Z")
+
+        newline_idx = original.index(b"\n")
+        newline_flipped = bytearray(original)
+        newline_flipped[newline_idx] = ord("\r")
+
+        this_module = sys.modules[__name__]
+        cases = (
+            ("flipped_letter", bytes(letter_flipped)),
+            ("newline_to_cr", bytes(newline_flipped)),
+        )
+        for name, mutated in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
+                tampered_path = Path(tmp) / "fu-signals.json"
+                tampered_path.write_bytes(mutated)
+                with patch.object(this_module, "FU_OUT_PATH", tampered_path):
+                    with self.assertRaises(AssertionError):
+                        self.test_committed_inputs_match_wp6_and_honor_out()
 
 
 if __name__ == "__main__":

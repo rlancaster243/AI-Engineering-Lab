@@ -42,10 +42,10 @@ The detector follows the numeric scope. The detector and the WP-6 plan are not c
 
 Sources:
 - `docs/engineering/wp6-hardening-plan.md` lines 58 to 59
-- RT-6 WP6-DEV-2
-- WP-6 second read F1 line 65
-- PA WP-6 gate line 54
-- DE WP-6 verdict line 50
+- RT-6 WP6-DEV-2 `docs/engineering/returns/RT-6-lab03-wp6-return.md`
+- WP-6 second read F1 `/workspace/labs-02-05/review/L03-WP6-codex-second-read-report.md` line 65
+- PA WP-6 gate `/workspace/pa-l03-wp6/gate.md` line 54
+- DE WP-6 verdict `/workspace/debug-examiner/L03-WP6-verdict.md` line 50
 
 ## Limits
 
