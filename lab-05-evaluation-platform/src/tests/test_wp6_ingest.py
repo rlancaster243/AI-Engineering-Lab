@@ -208,9 +208,13 @@ class RealManifests(unittest.TestCase):
         """Needs the restore step (frozen/restore_ingest.py) on a clean checkout."""
         rc, out = run_check(FROZEN_DIR)
         self.assertEqual(rc, 0, out)
+        self.assertIn("OK: 18 listed files in 3 labs, 0 problem(s)", run_check(FROZEN_DIR)[1])
+        # The blob comparison needs a repository that holds the base commit (a git archive export has none).
+        have = subprocess.run(["git", "cat-file", "-e", BASE + "^{commit}"], cwd=ts.LAB, capture_output=True).returncode == 0
+        if not have:
+            self.skipTest("no repository with the base commit here; the manifest check above passed")
         rc, out = run_check(FROZEN_DIR, "--source-ref", BASE, "--repo", ts.LAB)
         self.assertEqual(rc, 0, out)
-        self.assertIn("OK: 18 listed files in 3 labs, 0 problem(s)", out)
 
 
 class FrozenOnly(unittest.TestCase):
