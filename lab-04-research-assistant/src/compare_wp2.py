@@ -113,11 +113,7 @@ def check_log(log, questions, documents, search, problems):
         except json.JSONDecodeError as exc:
             raise ValueError(f"Log line {number} is not valid JSON: {exc.msg}") from exc
         if not isinstance(event, dict):
-            message = f"Log line {number} must contain a JSON object"
-            if active_question is None:
-                raise ValueError(message)
-            problems[active_question].append(message)
-            continue
+            raise ValueError(f"Log line {number} must contain a JSON object")
         ident = event.get("question_id")
         kind = event.get("event")
         if not isinstance(ident, str):

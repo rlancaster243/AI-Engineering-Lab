@@ -273,7 +273,7 @@ class ComparisonTests(ScratchTest):
         self.write_log(self.events)
         self.assert_mismatch("L04-Q04", "invalid fetch record")
 
-    def test_non_object_fetch_record_is_a_mismatch_for_active_question(self):
+    def test_non_object_fetch_record_names_line(self):
         index = next(index for index, event in enumerate(self.events)
                      if event["question_id"] == "L04-Q01" and event["event"] == "fetch")
         for value in (None, [], "fetch", 1, True):
@@ -282,10 +282,26 @@ class ComparisonTests(ScratchTest):
                 events[index] = value
                 self.log_path.write_text("".join(json.dumps(event) + "\n" for event in events),
                                          encoding="utf-8")
-                result = self.run_comparison()
-                self.assertEqual(result["mismatch_ids"], ["L04-Q01"])
-                self.assertIn(f"Log line {index + 1} must contain a JSON object",
-                              result["mismatch_details"]["L04-Q01"])
+                with self.assertRaisesRegex(
+                    ValueError, f"Log line {index + 1} must contain a JSON object",
+                ):
+                    self.run_comparison()
+
+    def test_non_object_search_record_after_first_question_exits_with_line_error(self):
+        index = next(index for index, event in enumerate(self.events)
+                     if event["question_id"] == "L04-Q04" and event["event"] == "search")
+        lines = self.log_path.read_text(encoding="utf-8").splitlines(keepends=True)
+        lines[index] = "null\n"
+        self.log_path.write_text("".join(lines), encoding="utf-8")
+        process = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+             "--output-dir", str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(process.returncode, 1)
+        self.assertIn(f"error: Log line {index + 1} must contain a JSON object",
+                      process.stderr)
+        self.assertNotIn("Traceback", process.stderr)
 
     def test_non_object_log_record_without_active_question_names_line(self):
         lines = self.log_path.read_text(encoding="utf-8").splitlines(keepends=True)
