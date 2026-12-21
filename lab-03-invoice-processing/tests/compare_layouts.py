@@ -133,7 +133,22 @@ def compare_layouts(
         print(f"INPUT ERROR: {exc}", file=sys.stderr)
         return 1
 
-    res_by_id = {entry["fixture_id"]: entry for entry in result_data.get("fixtures", [])}
+    res_by_id: dict[str, dict] = {}
+    mismatches: list[dict] = []
+    for entry in result_data.get("fixtures", []):
+        fid = entry["fixture_id"]
+        if fid in res_by_id:
+            mismatches.append(
+                {
+                    "fixture_id": fid,
+                    "field": "fixture",
+                    "expected": "unique",
+                    "actual": "duplicate",
+                }
+            )
+        else:
+            res_by_id[fid] = entry
+
     gt_fixtures = gt_data.get("fixtures", [])
     if not isinstance(gt_fixtures, list) or not gt_fixtures:
         print("INPUT ERROR: ground truth 'fixtures' must be a non-empty list", file=sys.stderr)
@@ -141,7 +156,6 @@ def compare_layouts(
 
     by_layout: dict[str, dict] = {}
     totals = _new_bucket()
-    mismatches: list[dict] = []
     wrong_to_pass: list[str] = []
 
     for gt_entry in gt_fixtures:

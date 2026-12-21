@@ -113,6 +113,7 @@ class TestLayoutAdapter(unittest.TestCase):
 
     def test_non_string_input_never_raises(self) -> None:
         for bad in (None, 123, b"bytes", ["list"], {}):
+            self.assertEqual(layout_adapter.detect_layout(bad), "unknown")
             lid, rec = layout_adapter.adapt(bad)
             self.assertEqual(lid, "unknown")
             reasons = [m.get("reason") for m in rec.get("missing", []) if isinstance(m, dict)]
@@ -128,13 +129,20 @@ class TestLayoutAdapter(unittest.TestCase):
 
     def test_clean_money_and_malformed_comma(self) -> None:
         self.assertEqual(layout_adapter._clean_money("$0,112.00"), "112.00")
+        self.assertEqual(layout_adapter._clean_money("$0,018.90"), "18.90")
+        self.assertEqual(layout_adapter._clean_money("$1,234.56"), "1234.56")
+        self.assertEqual(layout_adapter._clean_money("$12,345,678.90"), "12345678.90")
         self.assertEqual(layout_adapter._clean_money("$4,1.44"), "$4,1.44")
+        self.assertEqual(layout_adapter._clean_money("$0,000,041.15"), "$0,000,041.15")
+        self.assertEqual(layout_adapter._clean_money("0,000,041.15"), "0,000,041.15")
+
         base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-5-INV-005.txt")
-        malformed = base.replace("$41.15", "$4,1.44", 1)
-        lid, rec = layout_adapter.adapt(malformed)
-        self.assertEqual(lid, "LAY-5")
-        self.assertIsNone(rec["line_items"][0]["unit_price"])
-        self.assertEqual(self._route(rec), "human-review")
+        for bad_tok in ("$4,1.44", "$0,000,041.15"):
+            malformed = base.replace("$41.15", bad_tok, 1)
+            lid, rec = layout_adapter.adapt(malformed)
+            self.assertEqual(lid, "LAY-5", bad_tok)
+            self.assertIsNone(rec["line_items"][0]["unit_price"], bad_tok)
+            self.assertEqual(self._route(rec), "human-review", bad_tok)
 
     def test_lay6_conflicting_repeated_header(self) -> None:
         base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-6-INV-006.txt")
@@ -145,6 +153,29 @@ class TestLayoutAdapter(unittest.TestCase):
         self.assertEqual(lid, "LAY-6")
         self.assertIn({"field": "vendor_name", "reason": "conflicting repeated header"}, rec["missing"])
         self.assertEqual(self._route(rec), "human-review")
+
+    def test_lay6_repeated_trailer_labels(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-6-INV-006.txt")
+        total_line = next(ln for ln in base.splitlines() if ln.startswith("Total:"))
+        # Same value repeated: keep one line, no conflicting repeated label
+        same_dup = base + total_line + "\n"
+        lid_s, rec_s = layout_adapter.adapt(same_dup)
+        self.assertEqual(lid_s, "LAY-6")
+        self.assertNotIn({"field": "total", "reason": "conflicting repeated label"}, rec_s["missing"])
+        self.assertEqual(rec_s["total"], total_line[len("Total:"):].strip())
+
+        # Different value repeated: flag conflicting repeated label and route to human-review
+        diff_cases = (
+            ("Subtotal:", "subtotal", "Subtotal: 999.99\n"),
+            ("Tax:", "tax", "Tax: 99.99\n"),
+            ("Total:", "total", "Total: 999.99\n"),
+        )
+        for prefix, field, dup_line in diff_cases:
+            self.assertTrue(any(ln.startswith(prefix) for ln in base.splitlines()), prefix)
+            lid_d, rec_d = layout_adapter.adapt(base + dup_line)
+            self.assertEqual(lid_d, "LAY-6", field)
+            self.assertIn({"field": field, "reason": "conflicting repeated label"}, rec_d["missing"], field)
+            self.assertEqual(self._route(rec_d), "human-review", field)
 
     def test_wp1_vendor_forged_items_and_dollar_in_description(self) -> None:
         inv1 = fake_ocr.fake_ocr(CORPUS_DIR / "INV-001.txt")
@@ -171,16 +202,53 @@ class TestLayoutAdapter(unittest.TestCase):
         self.assertIn({"field": "vendor_name", "reason": "duplicate label"}, rec4["missing"])
         self.assertEqual(self._route(rec4), "human-review")
 
-        lay2_dup = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-2-INV-002.txt") + "Supplier: Other Vendor\n"
+        lay2_base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-2-INV-002.txt")
+        lay2_dup = lay2_base + "Supplier: Other Vendor\n"
         lid2, rec2 = layout_adapter.adapt(lay2_dup)
         self.assertEqual(lid2, "LAY-2")
         self.assertIn({"field": "vendor_name", "reason": "duplicate label"}, rec2["missing"])
         self.assertEqual(self._route(rec2), "human-review")
 
+        # Duplicate Items: / Line Items: with empty value both times must be flagged
+        for dup_items_label in ("Items:", "Line Items:"):
+            tampered_items = lay2_base.replace("Items:\n", f"Items:\n{dup_items_label}\n", 1)
+            self.assertNotEqual(tampered_items, lay2_base, dup_items_label)
+            lid_i, rec_i = layout_adapter.adapt(tampered_items)
+            self.assertEqual(lid_i, "LAY-2", dup_items_label)
+            self.assertIn({"field": "line_items", "reason": "duplicate label"}, rec_i["missing"], dup_items_label)
+            self.assertEqual(self._route(rec_i), "human-review", dup_items_label)
+
+        # Repeated label with identical value in LAY-2 must also be flagged
+        vendor_line = next(ln for ln in lay2_base.splitlines() if ln.startswith(("Vendor:", "Supplier:")))
+        lid_eq, rec_eq = layout_adapter.adapt(lay2_base + vendor_line + "\n")
+        self.assertEqual(lid_eq, "LAY-2")
+        self.assertIn({"field": "vendor_name", "reason": "duplicate label"}, rec_eq["missing"])
+        self.assertEqual(self._route(rec_eq), "human-review")
+
         incomplete = "Invoice No: X-1\nVendor: Foo\n"
+        self.assertEqual(layout_adapter.detect_layout(incomplete), "unknown")
         lid_u, rec_u = layout_adapter.adapt(incomplete)
         self.assertEqual(lid_u, "unknown")
         self.assertIn("unknown layout", [m.get("reason") for m in rec_u["missing"]])
+
+    def test_detect_layout_agrees_with_adapt(self) -> None:
+        for entry in self.gt["fixtures"]:
+            text = fake_ocr.fake_ocr(LAB_ROOT / entry["file"])
+            adapt_lid, _ = layout_adapter.adapt(text)
+            self.assertEqual(layout_adapter.detect_layout(text), adapt_lid, entry["fixture_id"])
+
+        for idx in range(1, 33):
+            path = CORPUS_DIR / f"INV-{idx:03d}.txt"
+            text = fake_ocr.fake_ocr(path)
+            adapt_lid, _ = layout_adapter.adapt(text)
+            self.assertEqual(layout_adapter.detect_layout(text), adapt_lid, path.name)
+
+        unk_path = sorted(LAYOUTS_DIR.glob("UNK-*.txt"))[0]
+        unk_with_page = fake_ocr.fake_ocr(unk_path) + "\nPage 1 of 2\n"
+        adapt_lid, rec = layout_adapter.adapt(unk_with_page)
+        self.assertEqual(adapt_lid, "unknown")
+        self.assertEqual(layout_adapter.detect_layout(unk_with_page), "unknown")
+        self.assertEqual(self._route(rec), "human-review")
 
 
 class TestRunnerCompareAndBoundaries(unittest.TestCase):
@@ -248,7 +316,21 @@ class TestRunnerCompareAndBoundaries(unittest.TestCase):
             self.assertIn("unlisted fixture file", rc_u.stdout)
             extra_txt.unlink()
 
-            # (c) Unmodified full GT passes --strict-exit; one changed value fails
+            # (c) Duplicate fixture_id in result -> mismatch with --strict-exit
+            res_data = json.loads(res_path.read_text(encoding="utf-8"))
+            dup_res_path = Path(tmp) / "dup_result.json"
+            dup_data = dict(res_data)
+            dup_data["fixtures"] = list(res_data["fixtures"]) + [res_data["fixtures"][0]]
+            dup_res_path.write_text(json.dumps(dup_data, indent=2) + "\n", encoding="utf-8")
+            rc_dup = subprocess.run(
+                [sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(dup_res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path), "--strict-exit"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(rc_dup.returncode, 1)
+            self.assertIn("MISMATCH", rc_dup.stdout)
+            self.assertIn("duplicate", rc_dup.stdout)
+
+            # (d) Unmodified full GT passes --strict-exit; one changed value fails
             ok = subprocess.run([sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path), "--strict-exit"], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
