@@ -2,6 +2,7 @@
 
 The loop never touches the calendar adapter directly. Every read and every
 mutation goes through ToolLayer. ToolLayer.mutate rejects a mutation when
+  0. the call has ended (call_ended), regardless of the guards below,
   1. the session identity is not verified (or is a different patient), or
   2. the caller has not confirmed a read-back of exactly this change.
 A rejection is returned as an observation and the calendar does not change.
@@ -41,10 +42,15 @@ class ToolLayer:
         self._rec = rec
         self.enforce_identity = enforce_identity
         self.enforce_readback = enforce_readback
+        self.call_ended = False
         self.verified_patient = None
         self._confirmed = None
         self._offered = None
         self._reply_seen = False
+
+    def mark_call_ended(self):
+        """Record that the call has ended. Later mutations are rejected."""
+        self.call_ended = True
 
     # ---- internal helpers
     def _call(self, op, inputs, fn):
@@ -120,6 +126,8 @@ class ToolLayer:
                 item = stt.listen()
                 if isinstance(item, dict) and item.get("kind") == "caller":
                     layer.note_caller_turn()
+                elif isinstance(item, dict) and item.get("kind") == "hangup":
+                    layer.mark_call_ended()
                 return item
 
         return _Watched()
@@ -149,6 +157,8 @@ class ToolLayer:
         self._rec.adapter_call("calendar_tool", "clear_confirmation", {}, result={"cleared": True})
 
     def mutate(self, change):
+        if self.call_ended:
+            return self._reject(change, "call_ended")
         if self.enforce_identity:
             if self.verified_patient is None:
                 return self._reject(change, "identity_not_verified")

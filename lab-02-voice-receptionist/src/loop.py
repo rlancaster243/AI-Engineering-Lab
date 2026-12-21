@@ -149,40 +149,45 @@ class TurnLoop:
     def end(self, reason):
         self.ended = True
         self.end_reason = reason
+        self.tools.mark_call_ended()
 
     # ---- main loop
     def run(self):
-        self.say(["greet"], self.t("greet"))
-        for _ in range(MAX_STEPS):
-            if self.ended:
-                break
-            obs = self._adapter("stt", "listen", {}, self.stt.listen)
-            if not obs.ok:
-                self.stt_errors += 1
-                if self.stt_errors >= 3:
+        try:
+            self.say(["greet"], self.t("greet"))
+            for _ in range(MAX_STEPS):
+                if self.ended:
+                    break
+                obs = self._adapter("stt", "listen", {}, self.stt.listen)
+                if not obs.ok:
+                    self.stt_errors += 1
+                    if self.stt_errors >= 3:
+                        self.hand_off("")
+                        break
+                    self.say(["ask_repeat"], self.t("stt_retry"))
+                    continue
+                self.stt_errors = 0
+                item = obs.value
+                kind = item.get("kind")
+                if kind == "hangup":
+                    self.rec.turn("event", event="hangup")
+                    self.tools.mark_call_ended()
+                    break
+                try:
+                    if kind == "caller":
+                        self.rec.turn("caller", text=item["text"])
+                        self.on_caller(item["text"])
+                    elif kind == "event":
+                        self.rec.turn("event", event=item.get("event"))
+                        self.on_event(item.get("event"))
+                except Exception as exc:  # an internal error is an observation and a handoff, never a crash
+                    self.rec.turn("internal_error", error="%s: %s" % (type(exc).__name__, exc))
+                    self.tools.clear_confirmation()
+                    self.pending = None
                     self.hand_off("")
                     break
-                self.say(["ask_repeat"], self.t("stt_retry"))
-                continue
-            self.stt_errors = 0
-            item = obs.value
-            kind = item.get("kind")
-            if kind == "hangup":
-                self.rec.turn("event", event="hangup")
-                break
-            try:
-                if kind == "caller":
-                    self.rec.turn("caller", text=item["text"])
-                    self.on_caller(item["text"])
-                elif kind == "event":
-                    self.rec.turn("event", event=item.get("event"))
-                    self.on_event(item.get("event"))
-            except Exception as exc:  # an internal error is an observation and a handoff, never a crash
-                self.rec.turn("internal_error", error="%s: %s" % (type(exc).__name__, exc))
-                self.tools.clear_confirmation()
-                self.pending = None
-                self.hand_off("")
-                break
+        finally:
+            self.tools.mark_call_ended()
         return self.result()
 
     # ---- events
