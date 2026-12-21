@@ -92,3 +92,17 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/selfproof_la
 ```
 
 WP-3 tests are in `src/tests/test_canfail.py` (run with the command in section 4). Files: `canfail_suite.py`, `run_lab05_wp3.py`, `selfproof_lab05_wp3.py`.
+
+## 9. WP-4: judge calibration slice
+
+Pre-registration: `docs/engineering/wp4-preregistration.md`. Amendment: `docs/engineering/grader-contract-amendment-2026-12-20-wp4.md` (names `semantic_grounding` as a judged dimension). Label register: `docs/engineering/wp4-label-register.json` (path, sha256, writer, writer kind per label file). It marks both Layer B label files as `agent` and records that no `human` label file exists. No model call, no network, no paid service. It sets no bar and writes no blended score.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp4.py --out DIR
+```
+
+It runs the manifest pin and `frozen/check_frozen.py` first and refuses (exit 1, writes nothing) unless both pass. The harness (`src/calibration.py`) reads the 19 Layer B items and joins, per item, the judge label, the agent reference label, and a human label if the register lists a human file. The judge is the recorded file `claudebot-reviewer-labels.txt`. The agent reference is `examiner-labels.txt`. It writes `DIR/wp4-calibration-record.json` (`l05-calibration/1`, deterministic, one row per item). Per label source it reports `agree/n`. `human_agreement` is `OPEN` with `human_n` 0 while no human label file exists. `agent_agreement` is an agent-agreement proxy, not a human agreement. `judge_self_agreement` (the judge file against its own file) is marked `independent: false`. A copy of the record is committed at `docs/engineering/returns/evidence/wp4-calibration-record.json`. No judged row is written. `calibration.check_judged_rows` holds the checks for a future judged row (rule 19: not in the validator). The register check rejects a file marked `human` whose writer is an agent seat.
+
+Human review packet for Russell: `docs/engineering/wp4-human-review-packet.md`, generated from the frozen packet by `src/human_packet.py` (19 items, no agent label, empty label fields).
+
+Can-fail proofs (a) to (d), in scratch copies: `PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/canfail_lab05_wp4.py`. Tests: `src/tests/test_calibration.py` (run with the command in section 4). Files: `calibration.py`, `run_lab05_wp4.py`, `human_packet.py`, `canfail_lab05_wp4.py`.
