@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -183,6 +184,16 @@ class ComparisonTests(ScratchTest):
         self.assertIn(ident, result["mismatch_ids"])
         self.assertIn(message, " ".join(result["mismatch_details"][ident]))
 
+    def test_missing_draft_id_is_an_error(self):
+        self.drafts_path.write_text(json.dumps(self.drafts[:-1]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"Drafts.*missing ids: L04-Q18"):
+            self.run_comparison()
+
+    def test_missing_log_id_is_an_error(self):
+        self.write_log([event for event in self.events if event["question_id"] != "L04-Q18"])
+        with self.assertRaisesRegex(ValueError, r"Log.*missing ids: L04-Q18"):
+            self.run_comparison()
+
     def test_log_sequences_and_citations(self):
         self.assertEqual([row["sequence"] for row in self.events], list(range(1, len(self.events) + 1)))
         searches = {row["question_id"]: row["query"] for row in self.events if row["event"] == "search"}
@@ -222,6 +233,12 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q04", lambda row: row["citations"].append(row["citations"][0]))
         self.assert_mismatch("L04-Q04", "duplicate citation")
 
+    def test_duplicate_citation_with_different_metadata_fails(self):
+        self.mutate_draft("L04-Q04", lambda row: row["citations"].append(
+            dict(row["citations"][0], note="second citation")
+        ))
+        self.assert_mismatch("L04-Q04", "duplicate citation")
+
     def test_one_sided_conflict_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row["citations"].pop())
         self.assert_mismatch("L04-Q01", "missing citation for a conflict side")
@@ -229,6 +246,40 @@ class ComparisonTests(ScratchTest):
     def test_abstention_with_claim_fails(self):
         self.mutate_draft("L04-Q16", lambda row: row.update(answer="100 coins"))
         self.assert_mismatch("L04-Q16", "abstention contains a claim")
+
+
+class RunnerTests(ScratchTest):
+    def run_with_questions(self, questions):
+        path = self.scratch / "questions.json"
+        path.write_text(json.dumps({"questions": [
+            dict(id=ident, text=query) for ident, query in questions
+        ]}), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-B", str(SRC / "run_wp2.py"), str(LAB.parent),
+             "--questions", str(path), "--output-dir", str(self.scratch / "outputs")],
+            capture_output=True, text=True,
+        )
+
+    def test_rejects_missing_or_extra_ids_before_writing_outputs(self):
+        questions = read_questions(default_fixture(LAB))
+        for rows, expected_error in (
+            (questions[:-1], "missing ids: L04-Q18"),
+            (questions + [("L04-Q99", "Extra question?")], "extra ids: L04-Q99"),
+        ):
+            with self.subTest(error=expected_error):
+                result = self.run_with_questions(rows)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected_error, result.stderr)
+                self.assertFalse((self.scratch / "outputs").exists())
+
+    def test_complete_run_with_mismatches_exits_zero(self):
+        questions = read_questions(default_fixture(LAB))
+        questions[0] = ("L04-Q01", "xyzzy?")
+        result = self.run_with_questions(questions)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["drafts"], 18)
+        self.assertIn("L04-Q01", summary["mismatch_ids"])
 
 
 if __name__ == "__main__":

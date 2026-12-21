@@ -22,6 +22,23 @@ def rows_by_id(rows):
     return indexed
 
 
+def load_questions(path):
+    return rows_by_id(json.loads(path.read_text(encoding="utf-8"))["questions"])
+
+
+def require_question_ids(label, actual, expected):
+    missing = expected - actual
+    extra = actual - expected
+    if missing or extra:
+        details = []
+        if missing:
+            details.append("missing ids: " + ", ".join(sorted(missing)))
+        if extra:
+            details.append("extra ids: " + ", ".join(sorted(extra)))
+        raise ValueError(f"{label} must cover all {len(expected)} WP-1 question ids "
+                         f"({'; '.join(details)})")
+
+
 def overlaps(citation, passage):
     return (citation["source"] == passage["source"]
             and citation["start_line"] <= passage["end_line"]
@@ -42,6 +59,7 @@ def citation_error(citation, verified, documents):
 
 
 def check_log(events, questions, documents, problems):
+    logged = set()
     searched = set()
     returned = {ident: set() for ident in questions}
     verified = {ident: set() for ident in questions}
@@ -49,6 +67,7 @@ def check_log(events, questions, documents, problems):
         ident = event["question_id"]
         if ident not in questions:
             raise ValueError(f"Log references an unknown id: {ident}")
+        logged.add(ident)
         if type(event["sequence"]) is not int or event["sequence"] != number:
             problems[ident].append("out-of-order log sequence")
         if event["event"] == "search":
@@ -67,6 +86,7 @@ def check_log(events, questions, documents, problems):
                 problems[ident].append(f"invalid fetch record: {source}")
         else:
             problems[ident].append("unknown log event")
+    require_question_ids("Log", logged, questions.keys())
     for ident in questions:
         if ident not in searched:
             problems[ident].append("missing search record")
@@ -100,10 +120,9 @@ def check_draft(draft, question, citations, problems):
 
 
 def compare(question_path, corpus_dir, output_dir):
-    questions = rows_by_id(json.loads(question_path.read_text(encoding="utf-8"))["questions"])
+    questions = load_questions(question_path)
     drafts = rows_by_id(json.loads((output_dir / DRAFTS_FILE).read_text(encoding="utf-8")))
-    if drafts.keys() - questions.keys():
-        raise ValueError("Drafts contain unknown question ids")
+    require_question_ids("Drafts", drafts.keys(), questions.keys())
     corpus = Corpus(corpus_dir)
     documents = {name: corpus.fetch(name) for name in sorted(corpus.hashes)}
     problems = {ident: [] for ident in sorted(questions)}
@@ -113,22 +132,23 @@ def compare(question_path, corpus_dir, output_dir):
     counts = dict(drafts=len(drafts), matches=0, mismatches=0, citations=0,
                   citation_checks=0, citation_checks_passed=0, conflict_reports=0, abstentions=0)
     for ident in problems:
-        if ident not in drafts:
-            problems[ident].append("missing draft")
-            continue
         draft = drafts[ident]
         counts["conflict_reports"] += draft["status"] == "conflict"
         counts["abstentions"] += draft["status"] == "abstained"
         valid = []
+        cited_ranges = set()
         for citation in draft["citations"]:
             counts["citations"] += 1
             counts["citation_checks"] += 1
             error = citation_error(citation, verified[ident], documents)
             if error:
                 problems[ident].append(error)
-            elif citation in valid:
+                continue
+            span = (citation["source"], citation["start_line"], citation["end_line"])
+            if span in cited_ranges:
                 problems[ident].append("duplicate citation")
             else:
+                cited_ranges.add(span)
                 valid.append(citation)
                 counts["citation_checks_passed"] += 1
         check_draft(draft, questions[ident], valid, problems[ident])
@@ -145,8 +165,16 @@ def main():
     parser.add_argument("--questions", type=Path)
     args = parser.parse_args()
     lab = args.repo_root / "lab-04-research-assistant"
-    print(json.dumps(compare(args.questions or default_fixture(lab), lab / "corpus",
-                             args.output_dir or lab / "outputs"), indent=2))
+    fixture = default_fixture(lab)
+    questions = args.questions or fixture
+    try:
+        if args.questions is not None:
+            require_question_ids("Comparison input", load_questions(questions).keys(),
+                                 load_questions(fixture).keys())
+        result = compare(questions, lab / "corpus", args.output_dir or lab / "outputs")
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{parser.prog}: error: {exc}\n")
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

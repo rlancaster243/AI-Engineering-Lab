@@ -12,7 +12,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-ass
 The runner writes `outputs/wp2-drafts.json` and `outputs/wp2-search-fetch-log.jsonl`
 under the lab directory. Use `--output-dir PATH` to write a scratch copy and
 `--questions PATH` to give the loop an alternate JSON input with a `questions`
-array containing `id` and `text`. The runner still scores against the WP-1 fixture.
+array containing `id` and `text` for exactly the 18 WP-1 question IDs. The
+runner still scores against the WP-1 fixture.
 
 Compare saved artifacts without regenerating them:
 
@@ -29,4 +30,5 @@ The conflict section is present on every draft.
 
 Comparison measures status, reference overlap, citation integrity, and fetch
 provenance. It prints counts and mismatch IDs without a score threshold.
-A completed comparison exits 0 even when it reports mismatches.
+A completed comparison exits 0 even when it reports mismatches. The command
+fails if any WP-1 question ID is absent from the drafts or the log.

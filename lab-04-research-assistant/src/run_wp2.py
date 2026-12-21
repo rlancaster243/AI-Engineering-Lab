@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from compare_wp2 import compare, default_fixture
+from compare_wp2 import compare, default_fixture, load_questions, require_question_ids
 from wp2_loop import run_loop
 
 
@@ -17,8 +17,16 @@ def main():
     lab = args.repo_root / "lab-04-research-assistant"
     output = args.output_dir or lab / "outputs"
     fixture = default_fixture(lab)
-    run_loop(args.questions or fixture, lab / "corpus", output)
-    print(json.dumps(compare(fixture, lab / "corpus", output), indent=2))
+    questions = args.questions or fixture
+    try:
+        if args.questions is not None:
+            require_question_ids("Loop input", load_questions(questions).keys(),
+                                 load_questions(fixture).keys())
+        run_loop(questions, lab / "corpus", output)
+        result = compare(fixture, lab / "corpus", output)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{parser.prog}: error: {exc}\n")
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
