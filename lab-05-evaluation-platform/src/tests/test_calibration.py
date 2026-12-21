@@ -113,10 +113,15 @@ class RegisterTests(unittest.TestCase):
         self.assertTrue(any("human_label_files" in e for e in cal.check_register(r)))
 
     def test_is_agent_seat(self):
-        for w in ("Debug Examiner", "ClaudeBot reviewer seat", "codexbot", "some LLM judge", "claude-fable-5-2",
+        for w in ("Debug Examiner", "ClaudeBot reviewer seat", "codexbot", "claude-fable-5-2", "deepseek-v3", "Grok", "llama-3", "n/a", "none",
                   "claude-opus-5-5", "gpt-6.2-sol", "Claude", "Codex", "Mesh Orchestrator", "TBD", "unknown", "x", ""):
             self.assertTrue(cal.is_agent_seat(w), w)
-        self.assertFalse(cal.is_agent_seat("Rowan Quill"))
+        for w in ("Rowan Quill", "Na Li", "Ai Tanaka", "Judge Mathis", "Human Rivera", "Test Okafor"):
+            self.assertFalse(cal.is_agent_seat(w), w)
+
+    def test_ordinary_names_accepted_when_on_allowlist(self):
+        for w in ("Na Li", "Ai Tanaka", "Judge Mathis"):
+            self.assertEqual(self.human_entry(w, [w]), [], w)
 
     def human_entry(self, writer, reviewers):
         r = copy.deepcopy(self.reg)
@@ -310,25 +315,59 @@ class JudgedRowTests(unittest.TestCase):
                    {"judge_id": ""}):
             self.assertTrue(cal.check_judged_rows([self.row(**kw)]), kw)
 
-    def test_label_source_must_be_human(self):
+    def open_row(self, **kw):
+        d = {"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN",
+             "agreement_kind": "agent-agreement proxy; not a human agreement"}
+        d.update(kw)
+        return self.row(agreement_rate=1.0, agreement_n=19, detail=d)
+
+    def test_human_n_zero_open_proxy_row_accepted(self):
+        self.assertEqual(cal.check_judged_rows([self.open_row()]), [])
+
+    def test_human_n_zero_needs_exact_open(self):
+        for ha in ("19/19", "open", None, ""):
+            errs = cal.check_judged_rows([self.open_row(human_agreement=ha)])
+            self.assertTrue(any("OPEN" in e for e in errs), ha)
+
+    def test_human_n_zero_must_say_proxy(self):
+        for kind in (None, "", "agreement", "agent-agreement proxy", "human agreement"):
+            self.assertTrue(cal.check_judged_rows([self.open_row(agreement_kind=kind)]), kind)
+
+    def test_human_n_zero_must_not_claim_human_source(self):
+        self.assertTrue(cal.check_judged_rows([self.open_row(label_source="human")]))
+
+    def test_label_source_required_and_human_when_human_n_positive(self):
         for src in ("agent_reference", "judge_self", "agent", "x"):
             errs = cal.check_judged_rows([self.row(detail={"label_source": src, "human_n": 4, "human_agreement": "2/4"})])
             self.assertTrue(any("label_source" in e for e in errs), src)
         self.assertTrue(cal.check_judged_rows([self.row(detail={"human_n": 4, "human_agreement": "2/4"})]))
+        self.assertTrue(cal.check_judged_rows([self.open_row(label_source="")]))
 
-    def test_agent_proxy_rate_with_open_human_agreement_rejected(self):
-        d = {"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN"}
-        self.assertTrue(cal.check_judged_rows([self.row(agreement_rate=1.0, agreement_n=19, detail=d)]))
-
-    def test_human_n_zero_rejected_even_when_open_recorded(self):
-        d = {"label_source": "human", "human_n": 0, "human_agreement": "OPEN"}
-        errs = cal.check_judged_rows([self.row(detail=d)])
-        self.assertTrue(any("human_n" in e for e in errs))
+    def test_human_agreement_must_be_consistent(self):
+        d = {"label_source": "human", "human_n": 4}
+        for ha in ("OPEN", None, "2/5", "5/4", "x", "3/4"):
+            self.assertTrue(cal.check_judged_rows([self.row(detail=dict(d, human_agreement=ha))]), ha)
+        self.assertEqual(cal.check_judged_rows([self.row(agreement_rate=0.3333, agreement_n=3,
+                         detail={"label_source": "human", "human_n": 3, "human_agreement": "1/3"})]), [])
 
     def test_agreement_n_must_equal_human_n(self):
         d = {"label_source": "human", "human_n": 3, "human_agreement": "2/3"}
         self.assertTrue(cal.check_judged_rows([self.row(agreement_n=4, detail=d)]))
-        self.assertTrue(cal.check_judged_rows([self.row(detail={"label_source": "human", "human_n": 4})]))
+
+    def test_dimension_must_be_semantic_grounding(self):
+        for dim in ("other", None, ""):
+            errs = cal.check_judged_rows([self.row(dimension=dim)])
+            self.assertTrue(any("dimension must be" in e for e in errs), dim)
+
+    def test_question_id_must_be_non_empty_string(self):
+        for q in (None, "", "  ", 5):
+            errs = cal.check_judged_rows([self.row(question_id=q)])
+            self.assertTrue(any("question_id" in e for e in errs), q)
+
+    def test_duplicate_pair_rejected(self):
+        errs = cal.check_judged_rows([self.row(), self.row()])
+        self.assertTrue(any("second judged row" in e for e in errs))
+        self.assertEqual(cal.check_judged_rows([self.row(), self.row(question_id="Q06")]), [])
 
     def test_does_not_replace_rule_score(self):
         self.assertTrue(cal.check_judged_rows([self.row(dimension="grounding")]))
@@ -419,6 +458,21 @@ class CommandTests(unittest.TestCase):
             p = self.run_cmd(os.path.join(d, "o"), "--register", rp)
             self.assertEqual(p.returncode, 1)
             self.assertFalse(os.path.exists(os.path.join(d, "o")))
+
+
+class RegisterPathLabelTests(unittest.TestCase):
+    def test_default_is_lab_relative(self):
+        self.assertEqual(cal.register_label_for(cal.DEFAULT_REGISTER), "docs/engineering/wp4-label-register.json")
+
+    def test_outside_lab_uses_basename_not_absolute(self):
+        with tempfile.TemporaryDirectory() as d:
+            rp = os.path.join(d, "other-register.json")
+            with open(rp, "w") as f:
+                json.dump(cal.load_register()[0], f)
+            self.assertEqual(cal.register_label_for(rp), "other-register.json")
+            rec = cal.run(register_path=rp)
+            self.assertEqual(rec["label_register"]["path"], "other-register.json")
+            self.assertNotIn(d, json.dumps(rec))
 
 
 class HumanPacketTests(unittest.TestCase):

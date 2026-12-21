@@ -28,11 +28,13 @@ EXAMINER = WP6 + "examiner-labels.txt"
 CLAUDEBOT = WP6 + "claudebot-reviewer-labels.txt"
 LAYER_B_AGENT_FILES = (EXAMINER, CLAUDEBOT)  # agent reader files, pinned in code
 LABEL_WORDS = ("SUPPORTED", "UNSUPPORTED")
-KNOWN_AGENT_SEATS = ("debug examiner", "claudebot reviewer seat", "claudebot", "codexbot", "dsh-judge")
-# Defence in depth only. The gate is the human_reviewers allowlist in the register.
-AGENT_WORDS = {"claudebot", "codexbot", "claude", "codex", "gpt", "gemini", "hermes", "fable", "opus", "sonnet",
-               "haiku", "mesh", "orchestrator", "examiner", "agent", "model", "llm", "ai", "judge", "seat", "bot",
-               "dsh", "reviewer", "tbd", "unknown", "none", "na", "anonymous", "human", "test"}
+KNOWN_AGENT_SEATS = ("debug examiner", "claudebot reviewer seat", "claudebot", "codexbot", "dsh-judge",
+                     "mesh orchestrator", "mesh system")
+# The gate is the human_reviewers allowlist in the register. This filter only catches a known agent seat,
+# a model-family id, or a placeholder; it does not judge ordinary human names.
+MODEL_FAMILY_TOKENS = {"claude", "gpt", "gemini", "codex", "deepseek", "grok", "sonnet", "opus", "fable", "llama",
+                       "haiku", "hermes", "claudebot", "codexbot"}
+PLACEHOLDERS = {"tbd", "unknown", "n/a", "none", "x"}
 HUMAN_DIR = "docs/engineering/human-labels/"
 REGISTER_REL = os.path.join("docs", "engineering", "wp4-label-register.json")
 DEFAULT_REGISTER = os.path.join(ev.LAB_DIR, REGISTER_REL)
@@ -50,12 +52,12 @@ class CalibrationError(Exception):
 
 
 def is_agent_seat(writer, seats=()):
-    """True for an agent-looking or placeholder writer. Not the gate: a human writer must also be
-    on the register's human_reviewers list (see check_register)."""
+    """True for a known agent seat, a model-family id, or a placeholder. Not the gate: a human writer
+    must also be on the register's human_reviewers list (see check_register)."""
     w = (writer or "").strip().casefold()
-    if len(w) < 3 or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats}:
+    if not w or w in PLACEHOLDERS or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats}:
         return True
-    return bool(AGENT_WORDS & set(re.split(r"[^a-z0-9]+", w)))
+    return bool(MODEL_FAMILY_TOKENS & set(re.split(r"[^a-z0-9]+", w)))
 
 
 def human_path_error(path):
@@ -235,7 +237,8 @@ def _rate(agree, n):
     return round(agree / n, 4) if n else None
 
 
-def build_record(evidence, register, register_sha256, check_frozen_exit=0, lab_dir=ev.LAB_DIR):
+def build_record(evidence, register, register_sha256, check_frozen_exit=0, lab_dir=ev.LAB_DIR,
+                 register_label=None):
     """Join and compare. `evidence` is an evidence.Evidence (or a subclass that plants a change)."""
     errs = check_register(register)
     if errs:
@@ -287,7 +290,7 @@ def build_record(evidence, register, register_sha256, check_frozen_exit=0, lab_d
         "judge": {"judge_id": JUDGE_ID, "source": "recorded label file, no model call", "path": judge_f["path"],
                   "sha256": judge_f["sha256"], "writer": judge_f["writer"], "writer_kind": judge_f["writer_kind"]},
         "inputs": {p: evidence.sha_of(p) for p in sorted({PACKET, KEY} | {f["path"] for f in register["files"] if f["role"] != "human"})},
-        "label_register": {"path": REGISTER_REL.replace(os.sep, "/"), "sha256": register_sha256,
+        "label_register": {"path": register_label or REGISTER_REL.replace(os.sep, "/"), "sha256": register_sha256,
                            "human_label_files": sorted(register.get("human_label_files") or [])},
         "evidence": {"manifest_sha256": evidence.manifest_sha256, "check_frozen_exit": check_frozen_exit},
         "items": rows,
@@ -309,25 +312,45 @@ def build_record(evidence, register, register_sha256, check_frozen_exit=0, lab_d
     }
 
 
+def register_label_for(path):
+    """The register path actually used: relative to the lab folder when inside it, else the base name.
+    Never absolute, so the record stays deterministic."""
+    full, lab = os.path.realpath(path), os.path.realpath(ev.LAB_DIR)
+    if full.startswith(lab + os.sep):
+        return os.path.relpath(full, lab).replace(os.sep, "/")
+    return os.path.basename(full)
+
+
 def run(frozen_root=ev.DEFAULT_ROOT, register_path=DEFAULT_REGISTER, check_frozen_exit=0, evidence=None,
         lab_dir=ev.LAB_DIR):
     reg, sha = load_register(register_path)
-    return build_record(evidence or ev.Evidence(frozen_root), reg, sha, check_frozen_exit, lab_dir)
+    return build_record(evidence or ev.Evidence(frozen_root), reg, sha, check_frozen_exit, lab_dir,
+                        register_label_for(register_path))
 
 
 # --------------------------------------------------------------- judged rows
+def _parse_frac(x):
+    m = re.match(r"^(\d+)/(\d+)$", x) if isinstance(x, str) else None
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
 def check_judged_rows(rows, rule_rows=()):
     """Errors for judged rows in l05-run/1 form. Done here, not in the validator (brief rule 19).
 
-    Strict reading of contract 4.1 (agreement_n counts human-reviewed examples). A judged row has kind
-    judge, judge_id, agreement_rate (0..1), agreement_n (>= 1), detail.label_source "human", detail.human_n
-    >= 1 equal to agreement_n, and detail.human_agreement not OPEN. A row whose agreement comes from the
-    agent proxy, or whose human_n is 0, is rejected: with no human-reviewed example the human agreement
-    stays OPEN in the calibration record and no judged row is written. It must not sit on a rule
-    dimension and must not replace a rule score for the same pair."""
+    Follows brief deliverable 7. A judged row has kind judge, judge_id, agreement_rate (0..1),
+    agreement_n (>= 1), dimension semantic_grounding, a non-empty question_id, and a named
+    detail.label_source.
+    - detail.human_n 0: accepted only if detail.human_agreement is exactly "OPEN". The rate and n are then
+      the agreement against the named non-human label source, and detail.agreement_kind must say it is an
+      agent-agreement proxy and not a human agreement. label_source "human" is rejected.
+    - detail.human_n >= 1: label_source must be human, agreement_n equals human_n, and
+      detail.human_agreement is "a/n" with n == human_n and a/n equal to agreement_rate (within rounding).
+    A row never sits on a rule dimension, never replaces a rule row for the same (question, dimension),
+    and no two judged rows share a (question, dimension) pair."""
     errs = []
     rule_pairs = {(r["question_id"], r["dimension"]) for r in rule_rows}
     rule_dims = {d for d, m in dimensions.DIMENSIONS.items() if getattr(m, "KIND", "rule") == "rule"}
+    seen = set()
     for i, r in enumerate(rows):
         w = "judged_rows[%d]" % i
         if not isinstance(r, dict) or r.get("kind") != "judge":
@@ -339,28 +362,49 @@ def check_judged_rows(rows, rule_rows=()):
         if "judge_id" in r and not (isinstance(r["judge_id"], str) and r["judge_id"]):
             errs.append("%s: judge_id must be a non-empty string" % w)
         rate, n = r.get("agreement_rate"), r.get("agreement_n")
-        if "agreement_rate" in r and not (isinstance(rate, (int, float)) and not isinstance(rate, bool) and 0 <= rate <= 1):
+        rate_ok = isinstance(rate, (int, float)) and not isinstance(rate, bool) and 0 <= rate <= 1
+        n_ok = isinstance(n, int) and not isinstance(n, bool) and n >= 1
+        if "agreement_rate" in r and not rate_ok:
             errs.append("%s: agreement_rate must be a number within 0..1" % w)
-        if "agreement_n" in r and not (isinstance(n, int) and not isinstance(n, bool) and n >= 1):
+        if "agreement_n" in r and not n_ok:
             errs.append("%s: agreement_n must be an integer of at least 1" % w)
+        qid = r.get("question_id")
+        if not (isinstance(qid, str) and qid.strip()):
+            errs.append("%s: question_id must be a non-empty string" % w)
+        if r.get("dimension") != DIMENSION:
+            errs.append("%s: dimension must be %s" % (w, DIMENSION))
+        pair = (qid, r.get("dimension"))
+        if pair in seen:
+            errs.append("%s: a second judged row for (%s, %s)" % (w, qid, r.get("dimension")))
+        seen.add(pair)
         d = r.get("detail") if isinstance(r.get("detail"), dict) else {}
-        if not (isinstance(d.get("label_source"), str) and d["label_source"]):
+        src, hn, ha = d.get("label_source"), d.get("human_n"), d.get("human_agreement")
+        src_ok = isinstance(src, str) and bool(src.strip())
+        if not src_ok:
             errs.append("%s: detail.label_source must name the label source" % w)
-        elif d["label_source"] != "human":
-            errs.append("%s: detail.label_source is %r; a judged row's agreement must come from human labels, "
-                        "not an agent proxy" % (w, d["label_source"]))
-        hn = d.get("human_n")
-        if not (isinstance(hn, int) and not isinstance(hn, bool)):
-            errs.append("%s: detail.human_n must be an integer" % w)
-        elif hn < 1:
-            errs.append("%s: detail.human_n is %d; with no human-reviewed example the human agreement is OPEN "
-                        "and no judged row may carry a rate" % (w, hn))
-        elif n != hn:
-            errs.append("%s: agreement_n must equal detail.human_n (the count of human-reviewed examples)" % w)
-        if d.get("human_agreement") in (None, "OPEN"):
-            errs.append("%s: detail.human_agreement must be the human agreement, not OPEN" % w)
-        if r.get("dimension") in rule_dims or (r.get("question_id"), r.get("dimension")) in rule_pairs:
-            errs.append("%s: a judged row must not replace a rule score (%s, %s)" % (w, r.get("question_id"), r.get("dimension")))
+        if not (isinstance(hn, int) and not isinstance(hn, bool) and hn >= 0):
+            errs.append("%s: detail.human_n must be an integer of at least 0" % w)
+        elif hn == 0:
+            if ha != "OPEN":
+                errs.append("%s: detail.human_n is 0, so detail.human_agreement must be exactly OPEN" % w)
+            if src_ok and src.strip().casefold() == "human":
+                errs.append("%s: detail.human_n is 0, so label_source must not be human" % w)
+            kind = d.get("agreement_kind")
+            if not (isinstance(kind, str) and "proxy" in kind.casefold() and "not a human agreement" in kind.casefold()):
+                errs.append("%s: with human_n 0 detail.agreement_kind must say the rate is an agent-agreement "
+                            "proxy, not a human agreement" % w)
+        else:
+            if src_ok and src != "human":
+                errs.append("%s: human_n is %d, so detail.label_source must be human, not %r" % (w, hn, src))
+            if n_ok and n != hn:
+                errs.append("%s: agreement_n must equal detail.human_n" % w)
+            frac = _parse_frac(ha)
+            if frac is None or frac[1] != hn or frac[0] > frac[1]:
+                errs.append("%s: detail.human_agreement must be 'a/n' with n equal to human_n" % w)
+            elif rate_ok and abs(frac[0] / frac[1] - rate) > 0.00005 + 1e-9:
+                errs.append("%s: detail.human_agreement %s does not match agreement_rate %s" % (w, ha, rate))
+        if r.get("dimension") in rule_dims or pair in rule_pairs:
+            errs.append("%s: a judged row must not replace a rule score (%s, %s)" % (w, qid, r.get("dimension")))
     return errs
 
 
