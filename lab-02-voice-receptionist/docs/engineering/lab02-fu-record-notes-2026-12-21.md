@@ -25,7 +25,7 @@ For (b) as written, 17 mutate calls are rejected with `no_confirmed_readback` pe
 The Mesh plant is the identity proof (b) for WP-5. It keeps the read-back guard flag on, so the identity count does not depend on turning the read-back guard off. It gives WP-1 3 and WP-3 7.
 
 ## Cause
-`tools.ToolLayer.mutate` checks identity first, then the read-back. The early mutation runs before any read-back, so `_confirmed` is `None`. With the read-back guard on, mutate rejects it with `no_confirmed_readback`.
+At WP-5, `tools.ToolLayer.mutate` checked identity first, then the read-back. The early mutation runs before any read-back, so `_confirmed` is `None`. With the read-back guard on, mutate rejects it with `no_confirmed_readback`.
 
 ## Ratings
 PA WP-5 gate, DE WP-5 verdict, and CodexBot second read rate DEV-WP5-1 MINOR, 3 yellow.
