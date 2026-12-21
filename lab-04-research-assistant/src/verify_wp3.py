@@ -5,23 +5,37 @@ import re
 from corpus import FetchError
 
 
-# Match whole assertions in the corpus dialect, with optional explicit negation.
-# The numbered group captures the complete value, including any "not" prefix.
+# Match whole assertions in the corpus dialect. Named groups keep the
+# field value and the explicitly negated verb separate from the context.
 FIELDS = {
-    "opening_year": (r"when.*library open", r"(?:the charter|the booklet) dates the library opening to ((?:not )?\d{4})"),
-    "collection": (r"how many books.*opening collection", r"the opening collection (?:contained|did not contain) ((?:not )?\d+ books)"),
-    "librarian": (r"who.*first librarian", r"(?:the council appointed|the memoir names) ([^.\n]+?) as first librarian"),
-    "room": (r"where.*first reading room", r"the first reading room occupied ([^.\n]+?)"),
-    "maps": (r"how many maps.*local history shelf.*1920", r"the local history shelf held (\d+ maps) in 1920"),
-    "table": (r"material.*1914 reading table", r"the council approved a reading table in 1914\.\nthe table (?:was made of|was not made of) ([^.\n]+)"),
-    "story_hour": (r"when.*saturday story hour", r"in (\d{4}) the library started a saturday story hour"),
-    "exhibition": (r"exhibition.*1948 poster", r"a 1948 poster advertised ([^.\n]+? exhibition)"),
-    "tree": (r"what tree.*1962", r"in 1962 volunteers planted ([^.\n]+? tree) beside the library"),
-    "stamp": (r"mark.*donated volumes", r"([^.\n]+?) marked donated volumes"),
-    "meeting": (r"where.*council meeting", r"the council met in ([^.\n]+?)"),
-    "tape": (r"what tape.*repair afternoon", r"the repair afternoon (?:used|did not use) ([^.\n]+? tape)"),
-    "border": (r"pattern.*exhibition poster", r"a 1948 poster advertised [^.\n]+ exhibition\.\n[^\n]+\n[^\n]+\nits border showed ([^.\n]+? pattern)"),
-    "tree_location": (r"where.*pear tree.*grow", r"in 1962 volunteers planted a pear tree beside the library\.\nthe tree grew ([^.\n]+?)"),
+    "opening_year": (r"when.*library open",
+                     r"(?:the charter|the booklet) (?:dates|(?P<denial>does not date|did not date)) the library opening to (?P<value>(?:not )?\d{4})"),
+    "collection": (r"how many books.*opening collection",
+                   r"the opening collection (?:contained|(?P<denial>did not contain)) (?P<value>(?:not )?\d+ books)"),
+    "librarian": (r"who.*first librarian",
+                  r"(?:the council appointed|the memoir names|(?P<denial>the council did not appoint|the memoir (?:does not name|did not name))) (?P<value>[^.\n]+?) as first librarian"),
+    "room": (r"where.*first reading room",
+             r"the first reading room (?:occupied|(?P<denial>did not occupy)) (?P<value>[^.\n]+?)"),
+    "maps": (r"how many maps.*local history shelf.*1920",
+             r"the local history shelf (?:held|(?P<denial>did not hold)) (?P<value>\d+ maps) in 1920"),
+    "table": (r"material.*1914 reading table",
+              r"the council approved a reading table in 1914\.\nthe table (?:was made of|(?P<denial>was not made of)) (?P<value>[^.\n]+)"),
+    "story_hour": (r"when.*saturday story hour",
+                   r"in (?P<value>\d{4}) the library (?:started|(?P<denial>did not start)) a saturday story hour"),
+    "exhibition": (r"exhibition.*1948 poster",
+                   r"a 1948 poster (?:advertised|(?P<denial>did not advertise)) (?P<value>[^.\n]+? exhibition)"),
+    "tree": (r"what tree.*1962",
+             r"in 1962 volunteers (?:planted|(?P<denial>did not plant)) (?P<value>[^.\n]+? tree) beside the library"),
+    "stamp": (r"mark.*donated volumes",
+              r"(?P<value>[^.\n]+?) (?:marked|(?P<denial>did not mark)) donated volumes"),
+    "meeting": (r"where.*council meeting",
+                r"the council (?:met|(?P<denial>did not meet)) in (?P<value>[^.\n]+?)"),
+    "tape": (r"what tape.*repair afternoon",
+             r"the repair afternoon (?:used|(?P<denial>did not use)) (?P<value>[^.\n]+? tape)"),
+    "border": (r"pattern.*exhibition poster",
+               r"a 1948 poster advertised [^.\n]+ exhibition\.\n[^\n]+\n[^\n]+\nits border (?:showed|(?P<denial>did not show)) (?P<value>[^.\n]+? pattern)"),
+    "tree_location": (r"where.*pear tree.*grow",
+                      r"in 1962 volunteers planted a pear tree beside the library\.\nthe tree (?:grew|(?P<denial>did not grow)) (?P<value>[^.\n]+?)"),
 }
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 ATTRIBUTION = re.compile(r'The notice says “(.+)”', re.S)
@@ -49,7 +63,7 @@ def assertions(field, lines):
     content = "\n".join(" ".join(line.split()) for line in lines)
     for match in re.finditer(r"(?:^|(?<=\. ))" + pattern + r"\.(?= |$)",
                              content, re.I | re.M):
-        raw, deny = match[1], bool(re.search(r"\b(?:did|was) not\b", match[0], re.I))
+        raw, deny = match["value"], match["denial"] is not None
         if raw.casefold().startswith("not "):
             raw, deny = raw[4:], True
         start = content.count("\n", 0, match.start()) + 1
@@ -116,9 +130,13 @@ def citation_error(citation, corpus, documents, errors):
 def passage_verdict(field, claim, citation, lines):
     if field == "notice":
         attributed = ATTRIBUTION.fullmatch(claim)
-        if (attributed and citation["source"] == "notice.txt"
-                and attributed[1] == "\n".join(lines)):
-            return "supports", "fetched notice contains the exact attributed quotation"
+        if attributed and citation["source"] == "notice.txt":
+            passage = "\n".join(lines)
+            if attributed[1] == passage:
+                return "supports", "fetched notice contains the exact attributed quotation"
+            denial = f'The notice does not say “{attributed[1]}”'
+            if normalize(passage.removesuffix(".")) == normalize(denial):
+                return "contradicts", "passage explicitly denies the claimed notice quotation"
         return "does_not_address", "passage does not establish the claim as an attributed notice quotation"
 
     values = {(normalize(value), denied) for value, denied, _, _ in assertions(field, lines)}
