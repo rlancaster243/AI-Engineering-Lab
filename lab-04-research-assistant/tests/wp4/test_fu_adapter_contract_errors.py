@@ -9,24 +9,32 @@ WP4_DIR = Path(__file__).resolve().parent
 SRC_DIR = WP4_DIR.parents[1] / "src"
 for path in (str(WP4_DIR), str(SRC_DIR)):
     if path not in sys.path:
-        sys.path.insert(0, path)
+        sys.path.insert(0, str(path))
 
-from search_adapter import FakeAdapter, safe_search
+from search_adapter import FakeAdapter, safe_search, validate_hits
 from test_adapter_contract import make_temp_corpus
+import wp4_loop
 
 
-class _OverrideSearchAdapter:
-    """Delegate adapter name while forcing search to raise or return a value."""
+class _TransformSearchAdapter:
+    """Delegate adapter name and call base.search(query) before applying a transform."""
 
-    def __init__(self, base, *, result=None, exc=None):
+    def __init__(self, base, transform):
+        self._base = base
+        self._transform = transform
         self.name = base.name
-        self._result = result
-        self._exc = exc
+        self.calls = 0
+        self.base_hits = None
 
     def search(self, query):
-        if self._exc is not None:
-            raise self._exc
-        return self._result
+        self.calls += 1
+        hits = self._base.search(query)
+        self.base_hits = hits
+        return self._transform(hits)
+
+
+def _raise_boom(hits):
+    raise RuntimeError("boom")
 
 
 class AdapterErrorContractMixin:
@@ -48,11 +56,6 @@ class AdapterErrorContractMixin:
         }
         return make_temp_corpus(root, files)
 
-    def _valid_hit(self, source="alpha.txt", **overrides):
-        hit = dict(source=source, start_line=1, end_line=1, score=2, text="sample")
-        hit.update(overrides)
-        return hit
-
     def test_safe_search_succeeds_without_error(self):
         with TemporaryDirectory() as tmp:
             corpus = self._build_corpus(Path(tmp))
@@ -60,13 +63,19 @@ class AdapterErrorContractMixin:
             hits, error = safe_search(adapter, self.query, set(corpus.hashes))
             self.assertIsNone(error)
             self.assertIsInstance(hits, list)
+            self.assertGreaterEqual(len(hits), 1)
 
     def test_safe_search_catches_adapter_exception_with_type_name(self):
         with TemporaryDirectory() as tmp:
             corpus = self._build_corpus(Path(tmp))
+            manifest = set(corpus.hashes)
             adapter = self.make_adapter(corpus)
-            failing = _OverrideSearchAdapter(adapter, exc=RuntimeError("boom"))
-            hits, error = safe_search(failing, self.query, set(corpus.hashes))
+            failing = _TransformSearchAdapter(adapter, _raise_boom)
+            hits, error = safe_search(failing, self.query, manifest)
+            self.assertEqual(failing.calls, 1)
+            self.assertIsInstance(failing.base_hits, list)
+            self.assertGreaterEqual(len(failing.base_hits), 1)
+            self.assertIsNone(validate_hits(failing.base_hits, manifest))
             self.assertEqual(hits, [])
             self.assertIsInstance(error, str)
             self.assertIn("RuntimeError", error)
@@ -77,26 +86,51 @@ class AdapterErrorContractMixin:
             corpus = self._build_corpus(Path(tmp))
             adapter = self.make_adapter(corpus)
             manifest = set(corpus.hashes)
-            valid = self._valid_hit()
             cases = [
-                ("missing key", [{k: v for k, v in valid.items() if k != "text"}]),
-                ("extra key", [self._valid_hit(extra=1)]),
-                ("unlisted source", [self._valid_hit(source="unlisted.txt")]),
-                ("bad line bounds", [self._valid_hit(start_line=3, end_line=2)]),
-                ("non-number score", [self._valid_hit(score="two")]),
-                ("not a list", ("not", "a", "list")),
-                ("out of order", [
-                    self._valid_hit(start_line=1, end_line=1, score=1),
-                    self._valid_hit(start_line=2, end_line=2, score=2),
-                ]),
+                ("missing key", lambda hits: [{k: v for k, v in h.items() if k != "text"} for h in hits]),
+                ("extra key", lambda hits: [{**h, "extra": 1} for h in hits]),
+                ("unlisted source", lambda hits: [{**h, "source": "unlisted.txt"} for h in hits]),
+                ("bad line bounds", lambda hits: [{**h, "start_line": h["end_line"] + 1, "end_line": h["end_line"]} for h in hits]),
+                ("non-number score", lambda hits: [{**h, "score": "two"} for h in hits]),
+                ("not a list", lambda hits: tuple(hits)),
+                ("out of order", lambda hits: list(reversed(hits))),
             ]
-            for label, bad in cases:
+            for label, transform in cases:
                 with self.subTest(label=label):
-                    wrapped = _OverrideSearchAdapter(adapter, result=bad)
+                    wrapped = _TransformSearchAdapter(adapter, transform)
                     hits, error = safe_search(wrapped, self.query, manifest)
+                    self.assertEqual(wrapped.calls, 1)
+                    self.assertIsInstance(wrapped.base_hits, list)
+                    self.assertGreaterEqual(len(wrapped.base_hits), 1)
+                    self.assertIsNone(validate_hits(wrapped.base_hits, manifest))
+                    if label == "out of order":
+                        self.assertGreaterEqual(len(wrapped.base_hits), 2)
                     self.assertEqual(hits, [])
                     self.assertIsInstance(error, str)
                     self.assertTrue(error)
+
+    def test_run_questions_logs_search_error_and_abstains(self):
+        with TemporaryDirectory() as tmp:
+            corpus = self._build_corpus(Path(tmp))
+            manifest = set(corpus.hashes)
+            adapter = self.make_adapter(corpus)
+            failing = _TransformSearchAdapter(adapter, _raise_boom)
+            drafts, rows = wp4_loop.run_questions([("err-1", self.query)], corpus, failing)
+            self.assertEqual(failing.calls, 1)
+            self.assertIsInstance(failing.base_hits, list)
+            self.assertGreaterEqual(len(failing.base_hits), 1)
+            self.assertIsNone(validate_hits(failing.base_hits, manifest))
+            self.assertEqual(len(rows), 1)
+            event = rows[0]
+            self.assertEqual(event["event"], "search_error")
+            self.assertEqual(event["adapter"], adapter.name)
+            self.assertIn("RuntimeError", event["reason"])
+            self.assertIn("boom", event["reason"])
+            self.assertEqual(len(drafts), 1)
+            self.assertEqual(drafts[0]["id"], "err-1")
+            self.assertEqual(drafts[0]["status"], "abstained")
+            self.assertIsNone(drafts[0]["answer"])
+            self.assertEqual(drafts[0]["citations"], [])
 
 
 class TestFakeAdapterErrorContract(AdapterErrorContractMixin, unittest.TestCase):
@@ -136,10 +170,9 @@ class TestErrorContractMixinReusable(unittest.TestCase):
 
         for cls in (RaisingSubclass, MalformedSubclass):
             with self.subTest(cls=cls.__name__):
-                suite = unittest.TestSuite([cls("test_safe_search_succeeds_without_error")])
                 result = unittest.TestResult()
-                suite.run(result)
-                self.assertEqual(len(result.failures), 1)
+                unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(result)
+                self.assertGreaterEqual(len(result.failures) + len(result.errors), 1)
 
 
 if __name__ == "__main__":

@@ -64,13 +64,14 @@ class TestWp4CaseLogs(unittest.TestCase):
                 event_types = [event.get("event") for event in events]
                 searches = [e for e in events if e.get("event") in ("search", "search_error")]
                 self.assertEqual(len(searches), 1)
-                if searches[0]["event"] == "search":
-                    expected_fetches = list(
-                        dict.fromkeys(hit["source"] for hit in searches[0]["results"])
-                    )
-                    fetch_sources = [e["source"] for e in events if e.get("event") == "fetch"]
-                    self.assertEqual(fetch_sources, expected_fetches)
-                    self.assertTrue(all(t in ("search", "fetch") for t in event_types))
+                self.assertEqual(searches[0]["event"], "search")
+                expected_fetches = list(
+                    dict.fromkeys(hit["source"] for hit in searches[0]["results"])
+                )
+                fetch_sources = [e["source"] for e in events if e.get("event") == "fetch"]
+                self.assertGreaterEqual(len(fetch_sources), 1)
+                self.assertEqual(fetch_sources, expected_fetches)
+                self.assertTrue(all(t in ("search", "fetch") for t in event_types))
 
     def test_baseline_rows_excluded_from_case_logs(self):
         baseline_lines = (self.out_dir / "wp4-search-fetch-log.jsonl").read_text(
@@ -82,6 +83,11 @@ class TestWp4CaseLogs(unittest.TestCase):
             self.assertNotIn(record["case_id"], baseline_ids)
             for event in record["events"]:
                 self.assertNotIn(event.get("question_id"), baseline_ids)
+
+    def test_case_logs_file_byte_identical_to_committed(self):
+        produced = (self.out_dir / "wp4-case-logs.jsonl").read_bytes()
+        committed = (LAB_DIR / "outputs" / "wp4-case-logs.jsonl").read_bytes()
+        self.assertEqual(produced, committed)
 
     def test_earlier_outputs_stay_byte_identical_to_committed(self):
         for name in ("wp4-search-fetch-log.jsonl", "wp4-drafts.json"):
