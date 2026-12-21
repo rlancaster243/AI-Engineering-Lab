@@ -268,6 +268,10 @@ def validate_run(obj, raw=None):
         if not errs:
             if pdc != records.count_results(ok_rows):
                 errs.append("per_dimension_counts do not match the result rows")
+            ts = obj["test_set"]
+            if isinstance(ts, dict) and ts.get("id") == "lab01-frozen-evidence-question-ids" \
+                    and ts.get("sha256") != records.test_set_block(ok_rows)["sha256"]:
+                errs.append("test_set.sha256 does not match the (question_id, subset) pairs in results")
     return errs
 
 

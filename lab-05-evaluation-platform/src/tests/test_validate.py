@@ -28,6 +28,12 @@ class RunRecords(ValidatorBase):
     def test_good_run_record_passes(self):
         self.assertEqual(validate.validate_run(self.run, ts.encode(self.run)), [])
 
+    def test_test_set_sha256_must_match_result_rows(self):
+        r = copy.deepcopy(self.run)
+        r["test_set"]["sha256"] = "0" * 64
+        errs = validate.validate_run(r)
+        self.assertTrue(any("test_set.sha256 does not match" in e for e in errs), errs)
+
     def test_blended_score_at_top_level_is_rejected(self):
         r = copy.deepcopy(self.run)
         r["blended_score"] = 0.8
