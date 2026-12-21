@@ -5,6 +5,7 @@ import os
 import subprocess
 import unittest
 
+import testsupport  # noqa: F401
 import canfail_lab05_wp6 as cf
 
 BASE = "c9e108bc20bfd83a5a5761248265b3b7c836916f"
