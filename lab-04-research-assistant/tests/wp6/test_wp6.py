@@ -16,7 +16,14 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from corpus import Corpus
-from drafter import NO_ANSWER, draft, is_negated_question
+import drafter
+from drafter import NO_ANSWER, draft
+
+
+def is_negated_question(query):
+    # Look the helper up at call time, so a removed L04-1 fix fails the behavior tests
+    # instead of stopping the import.
+    return drafter.is_negated_question(query)
 from verify_wp3 import verify_draft
 
 
