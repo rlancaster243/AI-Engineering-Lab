@@ -1,0 +1,83 @@
+# Can-fail proofs in scratch copies of git archive d6dd8e527bcf7472084e44b278e9b94b0f00eb3d, run 2026-12-21 00:05:42 CST
+## Proof 1: one draft cites a source that the log does not show as fetched for that question
+removed fetch record: L04-Q01 anniversary.txt removed 1
+$ python3 -B (score_wp4.check_citation_fetches on the scratch drafts and log)
+{"citations_without_fetch": [{"question_id": "L04-Q01", "source": "anniversary.txt", "reason": "source lacks manifest_ok fetch from group search hits"}], "fetches_outside_group": [], "fetches_not_in_hits": []}
+exit=0
+## Proof 1b: the same scratch log through the unchanged WP-3 verifier
+L04-Q01 1 2 [] ['no successful fetch in question log group after its search', 'passage asserts an incompatible field value']
+L04-Q02 2 2 [] ['passage asserts an incompatible field value']
+L04-Q03 2 2 [] ['passage asserts an incompatible field value']
+exit=0
+## Proof 1c: unit tests with the citation fetch check disabled (scratch copy)
+disabled: every cited source now counts as fetched
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4
+exit=1
+FAIL: test_detects_citation_without_fetch (test_wp4.TestCitationFetchCheck.test_detects_citation_without_fetch)
+FAIL: test_rejects_failed_fetch_outside_group_and_unhit_source (test_wp4.TestCitationFetchCheck.test_rejects_failed_fetch_outside_group_and_unhit_source)
+FAIL: test_rejects_fetch_before_search_and_duplicate_search_groups (test_wp4.TestCitationFetchCheck.test_rejects_fetch_before_search_and_duplicate_search_groups)
+FAIL: test_rejects_q1_fetch_moved_after_q2_search (test_wp4.TestCitationFetchCheck.test_rejects_q1_fetch_moved_after_q2_search)
+Ran 16 tests in 0.223s
+FAILED (failures=4)
+## Proof 2: one corpus source fails the manifest check
+$ printf ... >> lab-04-research-assistant/corpus/charter.txt
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py . --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-canfail-2-out
+{
+  "adapter": "fake",
+  "baseline": {
+    "claims": {
+      "supported": 16,
+      "total": 16
+    },
+    "conflicts": {
+      "found": 2,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 8,
+      "total": 8
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [
+    "L04-Q01",
+    "L04-Q02",
+    "L04-Q04",
+    "WP3-C01",
+    "WP3-C02",
+    "WP3-C03"
+  ],
+  "citations_without_fetch": 0,
+  "fetches_outside_group": 0,
+  "fetches_not_in_hits": 0
+}
+exit=0
+failed fetch records: 11
+[('L04-Q01', 'charter.txt', False, 'charter.txt: manifest hash mismatch'), ('L04-Q02', 'charter.txt', False, 'charter.txt: manifest hash mismatch'), ('L04-Q03', 'charter.txt', False, 'charter.txt: manifest hash mismatch')]
+drafts citing charter.txt: []
+baseline claims {'supported': 16, 'total': 16} conflicts {'found': 2, 'present': 3} mismatch_ids ['L04-Q01', 'L04-Q02', 'L04-Q04']
+citations_without_fetch 0
+## Proof 2b: WP-1 checker on the tampered corpus (scratch copy)
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: FAIL; problems=1
+exit=0
+## Proof 2b rerun with the exit code of the checker itself (the first run piped through tail, so its exit=0 was the exit of tail)
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+FAIL corpus_manifest
+  - hash mismatch or invalid file: charter.txt
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: FAIL; problems=1
+exit=1
