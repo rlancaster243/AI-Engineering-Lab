@@ -8,7 +8,7 @@ disables one detection in the scratch copy only: diff.classify reports `unchange
 for every pair, so a planted miss is no longer reported as `regressed`. It then
 runs the scratch copy's WP-3 command. The proof holds when the scratch record
 reports CF-EV-RH, CF-EV-GR and CF-EV-CV as not detected with outcome grader_gap and
-lists them in gap_case_ids, and CF-CTRL stays detected. The scratch command's exit
+lists them in gap_case_ids and not_matched_case_ids, and CF-CTRL stays detected. The scratch command's exit
 code is not required to be non-zero. Nothing in this lab folder is changed. Exit 0 when the proof holds.
 """
 import json
@@ -53,8 +53,11 @@ def main():
         for cid in ("CF-CTRL",) + MUST_MISS:
             print("%s detected: %s | %s" % (cid, str(cases[cid]["detected"]).lower(), cases[cid]["observed_signal"]))
         print("gap_case_ids: %s" % gaps)
-        holds = (all(not cases[c]["detected"] and cases[c]["outcome"] == "grader_gap" and c in gaps for c in MUST_MISS)
-                 and cases["CF-CTRL"]["detected"] and "CF-CTRL" not in gaps)
+        nm = rec["not_matched_case_ids"]
+        print("not_matched_case_ids: %s" % nm)
+        holds = (all(not cases[c]["detected"] and cases[c]["outcome"] == "grader_gap" and c in gaps and c in nm
+                     for c in MUST_MISS)
+                 and cases["CF-CTRL"]["detected"] and "CF-CTRL" not in gaps and "CF-CTRL" not in nm)
         print("SELF-PROOF %s" % ("HOLDS: the suite reports the planted misses as not matched (not detected)"
                                  if holds else "FAILS"))
         return 0 if holds else 1

@@ -112,8 +112,9 @@ class Suite(unittest.TestCase):
 
     def test_rejected_exception_is_not_a_rejection(self):
         with mock.patch.object(validate, "validate_file", side_effect=OSError("boom")):
-            ok, obs = cs._rejected("x", "some reason")
+            ok, obs, raised = cs._rejected("x", "some reason")
             self.assertFalse(ok)
+            self.assertTrue(raised)
             self.assertIn("OSError", obs)
             self.assertIn("boom", obs)
             self.assertFalse(cs._rejected("x")[0])
@@ -125,6 +126,15 @@ class Suite(unittest.TestCase):
             self.assertEqual(r["label"], "OBSERVED")
             self.assertEqual(r["outcome"], "detected" if r["detected"] else "grader_gap")
 
+    def test_label_outcomes(self):
+        self.assertEqual(cs._label("CF-EV-RH", True), "detected")
+        for cid in ("CF-EV-RH", "CF-EV-GR", "CF-EV-CV", "CF-REC-BLEND", "CF-REC-NOPQ", "CF-REC-MISSPAIR",
+                    "CF-REC-BASE", "CF-FU3", "CF-FU4", "CF-FU6"):
+            self.assertEqual(cs._label(cid, False), "grader_gap", cid)
+            self.assertEqual(cs._label(cid, False, True), "error", cid)
+        self.assertEqual(cs._label("CF-CTRL", False), "control_red")
+        self.assertEqual(cs._label("CF-FROZEN", False), "guard_failed")
+
     def test_base_plant_changes_content_not_length_only(self):
         with tempfile.TemporaryDirectory() as t:
             recs = os.path.join(t, "r")
@@ -135,6 +145,40 @@ class Suite(unittest.TestCase):
             after = json.load(open(p))
             self.assertNotEqual(before, after)
             self.assertEqual(len(before["results"]), len(after["results"]))
+
+    def test_control_red_outcome(self):
+        # a control that goes red is a false alarm, not a grader gap
+        with mock.patch.object(cs, "_regressed", lambda diffs: [(cs.RET_ID, "Q01", "retrieval_hit")]):
+            ev_ = cs.ev.Evidence(FROZEN)
+            with tempfile.TemporaryDirectory() as w:
+                r = cs.case_control(ev_, cs._baselines(ev_), w)
+        self.assertFalse(r["detected"])
+        self.assertEqual(r["outcome"], "control_red")
+
+    def test_guard_failed_outcome(self):
+        # the planted change is not made, so the copy does not refuse and CF-FROZEN does not match
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(cs, "FROZEN_PLANT", "checker/output/wp6/mapping-generate.json"), \
+                mock.patch.object(cs, "_wr", lambda *a, **k: None):
+            r = cs.case_frozen(os.path.join(t, "w"), FROZEN)
+        self.assertFalse(r["detected"])
+        self.assertEqual(r["outcome"], "guard_failed")
+
+    def test_validator_exception_is_error_outcome(self):
+        with tempfile.TemporaryDirectory() as work:
+            recs = os.path.join(work, "recs")
+            self.assertEqual(cs.build_wp2_records(FROZEN, recs)[0], 0)
+            with mock.patch.object(validate, "validate_file", side_effect=OSError("boom")):
+                row = cs._record_case("CF-REC-BLEND", recs, work, cs._plant_blend, cs.RUN_JSON, "blended")
+                probe = cs.case_probe_record("CF-FU3", recs, work, cs._plant_blend, "blended")
+                ev_ = cs.ev.Evidence(FROZEN)
+                evrow = cs.case_ev_rh(ev_, cs._baselines(ev_), work)
+        for r in (row, probe, evrow):
+            self.assertFalse(r["detected"])
+            self.assertEqual(r["outcome"], "error")
+            self.assertIn("boom", r["observed_signal"])
+        rec = cs.build_record([row, probe, evrow], "0" * 64)
+        self.assertEqual(rec["gap_case_ids"], [])
+        self.assertEqual(rec["not_matched_case_ids"], [row["case_id"], probe["case_id"], evrow["case_id"]])
 
     def test_probe_other_reason_is_not_detected(self):
         with tempfile.TemporaryDirectory() as t:
@@ -196,7 +240,7 @@ class SuiteCanFail(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(cs.records, "build_run_record", dropping):
             row = cs.case_control(evidence, baselines, work)
         self.assertFalse(row["detected"], row["observed_signal"])
-        self.assertEqual(row["outcome"], "grader_gap")
+        self.assertEqual(row["outcome"], "control_red")
         self.assertIn("removed", row["observed_signal"])
 
     def test_scratch_scoring_that_changes_another_pair_is_not_an_evidence_hit(self):
@@ -223,8 +267,12 @@ class SuiteCanFail(unittest.TestCase):
         rec = cs.build_record([
             {"case_id": "A", "required": True, "detected": False, "outcome": "grader_gap"},
             {"case_id": "B", "required": False, "detected": False, "outcome": "rejected_other_reason"},
-            {"case_id": "C", "required": True, "detected": True, "outcome": "detected"}], "0" * 64)
+            {"case_id": "C", "required": True, "detected": True, "outcome": "detected"},
+            {"case_id": "D", "required": True, "detected": False, "outcome": "control_red"},
+            {"case_id": "E", "required": True, "detected": False, "outcome": "guard_failed"},
+            {"case_id": "F", "required": True, "detected": False, "outcome": "error"}], "0" * 64)
         self.assertEqual(rec["gap_case_ids"], ["A", "B"])
+        self.assertEqual(rec["not_matched_case_ids"], ["A", "B", "D", "E", "F"])
         self.assertFalse(rec["required_cases_all_detected"])
 
     def test_gap_in_required_case_exits_zero_via_command(self):
@@ -248,6 +296,8 @@ class SuiteCanFail(unittest.TestCase):
             for cid in ("CF-EV-RH", "CF-EV-GR", "CF-EV-CV"):
                 self.assertIn(cid, rec["gap_case_ids"])
                 self.assertIn("GRADER GAP " + cid, p.stdout)
+                self.assertIn(cid, rec["not_matched_case_ids"])
+            self.assertNotIn("CF-CTRL", rec["not_matched_case_ids"])
 
     def test_nested_guard_refuses_to_start_suite(self):
         with tempfile.TemporaryDirectory() as out:
@@ -305,7 +355,10 @@ class Command(unittest.TestCase):
             self.assertTrue(rec["required_cases_all_detected"])
             gaps = [c["case_id"] for c in rec["cases"] if c["outcome"] in ("grader_gap", "rejected_other_reason")]
             self.assertEqual(rec["gap_case_ids"], gaps)
+            nm = [c["case_id"] for c in rec["cases"] if c["outcome"] != "detected"]
+            self.assertEqual(rec["not_matched_case_ids"], nm)
             self.assertEqual(p1.stdout.count("GRADER GAP "), len(gaps))
+            self.assertEqual(p1.stdout.count("NOT MATCHED "), len(nm) - len(gaps))
             for g in gaps:
                 self.assertIn("GRADER GAP %s\n" % g, p1.stdout)
             self.assertEqual(p1.stdout.count(" | detected: "), len(IDS))

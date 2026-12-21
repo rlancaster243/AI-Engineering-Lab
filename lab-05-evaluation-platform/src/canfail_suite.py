@@ -174,19 +174,24 @@ def _fmt_reg(reg):
 def _validate_diffs(run, baselines, diffs, case_dir):
     """Write the scratch run, baselines, and diffs, then run the validator. Returns errors."""
     errs = []
+    excs = []
     _wr(os.path.join(case_dir, records.run_filename(run["run_id"])), _dump(run))
     for bid, (rec, b) in baselines.items():
         _wr(os.path.join(case_dir, records.run_filename(bid)), b)
     for bid, d in diffs.items():
         p = os.path.join(case_dir, diffmod.diff_filename(run["run_id"], bid))
         records.write_record(d, p)
-        errs.extend(validate.validate_file(p))
-    return errs
+        try:
+            errs.extend(validate.validate_file(p))
+        except (OSError, ValueError) as e:
+            excs.append("%s: %s" % (type(e).__name__, e))
+    return errs, excs
 
 
 def _eval_case(case_id, evidence, baselines, work, plant):
     """Plant in a scratch copy of the evidence, score it, diff it.
-    Returns (changed scratch files, regressed rows, validator errors on the diffs)."""
+    Returns (changed scratch files, regressed rows, validator errors on the diffs, shape);
+    shape["validator_exceptions"] lists validator calls that raised."""
     scratch = os.path.join(work, case_id, "frozen")
     _copy_evidence(evidence, scratch)
     before = {rel: _rd(os.path.join(scratch, *rel.split("/"))) for rel in [bl.RETRIEVAL_PATH] + list(bl.WP6_PATHS)}
@@ -195,8 +200,10 @@ def _eval_case(case_id, evidence, baselines, work, plant):
     changed = sorted(r for r in before if before[r] != after[r])
     run = _score_scratch(scratch, evidence.manifest_sha256, "lab05-wp3-scratch-" + case_id.lower())
     diffs = _diffs(run, baselines)
-    verrs = _validate_diffs(run, baselines, diffs, os.path.join(work, case_id, "records"))
-    return changed, _regressed(diffs), verrs, _shape(baselines, diffs)
+    verrs, excs = _validate_diffs(run, baselines, diffs, os.path.join(work, case_id, "records"))
+    shape = _shape(baselines, diffs)
+    shape["validator_exceptions"] = excs
+    return changed, _regressed(diffs), verrs, shape
 
 
 def _shape(baselines, diffs):
@@ -293,31 +300,45 @@ def _row(case_id, observed, detected, label):
             "expected_signal": c[4], "observed_signal": observed, "detected": detected, "label": "OBSERVED", "outcome": label}
 
 
-def _label(required, detected):
-    """A case that does not match its expected signal is a grader gap, required or not."""
-    return "detected" if detected else "grader_gap"
+_NOT_MATCHED = {"CF-CTRL": "control_red", "CF-FROZEN": "guard_failed"}
+
+
+def _label(case_id, detected, error=False):
+    """Outcome of a case. A validator exception is `error`. An unmatched planted regression
+    (evidence, record, probe case) is a `grader_gap` (rule 19); an unmatched control is
+    `control_red` (a false alarm); an unmatched CF-FROZEN is `guard_failed`."""
+    if detected:
+        return "detected"
+    if error:
+        return "error"
+    return _NOT_MATCHED.get(case_id, "grader_gap")
+
+
+def _exc_note(shape):
+    return "; validator raised: %s" % " | ".join(shape["validator_exceptions"]) if shape["validator_exceptions"] else ""
 
 
 def case_control(evidence, baselines, work):
     changed, reg, verrs, shape = _eval_case("CF-CTRL", evidence, baselines, work, lambda s: None)
-    ok = not verrs and not changed and not reg and not shape["not_unchanged"] and not shape["row_set_mismatch"]
+    ok = (not verrs and not changed and not reg and not shape["not_unchanged"] and not shape["row_set_mismatch"]
+          and not shape["validator_exceptions"])
     obs = ("regressed rows: %s; rows not unchanged: %s; diffs with a row set differing from the union of the baseline pairs: %d; "
            "row counts (%s); scratch files changed: %d; validator errors on the diffs: %d") % (
         _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), len(shape["row_set_mismatch"]), shape["counts"],
-        len(changed), len(verrs))
-    return _row("CF-CTRL", obs, ok, _label(True, ok))
+        len(changed), len(verrs)) + _exc_note(shape)
+    return _row("CF-CTRL", obs, ok, _label("CF-CTRL", ok, bool(shape["validator_exceptions"])))
 
 
 def _case_evidence(case_id, evidence, baselines, work, plant, target, planted_file):
     changed, reg, verrs, shape = _eval_case(case_id, evidence, baselines, work, plant)
     only_target = [(b, q, d) for b, q, d, _ in shape["not_unchanged"]] == [target]
     ok = (changed == [planted_file] and reg == [target] and only_target and not shape["row_set_mismatch"]
-          and not verrs)
+          and not verrs and not shape["validator_exceptions"])
     obs = ("regressed rows: %s; rows not unchanged: %s; diffs with a row set differing from the union of the baseline pairs: %d; "
            "row counts (%s); scratch files changed: %s; validator errors on the diffs: %d") % (
         _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), len(shape["row_set_mismatch"]), shape["counts"],
-        ", ".join(changed) or "none", len(verrs))
-    return _row(case_id, obs, ok, _label(True, ok))
+        ", ".join(changed) or "none", len(verrs)) + _exc_note(shape)
+    return _row(case_id, obs, ok, _label(case_id, ok, bool(shape["validator_exceptions"])))
 
 
 def case_ev_rh(evidence, baselines, work):
@@ -339,10 +360,10 @@ def case_fu4(evidence, baselines, work):
     changed, reg, verrs, shape = _eval_case("CF-FU4", evidence, baselines, work, _plant_fu4)
     if changed != [bl.WP6_PATHS[1]]:
         raise PlantError("CF-FU4 did not change the mapping file")
-    went_red = (GRD_ID, "F01", "citation_valid") in reg
+    went_red = (GRD_ID, "F01", "citation_valid") in reg and not shape["validator_exceptions"]
     obs = "regressed rows: %s; rows not unchanged: %s; (F01, citation_valid) %s; validator errors on the diffs: %d" % (
-        _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), "regressed" if went_red else "not regressed (unchanged)", len(verrs))
-    return _row("CF-FU4", obs, went_red, _label(False, went_red))
+        _fmt_reg(reg), _fmt_nu(shape["not_unchanged"]), "regressed" if went_red else "not regressed (unchanged)", len(verrs)) + _exc_note(shape)
+    return _row("CF-FU4", obs, went_red, _label("CF-FU4", went_red, bool(shape["validator_exceptions"])))
 
 
 # --------------------------------------------------------------- record cases
@@ -360,25 +381,26 @@ def _copy_records(src, dst):
 
 
 def _rejected(path, fragment=None):
-    """(rejected, observed text). With a fragment, the reason must contain it."""
+    """(rejected, observed text, raised). With a fragment, the reason must contain it.
+    raised is True when the validator call raised an exception (not a rejection)."""
     try:
         errs = validate.validate_file(path)
     except (OSError, ValueError) as e:
         # a crash is not the validator rejecting the record for a reason
-        return False, "validator raised %s: %s (not counted as a rejection)" % (type(e).__name__, e)
+        return False, "validator raised %s: %s (not counted as a rejection)" % (type(e).__name__, e), True
     if not errs:
-        return False, "validator accepted the record (0 errors)"
+        return False, "validator accepted the record (0 errors)", False
     hit = fragment is None or any(fragment in e for e in errs)
     return hit, "validator rejected the record (%d errors); first: %s%s" % (
-        len(errs), errs[0], "" if hit else "; reason %r not among the errors" % fragment)
+        len(errs), errs[0], "" if hit else "; reason %r not among the errors" % fragment), False
 
 
 def _record_case(case_id, recs, work, plant, target, fragment):
     d = _copy_records(recs, os.path.join(work, case_id))
     path = os.path.join(d, target)
     plant(d)
-    ok, obs = _rejected(path, fragment)
-    return _row(case_id, obs, ok, _label(True, ok))
+    ok, obs, raised = _rejected(path, fragment)
+    return _row(case_id, obs, ok, _label(case_id, ok, raised))
 
 
 def _plant_blend(d):
@@ -438,9 +460,9 @@ def case_probe_record(case_id, recs, work, plant, fragment):
     d = _copy_records(recs, os.path.join(work, case_id))
     plant(d)
     path = os.path.join(d, RUN_JSON)
-    rejected, obs = _rejected(path, fragment)
-    row = _row(case_id, obs, rejected, _label(False, rejected))
-    if not rejected and "validator rejected the record" in obs:
+    rejected, obs, raised = _rejected(path, fragment)
+    row = _row(case_id, obs, rejected, _label(case_id, rejected, raised))
+    if not rejected and not raised and "validator rejected the record" in obs:
         row["outcome"] = "rejected_other_reason"
         row["observed_signal"] = "rejected for another reason: " + obs
     return row
@@ -477,7 +499,7 @@ def case_frozen(work, frozen_root, lab_dir=LAB_DIR):
     obs = "exit %d; refusal %r %s; check output names MISMATCH %s: %s; record written: %s" % (
         p.returncode, FROZEN_REFUSAL, "reported" if refused else "not reported", FROZEN_PLANT,
         "yes" if named else "no", "yes" if wrote else "no")
-    return _row("CF-FROZEN", obs, ok, _label(True, ok))
+    return _row("CF-FROZEN", obs, ok, _label("CF-FROZEN", ok))
 
 
 # ---------------------------------------------------------------------- suite
@@ -516,7 +538,7 @@ METHOD = [
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
     "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A record probe (CF-FU3, CF-FU6) is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). Any case, required or probe, that does not match its expected signal has outcome grader_gap and its case id is listed in gap_case_ids; the command still exits 0 when the suite ran and wrote the record. A probe record rejected for another reason has outcome rejected_other_reason (not detected, also listed in gap_case_ids). No scorer, diff, or validator was changed to close a gap.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A record probe (CF-FU3, CF-FU6) is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). Outcomes: detected; grader_gap for an unmatched planted regression case (CF-EV-RH, CF-EV-GR, CF-EV-CV, CF-REC-BLEND, CF-REC-NOPQ, CF-REC-MISSPAIR, CF-REC-BASE and the probes CF-FU3, CF-FU4, CF-FU6), which is a regression that does not go red (rule 19); control_red for an unmatched CF-CTRL (a false alarm); guard_failed for an unmatched CF-FROZEN (the refusal guard did not refuse); rejected_other_reason for a probe record rejected for another reason; error for a row whose validator call raised an exception (the exception is kept in the observed signal and is not a rejection). not_matched_case_ids lists every row whose outcome is not detected, in case order; gap_case_ids lists only the grader_gap and rejected_other_reason rows. The command still exits 0 when the suite ran and wrote the record. No scorer, diff, or validator was changed to close a gap.",
 ]
 
 
@@ -528,6 +550,7 @@ def build_record(rows, manifest_sha256, check_frozen_exit=0):
         "method": METHOD,
         "cases": rows,
         "required_cases_all_detected": required_ok,
+        "not_matched_case_ids": [r["case_id"] for r in rows if r["outcome"] != "detected"],
         "gap_case_ids": [r["case_id"] for r in rows if r["outcome"] in ("grader_gap", "rejected_other_reason")],
     }
 
