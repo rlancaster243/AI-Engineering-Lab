@@ -40,8 +40,8 @@ def _names(keys, where, errs):
 
 
 def _structural_names(obj, kind, errs):
-    """Name check on structural keys only. Not applied inside detail or to
-    data-derived keys (evidence paths)."""
+    """Name check on structural keys only. Keys inside detail maps are checked
+    in _detail_errors. Not applied to data-derived keys (evidence paths)."""
     if not isinstance(obj, dict):
         return
     _names(obj, "/", errs)
