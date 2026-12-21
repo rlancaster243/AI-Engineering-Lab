@@ -30,10 +30,15 @@ LAYER_B_AGENT_FILES = (EXAMINER, CLAUDEBOT)  # agent reader files, pinned in cod
 LABEL_WORDS = ("SUPPORTED", "UNSUPPORTED")
 KNOWN_AGENT_SEATS = ("debug examiner", "claudebot reviewer seat", "claudebot", "codexbot", "dsh-judge",
                      "mesh orchestrator", "mesh system")
-# The gate is the human_reviewers allowlist in the register. This filter only catches a known agent seat,
-# a model-family id, or a placeholder; it does not judge ordinary human names.
-MODEL_FAMILY_TOKENS = {"claude", "gpt", "gemini", "codex", "deepseek", "grok", "sonnet", "opus", "fable", "llama",
-                       "haiku", "hermes", "claudebot", "codexbot"}
+# The gate is the human_reviewers allowlist in the register. This filter is a backstop: it rejects a known
+# agent seat, a model-family word, a model-family word followed by digits (gpt6), or a placeholder. It is
+# blunt, not a judge of names: a human whose name contains such a word (for example "Claude Monet") is
+# rejected too and cannot be a human writer under this register.
+MODEL_FAMILY_TOKENS = {"claude", "gpt", "chatgpt", "gemini", "codex", "deepseek", "grok", "sonnet", "opus", "fable",
+                       "llama", "haiku", "hermes", "claudebot", "codexbot"}
+FAMILY_DIGITS = re.compile(r"^(?:%s)\d" % "|".join(sorted(MODEL_FAMILY_TOKENS)))
+# Known agent label files and the writer the register must name for each.
+AGENT_FILE_WRITERS = {CLAUDEBOT: "claudebot reviewer seat", EXAMINER: "debug examiner"}
 PLACEHOLDERS = {"tbd", "unknown", "n/a", "none", "x"}
 HUMAN_DIR = "docs/engineering/human-labels/"
 REGISTER_REL = os.path.join("docs", "engineering", "wp4-label-register.json")
@@ -54,10 +59,13 @@ class CalibrationError(Exception):
 def is_agent_seat(writer, seats=()):
     """True for a known agent seat, a model-family id, or a placeholder. Not the gate: a human writer
     must also be on the register's human_reviewers list (see check_register)."""
-    w = (writer or "").strip().casefold()
-    if not w or w in PLACEHOLDERS or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats}:
+    if not isinstance(writer, str):
         return True
-    return bool(MODEL_FAMILY_TOKENS & set(re.split(r"[^a-z0-9]+", w)))
+    w = writer.strip().casefold()
+    if not w or w in PLACEHOLDERS or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats if isinstance(s, str)}:
+        return True
+    toks = set(re.split(r"[^a-z0-9]+", w))
+    return bool(MODEL_FAMILY_TOKENS & toks) or any(FAMILY_DIGITS.match(t) for t in toks)
 
 
 def human_path_error(path):
@@ -88,7 +96,10 @@ def check_register(reg):
     files = reg.get("files")
     if not isinstance(files, list) or not files:
         return ["register has no files list"]
-    seats = reg.get("agent_seats") if isinstance(reg.get("agent_seats"), list) else []
+    seats = [x for x in reg.get("agent_seats", []) if isinstance(x, str)] if isinstance(reg.get("agent_seats"), list) else []
+    if "agent_seats" in reg and not (isinstance(reg["agent_seats"], list)
+                                     and all(isinstance(x, str) for x in reg["agent_seats"])):
+        errs.append("agent_seats must be a list of names")
     reviewers = reg.get("human_reviewers", [])
     if not isinstance(reviewers, list) or not all(isinstance(x, str) and x.strip() for x in reviewers):
         errs.append("human_reviewers must be a list of non-empty names")
@@ -99,6 +110,7 @@ def check_register(reg):
     allowed = {x.strip().casefold() for x in reviewers}
     roles = {}
     human_paths = []
+    paths_by_role = {}
     for i, f in enumerate(files):
         where = "files[%d]" % i
         if not isinstance(f, dict):
@@ -118,7 +130,8 @@ def check_register(reg):
         if (kind == "human") != (role == "human"):
             errs.append("%s: role human needs writer_kind human, and writer_kind human needs role human" % where)
         if kind == "human":
-            human_paths.append(path)
+            if isinstance(path, str):
+                human_paths.append(path)
             if is_agent_seat(writer, seats):
                 errs.append("%s: label file marked human but its writer %r is an agent seat" % (where, writer))
             if not isinstance(writer, str) or writer.strip().casefold() not in allowed:
@@ -126,15 +139,29 @@ def check_register(reg):
             perr = human_path_error(path)
             if perr:
                 errs.append("%s: %s" % (where, perr))
-        if path in LAYER_B_AGENT_FILES and kind != "agent":
-            errs.append("%s: %s is a Layer B agent label file and must be marked agent" % (where, path))
-        roles[role] = roles.get(role, 0) + 1
+        if isinstance(path, str) and path in LAYER_B_AGENT_FILES:
+            if kind != "agent":
+                errs.append("%s: %s is a Layer B agent label file and must be marked agent" % (where, path))
+            want = AGENT_FILE_WRITERS.get(path)
+            if want and isinstance(writer, str) and writer.strip().casefold() != want:
+                errs.append("%s: writer %r does not match the known writer of %s" % (where, writer, path))
+        if isinstance(role, str):
+            roles[role] = roles.get(role, 0) + 1
+            if isinstance(path, str):
+                paths_by_role.setdefault(role, []).append(path)
     for need in ("judge", "agent_reference"):
         if roles.get(need, 0) != 1:
             errs.append("register needs exactly one %s file" % need)
     if roles.get("human", 0) > 1:
         errs.append("register lists more than one human label file")
-    if sorted(human_paths) != sorted(reg.get("human_label_files") or []):
+    if (paths_by_role.get("judge") and paths_by_role.get("judge") == paths_by_role.get("agent_reference")):
+        errs.append("the judge file and the agent_reference file are the same file; agreement would be the judge "
+                    "against itself")
+    listed = reg.get("human_label_files")
+    listed = [] if listed is None else listed
+    if not isinstance(listed, list) or not all(isinstance(x, str) for x in listed):
+        errs.append("human_label_files must be a list of paths")
+    elif sorted(human_paths) != sorted(listed):
         errs.append("human_label_files does not match the files marked human")
     return errs
 
@@ -160,7 +187,10 @@ def parse_human_file(text, where="human labels"):
     non-blank line is 'Reviewer: <name>'; every other non-blank line is 'I0NN SUPPORTED|UNSUPPORTED <reason>'
     with an upper-case label word and a non-empty reason."""
     reviewer, out = None, {}
+    if text.startswith("\ufeff"):
+        text = text[1:]
     for n, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip("\r")
         if not line.strip():
             continue
         if reviewer is None:
@@ -177,6 +207,9 @@ def parse_human_file(text, where="human labels"):
         out[m.group(1)] = (m.group(2), m.group(3))
     if reviewer is None:
         raise CalibrationError("%s: no 'Reviewer: <name>' line" % where)
+    if not out:
+        raise CalibrationError("%s: the file has a Reviewer line but no item lines; a human label file needs at "
+                               "least one '<item id> SUPPORTED|UNSUPPORTED <reason>' line" % where)
     return reviewer, out
 
 
@@ -348,7 +381,8 @@ def check_judged_rows(rows, rule_rows=()):
     A row never sits on a rule dimension, never replaces a rule row for the same (question, dimension),
     and no two judged rows share a (question, dimension) pair."""
     errs = []
-    rule_pairs = {(r["question_id"], r["dimension"]) for r in rule_rows}
+    rule_pairs = {(r.get("question_id"), r.get("dimension")) for r in rule_rows
+                  if isinstance(r, dict) and isinstance(r.get("question_id"), str) and isinstance(r.get("dimension"), str)}
     rule_dims = {d for d, m in dimensions.DIMENSIONS.items() if getattr(m, "KIND", "rule") == "rule"}
     seen = set()
     for i, r in enumerate(rows):
@@ -373,10 +407,12 @@ def check_judged_rows(rows, rule_rows=()):
             errs.append("%s: question_id must be a non-empty string" % w)
         if r.get("dimension") != DIMENSION:
             errs.append("%s: dimension must be %s" % (w, DIMENSION))
-        pair = (qid, r.get("dimension"))
-        if pair in seen:
+        dim = r.get("dimension")
+        pair = (qid, dim) if isinstance(qid, str) and isinstance(dim, str) else None
+        if pair is not None and pair in seen:
             errs.append("%s: a second judged row for (%s, %s)" % (w, qid, r.get("dimension")))
-        seen.add(pair)
+        if pair is not None:
+            seen.add(pair)
         d = r.get("detail") if isinstance(r.get("detail"), dict) else {}
         src, hn, ha = d.get("label_source"), d.get("human_n"), d.get("human_agreement")
         src_ok = isinstance(src, str) and bool(src.strip())
@@ -403,7 +439,7 @@ def check_judged_rows(rows, rule_rows=()):
                 errs.append("%s: detail.human_agreement must be 'a/n' with n equal to human_n" % w)
             elif rate_ok and abs(frac[0] / frac[1] - rate) > 0.00005 + 1e-9:
                 errs.append("%s: detail.human_agreement %s does not match agreement_rate %s" % (w, ha, rate))
-        if r.get("dimension") in rule_dims or pair in rule_pairs:
+        if (isinstance(dim, str) and dim in rule_dims) or (pair is not None and pair in rule_pairs):
             errs.append("%s: a judged row must not replace a rule score (%s, %s)" % (w, qid, r.get("dimension")))
     return errs
 

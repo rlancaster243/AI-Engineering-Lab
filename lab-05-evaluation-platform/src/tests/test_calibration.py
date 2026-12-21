@@ -148,6 +148,55 @@ class RegisterTests(unittest.TestCase):
             # and when it is not on the allowlist
             self.assertTrue(any("not on human_reviewers" in e for e in self.human_entry(w, [])), w)
 
+    def test_judge_and_reference_must_be_different_files(self):
+        r = copy.deepcopy(self.reg)
+        r["files"][1]["path"] = r["files"][0]["path"]
+        self.assertTrue(any("same file" in e for e in cal.check_register(r)))
+
+    def test_agent_file_writer_tied_to_known_path(self):
+        for idx in (0, 1):
+            r = copy.deepcopy(self.reg)
+            r["files"][idx]["writer"] = "Some Other Seat"
+            self.assertTrue(any("known writer" in e for e in cal.check_register(r)), idx)
+
+    def test_model_family_digits_and_chatgpt_rejected(self):
+        for w in ("gpt6", "ChatGPT", "claude3", "Fable5", "gpt-6.2-sol"):
+            self.assertTrue(cal.is_agent_seat(w), w)
+
+    def test_malformed_register_returns_errors_not_exceptions(self):
+        def mut(**kw):
+            r = copy.deepcopy(self.reg)
+            r["files"].append(dict({"path": HUMAN_REL, "role": "human", "writer": "Rowan Quill",
+                                    "writer_kind": "human", "sha256": "3" * 64}, **kw))
+            r["human_reviewers"] = ["Rowan Quill"]
+            r["human_label_files"] = [HUMAN_REL]
+            return r
+        cases = {
+            "role list": mut(role=["human"]),
+            "role dict": mut(role={"a": 1}),
+            "writer number": mut(writer=5),
+            "writer list": mut(writer=["x"]),
+            "path list": mut(path=["a"]),
+            "path number": mut(path=7),
+            "kind list": mut(writer_kind=["human"]),
+        }
+        r = mut()
+        r["human_label_files"] = [HUMAN_REL, 5]
+        cases["mixed human_label_files"] = r
+        r = mut()
+        r["human_label_files"] = "x"
+        cases["human_label_files string"] = r
+        r = mut()
+        r["agent_seats"] = [1, None]
+        cases["agent_seats non-str"] = r
+        r = copy.deepcopy(self.reg)
+        r["files"][0]["role"] = ["judge"]
+        cases["judge role list"] = r
+        for why, r in cases.items():
+            errs = cal.check_register(r)
+            self.assertIsInstance(errs, list, why)
+            self.assertTrue(errs, why)
+
     def test_bad_human_reviewers_list_rejected(self):
         r = copy.deepcopy(self.reg)
         r["human_reviewers"] = "Rowan Quill"
@@ -227,6 +276,21 @@ class AgreementTests(unittest.TestCase):
         for why, text in bad.items():
             with self.assertRaises(cal.CalibrationError, msg=why):
                 self.build(L3, L3, human=text)
+
+    def test_human_file_with_no_item_lines_rejected(self):
+        with self.assertRaises(cal.CalibrationError) as c:
+            cal.parse_human_file("Reviewer: Rowan Quill\n\n")
+        self.assertIn("no item lines", str(c.exception))
+        with self.assertRaises(cal.CalibrationError):
+            self.build(L3, L3, human=human_text(""))
+
+    def test_human_file_bom_and_crlf_accepted(self):
+        text = "\ufeffReviewer: Rowan Quill\r\nI001 SUPPORTED a\r\nI002 UNSUPPORTED b\r\n"
+        name, labs = cal.parse_human_file(text)
+        self.assertEqual(name, "Rowan Quill")
+        self.assertEqual(labs, {"I001": ("SUPPORTED", "a"), "I002": ("UNSUPPORTED", "b")})
+        r = self.build(L3, L3, human=text)
+        self.assertEqual((r["human_agreement"], r["human_n"]), ("1/2", 2))
 
     def test_human_file_sha_and_path_checked(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as lab:
@@ -363,6 +427,14 @@ class JudgedRowTests(unittest.TestCase):
         for q in (None, "", "  ", 5):
             errs = cal.check_judged_rows([self.row(question_id=q)])
             self.assertTrue(any("question_id" in e for e in errs), q)
+
+    def test_malformed_rows_return_errors_not_exceptions(self):
+        for kw in ({"question_id": ["Q05"]}, {"question_id": {"a": 1}}, {"dimension": ["semantic_grounding"]},
+                   {"detail": "x"}, {"detail": {"label_source": ["human"], "human_n": [1], "human_agreement": {}}},
+                   {"judge_id": ["j"]}, {"agreement_rate": [0.5]}):
+            errs = cal.check_judged_rows([self.row(**kw), self.row(**kw)], [{"question_id": "Q05"}, "x"])
+            self.assertIsInstance(errs, list, kw)
+            self.assertTrue(errs, kw)
 
     def test_duplicate_pair_rejected(self):
         errs = cal.check_judged_rows([self.row(), self.row()])

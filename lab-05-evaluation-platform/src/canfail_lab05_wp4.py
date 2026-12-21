@@ -64,13 +64,16 @@ def proof_b(work):
     lab = _copy_lab(work, "b")
     scratch = os.path.join(lab, "docs", "engineering", "wp4-label-register.json")
     bad = json.loads(json.dumps(reg))
-    for f in bad["files"]:
-        if f["role"] == "agent_reference":
-            f["role"], f["writer_kind"] = "human", "human"  # writer stays "Debug Examiner"
-    bad["human_label_files"] = [cal.EXAMINER]
+    # Everything else is valid: a human entry with a valid path under human-labels/, a sha256, writer_kind human,
+    # the writer on human_reviewers, and the human_label_files list matching. Only the writer is an agent seat.
+    human_path = cal.HUMAN_DIR + "scratch-agent-writer.txt"
+    bad["files"].append({"path": human_path, "role": "human", "writer": "Debug Examiner", "writer_kind": "human",
+                         "sha256": "4" * 64})
+    bad["human_label_files"] = [human_path]
+    bad["human_reviewers"] = ["Debug Examiner"]
     with open(scratch, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(bad, sort_keys=True, indent=2) + "\n")
-    _say("command: calibration.check_register(<scratch register with examiner-labels.txt marked human, writer Debug Examiner>)")
+    _say("command: calibration.check_register(<scratch register with one human entry, valid path, writer Debug Examiner>)")
     errs = cal.check_register(bad)
     _say("output: %s" % errs)
     cmd = [sys.executable, "-B", os.path.join(LAB, "src", "run_lab05_wp4.py"), "--register", scratch,
@@ -79,7 +82,12 @@ def proof_b(work):
     p = subprocess.run(cmd, capture_output=True, text=True, env=ENV)
     wrote = os.path.exists(os.path.join(work, "b", "out", "wp4-calibration-record.json"))
     _say("output: exit %d; stderr: %s; record written: %s" % (p.returncode, p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "", wrote))
-    return any("agent seat" in e for e in errs) and p.returncode != 0 and not wrote
+    # The agent writer is the reason. The allowlist error is the same cause (an agent name on the list); no
+    # error is about the path, the sha256, the role/kind pair, or the human_label_files list.
+    other = [e for e in errs if "agent" not in e]
+    only = any("files[2]" in e and "agent seat" in e for e in errs) and not other
+    _say("agent-writer error present and no other kind of error: %s" % only)
+    return only and p.returncode != 0 and not wrote
 
 
 def proof_c(work):
