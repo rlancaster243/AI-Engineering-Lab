@@ -14,6 +14,9 @@ from search_adapter import DEFAULT_ADAPTER, select_adapter
 from wp4_loop import DRAFTS_FILE, LOG_FILE, run_questions, wp3_log_view, write_log
 
 
+CASE_LOGS_FILE = "wp4-case-logs.jsonl"
+
+
 def write_json(path, value):
     path.write_text(
         json.dumps(value, indent=2, ensure_ascii=False) + "\n",
@@ -126,6 +129,13 @@ def run(lab, scratch, *, adapter_name=DEFAULT_ADAPTER, output_dir=None):
     write_log(out_dir / LOG_FILE, baseline_log)
     write_json(out_dir / "wp4-verifier.json", verifier)
     write_json(out_dir / "wp4-results.json", results)
+    write_log(
+        out_dir / CASE_LOGS_FILE,
+        [
+            {"case_id": case["id"], "events": log}
+            for case, log in zip(cases, case_logs)
+        ],
+    )
     return results
 
 

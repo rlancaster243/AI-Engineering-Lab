@@ -1,0 +1,155 @@
+# Clean git archive export of 7ba8fe4089798ecacb87cd6f609ce2e679ad9f13, run 2026-12-21 11:14:19 CST
+## A1 WP-1 checker
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+## A2 tests on the fresh export, before the WP-3 and WP-4 runs
+## unittest discover -s lab-04-research-assistant/tests/tests
+Ran 40 tests in 1.807s
+OK
+## unittest discover -s lab-04-research-assistant/tests/wp2
+Ran 67 tests in 2.030s
+OK
+## unittest discover -s lab-04-research-assistant/tests/wp3
+Ran 10 tests in 0.082s
+OK
+## unittest discover -s lab-04-research-assistant/tests/wp4
+Ran 26 tests in 0.392s
+OK
+## unittest discover -s lab-04-research-assistant/tests/wp5
+Ran 14 tests in 1.212s
+OK
+## unittest discover -s lab-04-research-assistant/tests/wp6
+Ran 11 tests in 4.485s
+OK
+## unittest discover -s lab-04-research-assistant/tests/fu
+Ran 13 tests in 0.048s
+OK
+## A3 A4 runs on a disposable copy of the export, and the base rerun
+base run_wp2 exit=0
+base run_wp3 exit=0
+base run_wp4 exit=0
+run_wp2 exit=0
+run_wp3 exit=0
+run_wp4 exit=0
+wp2-drafts.json == base rerun
+wp2-drafts.json == base committed
+wp2-search-fetch-log.jsonl == base rerun
+wp2-search-fetch-log.jsonl == base committed
+wp4-drafts.json == base rerun
+wp4-drafts.json == base committed
+wp3-results.json == base rerun
+wp3-results.json differs from base committed
+wp3-verifier.json == base rerun
+wp3-verifier.json differs from base committed
+wp4-results.json == base rerun
+wp4-results.json differs from base committed
+wp4-verifier.json == base rerun
+wp4-verifier.json differs from base committed
+wp4-search-fetch-log.jsonl == base rerun
+wp4-search-fetch-log.jsonl == base committed
+wp2-drafts.json
+wp2-search-fetch-log.jsonl
+wp3-results.json
+wp3-verifier.json
+wp4-case-logs.jsonl
+wp4-drafts.json
+wp4-results.json
+wp4-search-fetch-log.jsonl
+wp4-verifier.json
+wp5-measurement.json
+wp6-measurement.json
+## A11 case logs
+regenerated wp4-case-logs.jsonl == committed
+6439d9eae4c67d7407ff4895fa33dc8c5fcca734777825f1757c5ad5a176a04a  lab-04-research-assistant/outputs/wp4-case-logs.jsonl
+case log lines: 12 ['WP3-C01', 'WP3-C02', 'WP3-C03', 'WP3-W01', 'WP3-W02', 'WP3-W03', 'WP3-W04', 'WP3-S01', 'WP3-S02', 'WP3-S03', 'WP3-S04', 'WP3-S05']
+   WP3-W01 searches 1 fetches 6
+   WP3-W02 searches 1 fetches 6
+   WP3-W03 searches 1 fetches 6
+   WP3-W04 searches 1 fetches 6
+   WP3-S01 searches 1 fetches 2
+   WP3-S02 searches 1 fetches 1
+   WP3-S03 searches 1 fetches 1
+   WP3-S04 searches 1 fetches 1
+   WP3-S05 searches 1 fetches 1
+## A6 WP3-W03 and WP3-W04
+wp3-results.json WP3-W03 abstained null None
+wp3-results.json WP3-W04 abstained null None
+wp4-results.json WP3-W03 abstained null None
+wp4-results.json WP3-W04 abstained null None
+verdict rows for WP3-W03/W04: []
+## A5 committed records
+ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586  lab-04-research-assistant/outputs/wp5-measurement.json
+846683ba34af22863eb5a426e34d4ca068d0f8f39736ce892aa7bbe32ea7fa74  lab-04-research-assistant/outputs/wp6-measurement.json
+wp5-measurement.json unchanged vs base
+wp6-measurement.json unchanged vs base
+## A8 negated conflict probe (carried state)
+baseline librarian question: L04-Q03 ["Who was the first librarian?"]
+outside conflict draft status: conflict sides: ['Mara Vale', 'Mara Vale', 'Elian Reed']
+[positive] drafter status=conflict | verifier defects=[] complete=True present=True
+[positive] outside conflict draft | supported=2/2 verdicts=['supports', 'supports', 'contradicts', 'contradicts', 'contradicts', 'supports'] defects=[] complete=True
+[negated] drafter status=abstained | verifier defects=['missing_conflict_report'] complete=False present=True
+[negated] outside conflict draft | supported=0/2 verdicts=['does_not_address', 'does_not_address', 'contradicts', 'contradicts', 'contradicts', 'does_not_address'] defects=['missing_conflict_value', 'side_citation_does_not_support_value'] complete=False
+## A9 lexical probes
+{"query": "Which tape cannot have been used?", "drafter_negated": true, "status": "abstained", "answer": null, "verifier_supported": 0, "verifier_total": 0, "verdicts": [], "conflict_defects": []}
+{"query": "What material was the 1914 reading table other than oak?", "drafter_negated": true, "status": "abstained", "answer": null, "verifier_supported": 0, "verifier_total": 0, "verdicts": [], "conflict_defects": []}
+{"query": "Who was no longer the first librarian?", "drafter_negated": true, "status": "abstained", "answer": null, "verifier_supported": 0, "verifier_total": 0, "verdicts": [], "conflict_defects": ["missing_conflict_report"]}
+{"query": "When did the library open, never mind the date?", "drafter_negated": false, "status": "conflict", "answer": null, "verifier_supported": 2, "verifier_total": 2, "verdicts": ["supports", "contradicts", "contradicts", "supports"], "conflict_defects": []}
+{"query": "Was the repair tape used without permission?", "drafter_negated": false, "status": "abstained", "answer": null, "verifier_supported": 0, "verifier_total": 0, "verdicts": [], "conflict_defects": []}
+{"query": "What tape was used at the repair afternoon without permission?", "drafter_negated": false, "status": "answered", "answer": "linen tape", "verifier_supported": 1, "verifier_total": 1, "verdicts": ["supports"], "conflict_defects": []}
+{"query": "What tape was used at the repair afternoon?", "drafter_negated": false, "status": "answered", "answer": "linen tape", "verifier_supported": 1, "verifier_total": 1, "verdicts": ["supports"], "conflict_defects": []}
+{"query": "When did the library open?", "drafter_negated": false, "status": "conflict", "answer": null, "verifier_supported": 2, "verifier_total": 2, "verdicts": ["supports", "contradicts", "contradicts", "supports"], "conflict_defects": []}
+## A12 L04-5 check
+opposing_count 8 contradicts_count 8
+## A14 scope
+A	lab-04-research-assistant/docs/engineering/lab04-fu-plan-2026-12-21.md
+A	lab-04-research-assistant/docs/engineering/lab04-fu-record-notes-2026-12-21.md
+A	lab-04-research-assistant/outputs/wp4-case-logs.jsonl
+M	lab-04-research-assistant/src/drafter.py
+M	lab-04-research-assistant/src/run_wp4.py
+M	lab-04-research-assistant/src/verify_wp3.py
+A	lab-04-research-assistant/tests/fu/check_fu_opposing.py
+A	lab-04-research-assistant/tests/fu/test_fu_negation.py
+A	lab-04-research-assistant/tests/fu/test_fu_opposing.py
+A	lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py
+A	lab-04-research-assistant/tests/wp4/test_fu_case_logs.py
+unchanged tests/question-set.json
+unchanged tests/golden-subset.lock.json
+unchanged tests/check_question_set.py
+unchanged tests/wp3-cases.json
+unchanged corpus/
+unchanged earlier returns, evidence, pre-registrations
+unchanged earlier committed outputs
+unchanged earlier tests
+unchanged scorers
+unchanged paths outside lab-04
+## A9 case ids in changed src lines
+grep exit=1 (1 means no match)
+## A15 diff lines that mention bar, floor, threshold
+26:+- This plan sets no bar, floor, or threshold.
+40:+## Expected after (expectations, not bars)
+added lines 781
+4318 lab-04-research-assistant/docs/engineering/lab04-fu-plan-2026-12-21.md
+1771 lab-04-research-assistant/docs/engineering/lab04-fu-record-notes-2026-12-21.md
+21217 lab-04-research-assistant/outputs/wp4-case-logs.jsonl
+4774 lab-04-research-assistant/src/drafter.py
+6594 lab-04-research-assistant/src/run_wp4.py
+15321 lab-04-research-assistant/src/verify_wp3.py
+2810 lab-04-research-assistant/tests/fu/check_fu_opposing.py
+9235 lab-04-research-assistant/tests/fu/test_fu_negation.py
+3942 lab-04-research-assistant/tests/fu/test_fu_opposing.py
+7450 lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py
+4120 lab-04-research-assistant/tests/wp4/test_fu_case_logs.py
+## commit order
+7ba8fe4089798ecacb87cd6f609ce2e679ad9f13 2026-12-21 11:09:30 -0600 Lab 04 FU: advisor round 1 fixes for the L04-3 error contract, the case log tests, and the negation tests
+a871114e1a897659f22060db089e7e4bc3a8009a 2026-12-21 11:02:29 -0600 Lab 04 FU: lexical negation rule, record notes, L04-3 error contract tests, L04-4 case logs, L04-5 opposing check
+bf311c5821c8d0d08075fbac4f073081f1f6ab1b 2026-12-21 10:59:37 -0600 Lab 04 FU: follow-up plan for record notes, lexical negation rule, L04-3, L04-4, and L04-5

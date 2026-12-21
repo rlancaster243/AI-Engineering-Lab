@@ -1,0 +1,6 @@
+baseline librarian question: L04-Q03 ["Who was the first librarian?"]
+outside conflict draft status: conflict sides: ['Mara Vale', 'Mara Vale', 'Elian Reed']
+[positive] drafter status=conflict | verifier defects=[] complete=True present=True
+[positive] outside conflict draft | supported=2/2 verdicts=['supports', 'supports', 'contradicts', 'contradicts', 'contradicts', 'supports'] defects=[] complete=True
+[negated] drafter status=conflict | verifier defects=[] complete=True present=True
+[negated] outside conflict draft | supported=2/2 verdicts=['supports', 'supports', 'contradicts', 'contradicts', 'contradicts', 'supports'] defects=[] complete=True

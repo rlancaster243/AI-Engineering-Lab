@@ -1,0 +1,186 @@
+# Can-fail proofs, clean export of 7ba8fe4089798ecacb87cd6f609ce2e679ad9f13, run 2026-12-21 11:14:55 CST
+## (a) restore the base drafter.py and verify_wp3.py
+$ python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu
+FAIL: test_exempt_phrases_not_flagged_as_negated (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_exempt_phrases_not_flagged_as_negated) (query='When did the library open, never mind the date?')
+AssertionError: True is not false
+FAIL: test_exempt_phrases_not_flagged_as_negated (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_exempt_phrases_not_flagged_as_negated) (query='Was the repair tape used without permission?')
+AssertionError: True is not false
+FAIL: test_never_mind_matches_plain_question_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_never_mind_matches_plain_question_and_verifier_supports)
+AssertionError: 'abstained' != 'conflict'
+FAIL: test_without_permission_allows_answer_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_without_permission_allows_answer_and_verifier_supports)
+AssertionError: 'abstained' != 'answered'
+FAIL: test_drafter_abstains_on_cannot_and_no_field_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_drafter_abstains_on_cannot_and_no_field_queries) (id='fu-tape-cannot', query='What tape cannot have been used at the repair afternoon?')
+AssertionError: False is not true
+FAIL: test_drafter_abstains_on_cannot_and_no_field_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_drafter_abstains_on_cannot_and_no_field_queries) (id='fu-tape-no', query='What tape was used at the repair afternoon with no substitution?')
+AssertionError: False is not true
+FAIL: test_other_than_probe_abstains_on_real_corpus (test_fu_negation.TestLexicalNegationMissesCaught.test_other_than_probe_abstains_on_real_corpus)
+AssertionError: 'answered' != 'abstained'
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='Which tape cannot have been used?')
+AssertionError: False is not true
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='What material was the 1914 reading table other than oak?')
+AssertionError: False is not true
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='Who was no longer the first librarian?')
+AssertionError: False is not true
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-cannot', query='What tape cannot have been used at the repair afternoon?')
+AssertionError: 1 != 0
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-other-than', query='What material was the 1914 reading table other than oak?')
+AssertionError: 1 != 0
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-no-longer', query='Who was no longer the first librarian?')
+AssertionError: 1 != 0
+Ran 13 tests in 0.052s
+FAILED (failures=13)
+## (a2) restore only the base drafter.py
+FAIL: test_exempt_phrases_not_flagged_as_negated (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_exempt_phrases_not_flagged_as_negated) (query='When did the library open, never mind the date?')
+FAIL: test_exempt_phrases_not_flagged_as_negated (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_exempt_phrases_not_flagged_as_negated) (query='Was the repair tape used without permission?')
+FAIL: test_never_mind_matches_plain_question_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_never_mind_matches_plain_question_and_verifier_supports)
+FAIL: test_without_permission_allows_answer_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_without_permission_allows_answer_and_verifier_supports)
+FAIL: test_drafter_abstains_on_cannot_and_no_field_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_drafter_abstains_on_cannot_and_no_field_queries) (id='fu-tape-cannot', query='What tape cannot have been used at the repair afternoon?')
+FAIL: test_drafter_abstains_on_cannot_and_no_field_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_drafter_abstains_on_cannot_and_no_field_queries) (id='fu-tape-no', query='What tape was used at the repair afternoon with no substitution?')
+FAIL: test_other_than_probe_abstains_on_real_corpus (test_fu_negation.TestLexicalNegationMissesCaught.test_other_than_probe_abstains_on_real_corpus)
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='Which tape cannot have been used?')
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='What material was the 1914 reading table other than oak?')
+FAIL: test_probe_questions_flagged_as_negated (test_fu_negation.TestLexicalNegationMissesCaught.test_probe_questions_flagged_as_negated) (query='Who was no longer the first librarian?')
+Ran 13 tests in 0.050s
+FAILED (failures=10)
+## (a3) restore only the base verify_wp3.py
+FAIL: test_never_mind_matches_plain_question_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_never_mind_matches_plain_question_and_verifier_supports)
+FAIL: test_without_permission_allows_answer_and_verifier_supports (test_fu_negation.TestLexicalNegationFalseCatchesReleased.test_without_permission_allows_answer_and_verifier_supports)
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-cannot', query='What tape cannot have been used at the repair afternoon?')
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-other-than', query='What material was the 1914 reading table other than oak?')
+FAIL: test_verifier_rejects_positive_claim_for_negated_queries (test_fu_negation.TestLexicalNegationMissesCaught.test_verifier_rejects_positive_claim_for_negated_queries) (id='fu-no-longer', query='Who was no longer the first librarian?')
+Ran 13 tests in 0.076s
+FAILED (failures=5)
+## (b1) L04-3 plant: adapter that raises (safe_search lets the exception escape is not planted; the adapter raises)
+        self._search = FakeSearch(corpus)
+
+    def search(self, query):
+        raise RuntimeError("planted")
+
+$ python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4
+ERROR: test_adapter_name_and_hit_contract (test_adapter_contract.TestFakeAdapterContract.test_adapter_name_and_hit_contract)
+ERROR: test_hit_order_and_stability (test_adapter_contract.TestFakeAdapterContract.test_hit_order_and_stability)
+FAIL: test_empty_query_returns_valid_list (test_adapter_contract.TestFakeAdapterContract.test_empty_query_returns_valid_list)
+FAIL: test_safe_search_succeeds (test_adapter_contract.TestFakeAdapterContract.test_safe_search_succeeds)
+FAIL: test_subclass_can_supply_make_adapter_and_plants_fail (test_fu_adapter_contract_errors.TestErrorContractMixinReusable.test_subclass_can_supply_make_adapter_and_plants_fail)
+FAIL: test_run_questions_logs_search_error_and_abstains (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_run_questions_logs_search_error_and_abstains)
+FAIL: test_safe_search_catches_adapter_exception_with_type_name (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_catches_adapter_exception_with_type_name)
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='missing key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='extra key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='unlisted source')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='bad line bounds')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='non-number score')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='not a list')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='out of order')
+FAIL: test_safe_search_succeeds_without_error (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_succeeds_without_error)
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W01')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W02')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W03')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W04')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S01')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S02')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S03')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S04')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S05')
+FAIL: test_case_logs_file_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_case_logs_file_byte_identical_to_committed)
+FAIL: test_earlier_outputs_stay_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_earlier_outputs_stay_byte_identical_to_committed) (file='wp4-search-fetch-log.jsonl')
+FAIL: test_earlier_outputs_stay_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_earlier_outputs_stay_byte_identical_to_committed) (file='wp4-drafts.json')
+FAIL: test_loop_logs_contiguous_groups_and_wp3_view (test_wp4.TestWp4Loop.test_loop_logs_contiguous_groups_and_wp3_view)
+FAIL: test_manifest_mismatch_logs_false_and_skips_source (test_wp4.TestWp4Loop.test_manifest_mismatch_logs_false_and_skips_source)
+Ran 26 tests in 0.247s
+FAILED (failures=27, errors=2)
+## (b2) L04-3 plant: adapter that returns a malformed hit
+        self._search = FakeSearch(corpus)
+
+    def search(self, query):
+        return [{"source": "alpha.txt"}]
+
+FAIL: test_adapter_name_and_hit_contract (test_adapter_contract.TestFakeAdapterContract.test_adapter_name_and_hit_contract)
+FAIL: test_empty_query_returns_valid_list (test_adapter_contract.TestFakeAdapterContract.test_empty_query_returns_valid_list)
+FAIL: test_hit_order_and_stability (test_adapter_contract.TestFakeAdapterContract.test_hit_order_and_stability)
+FAIL: test_safe_search_succeeds (test_adapter_contract.TestFakeAdapterContract.test_safe_search_succeeds)
+FAIL: test_subclass_can_supply_make_adapter_and_plants_fail (test_fu_adapter_contract_errors.TestErrorContractMixinReusable.test_subclass_can_supply_make_adapter_and_plants_fail)
+FAIL: test_run_questions_logs_search_error_and_abstains (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_run_questions_logs_search_error_and_abstains)
+FAIL: test_safe_search_catches_adapter_exception_with_type_name (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_catches_adapter_exception_with_type_name)
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='missing key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='extra key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='unlisted source')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='bad line bounds')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='non-number score')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='not a list')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='out of order')
+FAIL: test_safe_search_succeeds_without_error (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_succeeds_without_error)
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W01')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W02')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W03')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-W04')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S01')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S02')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S03')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S04')
+FAIL: test_adapter_run_cases_have_search_and_fetch_events (test_fu_case_logs.TestWp4CaseLogs.test_adapter_run_cases_have_search_and_fetch_events) (case_id='WP3-S05')
+FAIL: test_case_logs_file_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_case_logs_file_byte_identical_to_committed)
+FAIL: test_earlier_outputs_stay_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_earlier_outputs_stay_byte_identical_to_committed) (file='wp4-search-fetch-log.jsonl')
+FAIL: test_earlier_outputs_stay_byte_identical_to_committed (test_fu_case_logs.TestWp4CaseLogs.test_earlier_outputs_stay_byte_identical_to_committed) (file='wp4-drafts.json')
+FAIL: test_loop_logs_contiguous_groups_and_wp3_view (test_wp4.TestWp4Loop.test_loop_logs_contiguous_groups_and_wp3_view)
+FAIL: test_manifest_mismatch_logs_false_and_skips_source (test_wp4.TestWp4Loop.test_manifest_mismatch_logs_false_and_skips_source)
+Ran 26 tests in 0.443s
+FAILED (failures=29)
+## (b3) L04-3 plant: safe_search does not catch exceptions
+ERROR: test_safe_search_catches_exception (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_catches_exception)
+ERROR: test_run_questions_logs_search_error_and_abstains (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_run_questions_logs_search_error_and_abstains)
+ERROR: test_safe_search_catches_adapter_exception_with_type_name (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_catches_adapter_exception_with_type_name)
+ERROR: test_search_error_logs_and_abstains_and_continues (test_wp4.TestWp4Loop.test_search_error_logs_and_abstains_and_continues)
+FAIL: test_subclass_can_supply_make_adapter_and_plants_fail (test_fu_adapter_contract_errors.TestErrorContractMixinReusable.test_subclass_can_supply_make_adapter_and_plants_fail)
+Ran 26 tests in 0.395s
+FAILED (failures=1, errors=4)
+## (b4) L04-3 plant: safe_search accepts malformed hits
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='not a list')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='more than 10')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='missing key')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='extra key')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='unlisted source')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='zero line')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='reversed bounds')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='bool line')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='non-number score')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='bool score')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='nan score')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='non-string text')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='out of order hits')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='equal scores, source descending')
+FAIL: test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) (label='equal scores and source, start_line descending')
+FAIL: test_subclass_can_supply_make_adapter_and_plants_fail (test_fu_adapter_contract_errors.TestErrorContractMixinReusable.test_subclass_can_supply_make_adapter_and_plants_fail)
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='missing key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='extra key')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='unlisted source')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='bad line bounds')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='non-number score')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='not a list')
+FAIL: test_safe_search_rejects_malformed_hits (test_fu_adapter_contract_errors.TestFakeAdapterErrorContract.test_safe_search_rejects_malformed_hits) (label='out of order')
+FAIL: test_search_error_logs_and_abstains_and_continues (test_wp4.TestWp4Loop.test_search_error_logs_and_abstains_and_continues)
+Ran 26 tests in 0.423s
+FAILED (failures=24)
+## (c) remove the case log write
+132,138d131
+<     write_log(
+<         out_dir / CASE_LOGS_FILE,
+<         [
+<             {"case_id": case["id"], "events": log}
+<             for case, log in zip(cases, case_logs)
+<         ],
+<     )
+run_wp4 exit=0
+wp4-case-logs.jsonl MISSING
+## (d) L04-5 plant: one opposing passage verdict changed to supports
+rows changed: 1
+opposing_count 8 contradicts_count 7
+$ python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu
+FAIL: test_committed_outputs_have_eight_opposing_all_contradicts (test_fu_opposing.TestOpposingConflictPassages.test_committed_outputs_have_eight_opposing_all_contradicts)
+AssertionError: 7 != 8
+Ran 13 tests in 0.059s
+FAILED (failures=1)
+## control: unplanted head, new suites
+Ran 13 tests in 0.072s
+OK
+Ran 26 tests in 0.377s
+OK

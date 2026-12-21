@@ -1,0 +1,110 @@
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 1 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/docs/engineering/lab04-fu-plan-2026-12-21.md"}, "id": "call_13146515236193355815"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git diff 8acdc993 HEAD"}, "id": "call_13146515236193356348"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git status -s"}, "id": "call_13146515236193356881"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git diff --stat 8acdc993 HEAD"}, "id": "call_13146515236193357414"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 2 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git diff 8acdc993 HEAD -- lab-04-research-assistant/src/"}, "id": "call_17875739502676938459"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/docs/engineering/lab04-fu-record-notes-2026-12-21.md"}, "id": "call_17875739502676935532"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/fu/test_fu_negation.py"}, "id": "call_17875739502676936701"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/fu/check_fu_opposing.py"}, "id": "call_17875739502676937870"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/fu/test_fu_opposing.py"}, "id": "call_17875739502676934943"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 3 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py"}, "id": "call_426150200022727534"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp4/test_fu_case_logs.py"}, "id": "call_426150200022725963"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/run_wp4.py"}, "id": "call_426150200022728488"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/drafter.py"}, "id": "call_426150200022726917"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/verify_wp3.py"}, "id": "call_426150200022725346"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 4 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp6/test_wp6.py"}, "id": "call_18101263604023339264"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp4/test_adapter_contract.py"}, "id": "call_18101263604023339551"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/search_adapter.py"}, "id": "call_18101263604023339838"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp3-cases.json"}, "id": "call_18101263604023340125"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 5 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests"}, "id": "call_17494852005753635752"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2"}, "id": "call_17494852005753635617"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3"}, "id": "call_17494852005753635482"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4"}, "id": "call_17494852005753635347"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp5"}, "id": "call_17494852005753635212"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp6"}, "id": "call_17494852005753635077"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu"}, "id": "call_17494852005753634942"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 6 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git log --stat 8acdc993..HEAD"}, "id": "call_9312551297421949252"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/outputs/wp4-case-logs.jsonl"}, "id": "call_9312551297421949987"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 7 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/question-set.json"}, "id": "call_7505735001014222139"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 8 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git log --oneline -n 25"}, "id": "call_3317961611132747559"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 9 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git show --stat --oneline f7179e17 6f904580"}, "id": "call_5649238166922590982"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 10 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/wp4_loop.py"}, "id": "call_14613509657895639988"}
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/tests/wp4/test_wp4.py"}, "id": "call_14613509657895638607"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 11 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/fake_search.py"}, "id": "call_2774418662485612481"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 12 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/score_wp4.py"}, "id": "call_5315030341034966713"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 13 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "ls -la lab-04-research-assistant/src lab-04-research-assistant/outputs"}, "id": "call_4149080828493352436"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 14 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -c \"\nimport subprocess, sys, tempfile\nfrom pathlib import Path\nlab = Path('lab-04-research-assistant')\nwith tempfile.TemporaryDirectory() as tmp:\n    out = Path(tmp)\n    p = subprocess.run([sys.executable, '-B', str(lab/'src/run_wp4.py'), '.', '--output-dir', str(out)], capture_output=True, text=True)\n    print('rc:', p.returncode)\n    for name in ('wp4-drafts.json', 'wp4-search-fetch-log.jsonl', 'wp4-verifier.json', 'wp4-results.json', 'wp4-case-logs.jsonl'):\n        a = (out/name).read_bytes()\n        b = (lab/'outputs'/name).read_bytes()\n        print(name, 'identical:', a == b, 'len_new:', len(a), 'len_committed:', len(b))\n\""}, "id": "call_11732146622372755595"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 15 =====
+FUNCTION_CALL: {"name": "read_file", "args": {"path": "lab-04-research-assistant/src/score_wp4/__init__.py"}, "id": "call_7310776387743404825"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 16 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -c \"\nimport json\nfrom pathlib import Path\nlines = Path('lab-04-research-assistant/outputs/wp4-case-logs.jsonl').read_text(encoding='utf-8').splitlines()\nprint('line count:', len(lines))\nfor i, line in enumerate(lines, 1):\n    rec = json.loads(line)\n    ev = [e['event'] for e in rec['events']]\n    qids = {e['question_id'] for e in rec['events']}\n    print(f'{i:2d}: {rec[\\\"case_id\\\"]} events={len(ev)} ({ev[0]} + {ev.count(\\\"fetch\\\")} fetches) qids={qids}')\n\""}, "id": "call_10021515119978123854"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 17 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B lab-04-research-assistant/tests/fu/check_fu_opposing.py"}, "id": "call_9534927005551640049"}
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -c \"\nimport json\nfrom pathlib import Path\nlab = Path('lab-04-research-assistant')\nv = json.loads((lab/'outputs/wp4-verifier.json').read_text())\nr = json.loads((lab/'outputs/wp4-results.json').read_text())\nfor qid in ('L04-Q01', 'L04-Q02', 'L04-Q03'):\n    print('===', qid, '===')\n    print('inventory:', r['baseline']['questions'][qid]['conflicts']['inventory'])\n    for row in v['verdicts']:\n        if row['id'] == qid:\n            print(' ', row['claim'], row['citation']['source'], row['citation']['start_line'], row['citation']['end_line'], '->', row['verdict'])\n\""}, "id": "call_9534927005551636936"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 18 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git diff --name-status 8acdc993 HEAD"}, "id": "call_3610673113492315503"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 19 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -c \"\nimport re\nfrom pathlib import Path\nfiles = [\n    'lab-04-research-assistant/docs/engineering/lab04-fu-plan-2026-12-21.md',\n    'lab-04-research-assistant/docs/engineering/lab04-fu-record-notes-2026-12-21.md',\n    'lab-04-research-assistant/src/drafter.py',\n    'lab-04-research-assistant/src/run_wp4.py',\n    'lab-04-research-assistant/src/verify_wp3.py',\n    'lab-04-research-assistant/tests/fu/check_fu_opposing.py',\n    'lab-04-research-assistant/tests/fu/test_fu_negation.py',\n    'lab-04-research-assistant/tests/fu/test_fu_opposing.py',\n    'lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py',\n    'lab-04-research-assistant/tests/wp4/test_fu_case_logs.py',\n]\npat = re.compile(r'bar|floor|threshold|minimum|at least|target|percent|%', re.I)\nfor f in files:\n    for idx, line in enumerate(Path(f).read_text(encoding='utf-8').splitlines(), 1):\n        if pat.search(line):\n            print(f'{f}:{idx}: {line}')\n\""}, "id": "call_9177492544665500003"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 20 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "python3 -B -c \"\nfrom pathlib import Path\nfor p in sorted(Path('lab-04-research-assistant').rglob('*')):\n    if p.is_file() and p.suffix in ('.py', '.md'):\n        text = p.read_text(encoding='utf-8')\n        if 'wp4-case-logs' in text:\n            for i, line in enumerate(text.splitlines(), 1):\n                if 'wp4-case-logs' in line:\n                    print(f'{p}:{i}: {line}')\n\""}, "id": "call_8589928798412766532"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 21 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "sha256sum lab-04-research-assistant/outputs/wp5-measurement.json"}, "id": "call_1671066290338093290"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 22 =====
+FUNCTION_CALL: {"name": "run_command", "args": {"command": "git status -s"}, "id": "call_10350065524426580703"}
+
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 23 =====
+1. **HIGH** — `lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py:63-97` (also `:19-30`, `:134-141`)
+   The two error-behavior tests in `AdapterErrorContractMixin` (`test_safe_search_catches_adapter_exception_with_type_name` and `test_safe_search_rejects_malformed_hits`) are vacuous with respect to the adapter under test. Both construct `adapter = self.make_adapter(corpus)` and immediately replace it with `_OverrideSearchAdapter`, which never calls `adapter.search` and only copies `adapter.name`; `safe_search()` never reads `adapter.name`. As a result, both tests duplicate the stub-only `TestSafeSearchAndSelector` checks and pass even for `RaisingSubclass` and `MalformedSubclass` (which is why `TestErrorContractMixinReusable` at lines 134-141 had to cherry-pick only `test_safe_search_succeeds_without_error`).
+   *Suggested fix:* Make the mixin exercise the real adapter and `wp4_loop.run_questions`: (a) run `safe_search(adapter, self.query, set())` and assert `hits == []` and `"unlisted source"` in `error`, plus wrap `adapter` with a mutator that calls `base.search(query)` and corrupts its real returned hits so malformed-hit rejection exercises real adapter output; (b) run `wp4_loop.run_questions` with the exception wrapper and assert a `search_error` event with `row["adapter"] == adapter.name`, `"RuntimeError"` and `"boom"` in `row["reason"]`, and an `abstained` draft; (c) run the full `AdapterErrorContractMixin` suite on `RaisingSubclass` and `MalformedSubclass` in `TestErrorContractMixinReusable`.
+
+2. **MEDIUM** — `lab-04-research-assistant/tests/wp4/test_fu_adapter_contract_errors.py:55-61`
+   `test_safe_search_succeeds_without_error` only asserts `self.assertIsInstance(hits, list)` and does not require `len(hits) >= 1`. Combined with Finding 1, a degenerate adapter that always returns `[]` passes every test in `AdapterErrorContractMixin`.
+   *Suggested fix:* Add `self.assertGreaterEqual(len(hits), 1)` (matching `AdapterContractMixin.test_safe_search_succeeds`).
+
+3. **LOW** — `lab-04-research-assistant/tests/wp4/test_fu_case_logs.py:71-78`
+   `test_adapter_run_cases_have_search_and_fetch_events` wraps the fetch assertions in `if searches[0]["event"] == "search":` and never asserts `len(fetch_sources) >= 1`. On the default `fake` adapter run in `setUp`, a `search_error` or empty hit list would silently skip fetch verification and pass.
+   *Suggested fix:* Assert `self.assertEqual(searches[0]["event"], "search")` and `self.assertTrue(fetch_sources)` unconditionally.
+
+4. **LOW** — `lab-04-research-assistant/tests/wp4/test_fu_case_logs.py:88-93`
+   `test_earlier_outputs_stay_byte_identical_to_committed` checks `wp4-search-fetch-log.jsonl` and `wp4-drafts.json`, but no test verifies that the committed `outputs/wp4-case-logs.jsonl` matches what `run_wp4.run()` writes.
+   *Suggested fix:* Add a check comparing `(self.out_dir / "wp4-case-logs.jsonl").read_bytes()` with `(LAB_DIR / "outputs" / "wp4-case-logs.jsonl").read_bytes()`.
+
+5. **NIT** — `lab-04-research-assistant/tests/fu/test_fu_negation.py:94-164`
+   `drafter.draft()` is tested end-to-end for `other than` (line 158) but not for `cannot` or `no` (only `is_negated_question` and `verify_wp3.verify_draft` are tested for those two).
+   *Suggested fix:* Add `drafter.draft()` abstention checks for field-matching `cannot` and `no` queries against `self.temp_corpus` (without invoking `verify_draft` on a conflict corpus).
