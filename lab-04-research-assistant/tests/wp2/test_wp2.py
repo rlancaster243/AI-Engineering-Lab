@@ -221,6 +221,24 @@ class ComparisonTests(ScratchTest):
         self.remove_event("L04-Q16", "search")
         self.assert_mismatch("L04-Q16", "missing search record")
 
+    def test_invalid_search_result_fails(self):
+        search = next(row for row in self.events if row["question_id"] == "L04-Q04"
+                      and row["event"] == "search")
+        hit = search["results"][0]
+        for invalid in (
+            {"source": hit["source"]},
+            dict(hit, source=["charter.txt"]),
+            dict(hit, start_line=True),
+            dict(hit, start_line=0),
+            dict(hit, start_line=2, end_line=1),
+            dict(hit, end_line=1000),
+            dict(hit, score="1"),
+        ):
+            with self.subTest(hit=invalid):
+                search["results"][0] = invalid
+                self.write_log(self.events)
+                self.assert_mismatch("L04-Q04", "invalid search result")
+
     def test_wrong_quote_fails(self):
         self.mutate_draft("L04-Q04", lambda row: row["citations"][0].update(quote="wrong"))
         self.assert_mismatch("L04-Q04", "citation quote differs")
@@ -242,6 +260,26 @@ class ComparisonTests(ScratchTest):
     def test_one_sided_conflict_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row["citations"].pop())
         self.assert_mismatch("L04-Q01", "missing citation for a conflict side")
+
+    def test_one_sided_conflict_report_fails_with_both_citations(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
+        self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
+
+    def test_conflict_report_without_sides_key_fails(self):
+        self.mutate_draft("L04-Q02", lambda row: row["conflicts"][0].pop("sides"))
+        self.assert_mismatch("L04-Q02", "missing conflict report sides")
+
+    def test_conflict_report_side_with_wrong_quote_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].update(
+            quote=row["citations"][1]["quote"]
+        ))
+        self.assert_mismatch("L04-Q01", "conflict report side lacks a matching verified citation")
+
+    def test_conflict_report_side_with_wrong_value_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].update(
+            value=row["conflicts"][0]["sides"][1]["value"]
+        ))
+        self.assert_mismatch("L04-Q01", "conflict side claim or value absent from its quote")
 
     def test_abstention_with_claim_fails(self):
         self.mutate_draft("L04-Q16", lambda row: row.update(answer="100 coins"))
@@ -279,7 +317,22 @@ class RunnerTests(ScratchTest):
         self.assertEqual(result.returncode, 0, result.stderr)
         summary = json.loads(result.stdout)
         self.assertEqual(summary["drafts"], 18)
-        self.assertIn("L04-Q01", summary["mismatch_ids"])
+        self.assertEqual(summary["mismatch_details"], {
+            "L04-Q01": ["expected status conflict", "missing unresolved conflict report",
+                       "missing citation for a conflict side"],
+        })
+
+    def test_alternate_question_text_preserves_match(self):
+        questions = read_questions(default_fixture(LAB))
+        ident, query = questions[0]
+        alternate = query + " Please give the year."
+        questions[0] = (ident, alternate)
+        result = self.run_with_questions(questions)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["mismatch_details"], {})
+        log = self.scratch / "outputs" / LOG_FILE
+        first_event = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(first_event["query"], alternate)
 
 
 if __name__ == "__main__":

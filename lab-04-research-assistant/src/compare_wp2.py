@@ -45,14 +45,24 @@ def overlaps(citation, passage):
             and passage["start_line"] <= citation["end_line"])
 
 
+def valid_source_range(record, documents):
+    if not isinstance(record, dict):
+        return False
+    name = record.get("source")
+    start, end = record.get("start_line"), record.get("end_line")
+    return (isinstance(name, str) and name in documents
+            and type(start) is int and type(end) is int
+            and 1 <= start <= end <= len(documents[name].lines))
+
+
 def citation_error(citation, verified, documents):
     name = citation.get("source")
     if not isinstance(name, str) or name not in verified:
         return f"citation lacks a verified fetch: {name}"
     start, end = citation.get("start_line"), citation.get("end_line")
-    lines = documents[name].lines
-    if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
+    if not valid_source_range(citation, documents):
         return f"citation line range outside source: {name}"
+    lines = documents[name].lines
     if citation.get("quote") != "\n".join(lines[start - 1:end]):
         return f"citation quote differs from fetched lines: {name}"
     return None
@@ -71,9 +81,14 @@ def check_log(events, questions, documents, problems):
         if type(event["sequence"]) is not int or event["sequence"] != number:
             problems[ident].append("out-of-order log sequence")
         if event["event"] == "search":
-            if event.get("query") == questions[ident]["text"] and isinstance(event.get("results"), list):
+            hits = event.get("results")
+            if event.get("query") == questions[ident]["text"] and isinstance(hits, list):
                 searched.add(ident)
-                returned[ident].update(hit["source"] for hit in event["results"])
+                for hit in hits:
+                    if valid_source_range(hit, documents) and type(hit.get("score")) in (int, float):
+                        returned[ident].add(hit["source"])
+                    else:
+                        problems[ident].append("invalid search result")
             else:
                 problems[ident].append("invalid search record")
         elif event["event"] == "fetch":
@@ -95,19 +110,53 @@ def check_log(events, questions, documents, problems):
     return verified
 
 
-def check_draft(draft, question, citations, problems):
+def check_conflict_report(report, truth_sides, citations, documents, problems):
+    sides = report.get("sides")
+    if not isinstance(sides, list) or not sides:
+        problems.append("missing conflict report sides")
+        return
+    verified_sides = []
+    for side in sides:
+        if not valid_source_range(side, documents):
+            problems.append("invalid conflict report side source or line range")
+            continue
+        if not any(overlaps(citation, side)
+                   and ("quote" not in side or citation["quote"] == side["quote"])
+                   for citation in citations):
+            problems.append("conflict report side lacks a matching verified citation")
+            continue
+        if "quote" in side and any(
+            not isinstance(side[key], str) or not side[key].strip() or side[key] not in side["quote"]
+            for key in ("claim", "value") if key in side
+        ):
+            problems.append("conflict side claim or value absent from its quote")
+            continue
+        verified_sides.append(side)
+    if (len({side["source"] for side in verified_sides}) < 2
+            or not all(any(overlaps(side, expected) for side in verified_sides)
+                       for expected in truth_sides)):
+        problems.append("conflict report does not cover the ground-truth sides")
+
+
+def check_draft(draft, question, citations, documents, problems):
     expected = {"conflict": "conflict", "answerable": "answered",
                 "not_answerable": "abstained"}[question["question_type"]]
     if draft["status"] != expected:
         problems.append(f"expected status {expected}")
     truth = question["ground_truth"]
     if expected == "conflict":
-        reports = draft["conflicts"]
-        if (not reports or any(report.get("status") != "unresolved" for report in reports)
+        truth_sides = truth["conflict"]["sides"]
+        reports = draft.get("conflicts")
+        if (not isinstance(reports, list) or not reports
+                or any(not isinstance(report, dict) or report.get("status") != "unresolved"
+                       for report in reports)
                 or draft["answer"] is not None):
             problems.append("missing unresolved conflict report")
+        else:
+            for report in reports:
+                check_conflict_report(report, truth_sides, citations, documents, problems)
         if not all(any(overlaps(citation, side) for citation in citations)
-                   for side in truth["conflict"]["sides"]):
+                   for side in truth_sides):
             problems.append("missing citation for a conflict side")
     elif expected == "answered":
         if not isinstance(draft["answer"], str) or not draft["answer"].strip():
@@ -119,15 +168,19 @@ def check_draft(draft, question, citations, problems):
         problems.append("abstention contains a claim or lacks the no-answer statement")
 
 
-def compare(question_path, corpus_dir, output_dir):
+def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
     questions = load_questions(question_path)
+    loop_questions = questions
+    if loop_question_path is not None:
+        loop_questions = load_questions(loop_question_path)
+        require_question_ids("Comparison input", loop_questions.keys(), questions.keys())
     drafts = rows_by_id(json.loads((output_dir / DRAFTS_FILE).read_text(encoding="utf-8")))
     require_question_ids("Drafts", drafts.keys(), questions.keys())
     corpus = Corpus(corpus_dir)
     documents = {name: corpus.fetch(name) for name in sorted(corpus.hashes)}
     problems = {ident: [] for ident in sorted(questions)}
     with (output_dir / LOG_FILE).open(encoding="utf-8") as log:
-        verified = check_log(map(json.loads, log), questions, documents, problems)
+        verified = check_log(map(json.loads, log), loop_questions, documents, problems)
 
     counts = dict(drafts=len(drafts), matches=0, mismatches=0, citations=0,
                   citation_checks=0, citation_checks_passed=0, conflict_reports=0, abstentions=0)
@@ -151,7 +204,7 @@ def compare(question_path, corpus_dir, output_dir):
                 cited_ranges.add(span)
                 valid.append(citation)
                 counts["citation_checks_passed"] += 1
-        check_draft(draft, questions[ident], valid, problems[ident])
+        check_draft(draft, questions[ident], valid, documents, problems[ident])
     failures = {ident: messages for ident, messages in problems.items() if messages}
     counts.update(matches=len(questions) - len(failures), mismatches=len(failures),
                   mismatch_ids=list(failures), mismatch_details=failures)
@@ -166,12 +219,9 @@ def main():
     args = parser.parse_args()
     lab = args.repo_root / "lab-04-research-assistant"
     fixture = default_fixture(lab)
-    questions = args.questions or fixture
     try:
-        if args.questions is not None:
-            require_question_ids("Comparison input", load_questions(questions).keys(),
-                                 load_questions(fixture).keys())
-        result = compare(questions, lab / "corpus", args.output_dir or lab / "outputs")
+        result = compare(fixture, lab / "corpus", args.output_dir or lab / "outputs",
+                         loop_question_path=args.questions)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{parser.prog}: error: {exc}\n")
     print(json.dumps(result, indent=2))

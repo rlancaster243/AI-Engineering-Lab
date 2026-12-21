@@ -23,7 +23,7 @@ def main():
             require_question_ids("Loop input", load_questions(questions).keys(),
                                  load_questions(fixture).keys())
         run_loop(questions, lab / "corpus", output)
-        result = compare(fixture, lab / "corpus", output)
+        result = compare(fixture, lab / "corpus", output, loop_question_path=args.questions)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{parser.prog}: error: {exc}\n")
     print(json.dumps(result, indent=2))
