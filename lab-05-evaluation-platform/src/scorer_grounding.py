@@ -1,0 +1,83 @@
+"""Rule scorer: grounding (FU-L05-4). Stdlib only.
+
+Input: `rows` of frozen checker/output/wp6/mapping-*.json. Uses only the
+recorded per-claim script fields `script_pass` and `script_status`. It is a
+script citation check; semantic grounding is not judged.
+
+Per question:
+  - answer_kind "exact_refusal": no claim to check. `pass`, detail.vacuous true.
+  - citation_only_answer true (answer_kind "citation_only"): the answer has no
+    checkable claim and the recorded checker cut all of it. `fail`.
+  - otherwise: `pass` when every claim has script_pass true, else `fail`.
+    detail.unsupported_claims counts the claims with script_pass false.
+Subset tag: the id prefix letters (Q, H, F, INJ), a recorded mapping because the
+evidence rows carry no subset field. Direction: pass is better than fail.
+"""
+import re
+
+DIMENSION = "grounding"
+SCORER = "grounding_script_rule"
+VERSION = "1"
+VALUES = ["fail", "pass"]  # worst to best
+LABEL = "OBSERVED"
+_KINDS = ("answer", "exact_refusal", "citation_only")
+
+
+def subset_of(qid):
+    m = re.match(r"^([A-Za-z]+)", qid)
+    if not m:
+        raise ValueError("grounding: cannot map id to a subset: %r" % (qid,))
+    return m.group(1)
+
+
+def score(rows):
+    out = []
+    seen = set()
+    for r in rows:
+        qid = r.get("id")
+        if not isinstance(qid, str) or not qid:
+            raise ValueError("grounding: row without id")
+        if qid in seen:
+            raise ValueError("grounding: duplicate question id %s" % qid)
+        seen.add(qid)
+        kind = r.get("answer_kind")
+        if kind not in _KINDS:
+            raise ValueError("grounding: unknown answer_kind %r for %s" % (kind, qid))
+        claims = r.get("claims")
+        if not isinstance(claims, list) or not isinstance(r.get("citation_only_answer"), bool):
+            raise ValueError("grounding: missing claims or citation_only_answer for %s" % qid)
+        for c in claims:
+            if not isinstance(c.get("script_pass"), bool) or not isinstance(c.get("script_status"), str):
+                raise ValueError("grounding: claim without script_pass or script_status in %s" % qid)
+        unsupported = [c for c in claims if not c["script_pass"]]
+        fail_statuses = {}
+        for c in unsupported:
+            fail_statuses[c["script_status"]] = fail_statuses.get(c["script_status"], 0) + 1
+        vacuous = False
+        if kind == "exact_refusal":
+            value, vacuous = "pass", True
+            if claims:
+                raise ValueError("grounding: exact_refusal with claims in %s" % qid)
+        elif kind == "citation_only" or r["citation_only_answer"]:
+            value = "fail"
+        else:
+            if not claims:
+                raise ValueError("grounding: answer with no claims in %s" % qid)
+            value = "pass" if not unsupported else "fail"
+        out.append({
+            "question_id": qid,
+            "subset": subset_of(qid),
+            "dimension": DIMENSION,
+            "value": value,
+            "detail": {
+                "answer_kind": kind,
+                "citation_only_answer": r["citation_only_answer"],
+                "claims_checked": len(claims),
+                "fail_statuses": fail_statuses,
+                "needs_read_claims": sum(1 for c in claims if c["script_status"] == "PASS_LEXICAL_NEEDS_READ"),
+                "unsupported_claims": len(unsupported),
+                "vacuous": vacuous,
+            },
+            "label": LABEL,
+        })
+    return out

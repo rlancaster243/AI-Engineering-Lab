@@ -1,0 +1,300 @@
+"""Validator for l05-run/1 and l05-diff/1 records (library and CLI).
+
+CLI: python3 -B validate.py FILE [FILE ...] [--run RUN.json] [--baseline BASELINE.json]
+For a diff, the run record and the baseline record are looked up next to the
+diff (run-<run_id>.json, run-<baseline_id>.json) unless --run/--baseline say
+otherwise. Exit 0 all valid, 1 any invalid, 2 usage or unreadable file.
+
+Rejects: a blended score (any undeclared key, or a key named like a combined
+score), a diff without per-question rows, a diff missing a per-question row for
+a (question, dimension) pair, a diff against a baseline whose sha256 differs
+from baseline_sha256, undeclared keys in per_dimension_counts, undeclared values.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+import diff as diffmod
+import dimensions
+import records
+from evidence import sha256_bytes
+
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+LABELS = {"CONFIRMED", "OBSERVED", "HELD", "INFERRED", "OPEN", "BLOCKED"}
+BLENDED = re.compile(r"blend|overall|composite|aggregate|weighted|average|mean|total|combined|(^|_)scores?($|_)|grade", re.I)
+RUN_KEYS = {"schema", "run_id", "scorer_set", "evidence", "test_set", "subject", "results", "per_dimension_counts"}
+ROW_KEYS = {"question_id", "subset", "dimension", "value", "detail", "label"}
+JUDGE_KEYS = {"kind", "judge_id", "agreement_rate", "agreement_n"}
+DIFF_KEYS = {"schema", "run_id", "baseline_id", "baseline_sha256", "per_dimension", "per_question"}
+DIFFROW_KEYS = {"question_id", "dimension", "baseline", "run", "change"}
+
+
+def _blended_keys(obj, path, errs):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if BLENDED.search(k):
+                errs.append("blended or combined score key %r at %s" % (k, path or "/"))
+            _blended_keys(v, path + "/" + k, errs)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _blended_keys(v, "%s[%d]" % (path, i), errs)
+
+
+def _isint(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _isstr(v):
+    return isinstance(v, str) and v != ""
+
+
+def _keys(obj, expected, where, errs):
+    if not isinstance(obj, dict):
+        errs.append("%s is not an object" % where)
+        return False
+    for k in sorted(set(obj) - set(expected)):
+        errs.append("%s: undeclared key %r" % (where, k))
+    for k in sorted(set(expected) - set(obj)):
+        errs.append("%s: missing key %r" % (where, k))
+    return set(obj) == set(expected)
+
+
+def validate_run(obj, raw=None):
+    errs = []
+    if raw is not None and records.canonical_bytes(obj) != raw:
+        errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
+    _blended_keys(obj, "", errs)
+    if not _keys(obj, RUN_KEYS, "record", errs):
+        return errs
+    if obj["schema"] != records.SCHEMA_RUN:
+        errs.append("schema is not %s" % records.SCHEMA_RUN)
+    if not _isstr(obj["run_id"]):
+        errs.append("run_id empty")
+    ev = obj["evidence"]
+    if _keys(ev, {"manifest_sha256", "check_frozen_exit"}, "evidence", errs):
+        if not (isinstance(ev["manifest_sha256"], str) and HEX64.match(ev["manifest_sha256"])):
+            errs.append("evidence.manifest_sha256 is not hex64")
+        if ev["check_frozen_exit"] != 0 or isinstance(ev["check_frozen_exit"], bool):
+            errs.append("evidence.check_frozen_exit is not 0")
+    ts = obj["test_set"]
+    if _keys(ts, {"id", "sha256", "golden_sha256", "regression_only"}, "test_set", errs):
+        if not _isstr(ts["id"]) or not (isinstance(ts["sha256"], str) and HEX64.match(ts["sha256"])):
+            errs.append("test_set.id or test_set.sha256 invalid")
+        g = ts["golden_sha256"]
+        if g is not None and not (isinstance(g, str) and HEX64.match(g)):
+            errs.append("test_set.golden_sha256 is neither null nor hex64")
+        if not isinstance(ts["regression_only"], bool):
+            errs.append("test_set.regression_only is not a boolean")
+    sj = obj["subject"]
+    if _keys(sj, {"label", "evidence_paths", "evidence_sha256"}, "subject", errs):
+        if not _isstr(sj["label"]) or not isinstance(sj["evidence_paths"], list) or not sj["evidence_paths"]:
+            errs.append("subject.label or subject.evidence_paths invalid")
+        elif not isinstance(sj["evidence_sha256"], dict) or set(sj["evidence_sha256"]) != set(sj["evidence_paths"]) \
+                or not all(isinstance(v, str) and HEX64.match(v) for v in sj["evidence_sha256"].values()):
+            errs.append("subject.evidence_sha256 must hold a hex64 for each evidence path")
+    # scorer_set
+    set_dims = []
+    if not isinstance(obj["scorer_set"], list) or not obj["scorer_set"]:
+        errs.append("scorer_set empty")
+    else:
+        for e in obj["scorer_set"]:
+            if _keys(e, {"dimension", "scorer", "version", "code_sha256", "kind"}, "scorer_set entry", errs):
+                if e["dimension"] not in dimensions.DIMENSIONS:
+                    errs.append("scorer_set: undeclared dimension %r" % (e["dimension"],))
+                if not (isinstance(e["code_sha256"], str) and HEX64.match(e["code_sha256"])):
+                    errs.append("scorer_set: code_sha256 is not hex64 for %r" % (e["dimension"],))
+                if e["kind"] not in ("rule", "judge"):
+                    errs.append("scorer_set: kind must be rule or judge")
+                if not _isstr(e["scorer"]) or not _isstr(e["version"]):
+                    errs.append("scorer_set: scorer or version empty")
+                set_dims.append(e["dimension"])
+        if len(set(set_dims)) != len(set_dims):
+            errs.append("scorer_set: duplicate dimension")
+    # results
+    res = obj["results"]
+    ok_rows = []
+    if not isinstance(res, list) or not res:
+        errs.append("results empty")
+        res = []
+    seen = set()
+    for i, r in enumerate(res):
+        if not isinstance(r, dict):
+            errs.append("results[%d] is not an object" % i)
+            continue
+        expected = ROW_KEYS | (JUDGE_KEYS if r.get("kind") == "judge" else set())
+        if not _keys(r, expected, "results[%d]" % i, errs):
+            continue
+        if r.get("kind") == "judge" and not (_isstr(r["judge_id"]) and isinstance(r["agreement_rate"], (int, float))
+                                             and not isinstance(r["agreement_rate"], bool) and _isint(r["agreement_n"])):
+            errs.append("results[%d]: judged row without judge_id, agreement_rate, agreement_n" % i)
+        if not _isstr(r["question_id"]) or not _isstr(r["subset"]):
+            errs.append("results[%d]: question_id or subset empty" % i)
+        if r["dimension"] not in dimensions.DIMENSIONS:
+            errs.append("results[%d]: undeclared dimension %r" % (i, r["dimension"]))
+            continue
+        if r["value"] not in dimensions.values(r["dimension"]):
+            errs.append("results[%d]: value %r is not declared for %s" % (i, r["value"], r["dimension"]))
+            continue
+        if r["label"] not in LABELS:
+            errs.append("results[%d]: label %r not allowed" % (i, r["label"]))
+        if not isinstance(r["detail"], dict):
+            errs.append("results[%d]: detail is not an object" % i)
+        key = (r["question_id"], r["dimension"])
+        if key in seen:
+            errs.append("results: duplicate row for %s %s" % key)
+        seen.add(key)
+        ok_rows.append(r)
+    if set(d for _, d in seen) != set(set_dims):
+        errs.append("results dimensions do not match scorer_set dimensions")
+    if [(r["dimension"], r["question_id"]) for r in ok_rows] != sorted((r["dimension"], r["question_id"]) for r in ok_rows):
+        errs.append("results are not sorted by (dimension, question_id)")
+    # counts
+    pdc = obj["per_dimension_counts"]
+    if not isinstance(pdc, dict):
+        errs.append("per_dimension_counts is not an object")
+    else:
+        for d, c in pdc.items():
+            if d not in dimensions.DIMENSIONS:
+                errs.append("per_dimension_counts: undeclared dimension %r" % d)
+                continue
+            allowed = set(dimensions.values(d)) | {"n"}
+            if not isinstance(c, dict):
+                errs.append("per_dimension_counts.%s is not an object" % d)
+                continue
+            for k in sorted(set(c) - allowed):
+                errs.append("per_dimension_counts.%s: undeclared key %r" % (d, k))
+            for k, v in c.items():
+                if not _isint(v) or v < 0:
+                    errs.append("per_dimension_counts.%s.%s is not a count" % (d, k))
+        if not errs:
+            if pdc != records.count_results(ok_rows):
+                errs.append("per_dimension_counts do not match the result rows")
+    return errs
+
+
+def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
+    errs = []
+    if raw is not None and records.canonical_bytes(obj) != raw:
+        errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
+    _blended_keys(obj, "", errs)
+    if isinstance(obj, dict) and "per_question" not in obj:
+        errs.append("diff has no per_question rows")
+    if not _keys(obj, DIFF_KEYS, "diff", errs):
+        return errs
+    if obj["schema"] != diffmod.SCHEMA_DIFF:
+        errs.append("schema is not %s" % diffmod.SCHEMA_DIFF)
+    if not (isinstance(obj["baseline_sha256"], str) and HEX64.match(obj["baseline_sha256"])):
+        errs.append("baseline_sha256 is not hex64")
+    pq, pd = obj["per_question"], obj["per_dimension"]
+    if not isinstance(pq, list) or not pq:
+        errs.append("diff has no per_question rows")
+        pq = []
+    seen = set()
+    for i, r in enumerate(pq):
+        if not _keys(r, DIFFROW_KEYS, "per_question[%d]" % i, errs):
+            continue
+        if r["change"] not in diffmod.CHANGES:
+            errs.append("per_question[%d]: change %r not allowed" % (i, r["change"]))
+        d = r["dimension"]
+        if d not in dimensions.DIMENSIONS:
+            errs.append("per_question[%d]: undeclared dimension %r" % (i, d))
+            continue
+        for side in ("baseline", "run"):
+            if r[side] is not None and r[side] not in dimensions.values(d):
+                errs.append("per_question[%d]: %s value %r not declared for %s" % (i, side, r[side], d))
+        key = (r["question_id"], d)
+        if key in seen:
+            errs.append("per_question: duplicate row for %s %s" % key)
+        seen.add(key)
+    if not isinstance(pd, dict):
+        errs.append("per_dimension is not an object")
+    else:
+        for d, c in pd.items():
+            if d not in dimensions.DIMENSIONS:
+                errs.append("per_dimension: undeclared dimension %r" % d)
+            elif _keys(c, diffmod.CHANGES, "per_dimension.%s" % d, errs):
+                if not all(_isint(v) and v >= 0 for v in c.values()):
+                    errs.append("per_dimension.%s: counts must be non-negative integers" % d)
+                    continue
+                tally = sum(1 for r in pq if isinstance(r, dict) and r.get("dimension") == d)
+                if sum(c.values()) != tally:
+                    errs.append("per_dimension.%s counts do not match the per_question rows" % d)
+    if run is None or baseline is None or baseline_bytes is None:
+        errs.append("cannot cross-check: run record and baseline record are required")
+        return errs
+    if sha256_bytes(baseline_bytes) != obj["baseline_sha256"]:
+        errs.append("baseline sha256 differs from baseline_sha256")
+    if obj["run_id"] != run.get("run_id"):
+        errs.append("run_id does not match the run record")
+    if obj["baseline_id"] != baseline.get("run_id"):
+        errs.append("baseline_id does not match the baseline record")
+    if errs:
+        return errs
+    exp = diffmod.build_diff(run, baseline, baseline_bytes)
+    exp_rows = {(r["question_id"], r["dimension"]): r for r in exp["per_question"]}
+    got_rows = {(r["question_id"], r["dimension"]): r for r in pq}
+    for k in sorted(set(exp_rows) - set(got_rows), key=lambda p: (p[1], p[0])):
+        errs.append("diff is missing a per-question row for %s %s" % k)
+    for k in sorted(set(got_rows) - set(exp_rows), key=lambda p: (p[1], p[0])):
+        errs.append("diff has a per-question row for %s %s that is in neither record" % k)
+    for k in sorted(set(exp_rows) & set(got_rows), key=lambda p: (p[1], p[0])):
+        if exp_rows[k] != got_rows[k]:
+            errs.append("per-question row for %s %s does not match the records" % k)
+    if set(pd) != set(exp["per_dimension"]) or pd != exp["per_dimension"]:
+        errs.append("per_dimension does not match the records")
+    if [(r["dimension"], r["question_id"]) for r in pq] != [(r["dimension"], r["question_id"]) for r in exp["per_question"]]:
+        errs.append("per_question rows are not in (dimension, question_id) order")
+    return errs
+
+
+def _load(path):
+    with open(path, "rb") as f:
+        raw = f.read()
+    return json.loads(raw.decode("utf-8")), raw
+
+
+def validate_file(path, run_path=None, baseline_path=None):
+    obj, raw = _load(path)
+    schema = obj.get("schema") if isinstance(obj, dict) else None
+    if schema == records.SCHEMA_RUN:
+        return validate_run(obj, raw)
+    if schema == diffmod.SCHEMA_DIFF:
+        d = os.path.dirname(os.path.abspath(path))
+        try:
+            rp = run_path or os.path.join(d, records.run_filename(obj["run_id"]))
+            bp = baseline_path or os.path.join(d, records.run_filename(obj["baseline_id"]))
+            run, _ = _load(rp)
+            baseline, bbytes = _load(bp)
+        except (OSError, KeyError, TypeError, ValueError) as e:
+            return ["cannot load the run or baseline record: %s" % e]
+        return validate_diff(obj, raw, run, baseline, bbytes)
+    return ["unknown schema %r" % (schema,)]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Validate l05-run/1 and l05-diff/1 records")
+    ap.add_argument("files", nargs="+")
+    ap.add_argument("--run", default=None, help="run record for a diff (default: next to the diff)")
+    ap.add_argument("--baseline", default=None, help="baseline record for a diff (default: next to the diff)")
+    a = ap.parse_args(argv)
+    bad = 0
+    for f in a.files:
+        try:
+            errs = validate_file(f, a.run, a.baseline)
+        except (OSError, ValueError) as e:
+            print("ERROR %s: %s" % (f, e), file=sys.stderr)
+            return 2
+        if errs:
+            bad += 1
+            print("INVALID %s" % f)
+            for e in errs:
+                print("  - %s" % e)
+        else:
+            print("OK %s" % f)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
