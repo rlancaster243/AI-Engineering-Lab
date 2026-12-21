@@ -347,5 +347,230 @@ class TestWp4Isolation(unittest.TestCase):
             self.assertNotIn("ground_truth", source, f"found ground_truth in {name}")
 
 
+
+class TestWp4Fixes(unittest.TestCase):
+    def test_compare_wp4_human_review_does_not_match_pass_or_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "wp4-result.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run_wp4.run_wp4(lab, out_path=out), 0)
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            gt_path = lab / "tests" / "ground-truth.json"
+            gt = json.loads(gt_path.read_text(encoding="utf-8"))
+
+            pass_id = next(
+                inv["invoice_id"] for inv in gt["invoices"] if inv["expected_validation"] == "pass"
+            )
+            fail_id = next(
+                inv["invoice_id"] for inv in gt["invoices"] if inv["expected_validation"] == "fail"
+            )
+            for item in payload["routed"]:
+                if item["invoice_id"] in (pass_id, fail_id):
+                    item["route"] = "human-review"
+
+            edited = Path(tmp) / "edited.json"
+            edited.write_text(json.dumps(payload), encoding="utf-8")
+            res = compare_wp4.compare(payload, gt)
+            self.assertEqual(res["validation_match"], 30)
+            self.assertEqual(res["route_match"], 30)
+            self.assertEqual(res["failure_list_match"], 30)
+            self.assertIn(pass_id, res["mismatch_invoice_ids"])
+            self.assertIn(fail_id, res["mismatch_invoice_ids"])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(compare_wp4.compare_wp4(edited, gt_path), 0)
+
+    def test_compare_wp4_quantity_float_does_not_match_int(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "wp4-result.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run_wp4.run_wp4(lab, out_path=out), 0)
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            gt = json.loads((lab / "tests" / "ground-truth.json").read_text(encoding="utf-8"))
+
+            inv_id = next(
+                inv["invoice_id"]
+                for inv in gt["invoices"]
+                if any(
+                    type(li.get("quantity")) is int and li["quantity"] == 2
+                    for li in inv.get("line_items", [])
+                )
+            )
+            changed = False
+            for rec in payload["records"]:
+                if rec["invoice_id"] == inv_id:
+                    for li in rec["line_items"]:
+                        if type(li.get("quantity")) is int and li["quantity"] == 2:
+                            li["quantity"] = 2.0
+                            changed = True
+                            break
+            self.assertTrue(changed)
+
+            res = compare_wp4.compare(payload, gt)
+            self.assertEqual(res["field_matches"]["line_items"], 31)
+            self.assertEqual(res["all_fields_match"], 31)
+            self.assertIn(inv_id, res["mismatch_invoice_ids"])
+
+    def test_run_wp4_ignores_valid_confidence(self) -> None:
+        def make_adapter(name: str, conf):
+            def _adapter(path: Path) -> dict:
+                text = path.read_text(encoding="utf-8")
+                return ocr_adapter.ok_text(name, str(path), text, confidence=conf)
+            return _adapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            outputs = {}
+            adapters = {
+                "conf_none": make_adapter("conf_none", None),
+                "conf_zero": make_adapter("conf_zero", 0.0),
+                "conf_one": make_adapter("conf_one", 1.0),
+            }
+            with mock.patch.dict(ocr_adapter.ADAPTERS, adapters):
+                for name in adapters:
+                    out = lab / "outputs" / f"{name}.json"
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        code = run_wp4.run_wp4(lab, adapter_cli=name, out_path=out)
+                    self.assertEqual(code, 0)
+                    data = json.loads(out.read_text(encoding="utf-8"))
+                    self.assertEqual(data["ocr_errors"], 0)
+                    outputs[name] = data
+
+            self.assertEqual(outputs["conf_zero"]["routed"], outputs["conf_none"]["routed"])
+            self.assertEqual(outputs["conf_one"]["routed"], outputs["conf_none"]["routed"])
+
+    def test_render_check_passes_after_images_dir_removed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(render_fixtures.write_fixtures(lab), 0)
+            images_dir = lab / "fixtures" / "images"
+            shutil.rmtree(images_dir)
+            self.assertFalse(images_dir.exists())
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = render_fixtures.check_fixtures(lab)
+            self.assertEqual(code, 0)
+            self.assertIn("match=32", buf.getvalue())
+
+    def test_run_wp4_main_env_unknown_and_cli_override(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out_bad = lab / "outputs" / "bad.json"
+            out_ok = lab / "outputs" / "ok.json"
+            with mock.patch.dict(os.environ, {ocr_adapter.ENV_ADAPTER_VAR: "unknown_env"}, clear=True):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    code_bad = run_wp4.main(["--lab-root", str(lab), "--out", str(out_bad)])
+                self.assertEqual(code_bad, 2)
+                self.assertFalse(out_bad.exists())
+
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code_ok = run_wp4.main(
+                        ["--lab-root", str(lab), "--adapter", "fake_ocr", "--out", str(out_ok)]
+                    )
+                self.assertEqual(code_ok, 0)
+                self.assertTrue(out_ok.exists())
+
+    def test_run_wp4_adapter_exception_gives_ocr_error_human_review(self) -> None:
+        def raising_adapter(_path: Path) -> dict:
+            raise RuntimeError("boom")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "raised.json"
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {"temp_raise": raising_adapter}):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_wp4.run_wp4(lab, adapter_cli="temp_raise", out_path=out)
+            self.assertEqual(code, 0)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(data["ocr_errors"], 32)
+            self.assertTrue(all(r["route"] == "human-review" for r in data["routed"]))
+            self.assertIn("ocr error:", data["records"][0]["missing"][0]["reason"])
+            self.assertIn("RuntimeError", data["records"][0]["missing"][0]["reason"])
+
+    def test_run_wp4_record_kind_adapter(self) -> None:
+        import extractor
+
+        def record_adapter(path: Path) -> dict:
+            inv_id = path.stem
+            base = extractor.extract(path.read_text(encoding="utf-8"), inv_id)
+            if inv_id == "INV-002":
+                no_id = dict(base)
+                no_id.pop("invoice_id", None)
+                return ocr_adapter.ok_record("temp_record", str(path), no_id)
+            if inv_id == "INV-003":
+                bad_set = dict(base, vendor_name={"not-json"})
+                return ocr_adapter.ok_record("temp_record", str(path), bad_set)
+            if inv_id == "INV-004":
+                bad_nan = dict(base, total=float("nan"))
+                return ocr_adapter.ok_record("temp_record", str(path), bad_nan)
+            return ocr_adapter.ok_record("temp_record", str(path), base)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out_fake = lab / "outputs" / "fake.json"
+            out_rec = lab / "outputs" / "rec.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run_wp4.run_wp4(lab, adapter_cli="fake_ocr", out_path=out_fake), 0)
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {"temp_record": record_adapter}):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_wp4.run_wp4(lab, adapter_cli="temp_record", out_path=out_rec)
+            self.assertEqual(code, 0)
+
+            fake_data = json.loads(out_fake.read_text(encoding="utf-8"))
+            data = json.loads(out_rec.read_text(encoding="utf-8"))
+            self.assertEqual(data["ocr_errors"], 2)
+
+            rec_by_id = {r["invoice_id"]: r for r in data["records"]}
+            rt_by_id = {r["invoice_id"]: r for r in data["routed"]}
+            fake_rec_by_id = {r["invoice_id"]: r for r in fake_data["records"]}
+            fake_rt_by_id = {r["invoice_id"]: r for r in fake_data["routed"]}
+
+            self.assertEqual(rec_by_id["INV-001"], fake_rec_by_id["INV-001"])
+            self.assertEqual(rt_by_id["INV-001"], fake_rt_by_id["INV-001"])
+            self.assertEqual(rec_by_id["INV-002"]["invoice_id"], "INV-002")
+            self.assertEqual(rt_by_id["INV-002"]["route"], "human-review")
+            for bad_id in ("INV-003", "INV-004"):
+                self.assertEqual(rt_by_id[bad_id]["route"], "human-review")
+                self.assertIn("ocr error:", rec_by_id[bad_id]["missing"][0]["reason"])
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    compare_wp4.compare_wp4(out_rec, lab / "tests" / "ground-truth.json"),
+                    0,
+                )
+
+    def test_fake_ocr_adapter_crlf_normalized_and_contract(self) -> None:
+        import fake_ocr
+
+        def crlf_factory(tmp_dir: Path) -> Path:
+            path = tmp_dir / "INV-CRLF.txt"
+            path.write_bytes(SAMPLE_TEXT.replace("\n", "\r\n").encode("utf-8"))
+            return path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            crlf_path = crlf_factory(Path(tmp))
+            res = ocr_adapter.fake_ocr_adapter(crlf_path)
+            self.assertEqual(res["status"], "ok")
+            self.assertNotIn("\r", res["text"])
+            self.assertIn("\n", res["text"])
+            self.assertEqual(res["text"], fake_ocr.fake_ocr(crlf_path))
+
+        passed = ocr_contract.contract_checks(
+            ocr_adapter.fake_ocr_adapter, "fake_ocr", crlf_factory
+        )
+        self.assertIn("valid_invoice", passed)
+
+    def test_contract_fails_on_nan_in_result(self) -> None:
+        def nan_adapter(path: Path) -> dict:
+            return ocr_adapter.ok_record(
+                "nan_adapter", str(path), {"invoice_id": "INV-001", "total": float("nan")}
+            )
+
+        with self.assertRaises(AssertionError):
+            ocr_contract.contract_checks(nan_adapter, "nan_adapter", _sample_factory)
+
 if __name__ == "__main__":
     unittest.main()

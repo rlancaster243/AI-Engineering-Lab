@@ -63,7 +63,18 @@ def _normalize_record(raw: object, fallback_id: str) -> tuple[dict, bool]:
 
     record: dict = {}
     for field in RECORD_FIELDS:
-        if field in raw:
+        if field == "invoice_id":
+            inv_id = raw.get("invoice_id")
+            if not isinstance(inv_id, str) or not inv_id.strip():
+                record["invoice_id"] = fallback_id
+                if "invoice_id" not in named_fields:
+                    missing.append(
+                        {"field": "invoice_id", "reason": "invoice_id missing from adapter record"}
+                    )
+                    named_fields.add("invoice_id")
+            else:
+                record["invoice_id"] = inv_id
+        elif field in raw:
             record[field] = raw[field]
         else:
             record[field] = None
@@ -71,6 +82,12 @@ def _normalize_record(raw: object, fallback_id: str) -> tuple[dict, bool]:
                 missing.append({"field": field, "reason": "missing from adapter record"})
                 named_fields.add(field)
     record["missing"] = missing
+
+    try:
+        json.dumps(record, allow_nan=False)
+    except (TypeError, ValueError):
+        return empty_record(fallback_id, "ocr error: record is not valid JSON"), True
+
     return record, False
 
 
@@ -193,9 +210,10 @@ def run_wp4(lab_root: Path, adapter_cli: str | None = None, out_path: Path | Non
     }
 
     try:
+        serialized = json.dumps(payload, indent=2, allow_nan=False) + "\n"
         target_out.parent.mkdir(parents=True, exist_ok=True)
-        target_out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    except OSError as exc:
+        target_out.write_text(serialized, encoding="utf-8")
+    except (OSError, TypeError, ValueError) as exc:
         print(f"error: cannot write output file {target_out}: {exc}", file=sys.stderr)
         return 2
 

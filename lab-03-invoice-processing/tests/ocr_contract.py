@@ -83,8 +83,11 @@ def validate_result_schema(result: object, expected_adapter: str) -> None:
         if not isinstance(result["reason"], str) or not result["reason"].strip():
             raise AssertionError(f"error result must have non-empty str reason, got {result['reason']!r}")
 
-    # Must be JSON-serializable.
-    json.dumps(result)
+    # Must be valid JSON (reject non-serializable types and NaN/Infinity).
+    try:
+        json.dumps(result, allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise AssertionError(f"result must be valid JSON: {exc}") from exc
 
 
 def _safe_call(adapter: Callable, path: Path, label: str) -> dict:

@@ -58,11 +58,11 @@ def _str_list(value) -> list[str] | None:
 
 
 def _deep_equal(a, b) -> bool:
-    if type(a) is bool or type(b) is bool:
-        return type(a) is type(b) and a == b
-    if isinstance(a, dict) and isinstance(b, dict):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
         return a.keys() == b.keys() and all(_deep_equal(a[k], b[k]) for k in a)
-    if isinstance(a, list) and isinstance(b, list):
+    if isinstance(a, list):
         return len(a) == len(b) and all(_deep_equal(x, y) for x, y in zip(a, b))
     return a == b
 
@@ -125,7 +125,7 @@ def compare(result: dict, gt: dict) -> dict:
         if got_routed is not None:
             route = got_routed.get("route")
             failures = _str_list(got_routed.get("failures"))
-            if isinstance(route, str) and failures is not None:
+            if route in ("pass", "fail") and failures is not None:
                 val_result = "pass" if route == "pass" else "fail"
                 val_ok = val_result == exp_val
                 rt_ok = route == exp_val

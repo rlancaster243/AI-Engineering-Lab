@@ -104,7 +104,7 @@ def fake_ocr_adapter(path: str | Path) -> dict:
         if p.is_dir():
             return error_result(adapter_name, source, f"path is a directory: {source}")
         raw = p.read_bytes()
-        text = raw.decode("utf-8")
+        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     except UnicodeDecodeError as exc:
         return error_result(adapter_name, source, f"invalid UTF-8: {exc}")
     except OSError as exc:
