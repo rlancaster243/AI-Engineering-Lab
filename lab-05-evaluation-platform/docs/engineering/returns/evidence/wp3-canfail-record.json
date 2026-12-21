@@ -137,12 +137,17 @@
     "check_frozen_exit": 0,
     "manifest_sha256": "3553589507eaf290c83865a9dc54447e45b451eed95548771c2215aa78bd5e57"
   },
+  "gap_case_ids": [
+    "CF-FU3",
+    "CF-FU4",
+    "CF-FU6"
+  ],
   "method": [
     "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
     "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). A probe that does not go red has outcome grader_gap; a record rejected for another reason has outcome rejected_other_reason. No scorer, diff, or validator was changed to close a gap."
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A record probe (CF-FU3, CF-FU6) is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). Any case, required or probe, that does not match its expected signal has outcome grader_gap and its case id is listed in gap_case_ids; the command still exits 0 when the suite ran and wrote the record. A probe record rejected for another reason has outcome rejected_other_reason (not detected, also listed in gap_case_ids). No scorer, diff, or validator was changed to close a gap."
   ],
   "required_cases_all_detected": true,
   "schema": "l05-canfail/1"

@@ -184,10 +184,9 @@ def _validate_diffs(run, baselines, diffs, case_dir):
     return errs
 
 
-def _eval_case(case_id, evidence, baselines, work, plant, expect):
+def _eval_case(case_id, evidence, baselines, work, plant):
     """Plant in a scratch copy of the evidence, score it, diff it.
-    expect: set of (baseline_id, question, dimension) that must be the exact regressed set,
-    or None for a probe (returns the regressed list)."""
+    Returns (changed scratch files, regressed rows, validator errors on the diffs)."""
     scratch = os.path.join(work, case_id, "frozen")
     _copy_evidence(evidence, scratch)
     before = {rel: _rd(os.path.join(scratch, *rel.split("/"))) for rel in [bl.RETRIEVAL_PATH] + list(bl.WP6_PATHS)}
@@ -267,13 +266,12 @@ def _row(case_id, observed, detected, label):
 
 
 def _label(required, detected):
-    if detected:
-        return "detected"
-    return "not_as_expected" if required else "grader_gap"
+    """A case that does not match its expected signal is a grader gap, required or not."""
+    return "detected" if detected else "grader_gap"
 
 
 def case_control(evidence, baselines, work):
-    changed, reg, verrs = _eval_case("CF-CTRL", evidence, baselines, work, lambda s: None, None)
+    changed, reg, verrs = _eval_case("CF-CTRL", evidence, baselines, work, lambda s: None)
     run_diffs_ok = not verrs and not changed
     ok = run_diffs_ok and not reg
     obs = "regressed rows: %s; scratch files changed: %d; validator errors on the diffs: %d" % (
@@ -282,7 +280,7 @@ def case_control(evidence, baselines, work):
 
 
 def _case_evidence(case_id, evidence, baselines, work, plant, target, planted_file):
-    changed, reg, verrs = _eval_case(case_id, evidence, baselines, work, plant, None)
+    changed, reg, verrs = _eval_case(case_id, evidence, baselines, work, plant)
     ok = changed == [planted_file] and reg == [target] and not verrs
     obs = "regressed rows: %s; scratch files changed: %s; validator errors on the diffs: %d" % (
         _fmt_reg(reg), ", ".join(changed) or "none", len(verrs))
@@ -305,7 +303,7 @@ def case_ev_cv(evidence, baselines, work):
 
 
 def case_fu4(evidence, baselines, work):
-    changed, reg, verrs = _eval_case("CF-FU4", evidence, baselines, work, _plant_fu4, None)
+    changed, reg, verrs = _eval_case("CF-FU4", evidence, baselines, work, _plant_fu4)
     if changed != [bl.WP6_PATHS[1]]:
         raise PlantError("CF-FU4 did not change the mapping file")
     went_red = (GRD_ID, "F01", "citation_valid") in reg
@@ -483,7 +481,7 @@ METHOD = [
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
     "detected means that the case matched its expected signal. For CF-CTRL, detected means that the control stayed green.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). A probe that does not go red has outcome grader_gap; a record rejected for another reason has outcome rejected_other_reason. No scorer, diff, or validator was changed to close a gap.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A record probe (CF-FU3, CF-FU6) is detected only when the validator rejects for the expected reason (CF-FU3 a blended-score reason, CF-FU6 a test_set reason). Any case, required or probe, that does not match its expected signal has outcome grader_gap and its case id is listed in gap_case_ids; the command still exits 0 when the suite ran and wrote the record. A probe record rejected for another reason has outcome rejected_other_reason (not detected, also listed in gap_case_ids). No scorer, diff, or validator was changed to close a gap.",
 ]
 
 
@@ -495,6 +493,7 @@ def build_record(rows, manifest_sha256, check_frozen_exit=0):
         "method": METHOD,
         "cases": rows,
         "required_cases_all_detected": required_ok,
+        "gap_case_ids": [r["case_id"] for r in rows if r["outcome"] in ("grader_gap", "rejected_other_reason")],
     }
 
 

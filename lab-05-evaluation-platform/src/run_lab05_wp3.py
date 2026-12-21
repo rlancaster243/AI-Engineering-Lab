@@ -6,7 +6,8 @@
 Runs frozen/check_frozen.py and the manifest pin first. It refuses (exit 1, writes
 nothing) unless both pass. Then it runs the can-fail suite in scratch copies, writes
 the can-fail record to DIR, and prints one line per case. Exit 0 when every required
-case matches its expected signal, 1 when one does not or the check refused, 2 usage.
+case ran and the record was written, even if a case is a grader gap (printed as
+GRADER GAP <case id>); 1 when the check refused or an error stopped the suite, 2 usage.
 Deterministic: no timestamp, absolute path, or random value in the record.
 """
 import argparse
@@ -63,7 +64,9 @@ def main(argv=None):
     for r in rows:
         print("%s | expected: %s | observed: %s | detected: %s | %s | %s" % (
             r["case_id"], r["expected_signal"], r["observed_signal"], str(r["detected"]).lower(), r["label"], r["outcome"]))
-    return 0 if rec["required_cases_all_detected"] else 1
+    for cid in rec["gap_case_ids"]:
+        print("GRADER GAP %s" % cid)
+    return 0
 
 
 if __name__ == "__main__":

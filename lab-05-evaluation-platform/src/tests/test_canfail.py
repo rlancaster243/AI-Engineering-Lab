@@ -181,7 +181,15 @@ class SuiteCanFail(unittest.TestCase):
                 row = fn(evidence, baselines, work)
                 self.assertFalse(row["detected"], row["case_id"])
                 self.assertEqual(row["label"], "OBSERVED")
-                self.assertEqual(row["outcome"], "not_as_expected")
+                self.assertEqual(row["outcome"], "grader_gap")
+
+    def test_gap_in_required_case_exits_zero_and_is_listed(self):
+        rec = cs.build_record([
+            {"case_id": "A", "required": True, "detected": False, "outcome": "grader_gap"},
+            {"case_id": "B", "required": False, "detected": False, "outcome": "rejected_other_reason"},
+            {"case_id": "C", "required": True, "detected": True, "outcome": "detected"}], "0" * 64)
+        self.assertEqual(rec["gap_case_ids"], ["A", "B"])
+        self.assertFalse(rec["required_cases_all_detected"])
 
     def test_disabled_validator_is_reported_as_not_detected(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(validate, "validate_file", lambda *a, **k: []):
@@ -190,6 +198,7 @@ class SuiteCanFail(unittest.TestCase):
             self.assertEqual(rc, 0, err)
             row = cs._record_case("CF-REC-BLEND", recs, work, cs._plant_blend, cs.RUN_JSON, "blended")
             self.assertFalse(row["detected"])
+            self.assertEqual(row["outcome"], "grader_gap")
 
     def test_selfproof_script_holds(self):
         p = subprocess.run([sys.executable, "-B", SELFPROOF], capture_output=True, text=True, env=ENV)
@@ -228,6 +237,11 @@ class Command(unittest.TestCase):
             rec = json.loads(d1)
             self.assertEqual([c["case_id"] for c in rec["cases"]], IDS)
             self.assertTrue(rec["required_cases_all_detected"])
+            gaps = [c["case_id"] for c in rec["cases"] if c["outcome"] in ("grader_gap", "rejected_other_reason")]
+            self.assertEqual(rec["gap_case_ids"], gaps)
+            self.assertEqual(p1.stdout.count("GRADER GAP "), len(gaps))
+            for g in gaps:
+                self.assertIn("GRADER GAP %s\n" % g, p1.stdout)
             self.assertEqual(p1.stdout.count(" | detected: "), len(IDS))
 
     def test_works_from_another_working_directory(self):
