@@ -54,7 +54,7 @@ class Suite(unittest.TestCase):
     def test_row_fields(self):
         for r in self.rows:
             self.assertEqual(set(r), {"case_id", "group", "required", "planted_change", "expected_signal",
-                                      "observed_signal", "detected", "label"})
+                                      "observed_signal", "detected", "label", "outcome"})
             self.assertIsInstance(r["detected"], bool)
 
     def test_control_is_green(self):
@@ -122,7 +122,8 @@ class Suite(unittest.TestCase):
         for cid in ("CF-FU3", "CF-FU4", "CF-FU6"):
             r = self.by[cid]
             self.assertFalse(r["required"])
-            self.assertEqual(r["label"], "OBSERVED" if r["detected"] else "GRADER_GAP")
+            self.assertEqual(r["label"], "OBSERVED")
+            self.assertEqual(r["outcome"], "detected" if r["detected"] else "grader_gap")
 
     def test_worktree_frozen_files_unchanged_after_suite(self):
         self.assertEqual(self.before, self.after)
@@ -159,7 +160,8 @@ class SuiteCanFail(unittest.TestCase):
             for fn in (cs.case_ev_rh, cs.case_ev_gr, cs.case_ev_cv):
                 row = fn(evidence, baselines, work)
                 self.assertFalse(row["detected"], row["case_id"])
-                self.assertEqual(row["label"], "NOT_AS_EXPECTED")
+                self.assertEqual(row["label"], "OBSERVED")
+                self.assertEqual(row["outcome"], "not_as_expected")
 
     def test_disabled_validator_is_reported_as_not_detected(self):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(validate, "validate_file", lambda *a, **k: []):

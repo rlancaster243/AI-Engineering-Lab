@@ -263,13 +263,13 @@ def _plant_fu4(scratch):
 def _row(case_id, observed, detected, label):
     c = [x for x in CASES if x[0] == case_id][0]
     return {"case_id": case_id, "group": c[1], "required": c[2], "planted_change": c[3],
-            "expected_signal": c[4], "observed_signal": observed, "detected": detected, "label": label}
+            "expected_signal": c[4], "observed_signal": observed, "detected": detected, "label": "OBSERVED", "outcome": label}
 
 
 def _label(required, detected):
     if detected:
-        return "OBSERVED"
-    return "NOT_AS_EXPECTED" if required else "GRADER_GAP"
+        return "detected"
+    return "not_as_expected" if required else "grader_gap"
 
 
 def case_control(evidence, baselines, work):
@@ -468,15 +468,15 @@ METHOD = [
     "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
     "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
-    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe that does not go red is labelled GRADER_GAP. No scorer, diff, or validator was changed to close a gap.",
+    "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe that does not go red has outcome grader_gap. No scorer, diff, or validator was changed to close a gap.",
 ]
 
 
-def build_record(rows, manifest_sha256):
+def build_record(rows, manifest_sha256, check_frozen_exit=0):
     required_ok = all(r["detected"] for r in rows if r["required"])
     return {
         "schema": SCHEMA_CANFAIL,
-        "frozen_check": {"check_frozen_exit": 0, "manifest_sha256": manifest_sha256},
+        "frozen_check": {"check_frozen_exit": check_frozen_exit, "manifest_sha256": manifest_sha256},
         "method": METHOD,
         "cases": rows,
         "required_cases_all_detected": required_ok,

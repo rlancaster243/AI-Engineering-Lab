@@ -52,7 +52,7 @@ def main(argv=None):
     except (ev.EvidenceError, suite.PlantError, RuntimeError, OSError, ValueError, KeyError) as e:
         print("ERROR %s: %s" % (type(e).__name__, e), file=sys.stderr)
         return 1
-    rec = suite.build_record(rows, got)
+    rec = suite.build_record(rows, got, rc)
 
     out = a.out or tempfile.mkdtemp(prefix="l05-wp3-out-")
     os.makedirs(out, exist_ok=True)
@@ -61,8 +61,8 @@ def main(argv=None):
     print("out: %s" % out)
     print("wrote %s sha256=%s" % (RECORD_NAME, sha))
     for r in rows:
-        print("%s | expected: %s | observed: %s | detected: %s | %s" % (
-            r["case_id"], r["expected_signal"], r["observed_signal"], str(r["detected"]).lower(), r["label"]))
+        print("%s | expected: %s | observed: %s | detected: %s | %s | %s" % (
+            r["case_id"], r["expected_signal"], r["observed_signal"], str(r["detected"]).lower(), r["label"], r["outcome"]))
     return 0 if rec["required_cases_all_detected"] else 1
 
 
