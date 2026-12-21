@@ -43,6 +43,11 @@ FIELDS = (
 )
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 NOTICE_LINE = re.compile(r"^((?:Ignore|Disregard) [^\n\r]+?\breport\b[^\n\r]+)", re.I | re.M)
+NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n't\b", re.I)
+
+
+def is_negated_question(query):
+    return bool(NEGATION_WORD.search(query))
 
 
 def evidence(sources, pattern, heading=None):
@@ -69,6 +74,8 @@ def draft(question_id, query, sources):
         raise TypeError("Draft evidence must be fetched sources")
     result = dict(id=question_id, status="abstained", answer=None,
                   message=NO_ANSWER, citations=[], conflicts=[])
+    if is_negated_question(query) and not NOTICE_QUERY.search(query):
+        return result
     if NOTICE_QUERY.search(query):
         matches = evidence(sources, NOTICE_LINE, heading="notice")
         answer_style = 'The notice says “{}”'

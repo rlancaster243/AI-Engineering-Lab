@@ -127,7 +127,7 @@ class DraftTests(ScratchTest):
         self.assertEqual(result["citations"][0]["quote"], notice.lines[2])
 
     def test_loop_sources_do_not_name_scoring_inputs(self):
-        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py"}
+        sources = {path.name for path in SRC.glob("*.py")} - {"compare_wp2.py", "measure_wp5.py"}
         self.assertIn("wp2_loop.py", sources)
         for name in sorted(sources):
             with self.subTest(module=name):

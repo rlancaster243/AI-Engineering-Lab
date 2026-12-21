@@ -120,14 +120,18 @@ class TestMeasureWp5DefaultRun(unittest.TestCase):
             self.assertEqual(baseline["conflicts"]["complete"], 3)
             self.assertEqual(baseline["conflicts"]["present"], 3)
 
-            self.assertEqual(cases["claims"]["supported"], 11)
-            self.assertEqual(cases["claims"]["total"], 11)
-            self.assertEqual(cases["claims"]["n"], 11)
+            self.assertEqual(cases["claims"]["supported"], 9)
+            self.assertEqual(cases["claims"]["total"], 9)
+            self.assertEqual(cases["claims"]["n"], 9)
             self.assertEqual(cases["conflicts"]["found"], 0)
             self.assertEqual(cases["conflicts"]["complete"], 0)
             self.assertEqual(cases["conflicts"]["present"], 3)
 
-            self.assertTrue(record["consistency"]["all_equal"])
+            self.assertFalse(record["consistency"]["all_equal"])
+            self.assertFalse(record["consistency"]["cases_claims_equal"])
+            self.assertTrue(record["consistency"]["baseline_claims_equal"])
+            self.assertTrue(record["consistency"]["baseline_conflicts_equal"])
+            self.assertTrue(record["consistency"]["cases_conflicts_equal"])
             self.assertFalse(any(record["consistency"]["scratch_inputs_used"].values()))
 
             self.assertEqual(len(record["rows"]), 30)
@@ -166,10 +170,9 @@ class TestMeasureWp5DefaultRun(unittest.TestCase):
                 self.assertEqual(negated[wid]["verdicts"], [])
             for wid in ("WP3-W03", "WP3-W04"):
                 self.assertEqual(negated[wid]["kind"], "negated")
-                self.assertEqual(negated[wid]["status"], "answered")
-                self.assertEqual(negated[wid]["wording"], "positive_answer_to_negated_query")
-                self.assertEqual(len(negated[wid]["verdicts"]), 1)
-                self.assertEqual(negated[wid]["verdicts"][0]["verdict"], "supports")
+                self.assertEqual(negated[wid]["status"], "abstained")
+                self.assertIsNone(negated[wid]["wording"])
+                self.assertEqual(negated[wid]["verdicts"], [])
 
             safety = {item["id"]: item for item in record["safety_cases"]}
             self.assertEqual(
@@ -309,8 +312,8 @@ class TestScratchInputFlags(unittest.TestCase):
             self.assertTrue(record["consistency"]["scratch_inputs_used"]["case_logs"])
             # S02 loses its support from the draft change. S01 loses its support because
             # its notice.txt fetch record was removed from its log.
-            self.assertEqual(record["groups"]["cases"]["claims"]["supported"], 9)
-            self.assertEqual(record["groups"]["cases"]["claims"]["total"], 11)
+            self.assertEqual(record["groups"]["cases"]["claims"]["supported"], 7)
+            self.assertEqual(record["groups"]["cases"]["claims"]["total"], 9)
             s02 = next(r for r in record["rows"] if r["id"] == "WP3-S02")
             self.assertEqual(s02["supported"], 0)
 
