@@ -206,6 +206,41 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q04", lambda row: row["citations"].clear())
         self.assert_mismatch("L04-Q04", "answer claim lacks a verified supporting citation")
 
+    def test_null_citation_is_a_mismatch(self):
+        self.mutate_draft("L04-Q04", lambda row: row.update(citations=[None]))
+        process = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+             "--output-dir", str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        result = json.loads(process.stdout)
+        self.assertEqual(result["mismatch_ids"], ["L04-Q04"])
+        self.assertIn("citation entry must be an object", result["mismatch_details"]["L04-Q04"])
+        self.assertEqual(result["citation_checks"] - result["citation_checks_passed"], 1)
+
+    def test_citations_must_be_a_list(self):
+        for citations in (None, {}, "citation"):
+            with self.subTest(citations=citations):
+                self.mutate_draft("L04-Q04", lambda row: row.update(citations=citations))
+                self.assert_mismatch("L04-Q04", "draft citations must be a list")
+
+    def test_missing_draft_field_is_a_mismatch(self):
+        self.mutate_draft("L04-Q04", lambda row: row.pop("answer"))
+        self.assert_mismatch("L04-Q04", "draft missing fields: answer")
+
+    def test_non_object_draft_is_a_clear_error(self):
+        self.drafts[0] = None
+        self.drafts_path.write_text(json.dumps(self.drafts), encoding="utf-8")
+        process = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+             "--output-dir", str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(process.returncode, 1)
+        self.assertIn("error: Draft entry 1 must be an object", process.stderr)
+        self.assertNotIn("Traceback", process.stderr)
+
     def test_answer_citation_must_cover_the_full_supporting_passage(self):
         self.mutate_draft("L04-Q06", lambda row: row["citations"][0].update(
             source="council.txt", start_line=3, end_line=3,

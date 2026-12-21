@@ -31,6 +31,18 @@ def load_questions(path):
     return rows_by_id(json.loads(path.read_text(encoding="utf-8"))["questions"])
 
 
+def load_drafts(path):
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list):
+        raise ValueError("Drafts must be a list")
+    for number, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            raise ValueError(f"Draft entry {number} must be an object")
+        if not isinstance(row.get("id"), str):
+            raise ValueError(f"Draft entry {number} must have a string id")
+    return rows_by_id(rows)
+
+
 def require_question_ids(label, actual, expected):
     missing = expected - actual
     extra = actual - expected
@@ -73,6 +85,8 @@ def valid_source_range(record, documents):
 
 
 def citation_error(citation, verified, documents):
+    if not isinstance(citation, dict):
+        return "citation entry must be an object"
     name = citation.get("source")
     if not isinstance(name, str) or name not in verified:
         return f"citation lacks a verified fetch: {name}"
@@ -226,7 +240,7 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
     if loop_question_path is not None:
         loop_questions = load_questions(loop_question_path)
         require_question_ids("Comparison input", loop_questions.keys(), questions.keys())
-    drafts = rows_by_id(json.loads((output_dir / DRAFTS_FILE).read_text(encoding="utf-8")))
+    drafts = load_drafts(output_dir / DRAFTS_FILE)
     require_question_ids("Drafts", drafts.keys(), questions.keys())
     corpus = Corpus(corpus_dir)
     documents = {name: corpus.fetch(name) for name in sorted(corpus.hashes)}
@@ -239,11 +253,21 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
                   citation_checks=0, citation_checks_passed=0, conflict_reports=0, abstentions=0)
     for ident in problems:
         draft = drafts[ident]
+        missing = {"status", "answer", "message", "citations"} - draft.keys()
+        if missing:
+            problems[ident].append("draft missing fields: " + ", ".join(sorted(missing)))
+            continue
         counts["conflict_reports"] += draft["status"] == "conflict"
         counts["abstentions"] += draft["status"] == "abstained"
+        citations = draft["citations"]
+        if not isinstance(citations, list):
+            problems[ident].append("draft citations must be a list")
+            citations = []
+        if draft["message"] is not None and not isinstance(draft["message"], str):
+            problems[ident].append("draft message must be a string or null")
         valid = []
         cited_ranges = set()
-        for citation in draft["citations"]:
+        for citation in citations:
             counts["citations"] += 1
             counts["citation_checks"] += 1
             error = citation_error(citation, verified[ident], documents)
