@@ -111,6 +111,15 @@ class TestLayoutAdapter(unittest.TestCase):
                 for field in RECORD_FIELDS:
                     self.assertEqual(rec[field], entry["record"][field], f"{fid}.{field}")
 
+    def test_lay4_duplicate_line_items_label(self) -> None:
+        lines = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-4-INV-010.txt").split("\n")
+        idx = lines.index("Line Items:")
+        text = "\n".join(lines[: idx + 2] + ["Line Items:"] + lines[idx + 2 :])
+        lid, rec = layout_adapter.adapt(text)
+        self.assertEqual(lid, "LAY-4")
+        self.assertIn({"field": "line_items", "reason": "duplicate label"}, rec["missing"])
+        self.assertEqual(self._route(rec), "human-review")
+
     def test_non_string_input_never_raises(self) -> None:
         for bad in (None, 123, b"bytes", ["list"], {}):
             self.assertEqual(layout_adapter.detect_layout(bad), "unknown")

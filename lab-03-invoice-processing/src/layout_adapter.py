@@ -240,7 +240,7 @@ def _normalize_lay4(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     extra: list[dict[str, str]] = []
     seen: set[str] = set()
     for line in out:
-        for label in WP1_SPLIT_LABELS:
+        for label in WP1_ALL_LABELS:
             if line.startswith(label):
                 if label in seen:
                     extra.append({"field": LABEL_TO_FIELD[label], "reason": "duplicate label"})
