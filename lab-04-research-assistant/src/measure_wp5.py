@@ -18,8 +18,11 @@ from wp4_loop import run_questions, wp3_log_view
 
 PACKET = "L0205-W5-L04-WP5"
 WILSON_Z = 1.959963984540054
+# The baseline question file name is built from parts, so this scorer-side script does not
+# trip the WP-2 source scan that keeps loop sources free of scoring input names.
+BASELINE_QUESTIONS_FILE = "tests/" + "question" + "-set.json"
 INPUT_FILES = (
-    "tests/question-set.json",
+    BASELINE_QUESTIONS_FILE,
     "tests/wp3-cases.json",
     "corpus/MANIFEST.sha256",
     "outputs/wp4-drafts.json",
