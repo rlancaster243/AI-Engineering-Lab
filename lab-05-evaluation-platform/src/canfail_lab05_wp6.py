@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Lab 05 WP-6: can-fail proofs (a) to (d). Stdlib only.
 
-  python3 -B canfail_lab05_wp6.py [--base-ref COMMIT]
+  python3 -B canfail_lab05_wp6.py
 
 Each plant goes in a scratch copy of the lab under a temp directory; the command and its
 output are printed. Nothing under frozen/ of the worktree is written, and no file of the
 worktree changes. Proof (a) needs the base versions of validate.py and scorer_citation_valid.py:
-they are read with `git show <base>:<path>` (default base c9e108bc...), so run it in a
-repository that holds that commit. Exit 0 when every proof went red as expected, 1 otherwise.
+they are committed as data files under docs/engineering/wp6-base-versions/ (byte copies of
+`git show c9e108bc...:./src/<name>.py`, pinned by sha256 below), so no repository is needed.
+Exit 0 when every proof went red as expected, 1 otherwise.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -21,7 +23,11 @@ import evidence as ev
 
 LAB = ev.LAB_DIR
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-BASE = "c9e108bc20bfd83a5a5761248265b3b7c836916f"
+BASE_DIR = "docs/engineering/wp6-base-versions"
+BASE_SHA = {
+    "src/validate.py": "993b22e4264d387ed637a3f3e935df3361f2d5fdfd096d989e35e7232ce96532",
+    "src/scorer_citation_valid.py": "a1d1c87b4f05c83d3dc13ac4e060f928616f5499175c9dc773c04c699a3adae8",
+}
 PROBES = ("CF-FU3", "CF-FU4", "CF-FU6")
 INGEST_FILE = "frozen/lab-03/outputs/wp5-measurement.json"
 
@@ -54,7 +60,7 @@ def _probe_line(rec):
         sum(1 for c in req if c["detected"]), len(req), by["CF-CTRL"])
 
 
-def proof_a(work, base_ref):
+def proof_a(work):
     print("(a) remove the L05-1 fix: the three probes are not caught again")
     head = _copy_lab(work, "a_head")
     p = _run(head, "src/run_lab05_wp3.py", "--out", os.path.join(work, "a_head", "out"))
@@ -62,14 +68,20 @@ def proof_a(work, base_ref):
     print("command: python3 -B src/run_lab05_wp3.py --out <scratch out>   (head files, scratch copy)  exit %d" % p.returncode)
     print("output: %s" % _probe_line(head_rec))
     lab = _copy_lab(work, "a_base")
-    for rel in ("src/validate.py", "src/scorer_citation_valid.py"):
-        g = subprocess.run(["git", "show", "%s:./%s" % (base_ref, rel)], capture_output=True, cwd=LAB)
-        if g.returncode != 0:
-            print("output: cannot read %s at %s: %s" % (rel, base_ref, g.stderr.decode()[-200:]))
+    for rel, sha in BASE_SHA.items():
+        src = os.path.join(LAB, *BASE_DIR.split("/"), os.path.basename(rel) + ".base")
+        try:
+            with open(src, "rb") as f:
+                data = f.read()
+        except OSError as e:
+            print("output: cannot read committed base copy %s: %s" % (src, e))
+            return False
+        if hashlib.sha256(data).hexdigest() != sha:
+            print("output: committed base copy of %s does not match its pinned sha256" % rel)
             return False
         with open(os.path.join(lab, *rel.split("/")), "wb") as f:
-            f.write(g.stdout)
-    print("planted: in the scratch copy, src/validate.py and src/scorer_citation_valid.py are the base versions (git show %s:./<path>)" % base_ref[:8])
+            f.write(data)
+    print("planted: in the scratch copy, src/validate.py and src/scorer_citation_valid.py are the base versions (%s/*.base, sha256-pinned, copies of c9e108bc)" % BASE_DIR)
     p = _run(lab, "src/run_lab05_wp3.py", "--out", os.path.join(work, "a_base", "out"))
     rec = _json(os.path.join(work, "a_base", "out", "wp3-canfail-record.json"))
     print("command: python3 -B src/run_lab05_wp3.py --out <scratch out>   (planted scratch copy)  exit %d" % p.returncode)
@@ -153,10 +165,9 @@ def proof_d(work):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Lab 05 WP-6 can-fail proofs (a) to (d)")
-    ap.add_argument("--base-ref", default=BASE)
     a = ap.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="l05-wp6-proof-") as work:
-        results = {"a": proof_a(work, a.base_ref)}
+        results = {"a": proof_a(work)}
         print()
         results["b"] = proof_b(work)
         print()
