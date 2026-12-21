@@ -405,6 +405,20 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", add_duplicate_side)
         self.assert_mismatch("L04-Q01", "duplicate conflict report side passage")
 
+    def test_conflict_report_with_widened_duplicate_side_fails(self):
+        def add_widened_side(row):
+            sides = row["conflicts"][0]["sides"]
+            anniversary = next(side for side in sides if side["source"] == "anniversary.txt")
+            lines = Corpus(self.corpus).fetch(anniversary["source"]).lines
+            widened = dict(anniversary, start_line=1, quote="\n".join(lines[:2]))
+            row["citations"].append({field: widened[field] for field in
+                                     ("source", "start_line", "end_line", "quote")})
+            sides.append(widened)
+            row["message"] = render_conflict_message(sides)
+
+        self.mutate_draft("L04-Q01", add_widened_side)
+        self.assert_mismatch("L04-Q01", "duplicate conflict report side source and value")
+
     def test_conflict_report_with_unrelated_third_side_fails(self):
         def add_unrelated_side(row):
             citation = {

@@ -185,6 +185,7 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
     verified_sides = []
     side_values = set()
     side_passages = set()
+    side_source_values = set()
     for side in sides:
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
@@ -210,6 +211,10 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
         if "claim" in side and side["claim"] != value:
             problems.append("conflict side claim differs from its value")
             continue
+        source_value = (side["source"], normalized_value)
+        if source_value in side_source_values:
+            problems.append("duplicate conflict report side source and value")
+        side_source_values.add(source_value)
         side_values.add(normalized_value)
         verified_sides.append(side)
     if len(side_values) < 2:
