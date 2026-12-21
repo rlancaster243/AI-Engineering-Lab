@@ -1,0 +1,19 @@
+# Commit order for gemini/lab04-wp4
+72777234bfb0e9eab8ee9b92f36ea9412abdd9b1 2026-12-20 23:57:00 -0600 Lab 04 WP-4: pre-registration (Scope A)
+8db240c64bfea194246ed1d8e09e666c82603f1d 2026-12-20 23:59:55 -0600 Lab 04 WP-4: adapter layer, fetch step, log, scorer, one command, tests (Scope A)
+53bbe4b17a4c532e488692b0fc8801b410b66f86 2026-12-21 00:04:10 -0600 Lab 04 WP-4: advisor round 1 fixes (hit order check, stronger contract and provenance tests)
+d6dd8e527bcf7472084e44b278e9b94b0f00eb3d 2026-12-21 00:05:00 -0600 Lab 04 WP-4: advisor round 2 nits (provenance lists empty, tie-break order subtests)
+
+# Pre-registration sha256 at each commit
+72777234bfb0e9eab8ee9b92f36ea9412abdd9b1 b4b03c92c31972f3db1c71f2d681f12680d3e6988d54f44917b8ab45800395c5
+8db240c64bfea194246ed1d8e09e666c82603f1d b4b03c92c31972f3db1c71f2d681f12680d3e6988d54f44917b8ab45800395c5
+53bbe4b17a4c532e488692b0fc8801b410b66f86 b4b03c92c31972f3db1c71f2d681f12680d3e6988d54f44917b8ab45800395c5
+d6dd8e527bcf7472084e44b278e9b94b0f00eb3d b4b03c92c31972f3db1c71f2d681f12680d3e6988d54f44917b8ab45800395c5
+
+# First scored run: outputs/wp4-*.json birth times
+2026-12-20 23:59:31.709393166 -0600 lab-04-research-assistant/outputs/wp4-drafts.json
+2026-12-20 23:59:31.713393148 -0600 lab-04-research-assistant/outputs/wp4-results.json
+2026-12-20 23:59:31.709393166 -0600 lab-04-research-assistant/outputs/wp4-search-fetch-log.jsonl
+2026-12-20 23:59:31.709393166 -0600 lab-04-research-assistant/outputs/wp4-verifier.json
+
+# Pre-registration commit time vs first scored run: 23:57:00 CT vs 23:59:31 CT

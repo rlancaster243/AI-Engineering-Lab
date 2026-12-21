@@ -1,0 +1,176 @@
+# Clean git archive export of d6dd8e527bcf7472084e44b278e9b94b0f00eb3d, run 2026-12-21 00:05:14 CST
+# export: git archive d6dd8e527bcf7472084e44b278e9b94b0f00eb3d | tar -x -C /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-clean-d6dd8e52
+## A1 WP-1 checker
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+CONFLICT IDS: L04-Q01, L04-Q02, L04-Q03
+SUMMARY: PASS; problems=0
+exit=0
+## A2 WP-1 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 1.712s
+
+OK
+exit=0
+## A2 WP-2 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2
+...................................................................
+----------------------------------------------------------------------
+Ran 67 tests in 1.989s
+
+OK
+exit=0
+## A2 WP-3 unit tests
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.086s
+
+OK
+exit=0
+## A5/A11 WP-4 unit tests (contract tests included)
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4 -v
+test_adapter_name_and_hit_contract (test_adapter_contract.TestFakeAdapterContract.test_adapter_name_and_hit_contract) ... ok
+test_empty_query_returns_valid_list (test_adapter_contract.TestFakeAdapterContract.test_empty_query_returns_valid_list) ... ok
+test_hit_order_and_stability (test_adapter_contract.TestFakeAdapterContract.test_hit_order_and_stability) ... ok
+test_safe_search_succeeds (test_adapter_contract.TestFakeAdapterContract.test_safe_search_succeeds) ... ok
+test_safe_search_catches_exception (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_catches_exception) ... ok
+test_safe_search_rejects_malformed_results (test_adapter_contract.TestSafeSearchAndSelector.test_safe_search_rejects_malformed_results) ... ok
+test_select_adapter_default_and_unknown (test_adapter_contract.TestSafeSearchAndSelector.test_select_adapter_default_and_unknown) ... ok
+test_detects_citation_without_fetch (test_wp4.TestCitationFetchCheck.test_detects_citation_without_fetch) ... ok
+test_rejects_failed_fetch_outside_group_and_unhit_source (test_wp4.TestCitationFetchCheck.test_rejects_failed_fetch_outside_group_and_unhit_source) ... ok
+test_rejects_fetch_before_search_and_duplicate_search_groups (test_wp4.TestCitationFetchCheck.test_rejects_fetch_before_search_and_duplicate_search_groups) ... ok
+test_rejects_q1_fetch_moved_after_q2_search (test_wp4.TestCitationFetchCheck.test_rejects_q1_fetch_moved_after_q2_search) ... ok
+test_run_wp4_writes_expected_deterministic_outputs (test_wp4.TestRunWp4Cli.test_run_wp4_writes_expected_deterministic_outputs) ... ok
+test_unknown_adapter_exits_1_and_writes_nothing (test_wp4.TestRunWp4Cli.test_unknown_adapter_exits_1_and_writes_nothing) ... ok
+test_loop_logs_contiguous_groups_and_wp3_view (test_wp4.TestWp4Loop.test_loop_logs_contiguous_groups_and_wp3_view) ... ok
+test_manifest_mismatch_logs_false_and_skips_source (test_wp4.TestWp4Loop.test_manifest_mismatch_logs_false_and_skips_source) ... ok
+test_search_error_logs_and_abstains_and_continues (test_wp4.TestWp4Loop.test_search_error_logs_and_abstains_and_continues) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.241s
+
+OK
+exit=0
+## A3 WP-2 command on a disposable copy of the export
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp2.py .
+{
+  "drafts": 18,
+  "matches": 18,
+  "mismatches": 0,
+  "citations": 20,
+  "citation_checks": 20,
+  "citation_checks_passed": 20,
+  "conflict_reports": 3,
+  "abstentions": 3,
+  "mismatch_ids": [],
+  "mismatch_details": {}
+}
+exit=0
+wp2-drafts.json regenerated == committed
+wp2-search-fetch-log.jsonl regenerated == committed
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp3.py .
+{
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 11,
+      "total": 11
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [],
+  "baseline_wp2_byte_identical": {
+    "wp2-drafts.json": true,
+    "wp2-search-fetch-log.jsonl": true
+  }
+}
+exit=0
+wp2-drafts.json regenerated == committed
+wp2-search-fetch-log.jsonl regenerated == committed
+wp3-verifier.json regenerated == committed
+wp3-results.json regenerated == committed
+## A4 WP-4 one command on the export (default output dir, committed outputs)
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py .
+{
+  "adapter": "fake",
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 11,
+      "total": 11
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [],
+  "citations_without_fetch": 0,
+  "fetches_outside_group": 0,
+  "fetches_not_in_hits": 0
+}
+exit=0
+wp4-drafts.json regenerated == committed
+wp4-search-fetch-log.jsonl regenerated == committed
+wp4-verifier.json regenerated == committed
+wp4-results.json regenerated == committed
+## A11 two runs of the WP-4 command
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py . --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52
+exit=0
+wp4-drafts.json run1 == run2
+wp4-search-fetch-log.jsonl run1 == run2
+wp4-verifier.json run1 == run2
+wp4-results.json run1 == run2
+## Pre-registration section 7 equivalence with WP-2
+wp4-drafts.json == wp2-drafts.json
+wp4 log without adapter field == wp2 log: True
+adapter values on wp4 log: ['fake']
+## A6 citations without fetch
+citations_without_fetch 0 []
+fetches_outside_group 0 []
+fetches_not_in_hits 0 []
+baseline claims {'supported': 18, 'total': 18} conflicts {'found': 3, 'present': 3} mismatch_ids []
+cases claims {'supported': 11, 'total': 11} conflicts {'found': 0, 'present': 3} mismatch_ids []
+top-level keys ['adapter', 'baseline', 'cases', 'citations_without_fetch', 'fetches_not_in_hits', 'fetches_outside_group', 'mismatch_ids']
+## A4 unknown adapter
+$ python3 -B lab-04-research-assistant/src/run_wp4.py . --adapter nope --output-dir /workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52/nope
+run_wp4.py: unknown adapter: 'nope'
+exit=1
+ls: cannot access '/workspace/swarm/wt/gemini/lab04-wp4-seat/scratch-run2-d6dd8e52/nope': No such file or directory
+## export unchanged apart from regenerated outputs
+./lab-04-research-assistant/outputs/wp4-drafts.json
+./lab-04-research-assistant/outputs/wp4-results.json
+./lab-04-research-assistant/outputs/wp4-search-fetch-log.jsonl
+./lab-04-research-assistant/outputs/wp4-verifier.json
