@@ -123,12 +123,97 @@ class DiffRecords(ValidatorBase):
         self.assertTrue(self.vd(d))
 
 
+def _row(q, dim, value):
+    return {"question_id": q, "subset": "Q", "dimension": dim, "value": value, "detail": {}, "label": "OBSERVED"}
+
+
+class UnionAndStructure(ValidatorBase):
+    def test_run_only_dimension_gives_added_rows(self):
+        run2 = copy.deepcopy(self.run)
+        run2["results"] += [_row("Q01", "grounding", "pass"), _row("Q02", "grounding", "fail")]
+        d = diff.build_diff(run2, self.base, self.bb)
+        added = [r for r in d["per_question"] if r["dimension"] == "grounding"]
+        self.assertEqual([(r["question_id"], r["change"], r["baseline"]) for r in added],
+                         [("Q01", "added", None), ("Q02", "added", None)])
+        self.assertEqual(d["per_dimension"]["grounding"]["added"], 2)
+        self.assertEqual(self.vd(d, run=run2), [])
+
+    def test_baseline_only_dimension_gives_removed_rows(self):
+        base2 = copy.deepcopy(self.base)
+        base2["results"] += [_row("Q01", "grounding", "pass")]
+        bb2 = ts.encode(base2)
+        d = diff.build_diff(self.run, base2, bb2)
+        rem = [r for r in d["per_question"] if r["dimension"] == "grounding"]
+        self.assertEqual([(r["question_id"], r["change"], r["run"]) for r in rem], [("Q01", "removed", None)])
+        self.assertEqual(self.vd(d, base=base2, bb=bb2), [])
+
+    def test_diff_dropping_run_only_rows_is_rejected(self):
+        run2 = copy.deepcopy(self.run)
+        run2["results"] += [_row("Q01", "grounding", "pass")]
+        d = diff.build_diff(run2, self.base, self.bb)
+        d["per_question"] = [r for r in d["per_question"] if r["dimension"] != "grounding"]
+        del d["per_dimension"]["grounding"]
+        errs = self.vd(d, run=run2)
+        self.assertTrue(any("missing a per-question row for Q01 grounding" in e for e in errs), errs)
+
+    def test_detail_key_claims_total_passes_but_top_level_blended_score_fails(self):
+        r = copy.deepcopy(self.run)
+        r["results"][0]["detail"] = {"claims_total": 2, "nested": {"overall_mean": 1}}
+        self.assertEqual(validate.validate_run(r), [])
+        r["blended_score"] = 0.5
+        self.assertTrue(any("blended" in e for e in validate.validate_run(r)))
+        r = copy.deepcopy(self.run)
+        r["results"][0]["total"] = 3
+        self.assertTrue(validate.validate_run(r))
+
+    def test_contract_shaped_record_without_extra_fields_passes(self):
+        r = copy.deepcopy(self.run)
+        del r["test_set"]["regression_only"]
+        del r["subject"]["evidence_sha256"]
+        self.assertEqual(validate.validate_run(r, ts.encode(r)), [])
+        r["test_set"]["regression_only"] = "yes"
+        self.assertTrue(validate.validate_run(r))
+        r = copy.deepcopy(self.run)
+        r["subject"]["evidence_sha256"] = {"other": "0" * 64}
+        self.assertTrue(validate.validate_run(r))
+
+    def test_malformed_inputs_give_errors_not_crashes(self):
+        r = copy.deepcopy(self.run)
+        r["results"][0]["dimension"] = ["retrieval_hit"]
+        self.assertTrue(validate.validate_run(r))
+        r = copy.deepcopy(self.run)
+        r["scorer_set"][0]["dimension"] = ["x"]
+        self.assertTrue(validate.validate_run(r))
+        d = copy.deepcopy(self.diff)
+        d["per_question"][0]["dimension"] = ["retrieval_hit"]
+        self.assertTrue(self.vd(d))
+        d = copy.deepcopy(self.diff)
+        d["per_question"][0]["question_id"] = ["Q01"]
+        self.assertTrue(self.vd(d))
+        base2 = {"run_id": "base"}  # no results, no per_dimension_counts
+        self.assertTrue(any("no results" in e for e in self.vd(self.diff, base=base2)))
+        self.assertTrue(self.vd(self.diff, run=[1]))
+
+    def test_file_level_malformed_does_not_crash(self):
+        p = os.path.join(self.tmp.name, "run-x.json")
+        for obj in ([1, 2], {"schema": "l05-run/1", "results": 5}, {"schema": "l05-run/1", "run_id": ["a"]}):
+            with open(p, "wb") as f:
+                f.write(ts.encode(obj))
+            self.assertTrue(validate.validate_file(p))
+            self.assertEqual(validate.main([p]), 1)
+
+
 class Cli(ValidatorBase):
     def write(self, name, obj):
         p = os.path.join(self.tmp.name, name)
         with open(p, "wb") as f:
             f.write(ts.encode(obj) if not isinstance(obj, bytes) else obj)
         return p
+
+    def test_diff_with_missing_companion_records_is_invalid_exit_1(self):
+        p = self.write(diff.diff_filename("run", "base"), self.diff)
+        self.assertEqual(validate.main([p]), 1)
+        self.assertEqual(validate.main([os.path.join(self.tmp.name, "absent.json")]), 2)
 
     def test_cli_exit_codes(self):
         self.write(records.run_filename("run"), self.run)

@@ -25,6 +25,9 @@ import validate
 import scorer_retrieval_hit
 
 DEFAULT_SUBJECT = bl.RETRIEVAL_PATH
+# sha256 of the committed frozen/lab-01/MANIFEST.sha256. Another tree with its own
+# matching manifest must not pass as the frozen evidence.
+PINNED_MANIFEST_SHA256 = "3553589507eaf290c83865a9dc54447e45b451eed95548771c2215aa78bd5e57"
 RUN_ID = "lab05-wp2-lab01-frozen-best-arm"
 RECORDED_STATS = "wp8/output/stats.json"
 STATS_KEYS = {"Q": "Q01-Q16", "H": "H01-H30", "F": "F01-F30"}
@@ -62,6 +65,17 @@ def main(argv=None):
                     help="frozen-relative rank.*.jsonl to score as the run subject (default %s)" % DEFAULT_SUBJECT)
     a = ap.parse_args(argv)
 
+    try:
+        with open(os.path.join(a.frozen_root, "MANIFEST.sha256"), "rb") as f:
+            got = ev.sha256_bytes(f.read())
+    except OSError as e:
+        print("REFUSING TO RUN: manifest unreadable: %s" % e, file=sys.stderr)
+        return 1
+    if got != PINNED_MANIFEST_SHA256:
+        print("REFUSING TO RUN: MANIFEST.sha256 of %s has sha256 %s, not the pinned %s (not the frozen Lab 01 tree)"
+              % (a.frozen_root, got, PINNED_MANIFEST_SHA256), file=sys.stderr)
+        return 1
+
     rc, text = run_check_frozen(a.frozen_root)
     if rc != 0:
         print(text, file=sys.stderr)
@@ -83,7 +97,7 @@ def main(argv=None):
             run_id, "lab01 frozen outputs: retrieval %s and WP-6 generator claims" % a.subject_rank,
             scored, evidence, paths, 0)
         stats = evidence.json(RECORDED_STATS)["arms"]["opt1"]["stats"]
-    except (ev.EvidenceError, ValueError, KeyError, OSError) as e:
+    except (ev.EvidenceError, ValueError, KeyError, OSError, TypeError, AttributeError) as e:
         print("ERROR %s" % e, file=sys.stderr)
         return 1
 

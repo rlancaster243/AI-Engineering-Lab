@@ -56,6 +56,19 @@ class Grounding(unittest.TestCase):
         self.assertEqual(out[1]["detail"]["unsupported_claims"], 1)
         self.assertEqual(out[1]["detail"]["fail_statuses"], {"FAIL_TRUNCATED": 1})
 
+    def test_recorded_support_and_cut_actions_are_in_detail(self):
+        c2 = claim("Q05-c2")
+        c2["action"] = "CUT"
+        out = gr.score([dict(row("Q05", claims=[claim(), c2]), claims_supported=1)])
+        self.assertEqual(out[0]["value"], "pass")  # script-only rule unchanged
+        self.assertEqual(out[0]["detail"]["recorded_claims_supported"], 1)
+        self.assertEqual(out[0]["detail"]["claims_cut_by_action"], 1)
+        self.assertEqual(out[0]["detail"]["claims_checked"], 2)
+
+    def test_malformed_claim_is_value_error(self):
+        with self.assertRaises(ValueError):
+            gr.score([row("Q01", claims=["not a dict"])])
+
     def test_exact_refusal_is_vacuous_pass(self):
         out = gr.score([row("Q07", kind="exact_refusal")])
         self.assertEqual(out[0]["value"], "pass")

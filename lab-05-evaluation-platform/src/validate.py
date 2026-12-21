@@ -3,10 +3,11 @@
 CLI: python3 -B validate.py FILE [FILE ...] [--run RUN.json] [--baseline BASELINE.json]
 For a diff, the run record and the baseline record are looked up next to the
 diff (run-<run_id>.json, run-<baseline_id>.json) unless --run/--baseline say
-otherwise. Exit 0 all valid, 1 any invalid, 2 usage or unreadable file.
+otherwise. Exit 0 all valid, 1 any invalid (a malformed record, or a diff whose run or baseline
+record is missing, is INVALID), 2 usage or an unreadable named file.
 
-Rejects: a blended score (any undeclared key, or a key named like a combined
-score), a diff without per-question rows, a diff missing a per-question row for
+Rejects: a blended score (any undeclared key, or a structural key named like a
+combined score; keys inside detail are data and are not name-checked), a diff without per-question rows, a diff missing a per-question row for
 a (question, dimension) pair, a diff against a baseline whose sha256 differs
 from baseline_sha256, undeclared keys in per_dimension_counts, undeclared values.
 """
@@ -31,15 +32,39 @@ DIFF_KEYS = {"schema", "run_id", "baseline_id", "baseline_sha256", "per_dimensio
 DIFFROW_KEYS = {"question_id", "dimension", "baseline", "run", "change"}
 
 
-def _blended_keys(obj, path, errs):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if BLENDED.search(k):
-                errs.append("blended or combined score key %r at %s" % (k, path or "/"))
-            _blended_keys(v, path + "/" + k, errs)
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            _blended_keys(v, "%s[%d]" % (path, i), errs)
+def _names(keys, where, errs):
+    for k in keys:
+        if isinstance(k, str) and BLENDED.search(k):
+            errs.append("blended or combined score key %r at %s" % (k, where))
+
+
+def _structural_names(obj, kind, errs):
+    """Name check on structural keys only. Not applied inside detail or to
+    data-derived keys (evidence paths)."""
+    if not isinstance(obj, dict):
+        return
+    _names(obj, "/", errs)
+    if kind == "run":
+        for name in ("evidence", "test_set", "subject"):
+            if isinstance(obj.get(name), dict):
+                _names(obj[name], "/" + name, errs)
+        for e in obj.get("scorer_set") if isinstance(obj.get("scorer_set"), list) else []:
+            if isinstance(e, dict):
+                _names(e, "/scorer_set[]", errs)
+        for r in obj.get("results") if isinstance(obj.get("results"), list) else []:
+            if isinstance(r, dict):
+                _names(r, "/results[] (outside detail)", errs)
+        pdc = obj.get("per_dimension_counts")
+    else:
+        for r in obj.get("per_question") if isinstance(obj.get("per_question"), list) else []:
+            if isinstance(r, dict):
+                _names(r, "/per_question[]", errs)
+        pdc = obj.get("per_dimension")
+    if isinstance(pdc, dict):
+        _names(pdc, "/per_dimension*", errs)
+        for d, c in pdc.items():
+            if isinstance(c, dict):
+                _names(c, "/per_dimension*/%s" % d, errs)
 
 
 def _isint(v):
@@ -50,22 +75,23 @@ def _isstr(v):
     return isinstance(v, str) and v != ""
 
 
-def _keys(obj, expected, where, errs):
+def _keys(obj, expected, where, errs, optional=()):
     if not isinstance(obj, dict):
         errs.append("%s is not an object" % where)
         return False
-    for k in sorted(set(obj) - set(expected)):
+    allowed = set(expected) | set(optional)
+    for k in sorted(set(obj) - allowed):
         errs.append("%s: undeclared key %r" % (where, k))
     for k in sorted(set(expected) - set(obj)):
         errs.append("%s: missing key %r" % (where, k))
-    return set(obj) == set(expected)
+    return set(expected) <= set(obj) <= allowed
 
 
 def validate_run(obj, raw=None):
     errs = []
     if raw is not None and records.canonical_bytes(obj) != raw:
         errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
-    _blended_keys(obj, "", errs)
+    _structural_names(obj, "run", errs)
     if not _keys(obj, RUN_KEYS, "record", errs):
         return errs
     if obj["schema"] != records.SCHEMA_RUN:
@@ -79,20 +105,22 @@ def validate_run(obj, raw=None):
         if ev["check_frozen_exit"] != 0 or isinstance(ev["check_frozen_exit"], bool):
             errs.append("evidence.check_frozen_exit is not 0")
     ts = obj["test_set"]
-    if _keys(ts, {"id", "sha256", "golden_sha256", "regression_only"}, "test_set", errs):
+    if _keys(ts, {"id", "sha256", "golden_sha256"}, "test_set", errs, optional=("regression_only",)):
         if not _isstr(ts["id"]) or not (isinstance(ts["sha256"], str) and HEX64.match(ts["sha256"])):
             errs.append("test_set.id or test_set.sha256 invalid")
         g = ts["golden_sha256"]
         if g is not None and not (isinstance(g, str) and HEX64.match(g)):
             errs.append("test_set.golden_sha256 is neither null nor hex64")
-        if not isinstance(ts["regression_only"], bool):
+        if "regression_only" in ts and not isinstance(ts["regression_only"], bool):
             errs.append("test_set.regression_only is not a boolean")
     sj = obj["subject"]
-    if _keys(sj, {"label", "evidence_paths", "evidence_sha256"}, "subject", errs):
-        if not _isstr(sj["label"]) or not isinstance(sj["evidence_paths"], list) or not sj["evidence_paths"]:
+    if _keys(sj, {"label", "evidence_paths"}, "subject", errs, optional=("evidence_sha256",)):
+        if not _isstr(sj["label"]) or not isinstance(sj["evidence_paths"], list) or not sj["evidence_paths"] \
+                or not all(_isstr(p) for p in sj["evidence_paths"]):
             errs.append("subject.label or subject.evidence_paths invalid")
-        elif not isinstance(sj["evidence_sha256"], dict) or set(sj["evidence_sha256"]) != set(sj["evidence_paths"]) \
-                or not all(isinstance(v, str) and HEX64.match(v) for v in sj["evidence_sha256"].values()):
+        elif "evidence_sha256" in sj and (not isinstance(sj["evidence_sha256"], dict)
+                                          or set(sj["evidence_sha256"]) != set(sj["evidence_paths"])
+                                          or not all(isinstance(v, str) and HEX64.match(v) for v in sj["evidence_sha256"].values())):
             errs.append("subject.evidence_sha256 must hold a hex64 for each evidence path")
     # scorer_set
     set_dims = []
@@ -101,7 +129,7 @@ def validate_run(obj, raw=None):
     else:
         for e in obj["scorer_set"]:
             if _keys(e, {"dimension", "scorer", "version", "code_sha256", "kind"}, "scorer_set entry", errs):
-                if e["dimension"] not in dimensions.DIMENSIONS:
+                if not _isstr(e["dimension"]) or e["dimension"] not in dimensions.DIMENSIONS:
                     errs.append("scorer_set: undeclared dimension %r" % (e["dimension"],))
                 if not (isinstance(e["code_sha256"], str) and HEX64.match(e["code_sha256"])):
                     errs.append("scorer_set: code_sha256 is not hex64 for %r" % (e["dimension"],))
@@ -109,7 +137,8 @@ def validate_run(obj, raw=None):
                     errs.append("scorer_set: kind must be rule or judge")
                 if not _isstr(e["scorer"]) or not _isstr(e["version"]):
                     errs.append("scorer_set: scorer or version empty")
-                set_dims.append(e["dimension"])
+                if _isstr(e["dimension"]):
+                    set_dims.append(e["dimension"])
         if len(set(set_dims)) != len(set_dims):
             errs.append("scorer_set: duplicate dimension")
     # results
@@ -131,13 +160,15 @@ def validate_run(obj, raw=None):
             errs.append("results[%d]: judged row without judge_id, agreement_rate, agreement_n" % i)
         if not _isstr(r["question_id"]) or not _isstr(r["subset"]):
             errs.append("results[%d]: question_id or subset empty" % i)
-        if r["dimension"] not in dimensions.DIMENSIONS:
+        if not _isstr(r["dimension"]) or r["dimension"] not in dimensions.DIMENSIONS:
             errs.append("results[%d]: undeclared dimension %r" % (i, r["dimension"]))
+            continue
+        if not _isstr(r["question_id"]):
             continue
         if r["value"] not in dimensions.values(r["dimension"]):
             errs.append("results[%d]: value %r is not declared for %s" % (i, r["value"], r["dimension"]))
             continue
-        if r["label"] not in LABELS:
+        if not isinstance(r["label"], str) or r["label"] not in LABELS:
             errs.append("results[%d]: label %r not allowed" % (i, r["label"]))
         if not isinstance(r["detail"], dict):
             errs.append("results[%d]: detail is not an object" % i)
@@ -178,7 +209,7 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
     errs = []
     if raw is not None and records.canonical_bytes(obj) != raw:
         errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
-    _blended_keys(obj, "", errs)
+    _structural_names(obj, "diff", errs)
     if isinstance(obj, dict) and "per_question" not in obj:
         errs.append("diff has no per_question rows")
     if not _keys(obj, DIFF_KEYS, "diff", errs):
@@ -198,8 +229,11 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
         if r["change"] not in diffmod.CHANGES:
             errs.append("per_question[%d]: change %r not allowed" % (i, r["change"]))
         d = r["dimension"]
-        if d not in dimensions.DIMENSIONS:
+        if not _isstr(d) or d not in dimensions.DIMENSIONS:
             errs.append("per_question[%d]: undeclared dimension %r" % (i, d))
+            continue
+        if not _isstr(r["question_id"]):
+            errs.append("per_question[%d]: question_id empty" % i)
             continue
         for side in ("baseline", "run"):
             if r[side] is not None and r[side] not in dimensions.values(d):
@@ -224,6 +258,9 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
     if run is None or baseline is None or baseline_bytes is None:
         errs.append("cannot cross-check: run record and baseline record are required")
         return errs
+    if not isinstance(run, dict) or not isinstance(baseline, dict):
+        errs.append("run record or baseline record is not an object")
+        return errs
     if sha256_bytes(baseline_bytes) != obj["baseline_sha256"]:
         errs.append("baseline sha256 differs from baseline_sha256")
     if obj["run_id"] != run.get("run_id"):
@@ -232,21 +269,57 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
         errs.append("baseline_id does not match the baseline record")
     if errs:
         return errs
-    exp = diffmod.build_diff(run, baseline, baseline_bytes)
-    exp_rows = {(r["question_id"], r["dimension"]): r for r in exp["per_question"]}
+    brun, bbase = _pairs(run, "run record", errs), _pairs(baseline, "baseline record", errs)
+    if errs:
+        return errs
+    # Expected pairs from both records' results, on this module's own logic.
+    exp_rows = {}
+    for (qid, d) in set(brun) | set(bbase):
+        bv, rv = bbase.get((qid, d)), brun.get((qid, d))
+        if bv is None:
+            ch = "added"
+        elif rv is None:
+            ch = "removed"
+        else:
+            x, y = dimensions.rank(d, bv), dimensions.rank(d, rv)
+            ch = "unchanged" if x == y else ("improved" if y > x else "regressed")
+        exp_rows[(qid, d)] = {"question_id": qid, "dimension": d, "baseline": bv, "run": rv, "change": ch}
     got_rows = {(r["question_id"], r["dimension"]): r for r in pq}
-    for k in sorted(set(exp_rows) - set(got_rows), key=lambda p: (p[1], p[0])):
-        errs.append("diff is missing a per-question row for %s %s" % k)
+    order = sorted(exp_rows, key=lambda p: (p[1], p[0]))
+    for k in order:
+        if k not in got_rows:
+            kind = "run-only" if k not in bbase else ("baseline-only" if k not in brun else "shared")
+            errs.append("diff is missing a per-question row for %s %s (%s pair)" % (k + (kind,)))
     for k in sorted(set(got_rows) - set(exp_rows), key=lambda p: (p[1], p[0])):
         errs.append("diff has a per-question row for %s %s that is in neither record" % k)
-    for k in sorted(set(exp_rows) & set(got_rows), key=lambda p: (p[1], p[0])):
-        if exp_rows[k] != got_rows[k]:
+    for k in order:
+        if k in got_rows and exp_rows[k] != got_rows[k]:
             errs.append("per-question row for %s %s does not match the records" % k)
-    if set(pd) != set(exp["per_dimension"]) or pd != exp["per_dimension"]:
+    exp_pd = {d: {c: 0 for c in diffmod.CHANGES} for d in {d for _, d in exp_rows}}
+    for (qid, d), row in exp_rows.items():
+        exp_pd[d][row["change"]] += 1
+    if pd != exp_pd:
         errs.append("per_dimension does not match the records")
-    if [(r["dimension"], r["question_id"]) for r in pq] != [(r["dimension"], r["question_id"]) for r in exp["per_question"]]:
+    if [(r["dimension"], r["question_id"]) for r in pq] != [(d, q) for (q, d) in order]:
         errs.append("per_question rows are not in (dimension, question_id) order")
     return errs
+
+
+def _pairs(record, name, errs):
+    """{(question_id, dimension): value} from a record's results, type-checked."""
+    res = record.get("results") if isinstance(record, dict) else None
+    if not isinstance(res, list):
+        errs.append("%s has no results list" % name)
+        return {}
+    out = {}
+    for r in res:
+        if not isinstance(r, dict) or not _isstr(r.get("question_id")) or not _isstr(r.get("dimension")) \
+                or r["dimension"] not in dimensions.DIMENSIONS or not isinstance(r.get("value"), str) \
+                or r["value"] not in dimensions.values(r["dimension"]):
+            errs.append("%s has a malformed result row" % name)
+            return {}
+        out[(r["question_id"], r["dimension"])] = r["value"]
+    return out
 
 
 def _load(path):
@@ -258,10 +331,19 @@ def _load(path):
 def validate_file(path, run_path=None, baseline_path=None):
     obj, raw = _load(path)
     schema = obj.get("schema") if isinstance(obj, dict) else None
+    try:
+        return _validate_loaded(path, obj, raw, schema, run_path, baseline_path)
+    except (KeyError, TypeError, AttributeError) as e:
+        return ["malformed record: %s: %s" % (type(e).__name__, e)]
+
+
+def _validate_loaded(path, obj, raw, schema, run_path, baseline_path):
     if schema == records.SCHEMA_RUN:
         return validate_run(obj, raw)
     if schema == diffmod.SCHEMA_DIFF:
         d = os.path.dirname(os.path.abspath(path))
+        if not isinstance(obj.get("run_id"), str) or not isinstance(obj.get("baseline_id"), str):
+            return ["diff run_id or baseline_id is not a string"]
         try:
             rp = run_path or os.path.join(d, records.run_filename(obj["run_id"]))
             bp = baseline_path or os.path.join(d, records.run_filename(obj["baseline_id"]))

@@ -38,6 +38,18 @@ class Command(unittest.TestCase):
             self.assertIn("REFUSING", p.stderr)
             self.assertEqual(os.listdir(out), [])
 
+    def test_refuses_another_tree_with_its_own_matching_manifest(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            ts.make_frozen(root, {"a.txt": b"one\n"})  # consistent tree, check_frozen passes on it, manifest differs
+            p = run(out, "--frozen-root", root)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("REFUSING", p.stderr)
+            self.assertIn("pinned", p.stderr)
+            self.assertEqual(os.listdir(out), [])
+
+    def test_pinned_manifest_sha256_matches_committed_manifest(self):
+        self.assertEqual(cmd.PINNED_MANIFEST_SHA256, ts.evidence.Evidence().manifest_sha256)
+
     def test_refuses_on_missing_frozen_file(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
             ts.make_frozen(root, {"a.txt": b"one\n"})

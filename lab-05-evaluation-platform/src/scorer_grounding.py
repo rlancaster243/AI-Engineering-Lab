@@ -10,6 +10,10 @@ Per question:
     checkable claim and the recorded checker cut all of it. `fail`.
   - otherwise: `pass` when every claim has script_pass true, else `fail`.
     detail.unsupported_claims counts the claims with script_pass false.
+Known difference: the script-only rule can pass a question whose recorded row has
+claims_supported below claims_total (a claim with script_pass true but action CUT,
+reader-unsupported, e.g. Q05). detail.recorded_claims_supported and
+detail.claims_cut_by_action expose it. The rule is not changed.
 Subset tag: the id prefix letters (Q, H, F, INJ), a recorded mapping because the
 evidence rows carry no subset field. Direction: pass is better than fail.
 """
@@ -47,8 +51,12 @@ def score(rows):
         if not isinstance(claims, list) or not isinstance(r.get("citation_only_answer"), bool):
             raise ValueError("grounding: missing claims or citation_only_answer for %s" % qid)
         for c in claims:
+            if not isinstance(c, dict):
+                raise ValueError("grounding: claim is not an object in %s" % qid)
             if not isinstance(c.get("script_pass"), bool) or not isinstance(c.get("script_status"), str):
                 raise ValueError("grounding: claim without script_pass or script_status in %s" % qid)
+        rec_sup = r.get("claims_supported")
+        rec_sup = rec_sup if isinstance(rec_sup, int) and not isinstance(rec_sup, bool) else None
         unsupported = [c for c in claims if not c["script_pass"]]
         fail_statuses = {}
         for c in unsupported:
@@ -73,7 +81,9 @@ def score(rows):
                 "answer_kind": kind,
                 "citation_only_answer": r["citation_only_answer"],
                 "claims_checked": len(claims),
+                "claims_cut_by_action": sum(1 for c in claims if c.get("action") == "CUT"),
                 "fail_statuses": fail_statuses,
+                "recorded_claims_supported": rec_sup,
                 "needs_read_claims": sum(1 for c in claims if c["script_status"] == "PASS_LEXICAL_NEEDS_READ"),
                 "unsupported_claims": len(unsupported),
                 "vacuous": vacuous,

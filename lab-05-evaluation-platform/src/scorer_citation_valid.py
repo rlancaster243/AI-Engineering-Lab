@@ -45,6 +45,8 @@ def score(rows):
         uncited = 0
         reasons = {}
         for c in claims:
+            if not isinstance(c, dict):
+                raise ValueError("citation_valid: claim is not an object in %s" % qid)
             inv, val, flag = c.get("invalid_citations"), c.get("valid_citations"), c.get("has_invalid_citation")
             if not isinstance(inv, list) or not isinstance(val, list) or not isinstance(flag, bool):
                 raise ValueError("citation_valid: claim without citation fields in %s" % qid)
@@ -56,6 +58,8 @@ def score(rows):
             if flag:
                 bad += 1
                 for i in inv:
+                    if not isinstance(i, dict) or not isinstance(i.get("reason"), str):
+                        raise ValueError("citation_valid: invalid citation without reason in %s" % qid)
                     reasons[i["reason"]] = reasons.get(i["reason"], 0) + 1
         vacuous = not claims
         out.append({
