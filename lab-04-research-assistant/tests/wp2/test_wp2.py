@@ -273,6 +273,33 @@ class ComparisonTests(ScratchTest):
         self.write_log(self.events)
         self.assert_mismatch("L04-Q04", "invalid fetch record")
 
+    def test_malformed_log_fields_are_question_mismatches(self):
+        ident = "L04-Q04"
+        for kind, fields, message in (
+            ("fetch", {"source": ["charter.txt"]}, "invalid fetch record"),
+            ("fetch", {"question_id": [ident]}, "invalid log question_id"),
+            ("search", {"question_id": [ident]}, "invalid log question_id"),
+            ("search", {"results": {"source": "charter.txt"}}, "invalid search record"),
+            ("search", {"results": [["charter.txt"]]}, "invalid search result"),
+            ("search", {"results": [{"source": ["charter.txt"]}]}, "invalid search result"),
+        ):
+            with self.subTest(kind=kind, fields=fields):
+                events = [dict(row) for row in self.events]
+                event = next(row for row in events if row["question_id"] == ident
+                             and row["event"] == kind
+                             and (kind == "search" or row["source"] == "charter.txt"))
+                event.update(fields)
+                self.write_log(events)
+                process = subprocess.run(
+                    [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+                     "--output-dir", str(self.scratch)],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(process.returncode, 0, process.stderr)
+                result = json.loads(process.stdout)
+                self.assertEqual(result["mismatch_ids"], [ident])
+                self.assertIn(message, " ".join(result["mismatch_details"][ident]))
+
     def test_missing_search_fails_even_for_abstention(self):
         self.remove_event("L04-Q16", "search")
         self.assert_mismatch("L04-Q16", "missing search record")
@@ -351,6 +378,22 @@ class ComparisonTests(ScratchTest):
 
         self.mutate_draft("L04-Q01", add_duplicate_report)
         self.assert_mismatch("L04-Q01", "duplicate conflict report")
+
+    def test_duplicate_conflict_report_with_widened_side_fails(self):
+        def add_widened_report(row):
+            report = row["conflicts"][0]
+            sides = [dict(side) for side in report["sides"]]
+            side = next(side for side in sides if side["source"] == "anniversary.txt")
+            lines = Corpus(self.corpus).fetch(side["source"]).lines
+            side.update(start_line=1, quote="\n".join(lines[:2]))
+            row["citations"].append({field: side[field] for field in
+                                     ("source", "start_line", "end_line", "quote")})
+            row["conflicts"].append(dict(report, sides=sides))
+
+        self.mutate_draft("L04-Q01", add_widened_report)
+        result = self.run_comparison()
+        self.assertEqual(result["conflict_reports"], 4)
+        self.assertEqual(result["mismatch_details"], {"L04-Q01": ["duplicate conflict report"]})
 
     def test_conflict_report_with_duplicate_side_fails(self):
         def add_duplicate_side(row):

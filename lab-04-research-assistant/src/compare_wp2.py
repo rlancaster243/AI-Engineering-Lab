@@ -106,14 +106,28 @@ def check_log(events, questions, documents, search, problems):
     searched = set()
     returned = {ident: set() for ident in questions}
     verified = {ident: set() for ident in questions}
+    active_question = None
     for number, event in enumerate(events, 1):
-        ident = event["question_id"]
+        ident = event.get("question_id")
+        kind = event.get("event")
+        if not isinstance(ident, str):
+            # The runner starts each question's log group with its search.
+            if kind == "search":
+                candidates = [qid for qid, question in questions.items()
+                              if question["text"] == event.get("query")]
+                active_question = candidates[0] if len(candidates) == 1 else None
+            if active_question is None:
+                raise ValueError(f"Log record {number} has an invalid question_id")
+            logged.add(active_question)
+            problems[active_question].append("invalid log question_id")
+            continue
         if ident not in questions:
             raise ValueError(f"Log references an unknown id: {ident}")
         logged.add(ident)
-        if type(event["sequence"]) is not int or event["sequence"] != number:
+        if type(event.get("sequence")) is not int or event["sequence"] != number:
             problems[ident].append("out-of-order log sequence")
-        if event["event"] == "search":
+        if kind == "search":
+            active_question = ident
             hits = event.get("results")
             if event.get("query") == questions[ident]["text"] and isinstance(hits, list):
                 searched.add(ident)
@@ -127,9 +141,9 @@ def check_log(events, questions, documents, search, problems):
                         problems[ident].append("invalid search result")
             else:
                 problems[ident].append("invalid search record")
-        elif event["event"] == "fetch":
+        elif kind == "fetch":
             source = event.get("source")
-            if (source in returned[ident] and source in documents
+            if (isinstance(source, str) and source in returned[ident] and source in documents
                     and event.get("manifest_ok") is True
                     and event.get("sha256") == documents[source].sha256):
                 verified[ident].add(source)
@@ -159,9 +173,8 @@ def conflict_report_key(report, documents):
     for side in sides:
         if not valid_source_range(side, documents) or not isinstance(side.get("value"), str):
             return None
-        contents.add((side["source"], side["start_line"], side["end_line"],
-                      normalize(side["value"])))
-    return tuple(sorted(contents))
+        contents.add((side["source"], normalize(side["value"])))
+    return frozenset(contents)
 
 
 def check_conflict_report(report, message, truth_sides, citations, documents, problems):
