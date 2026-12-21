@@ -44,6 +44,8 @@ def scorer_entry(module):
 
 
 def test_set_block(results):
+    # test_set.id names a family of sets (the question ids in the evidence a record
+    # covers); test_set.sha256 pins the actual set. Records share the id, not the sha256.
     pairs = sorted({(r["question_id"], r["subset"]) for r in results})
     text = "".join("%s\t%s\n" % p for p in pairs)
     return {

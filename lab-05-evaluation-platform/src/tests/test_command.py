@@ -73,6 +73,22 @@ class Command(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertEqual(os.listdir(out), [])
 
+    def test_check_frozen_gate_refuses_a_changed_unscored_file(self):
+        # Real frozen tree copied to scratch, manifest unchanged, one manifest-listed
+        # file the scorers never read is changed. The pin passes; only check_frozen can refuse.
+        import shutil
+        with tempfile.TemporaryDirectory() as scratch, tempfile.TemporaryDirectory() as out:
+            root = os.path.join(scratch, "lab-01")
+            shutil.copytree(os.path.join(ts.LAB, "frozen", "lab-01"), root)
+            p = os.path.join(root, "wp8", "output", "rank.A6.jsonl")
+            with open(p, "ab") as f:
+                f.write(b"\n")
+            r = run(out, "--frozen-root", root)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("check_frozen.py exit", r.stderr)
+            self.assertNotIn("pinned", r.stderr)
+            self.assertEqual(os.listdir(out), [])
+
     def test_full_run_is_deterministic_and_valid(self):
         with tempfile.TemporaryDirectory() as o1, tempfile.TemporaryDirectory() as o2, tempfile.TemporaryDirectory() as elsewhere:
             a = run(o1)

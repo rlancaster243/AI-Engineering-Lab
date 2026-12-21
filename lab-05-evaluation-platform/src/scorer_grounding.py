@@ -24,6 +24,8 @@ SCORER = "grounding_script_rule"
 VERSION = "1"
 VALUES = ["fail", "pass"]  # worst to best
 LABEL = "OBSERVED"
+DETAIL_KEYS = ("answer_kind", "citation_only_answer", "claims_checked", "claims_cut_by_action", "fail_statuses",
+               "needs_read_claims", "recorded_claims_supported", "unsupported_claims", "vacuous")
 _KINDS = ("answer", "exact_refusal", "citation_only")
 
 
@@ -55,6 +57,9 @@ def score(rows):
                 raise ValueError("grounding: claim is not an object in %s" % qid)
             if not isinstance(c.get("script_pass"), bool) or not isinstance(c.get("script_status"), str):
                 raise ValueError("grounding: claim without script_pass or script_status in %s" % qid)
+        if (kind == "citation_only") != r["citation_only_answer"]:
+            raise ValueError("grounding: answer_kind %r disagrees with citation_only_answer %r for %s"
+                             % (kind, r["citation_only_answer"], qid))
         rec_sup = r.get("claims_supported")
         rec_sup = rec_sup if isinstance(rec_sup, int) and not isinstance(rec_sup, bool) else None
         unsupported = [c for c in claims if not c["script_pass"]]

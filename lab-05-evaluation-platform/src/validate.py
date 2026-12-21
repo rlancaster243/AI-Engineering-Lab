@@ -6,8 +6,9 @@ diff (run-<run_id>.json, run-<baseline_id>.json) unless --run/--baseline say
 otherwise. Exit 0 all valid, 1 any invalid (a malformed record, or a diff whose run or baseline
 record is missing, is INVALID), 2 usage or an unreadable named file.
 
+Accepts any UTF-8 JSON whose object keys are sorted at every level (any whitespace).
 Rejects: a blended score (any undeclared key, or a structural key named like a
-combined score; keys inside detail are data and are not name-checked), a diff without per-question rows, a diff missing a per-question row for
+combined score; a detail key the dimension's scorer does not declare in DETAIL_KEYS), a diff without per-question rows, a diff missing a per-question row for
 a (question, dimension) pair, a diff against a baseline whose sha256 differs
 from baseline_sha256, undeclared keys in per_dimension_counts, undeclared values.
 """
@@ -67,6 +68,22 @@ def _structural_names(obj, kind, errs):
                 _names(c, "/per_dimension*/%s" % d, errs)
 
 
+def _sorted_json_errors(raw):
+    """Contract 4: UTF-8 JSON with sorted keys. Any whitespace is accepted."""
+    state = {"bad": False}
+
+    def hook(pairs):
+        keys = [k for k, _ in pairs]
+        if keys != sorted(keys) or len(set(keys)) != len(keys):
+            state["bad"] = True
+        return dict(pairs)
+    try:
+        json.loads(raw.decode("utf-8"), object_pairs_hook=hook)
+    except (UnicodeDecodeError, ValueError):
+        return ["not UTF-8 JSON"]
+    return ["object keys are not in sorted order (or repeated)"] if state["bad"] else []
+
+
 def _isint(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
@@ -89,8 +106,8 @@ def _keys(obj, expected, where, errs, optional=()):
 
 def validate_run(obj, raw=None):
     errs = []
-    if raw is not None and records.canonical_bytes(obj) != raw:
-        errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
+    if raw is not None:
+        errs.extend(_sorted_json_errors(raw))
     _structural_names(obj, "run", errs)
     if not _keys(obj, RUN_KEYS, "record", errs):
         return errs
@@ -102,7 +119,7 @@ def validate_run(obj, raw=None):
     if _keys(ev, {"manifest_sha256", "check_frozen_exit"}, "evidence", errs):
         if not (isinstance(ev["manifest_sha256"], str) and HEX64.match(ev["manifest_sha256"])):
             errs.append("evidence.manifest_sha256 is not hex64")
-        if ev["check_frozen_exit"] != 0 or isinstance(ev["check_frozen_exit"], bool):
+        if type(ev["check_frozen_exit"]) is not int or ev["check_frozen_exit"] != 0:
             errs.append("evidence.check_frozen_exit is not 0")
     ts = obj["test_set"]
     if _keys(ts, {"id", "sha256", "golden_sha256"}, "test_set", errs, optional=("regression_only",)):
@@ -124,6 +141,7 @@ def validate_run(obj, raw=None):
             errs.append("subject.evidence_sha256 must hold a hex64 for each evidence path")
     # scorer_set
     set_dims = []
+    set_kinds = {}
     if not isinstance(obj["scorer_set"], list) or not obj["scorer_set"]:
         errs.append("scorer_set empty")
     else:
@@ -139,6 +157,7 @@ def validate_run(obj, raw=None):
                     errs.append("scorer_set: scorer or version empty")
                 if _isstr(e["dimension"]):
                     set_dims.append(e["dimension"])
+                    set_kinds[e["dimension"]] = e["kind"]
         if len(set(set_dims)) != len(set_dims):
             errs.append("scorer_set: duplicate dimension")
     # results
@@ -155,9 +174,13 @@ def validate_run(obj, raw=None):
         expected = ROW_KEYS | (JUDGE_KEYS if r.get("kind") == "judge" else set())
         if not _keys(r, expected, "results[%d]" % i, errs):
             continue
-        if r.get("kind") == "judge" and not (_isstr(r["judge_id"]) and isinstance(r["agreement_rate"], (int, float))
-                                             and not isinstance(r["agreement_rate"], bool) and _isint(r["agreement_n"])):
-            errs.append("results[%d]: judged row without judge_id, agreement_rate, agreement_n" % i)
+        if r.get("kind") == "judge":
+            rate = r["agreement_rate"]
+            if not (_isstr(r["judge_id"]) and isinstance(rate, (int, float)) and not isinstance(rate, bool)
+                    and _isint(r["agreement_n"])):
+                errs.append("results[%d]: judged row without judge_id, agreement_rate, agreement_n" % i)
+            elif not (0 <= rate <= 1) or r["agreement_n"] < 1:
+                errs.append("results[%d]: agreement_rate must be within 0..1 and agreement_n at least 1" % i)
         if not _isstr(r["question_id"]) or not _isstr(r["subset"]):
             errs.append("results[%d]: question_id or subset empty" % i)
         if not _isstr(r["dimension"]) or r["dimension"] not in dimensions.DIMENSIONS:
@@ -168,10 +191,18 @@ def validate_run(obj, raw=None):
         if r["value"] not in dimensions.values(r["dimension"]):
             errs.append("results[%d]: value %r is not declared for %s" % (i, r["value"], r["dimension"]))
             continue
+        row_kind = "judge" if r.get("kind") == "judge" else "rule"
+        if r["dimension"] in set_kinds and set_kinds[r["dimension"]] != row_kind:
+            errs.append("results[%d]: row kind %s does not match the scorer_set kind %s for %s"
+                        % (i, row_kind, set_kinds[r["dimension"]], r["dimension"]))
         if not isinstance(r["label"], str) or r["label"] not in LABELS:
             errs.append("results[%d]: label %r not allowed" % (i, r["label"]))
         if not isinstance(r["detail"], dict):
             errs.append("results[%d]: detail is not an object" % i)
+        else:
+            declared = set(getattr(dimensions.DIMENSIONS[r["dimension"]], "DETAIL_KEYS", ()))
+            for k in sorted(set(r["detail"]) - declared):
+                errs.append("results[%d]: detail key %r is not declared by the %s scorer" % (i, k, r["dimension"]))
         key = (r["question_id"], r["dimension"])
         if key in seen:
             errs.append("results: duplicate row for %s %s" % key)
@@ -207,8 +238,8 @@ def validate_run(obj, raw=None):
 
 def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
     errs = []
-    if raw is not None and records.canonical_bytes(obj) != raw:
-        errs.append("not canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline)")
+    if raw is not None:
+        errs.extend(_sorted_json_errors(raw))
     _structural_names(obj, "diff", errs)
     if isinstance(obj, dict) and "per_question" not in obj:
         errs.append("diff has no per_question rows")

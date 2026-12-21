@@ -61,12 +61,37 @@ class RunRecords(ValidatorBase):
         r["results"].append(copy.deepcopy(r["results"][-1]))
         self.assertTrue(any("duplicate" in e for e in validate.validate_run(r)))
         raw = json.dumps(self.run, indent=2).encode() + b"\n"  # keys in insertion order, not sorted
-        self.assertTrue(any("canonical" in e for e in validate.validate_run(self.run, raw)))
+        self.assertTrue(any("sorted" in e for e in validate.validate_run(self.run, raw)))
 
     def test_check_frozen_exit_must_be_zero(self):
+        for bad in (1, 0.0, False, "0"):
+            r = copy.deepcopy(self.run)
+            r["evidence"]["check_frozen_exit"] = bad
+            self.assertTrue(validate.validate_run(r), bad)
+
+    def test_compact_sorted_key_record_passes_and_unsorted_fails(self):
+        compact = json.dumps(self.run, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        self.assertEqual(validate.validate_run(self.run, compact), [])
+        unsorted = json.dumps(self.run, separators=(",", ":")).encode("utf-8")
+        self.assertTrue(any("sorted" in e for e in validate.validate_run(self.run, unsorted)))
+
+    def test_judged_row_ranges_and_kind_match(self):
+        def judged(rate, n):
+            r = copy.deepcopy(self.run)
+            r["scorer_set"][0]["kind"] = "judge"
+            for row in r["results"]:
+                row.update({"kind": "judge", "judge_id": "j", "agreement_rate": rate, "agreement_n": n})
+            return r
+        self.assertEqual(validate.validate_run(judged(0.8, 5)), [])
+        self.assertTrue(validate.validate_run(judged(1.5, 5)))
+        self.assertTrue(validate.validate_run(judged(-0.1, 5)))
+        self.assertTrue(validate.validate_run(judged(0.8, 0)))
+        r = judged(0.8, 5)
+        r["scorer_set"][0]["kind"] = "rule"  # judged rows under a rule scorer
+        self.assertTrue(any("kind" in e for e in validate.validate_run(r)))
         r = copy.deepcopy(self.run)
-        r["evidence"]["check_frozen_exit"] = 1
-        self.assertTrue(validate.validate_run(r))
+        r["scorer_set"][0]["kind"] = "judge"  # rule rows under a judge scorer
+        self.assertTrue(any("scorer_set kind" in e for e in validate.validate_run(r)))
 
     def test_judged_row_needs_agreement_fields(self):
         r = copy.deepcopy(self.run)
@@ -156,9 +181,14 @@ class UnionAndStructure(ValidatorBase):
         errs = self.vd(d, run=run2)
         self.assertTrue(any("missing a per-question row for Q01 grounding" in e for e in errs), errs)
 
-    def test_detail_key_claims_total_passes_but_top_level_blended_score_fails(self):
+    def test_undeclared_detail_key_fails_and_top_level_blended_score_fails(self):
+        r = copy.deepcopy(self.run)
+        r["results"][0]["detail"]["overall_score_all_dimensions"] = 0.73
+        self.assertTrue(any("not declared" in e for e in validate.validate_run(r)))
         r = copy.deepcopy(self.run)
         r["results"][0]["detail"] = {"claims_total": 2, "nested": {"overall_mean": 1}}
+        self.assertTrue(any("not declared" in e for e in validate.validate_run(r)))
+        r = copy.deepcopy(self.run)
         self.assertEqual(validate.validate_run(r), [])
         r["blended_score"] = 0.5
         self.assertTrue(any("blended" in e for e in validate.validate_run(r)))

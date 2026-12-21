@@ -8,7 +8,9 @@ citation. So "exists in the evidence set" means that retrieved set (INFERRED).
 
 Per question: `pass` when no claim has an invalid citation, else `fail`.
 A question with no claim to check (exact refusal, citation-only answer) is a
-vacuous `pass` (detail.vacuous true). An uncited claim has no id to validate;
+vacuous `pass` (detail.vacuous true). For such a row `pass` means "no invalid
+citation recorded", not "checked" (INFERRED). detail.unchecked_citations counts
+the ids cited in units[].citations that no claim check covered. An uncited claim has no id to validate;
 the grounding dimension covers it. Direction: pass is better than fail.
 """
 import re
@@ -18,6 +20,8 @@ SCORER = "citation_valid_rule"
 VERSION = "1"
 VALUES = ["fail", "pass"]  # worst to best
 LABEL = "OBSERVED"
+DETAIL_KEYS = ("citation_only_answer", "citations_checked", "claims_checked", "claims_with_invalid_citation",
+               "invalid_reasons", "uncited_claims", "unchecked_citations", "vacuous")
 
 
 def subset_of(qid):
@@ -62,6 +66,14 @@ def score(rows):
                         raise ValueError("citation_valid: invalid citation without reason in %s" % qid)
                     reasons[i["reason"]] = reasons.get(i["reason"], 0) + 1
         vacuous = not claims
+        # Rows without claims (citation_only answers) cite ids in units[].citations that
+        # no claim check covered. Counted, not validated.
+        unchecked = 0
+        if vacuous:
+            units = r.get("units")
+            for u in units if isinstance(units, list) else []:
+                cites = u.get("citations") if isinstance(u, dict) else None
+                unchecked += len(cites) if isinstance(cites, list) else 0
         out.append({
             "question_id": qid,
             "subset": subset_of(qid),
@@ -74,6 +86,7 @@ def score(rows):
                 "claims_with_invalid_citation": bad,
                 "invalid_reasons": reasons,
                 "uncited_claims": uncited,
+                "unchecked_citations": unchecked,
                 "vacuous": vacuous,
             },
             "label": LABEL,

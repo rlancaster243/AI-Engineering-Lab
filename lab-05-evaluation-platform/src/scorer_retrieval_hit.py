@@ -10,6 +10,7 @@ SCORER = "retrieval_hit_rule"
 VERSION = "1"
 VALUES = ["miss", "hit"]  # worst to best
 LABEL = "OBSERVED"
+DETAIL_KEYS = ("gold_full_rank", "gold_rank", "gold_rank_display")
 
 
 def _is_rank(v):

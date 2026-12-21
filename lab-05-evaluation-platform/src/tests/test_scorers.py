@@ -78,6 +78,12 @@ class Grounding(unittest.TestCase):
         out = gr.score([row("F01", kind="citation_only", citation_only=True)])
         self.assertEqual(out[0]["value"], "fail")
 
+    def test_kind_must_agree_with_citation_only_flag(self):
+        with self.assertRaises(ValueError):
+            gr.score([row("F01", kind="citation_only", citation_only=False)])
+        with self.assertRaises(ValueError):
+            gr.score([row("Q01", kind="answer", citation_only=True, claims=[claim()])])
+
     def test_subset_from_id_prefix(self):
         out = gr.score([row("INJ-1", claims=[claim()]), row("H01", claims=[claim()]), row("F02", claims=[claim()])])
         self.assertEqual([r["subset"] for r in out], ["INJ", "H", "F"])
@@ -116,6 +122,15 @@ class CitationValid(unittest.TestCase):
     def test_refusal_vacuous(self):
         out = cv.score([row("Q07", kind="exact_refusal")])
         self.assertTrue(out[0]["detail"]["vacuous"])
+
+    def test_citation_only_rows_count_unchecked_citations(self):
+        r = row("F01", kind="citation_only", citation_only=True)
+        r["units"] = [{"kind": "citation_only", "citations": ["[a]", "[b]"]}]
+        out = cv.score([r])
+        self.assertEqual(out[0]["value"], "pass")
+        self.assertEqual(out[0]["detail"]["unchecked_citations"], 2)
+        self.assertEqual(out[0]["detail"]["citations_checked"], 0)
+        self.assertEqual(cv.score([row("Q01", claims=[claim()])])[0]["detail"]["unchecked_citations"], 0)
 
     def test_inconsistent_flag_is_error(self):
         c = claim()
