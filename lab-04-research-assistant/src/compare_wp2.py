@@ -11,6 +11,9 @@ from fake_search import FakeSearch
 from wp2_loop import DRAFTS_FILE, LOG_FILE
 
 
+CANONICAL_QUESTION_IDS = frozenset(f"L04-Q{number:02d}" for number in range(1, 19))
+
+
 def default_fixture(lab):
     return lab / "tests/question-set.json"
 
@@ -39,6 +42,18 @@ def require_question_ids(label, actual, expected):
             details.append("extra ids: " + ", ".join(sorted(extra)))
         raise ValueError(f"{label} must cover all {len(expected)} WP-1 question ids "
                          f"({'; '.join(details)})")
+
+
+def load_canonical_questions(path):
+    questions = load_questions(path)
+    require_question_ids("Canonical fixture", questions.keys(), CANONICAL_QUESTION_IDS)
+    return questions
+
+
+def covers(citation, passage):
+    return (citation["source"] == passage["source"]
+            and citation["start_line"] <= passage["start_line"]
+            and citation["end_line"] >= passage["end_line"])
 
 
 def overlaps(citation, passage):
@@ -198,7 +213,7 @@ def check_draft(draft, question, citations, documents, problems):
     elif expected == "answered":
         if not isinstance(draft["answer"], str) or not draft["answer"].strip():
             problems.append("missing answer claim")
-        if not any(overlaps(citation, passage) for citation in citations
+        if not any(covers(citation, passage) for citation in citations
                    for passage in truth["supporting_passages"]):
             problems.append("answer claim lacks a verified supporting citation")
     elif draft["citations"] or draft["answer"] is not None or draft["message"] != NO_ANSWER:
@@ -206,7 +221,7 @@ def check_draft(draft, question, citations, documents, problems):
 
 
 def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
-    questions = load_questions(question_path)
+    questions = load_canonical_questions(question_path)
     loop_questions = questions
     if loop_question_path is not None:
         loop_questions = load_questions(loop_question_path)

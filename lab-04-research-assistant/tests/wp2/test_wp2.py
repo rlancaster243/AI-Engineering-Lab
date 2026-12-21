@@ -206,6 +206,17 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q04", lambda row: row["citations"].clear())
         self.assert_mismatch("L04-Q04", "answer claim lacks a verified supporting citation")
 
+    def test_answer_citation_must_cover_the_full_supporting_passage(self):
+        self.mutate_draft("L04-Q06", lambda row: row["citations"][0].update(
+            source="council.txt", start_line=3, end_line=3,
+            quote="The council approved a reading table in 1914.",
+        ))
+        result = self.run_comparison()
+        self.assertEqual(result["citation_checks_passed"], result["citations"])
+        self.assertEqual(result["mismatch_details"], {
+            "L04-Q06": ["answer claim lacks a verified supporting citation"],
+        })
+
     def test_snippet_without_fetch_fails(self):
         self.remove_event("L04-Q04", "fetch", "charter.txt")
         self.assert_mismatch("L04-Q04", "citation lacks a verified fetch")
@@ -396,6 +407,33 @@ class ComparisonTests(ScratchTest):
 
 
 class RunnerTests(ScratchTest):
+    def test_both_commands_reject_an_incomplete_canonical_fixture(self):
+        lab = self.scratch / LAB.name
+        fixture = default_fixture(lab)
+        fixture.parent.mkdir(parents=True)
+        data = json.loads(default_fixture(LAB).read_text(encoding="utf-8"))
+        data["questions"] = [row for row in data["questions"] if row["id"] != "L04-Q18"]
+        fixture.write_text(json.dumps(data), encoding="utf-8")
+        corpus = lab / "corpus"
+        corpus.symlink_to(LAB / "corpus", target_is_directory=True)
+        output = lab / "outputs"
+
+        runner = subprocess.run(
+            [sys.executable, "-B", str(SRC / "run_wp2.py"), str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(runner.returncode, 0)
+        self.assertRegex(runner.stderr, r"Canonical fixture.*missing ids: L04-Q18")
+        self.assertFalse(output.exists())
+
+        run_loop(fixture, corpus, output)
+        comparison = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(comparison.returncode, 0)
+        self.assertRegex(comparison.stderr, r"Canonical fixture.*missing ids: L04-Q18")
+
     def run_with_questions(self, questions):
         path = self.scratch / "questions.json"
         path.write_text(json.dumps({"questions": [
