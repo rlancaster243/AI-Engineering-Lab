@@ -334,6 +334,14 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
         self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
 
+    def test_duplicate_conflict_report_is_counted_and_fails(self):
+        baseline = self.run_comparison()
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"].append(row["conflicts"][0]))
+        result = self.run_comparison()
+        self.assertEqual(result["conflict_reports"], baseline["conflict_reports"] + 1)
+        self.assertIn("L04-Q01", result["mismatch_ids"])
+        self.assertIn("duplicate conflict report", result["mismatch_details"]["L04-Q01"])
+
     def test_conflict_report_with_duplicate_side_fails(self):
         def add_duplicate_side(row):
             sides = row["conflicts"][0]["sides"]
@@ -516,12 +524,14 @@ class RunnerTests(ScratchTest):
 
     def test_alternate_question_text_preserves_match(self):
         questions = read_questions(default_fixture(LAB))
+        baseline = self.run_with_questions(questions)
+        self.assertEqual(baseline.returncode, 0, baseline.stderr)
         ident, query = questions[0]
         alternate = query + " Please give the year."
         questions[0] = (ident, alternate)
         result = self.run_with_questions(questions)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["mismatch_details"], {})
+        self.assertEqual(json.loads(result.stdout), json.loads(baseline.stdout))
         log = self.scratch / "outputs" / LOG_FILE
         first_event = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
         self.assertEqual(first_event["query"], alternate)

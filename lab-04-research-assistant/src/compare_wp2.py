@@ -220,7 +220,12 @@ def check_draft(draft, question, citations, documents, problems):
             problems.append("missing unresolved conflict report")
         else:
             message = draft.get("message")
+            seen_reports = []
             for report in reports:
+                if report in seen_reports:
+                    problems.append("duplicate conflict report")
+                    continue
+                seen_reports.append(report)
                 check_conflict_report(report, message, truth_sides, citations, documents, problems)
         if not all(any(overlaps(citation, side) for citation in citations)
                    for side in truth_sides):
@@ -258,7 +263,9 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
         if missing:
             problems[ident].append("draft missing fields: " + ", ".join(sorted(missing)))
         status = draft.get("status")
-        counts["conflict_reports"] += status == "conflict"
+        reports = draft.get("conflicts")
+        if isinstance(reports, list):
+            counts["conflict_reports"] += sum(isinstance(report, dict) for report in reports)
         counts["abstentions"] += status == "abstained"
         citations = draft.get("citations", [])
         if not isinstance(citations, list):
