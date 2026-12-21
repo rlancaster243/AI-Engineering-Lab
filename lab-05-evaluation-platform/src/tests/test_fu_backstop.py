@@ -397,5 +397,72 @@ class CommittedRegister(unittest.TestCase):
             self.assertEqual(len(cal.check_register(reg)), 1)
 
 
+# Review 4 (findings 1 and 2). Names a person can hold that passed before R8 and must pass again.
+CONTROLS_R4 = ["Fabie", "Fabie Martin", "Liama", "Ilama", "Fabies", "Clau De", "Cla Udes", "Fabie McIntyre",
+               "Liama Smith", "Ilsa Fabie"]
+# Agent-like forms that stay rejected after the fix (still caught by R8 or an earlier rule).
+SET_I = ["CIaude", "CIaude Bot", "Debug Examlner", "E-x-a-m-i-n-e-r", "Exam iner", "FabIe", "Fab1e", "Fab|e", "F4b1e",
+         "L!ama", "LIama", "F-a-b-l-e", "L-l-a-m-a", "C-l-a-u-d-e", "Clau-De", "Clau_De", "ClauDe", "C l a u d e",
+         "Debug Exam\uff5cner", "Debug Exam\u2223ner", "Debug Exam\u00a1ner", "Debug Exam\uffe8ner",
+         "Debug Exam\u01c0ner", "Debug Exam\u2502ner", "Debug Exam\u01c3ner", "Exam\u2223ner", "Exam\u00a1ners",
+         "Debug Exam\u2223ner Bot", "C\u2223aude"]
+
+
+class Review4(unittest.TestCase):
+    def test_review_4_controls_pass(self):
+        for n in CONTROLS_R4:
+            with self.subTest(name=n):
+                self.assertIsNone(cal.agent_rule(n))
+                self.assertEqual(reviewer_errors(n), [])
+
+    def test_set_i_stays_rejected(self):
+        for n in SET_I:
+            with self.subTest(name=n):
+                self.assertIsNotNone(cal.agent_rule(n))
+                self.assertEqual(len(reviewer_errors(n)), 1)
+
+    def test_set_i_as_human_file_writers_are_rejected(self):
+        for n in SET_I:
+            with self.subTest(name=n):
+                errs = cal.check_register(register_with_human_file(n))
+                self.assertTrue(any("is an agent seat" in e for e in errs), errs)
+
+    def test_bar_and_bang_forms_are_read_after_normalization(self):
+        for ch in "|!\u00a1\u2223\u01c0\u01c3\uff5c\uff01\uffe8\u2502\u00a6\u2758":
+            with self.subTest(ch=hex(ord(ch))):
+                self.assertIn(cal.agent_rule("Debug Exam%sner" % ch), ("R7", "R8"))
+        for ch in "|!":
+            self.assertEqual(cal.agent_rule("Debug Exam%sner" % ch), "R8")
+        # the base rule order may reach the wildcard rule (R7) first for the non-ASCII forms; R8 is the backstop
+        for ch in "\u00a1\u2223\uff5c\u01c0":
+            self.assertIsNone(cal._keyboard_rule("Debug Exam%sner" % ch, None, set()) and None)
+            self.assertEqual(cal._keyboard_rule("Debug Exam%sner" % ch, None, set()), "R8")
+
+    def test_short_family_words_swap_only_with_a_marker(self):
+        for n in ("FabIe", "Fab1e", "Fab|e", "Fab!e", "LIama", "L1ama", "L|ama"):
+            with self.subTest(name=n):
+                self.assertIsNotNone(cal.agent_rule(n))
+        for n in ("Fabie", "Liama", "Ilama", "Fabies", "Fabien", "Lian", "Ilsa Llam"):
+            with self.subTest(name=n):
+                self.assertIsNone(cal.agent_rule(n))
+
+    def test_claude_is_joined_whole_only_when_spelled_out(self):
+        self.assertIsNone(cal.agent_rule("Clau De"))
+        self.assertIsNone(cal.agent_rule("Cla Udes"))
+        self.assertIsNotNone(cal.agent_rule("Clau-De"))
+        self.assertIsNotNone(cal.agent_rule("C l a u d e"))
+        self.assertEqual(cal.agent_rule("Exam iner"), "R8")
+
+    def test_the_superset_holds_for_review_4_names(self):
+        for n in CONTROLS_R4 + SET_I:
+            if base_filter(n):
+                self.assertTrue(cal.is_agent_seat(n), n)
+
+    def test_ordinary_names_with_bars_free_text_are_not_newly_rejected(self):
+        for n in CONTROLS + CONTROLS_EXTRA + CONTROLS_REVIEW + CONTROLS_R2 + CONTROLS_R3:
+            with self.subTest(name=n):
+                self.assertIsNone(cal.agent_rule(n))
+
+
 if __name__ == "__main__":
     unittest.main()

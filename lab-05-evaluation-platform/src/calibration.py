@@ -137,11 +137,11 @@ def _clean(name, leet=None):
     return t.translate(leet) if leet else t
 
 
-def _runs(name, leet=None, mode="fold"):
+def _runs(name, leet=None, mode="fold", keep=False, camel=True):
     """Runs of letters and digits, each a list of tokens, split at a lower-to-upper case change, case-folded.
     mode fold: look-alikes folded to Latin inside a run that holds a Latin letter. mode project: the non-ASCII
     letters of such a run are dropped. mode wild: each non-ASCII letter of such a run becomes "?", a one-letter
-    wildcard. A run wholly non-Latin is never changed."""
+    wildcard. A run wholly non-Latin is never changed. keep leaves the case; camel False leaves a run unsplit."""
     out = []
     for run in re.split(r"[^\w]+|_+", _clean(name, leet)):
         if not run:
@@ -153,7 +153,8 @@ def _runs(name, leet=None, mode="fold"):
                 run = "".join(ch if ord(ch) < 128 else "?" for ch in run)
             else:
                 run = "".join(LOOKALIKES.get(ch, ch) for ch in run)
-        out.append([part.casefold() for part in re.sub(r"(?<=[a-z])(?=[A-Z])", " ", run).split()])
+        parts = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", run).split() if camel else [run]
+        out.append([part if keep else part.casefold() for part in parts])
     return out
 
 
@@ -244,26 +245,43 @@ def _wild_rule(runs, seats, seat_compacts):
 
 # Keyboard look-alikes (R8): a second simplified form, compared with simplified seats, role words, and family words.
 # i, l, I, 1, |, and ! count as one letter, rn counts as m, and single-letter pieces split by spaces, hyphens, or
-# dots are joined (E-x-a-m-i-n-e-r). "llm" is left out (it would match the surname Lim). A name of two or more pieces
-# is also joined whole and compared with the long role and family words only, so "Exam iner" is caught but a pair
-# such as "Hai Ku" or "Son Net" is not.
+# dots are joined (E-x-a-m-i-n-e-r). Vertical-bar and inverted-exclamation forms (U+2223, U+FF5C, U+FFE8, U+01C0,
+# U+00A1 and similar) are read after normalization and count as i. "llm" is left out (it would match the surname
+# Lim). A name of two or more pieces is also joined whole and compared with the long role and family words only,
+# so "Exam iner" is caught but a pair such as "Hai Ku" or "Son Net" is not. The short family words fable and llama
+# are different: "Fabie" and "Liama" are people's names, so their l/i swap applies only to a token that holds a 1,
+# a | or !, or a capital I that is not the first letter and not in an all-capitals token ("FabIe", "Fab1e",
+# "Fab|e"). Spelled out with true letters (F-a-b-l-e) they are still caught. "Claude" is joined whole only when a
+# piece is a single letter or the name has no space ("C-l-a-u-d-e", "Clau-De", "ClauDe"), so "Clau De" passes.
 KB_TABLE = str.maketrans({"l": "i", "1": "i", "|": "i", "!": "i"})
 KB_SUFFIXES = ("", "s", "x", "bot", "bots", "agent", "agents", "ai", "assistant")
 KB_JOIN_WORDS = {"examiner", "assistant", "orchestrator", "chatgpt", "deepseek", "claude", "copilot"}
+KB_BARS = str.maketrans({c: "1" for c in "|!\u00a1\u2223\u2502\u2503\u01c0\u01c3\u00a6\u2758\u23d0\u05c0"})
+KB_SHORT = {"fable", "llama"}
 
 
 def _simp(s):
     return s.casefold().replace("rn", "m").translate(KB_TABLE)
 
 
-KB_WORDS = {_simp(w + x) for w in (ROLE_WORDS | FAMILIES | {"chatbot"}) - FAMILY_AMBIGUOUS - {"llm"} for x in KB_SUFFIXES}
-KB_WORDS.discard(_simp("llamas"))  # the surname Llamas passes (see PLURAL_X_RE)
+KB_ALL = (ROLE_WORDS | FAMILIES | {"chatbot"}) - FAMILY_AMBIGUOUS - {"llm"}
+KB_WORDS = {_simp(w + x) for w in KB_ALL - KB_SHORT for x in KB_SUFFIXES}
+KB_SHORT_PLAIN = {w + x for w in KB_SHORT for x in KB_SUFFIXES} - {"llamas"}  # the surname Llamas passes
+KB_SHORT_SIMP = {_simp(w) for w in KB_SHORT_PLAIN}
 KB_JOINED = {_simp(w + x) for w in KB_JOIN_WORDS for x in ("", "s", "x")}
+KB_CLAUDES = {_simp("claude" + x) for x in ("", "s", "x")}
+
+
+def _marked(t):
+    """A token that holds a 1, or a capital I past the first letter (not in an all-capitals token)."""
+    return "1" in t or ("I" in t[1:] and not t.isupper())
 
 
 def _keyboard_rule(writer, leet, seat_compacts):
-    runs = _runs(writer.replace("|", "i").replace("!", "i"), leet, "fold")
+    text = _clean(writer).translate(KB_BARS)
+    runs = _runs(text, leet, "fold", keep=True)
     flat = [t for run in runs for t in run]
+    singles = len(flat) > 1 and any(len(t) == 1 and t.isalpha() for t in flat)
     joined, piece = [], ""
     for t in flat + [""]:
         if len(t) == 1 and t.isalpha():
@@ -274,16 +292,18 @@ def _keyboard_rule(writer, leet, seat_compacts):
             piece = ""
         if t:
             joined.append(t)
-    for t in joined:
-        m = re.match(r"^(.*?)(?:v?\d+)?$", t)
-        if _simp(m.group(1)) in KB_WORDS:
-            return "R8"
+    whole_runs = [t for run in _runs(text, leet, "fold", keep=True, camel=False) for t in run]
+    for t in joined + whole_runs:
+        for c in (re.sub(r"v?\d+$", "", t), t):
+            if _simp(c) in KB_WORDS or c.casefold() in KB_SHORT_PLAIN or (_simp(c) in KB_SHORT_SIMP and _marked(c)):
+                return "R8"
     whole = "".join(ch for t in joined for ch in t if ch.isalnum())
     forms = {_simp(f) for f in _compact_forms(whole)}
     if forms & {_simp(sc) for sc in seat_compacts}:
         return "R8"
     if len(joined) > 1 and forms & KB_JOINED:
-        return "R8"
+        if not forms & KB_CLAUDES or singles or " " not in text.strip():
+            return "R8"
     return None
 
 
