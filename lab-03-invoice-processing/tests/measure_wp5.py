@@ -30,6 +30,9 @@ COMPARE_FIELDS = (
     "tax",
     "total",
 )
+SIGNAL_SKIP_RECORD_KEYS = frozenset(
+    COMPARE_FIELDS + ("missing", "line_no", "quantity", "unit_price", "amount")
+)
 ROUTES = ("pass", "fail", "human-review")
 EXPECTED_VALIDATIONS = ("pass", "fail")
 FAILURE_TYPES = (
@@ -54,6 +57,10 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _reject_json_constant(token: str) -> None:
+    raise ValueError(f"invalid JSON constant {token!r}")
+
+
 def _load_json_with_hash(path: Path) -> tuple[object, str]:
     try:
         raw = path.read_bytes()
@@ -61,7 +68,7 @@ def _load_json_with_hash(path: Path) -> tuple[object, str]:
         raise InputError(f"cannot read {path}: {exc}") from exc
     try:
         text = raw.decode("utf-8")
-        obj = json.loads(text)
+        obj = json.loads(text, parse_constant=_reject_json_constant)
     except (UnicodeDecodeError, ValueError) as exc:
         raise InputError(f"cannot parse {path}: {exc}") from exc
     return obj, _sha256_bytes(raw)
@@ -145,7 +152,9 @@ def _detect_threshold_signals(records: list[dict], routed: list[dict]) -> dict:
     for group_name, items in (("records", records), ("routed", routed)):
         for item in items:
             for key, value in item.items():
-                if not isinstance(value, bool) and isinstance(value, (int, float)):
+                if group_name == "records" and key in SIGNAL_SKIP_RECORD_KEYS:
+                    continue
+                if not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value):
                     names.add(f"{group_name}.{key}")
     if not names:
         return {"status": "no per-invoice routing signal on this path"}
@@ -238,6 +247,10 @@ def measure(
         failures = _str_list(got_routed.get("failures"))
         if failures is None:
             raise InputError(f"bad failures list for invoice {inv_id}")
+
+        for field in COMPARE_FIELDS:
+            if field not in gt_rec:
+                raise InputError(f"ground-truth invoice {inv_id} missing required field {field!r}")
 
         field_matches = {}
         all_ok = True
@@ -407,9 +420,13 @@ def run(lab_root: Path, result_path: Path, gt_path: Path, out_path: Path) -> int
         print(f"error: {exc}")
         return 2
 
-    payload = json.dumps(record, indent=2) + "\n"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(payload, encoding="utf-8")
+    try:
+        payload = json.dumps(record, indent=2, allow_nan=False) + "\n"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(payload, encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot write {out_path}: {exc}")
+        return 2
     _print_summary(record)
     return 0
 
