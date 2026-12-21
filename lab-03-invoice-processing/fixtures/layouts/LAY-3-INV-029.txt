@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-029
+Vendor ID: V-901
+Vendor: Quillstone Freight Partners
+Invoice Date: 2026-04-14
+Currency: USD
+#   Description                Qty   Unit Price   Amount
+1   Recycled copy paper case     2        34.50    69.00
+2   Whiteboard marker set        2        11.20    22.40
+Subtotal: 91.40
+Tax: 1.50
+Total: 92.90

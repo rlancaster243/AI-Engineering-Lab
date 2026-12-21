@@ -1,0 +1,8 @@
+INVOICE
+Invoice ID: INV-004                Vendor ID: V-004
+Vendor: Duskhollow Print & Bind    Invoice Date: 2026-02-14
+Currency: USD
+Line Items:
+1 | Binders 2-inch pack | 2 | 16.45 | 32.90
+2 | Whiteboard marker set | 3 | 11.20 | 33.60
+Subtotal: 66.50    Tax: 4.66    Total: 71.16

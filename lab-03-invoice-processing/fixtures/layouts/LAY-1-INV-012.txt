@@ -1,0 +1,15 @@
+INVOICE
+Currency: USD
+Invoice Date: 2026-06-23
+Vendor: Duskhollow Print & Bind
+Vendor ID: V-004
+Invoice ID: INV-012
+Line Items:
+1 | Recycled copy paper case | 4 | 34.50 | 138.00
+2 | Drafting notepad pack | 6 | 8.75 | 52.50
+3 | Binders 2-inch pack | 2 | 16.45 | 32.90
+4 | Blue gel pens box of 12 | 1 | 9.40 | 9.40
+5 | Whiteboard marker set | 2 | 11.20 | 22.40
+Subtotal: 255.20
+Tax: 17.86
+Total: 273.06

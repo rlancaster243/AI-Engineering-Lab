@@ -1,0 +1,12 @@
+INVOICE
+Invoice No: INV-027
+Vendor No: V-002
+Supplier: Bramblewood Office Fixtures
+Date: 2025-12-15
+currency: USD
+Items:
+1 | Archival storage box | 3 | 12.75 | 38.25
+2 | Binders 2-inch pack | 1 | 16.45 | 16.45
+Sub-total: 54.70
+Tax: 2.74
+Amount Due: 57.44

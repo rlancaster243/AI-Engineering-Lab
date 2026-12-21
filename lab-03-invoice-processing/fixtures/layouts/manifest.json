@@ -1,0 +1,33 @@
+{
+  "schema_version": "1",
+  "packet": "L03-LAYOUTS",
+  "files": {
+    "fixtures/layouts/LAY-1-INV-001.txt": "fd4548ae2ff0a5777a5fcfce24e0d3f8b38898bd977f7c663a765cf4012620b3",
+    "fixtures/layouts/LAY-1-INV-012.txt": "ba256580de3f1e5cb1559c2298a9836799758bc7dbdedf9c30f04eb95deda46c",
+    "fixtures/layouts/LAY-1-INV-021.txt": "00612acd578215bf6d6d9918e9d626573821c66d268ccc70af25824bece1c4ce",
+    "fixtures/layouts/LAY-1-INV-025.txt": "a19fe9fea3de588d27ed680eaa21ff31465bd5f609f8b20c0514ac812db93c62",
+    "fixtures/layouts/LAY-2-INV-002.txt": "c671c1708a6bc51ecb79555d8bb72358a192b0d111d2bc2488563d2988e72a18",
+    "fixtures/layouts/LAY-2-INV-007.txt": "08f7f1431f8acbbd5e80b6ff02f379ffd9ee5faf4d63ab285992644d131278be",
+    "fixtures/layouts/LAY-2-INV-018.txt": "083fa94aba27df6b622986bc851f497d73b551f950fd2e464ce09ee0c113d423",
+    "fixtures/layouts/LAY-2-INV-027.txt": "6b2e211b235fc4e5e4517e1303891a1a6b13b7d56c67244479c73afc7c5b7122",
+    "fixtures/layouts/LAY-3-INV-003.txt": "bf626542b2da06dbd2690cd2122c4a47d5404acf6c2cad15420c1fdfb512d708",
+    "fixtures/layouts/LAY-3-INV-009.txt": "e2849146e7fc26e992099a42e94f3599c1f572877160bc26f3cf1fd3cfa1cec6",
+    "fixtures/layouts/LAY-3-INV-016.txt": "53641d44bdf2e63b7244dbb2e0717888994d6e72c56cb9a0953fa2ac7aa1f31f",
+    "fixtures/layouts/LAY-3-INV-029.txt": "6556e6acefec4aebe5a2f92bf2104e202e95a86757c2644de2e3220457e17763",
+    "fixtures/layouts/LAY-4-INV-004.txt": "7ebadb82d7cc5a86300b3f8e288074df861419dfaa3b09a8c58a80e11ce37877",
+    "fixtures/layouts/LAY-4-INV-010.txt": "a0e7a3172d97ca49427e2ab7b8a9e117607e6ebebf366fd0e6e41aa03479a7ad",
+    "fixtures/layouts/LAY-4-INV-020.txt": "8153e7173b0ff057e2a5de9d9d2e38c9b274b36510d042682ae7f6f37a68fe2f",
+    "fixtures/layouts/LAY-4-INV-031.txt": "dc11c0712977c63f785b9a08ee410c6ca83ad9a55e390d80fbeb91c533a008aa",
+    "fixtures/layouts/LAY-5-INV-005.txt": "0c68135b4d97efc2d83487f9db96c9e9adfb6bffe894592e63a760edc45c650f",
+    "fixtures/layouts/LAY-5-INV-011.txt": "32e3cbd8b7c4667e899e268a72444b2c9cc4f0592eae2109d99ab54d5a11eb1e",
+    "fixtures/layouts/LAY-5-INV-022.txt": "e71061a787b8a2a3977a4e9e9c828a25e0217dd74a7a92505ea8146884d99c67",
+    "fixtures/layouts/LAY-5-INV-026.txt": "c98866323b50387a43f263498444a9b1794d0ebd48d1e800f6229eb1994ff068",
+    "fixtures/layouts/LAY-6-INV-006.txt": "fd69578731b86bc03287a31c1704a183cc68ea16ebbb26426a4abef51582e614",
+    "fixtures/layouts/LAY-6-INV-013.txt": "c9f869ac6d3e46cf9562706b7ff6457ddd34ab2eb00e54fb3cdbd9d40578b1aa",
+    "fixtures/layouts/LAY-6-INV-023.txt": "006650a85a6297de47602e9e53e36130d9c90f42453b011d5b1bfa44715856f5",
+    "fixtures/layouts/LAY-6-INV-028.txt": "90c0372e48475f9df9622304a6d92c81011885f261d62135d6a593e636fd1375",
+    "fixtures/layouts/UNK-INV-008.txt": "39acca13ab722e9b4b95182946218c65246f80bde5d83f8d15fffe194ac23607",
+    "fixtures/layouts/UNK-INV-014.txt": "c9057bc5d17c73fb17186df238ec49809f7ecb8a72e9e17c4ba29b1b871e3fa4",
+    "fixtures/layouts/ground-truth.json": "177856c6a7273e4f219f1651a2d7b8cf43ba3b4f109ee9b7e6188af1024092d9"
+  }
+}
