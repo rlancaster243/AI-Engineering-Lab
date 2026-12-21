@@ -143,12 +143,13 @@ class FileTTS:
         return self._inner.playing
 
     def speak(self, text, lang="en"):
-        """Speak through the inner adapter, then write the local WAV and text files.
+        """Write the local WAV and text files, then speak through the inner adapter.
 
+        The files are written first, so a write failure leaves the inner adapter unchanged.
         A write failure raises AdapterError, so the loop records it as an observation.
-        The counter advances only after both files are written.
+        If the inner adapter raises, the new files are removed and the error propagates.
+        The counter advances only after both steps succeed.
         """
-        res = self._inner.speak(text, lang)
         stem = "%03d" % (self._counter + 1)
         wav_name = stem + ".wav"
         wav_path = os.path.join(self.out_dir, wav_name)
@@ -172,6 +173,15 @@ class FileTTS:
                 except OSError:
                     pass
             raise AdapterError("file_tts_write_failed: %s" % exc) from exc
+        try:
+            res = self._inner.speak(text, lang)
+        except BaseException:
+            for partial in (wav_path, txt_path):
+                try:
+                    os.remove(partial)
+                except OSError:
+                    pass
+            raise
         self._counter += 1
         self.written.append(entry)
         return res

@@ -114,6 +114,7 @@ CONTRACTS = {
             "read_bookings": "sorted list of {'slot', 'patient_id'}",
             "free_slots": "list of open unbooked slots",
             "apply": "applies valid change; raises AdapterError on taken slot or unknown kind",
+        "snapshot": _format_sig(FakeCalendar, "snapshot"),
         "snapshot": "list of {'slot', 'patient_id'} equal to read_bookings()",
         },
         "errors": "AdapterError",
@@ -127,8 +128,7 @@ def _check_common(kind, obj, problems):
     ref = spec["reference"]
     if not isinstance(obj, iface):
         problems.append("%s: instance is not a %s" % (kind, iface.__name__))
-    names = list(spec["methods"]) + (["snapshot"] if kind == "calendar" else [])
-    for name in names:
+    for name in spec["methods"]:
         if not hasattr(obj, name):
             problems.append("%s: missing method %s" % (kind, name))
             continue
@@ -464,8 +464,9 @@ def check_tool_layer_guards(make_calendar, registry, make_failing_calendar=None,
         tl.verify_identity(pid, last)
         confirm(tl, other)
         obs = tl.mutate(other)
-        if obs.ok:
-            problems.append("guards: mutation for a different patient was applied")
+        if obs.ok or obs.error != "identity_patient_mismatch":
+            problems.append("guards: mutation for a different patient not rejected as identity_patient_mismatch: %r"
+                            % (obs.error,))
         unchanged(cal, start, "mutation for a different patient")
 
         cal, tl = fresh()

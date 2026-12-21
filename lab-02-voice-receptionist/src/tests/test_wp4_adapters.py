@@ -349,6 +349,19 @@ class ReviewFixTests(unittest.TestCase):
             with self.assertRaises(AdapterError):
                 tts.speak("cannot write here", "en")
             self.assertEqual(tts.written, [])
+            self.assertEqual(tts.spoken, [])
+            self.assertFalse(tts.playing)
+
+    def test_inner_speak_failure_removes_new_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tts = audio_files.FileTTS(tmp, fail_calls={2: "tts_down"})
+            tts.speak("first", "en")
+            with self.assertRaises(AdapterError):
+                tts.speak("second", "en")
+            self.assertEqual(sorted(os.listdir(tmp)), ["001.txt", "001.wav"])
+            self.assertEqual(len(tts.written), 1)
+            tts.speak("third", "en")
+            self.assertEqual(sorted(os.listdir(tmp)), ["001.txt", "001.wav", "002.txt", "002.wav"])
 
     def test_manifest_rejects_paths_outside_folder_and_bool_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -367,10 +380,16 @@ class ReviewFixTests(unittest.TestCase):
                         {"path": bad_path, "sha256": audio_files.sha256_file(outside),
                          "bytes": os.path.getsize(outside)}]}, fh)
                 self.assertFalse(audio_files.check_manifest(mpath)["ok"], bad_path)
+            one = os.path.join(folder, "one.bin")
+            with open(one, "wb") as fh:
+                fh.write(b"x")
             mpath = os.path.join(folder, "manifest.json")
             with open(mpath, "w", encoding="utf-8") as fh:
-                json.dump({"schema": audio_files.MANIFEST_SCHEMA, "files": [dict(good, bytes=True)]}, fh)
-            self.assertFalse(audio_files.check_manifest(mpath)["ok"])
+                json.dump({"schema": audio_files.MANIFEST_SCHEMA, "files": [
+                    {"path": "one.bin", "sha256": audio_files.sha256_file(one), "bytes": True}]}, fh)
+            res = audio_files.check_manifest(mpath)
+            self.assertFalse(res["ok"])
+            self.assertTrue(any("must be an integer" in p for p in res["problems"]), res["problems"])
             with open(mpath, "w", encoding="utf-8") as fh:
                 json.dump({"schema": audio_files.MANIFEST_SCHEMA, "files": [good]}, fh)
             self.assertTrue(audio_files.check_manifest(mpath)["ok"])
