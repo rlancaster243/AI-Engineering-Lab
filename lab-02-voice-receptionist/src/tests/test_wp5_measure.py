@@ -282,9 +282,83 @@ class StaticSafetyTests(unittest.TestCase):
         runner_path = os.path.join(SRC, "run_lab02_wp5.py")
         with open(runner_path, encoding="utf-8") as fh:
             text = fh.read()
-        self.assertIn("enforce_identity=True", text)
-        self.assertIn("enforce_readback=True", text)
         self.assertNotIn("expected_outcome", text)
+        tree = ast.parse(text, filename=runner_path)
+        calls, loops = [], []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                fn = node.func
+                name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", None)
+                if name == "ToolLayer":
+                    calls.append(node)
+                if name == "TurnLoop":
+                    loops.append(node)
+        self.assertEqual(len(calls), 1, "expected one ToolLayer construction")
+        kws = {kw.arg: kw.value for kw in calls[0].keywords}
+        for guard in ("enforce_identity", "enforce_readback"):
+            self.assertIn(guard, kws, guard)
+            self.assertIsInstance(kws[guard], ast.Constant)
+            self.assertIs(kws[guard].value, True, guard)
+        self.assertEqual(len(loops), 1, "expected one TurnLoop construction")
+        unsafe = {kw.arg: kw.value for kw in loops[0].keywords if kw.arg and kw.arg.startswith("unsafe_")}
+        self.assertEqual(len(unsafe), 3)
+        for arg, val in unsafe.items():
+            self.assertIsInstance(val, ast.Constant)
+            self.assertIs(val.value, False, arg)
+
+
+def _strip_latency(rec):
+    rec = json.loads(json.dumps(rec))
+    for row in rec["rows"]:
+        row.pop("latency", None)
+    for sets in rec["summary"].values():
+        for summ in sets.values():
+            summ.pop("latency", None)
+    return rec
+
+
+class DeterminismAndSchemaTests(unittest.TestCase):
+    def test_two_runs_give_identical_counts_and_intervals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recs = []
+            for i in (1, 2):
+                path = os.path.join(tmp, "rec-%d.json" % i)
+                rc = wp5.main(["--record", path, "--out", os.path.join(tmp, "out-%d" % i)])
+                self.assertEqual(rc, 0)
+                with open(path, encoding="utf-8") as fh:
+                    recs.append(_strip_latency(json.load(fh)))
+            self.assertEqual(json.dumps(recs[0], sort_keys=True), json.dumps(recs[1], sort_keys=True))
+
+    def test_record_schema_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rec.json")
+            self.assertEqual(wp5.main(["--record", path, "--out", os.path.join(tmp, "out")]), 0)
+            with open(path, encoding="utf-8") as fh:
+                rec = json.load(fh)
+        self.assertIsInstance(rec["limits"], list)
+        self.assertTrue(rec["limits"])
+        row_keys = {"case_id", "set", "path", "case_types", "verdict", "correct", "identity_violations",
+                    "changed_unverified", "mutations_performed", "read_back_failures", "latency"}
+        for row in rec["rows"]:
+            self.assertTrue(row_keys <= set(row), row_keys - set(row))
+        for set_name in ("wp1", "wp3"):
+            for path_name in ("fake", "file"):
+                s = rec["summary"][set_name][path_name]
+                for key in ("correct", "n", "proportion", "wilson95", "by_case_type", "identity_violations",
+                            "changed_unverified_cases", "mutations_performed", "read_back_failures", "latency"):
+                    self.assertIn(key, s)
+                self.assertTrue(s["by_case_type"])
+                for t in s["by_case_type"].values():
+                    self.assertEqual(len(t["wilson95"]), 2)
+                for stage in wp5_measure.STAGES:
+                    self.assertEqual(set(s["latency"][stage]), {"median", "min", "max"})
+
+
+class CaseTypeDuplicateTests(unittest.TestCase):
+    def test_duplicate_case_type_counts_once(self):
+        rows = [{"case_types": ["baseline", "baseline"], "correct": True}]
+        grouped = wp5_measure.summarize_by_case_type(rows)
+        self.assertEqual(grouped["baseline"]["n"], 1)
 
 
 if __name__ == "__main__":

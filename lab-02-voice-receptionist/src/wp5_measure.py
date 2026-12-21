@@ -158,7 +158,7 @@ def summarize_by_case_type(rows):
     counts = {}
     for row in rows:
         ok = 1 if row["correct"] else 0
-        for ctype in row.get("case_types", []):
+        for ctype in sorted(set(row.get("case_types", []))):
             prev_k, prev_n = counts.get(ctype, (0, 0))
             counts[ctype] = (prev_k + ok, prev_n + 1)
     return {ctype: proportion_summary(counts[ctype][0], counts[ctype][1]) for ctype in sorted(counts)}
