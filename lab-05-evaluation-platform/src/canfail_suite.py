@@ -76,7 +76,7 @@ CASES = [
      "Change one byte of the baseline record that a diff names.",
      "The validator rejects the diff."),
     ("CF-FROZEN", "frozen file", True,
-     "Change one byte of a restored frozen file (wp8/output/rank.opt1.jsonl) in a scratch copy of the lab, after the restore.",
+     "Change one byte of a restored frozen file (checker/output/wp6/mapping-generate.json) in a scratch copy of the lab; the copy's frozen/lab-01 is a copy of the suite's frozen root.",
      "The WP-3 command refuses to run with a non-zero exit and writes no record."),
     ("CF-FU3", "records (FU-L05-WP2-3)", False,
      "Put an integer under a neutral key in a detail map: detail.fail_statuses = {\"note\": 75} on one grounding row.",
@@ -333,7 +333,8 @@ def _rejected(path, fragment=None):
     try:
         errs = validate.validate_file(path)
     except (OSError, ValueError) as e:
-        return True, "validator could not read the record: %s" % type(e).__name__
+        # a crash is not the validator rejecting the record for a reason
+        return False, "validator raised %s: %s (not counted as a rejection)" % (type(e).__name__, e)
     if not errs:
         return False, "validator accepted the record (0 errors)"
     hit = fragment is None or any(fragment in e for e in errs)
@@ -407,20 +408,30 @@ def _ignore(_d, names):
     return [n for n in names if n in ("__pycache__", ".git") or n.endswith(".pyc")]
 
 
-def case_frozen(work, lab_dir=LAB_DIR):
+FROZEN_PLANT = "checker/output/wp6/mapping-generate.json"
+FROZEN_REFUSAL = "REFUSING TO RUN: check_frozen.py exit"
+
+
+def case_frozen(work, frozen_root, lab_dir=LAB_DIR):
     lab = os.path.join(work, "CF-FROZEN", "lab")
-    shutil.copytree(lab_dir, lab, ignore=_ignore)
-    target = os.path.join(lab, "frozen", "lab-01", *bl.RETRIEVAL_PATH.split("/"))
+    own = os.path.join(os.path.abspath(lab_dir), "frozen", "lab-01")
+    shutil.copytree(lab_dir, lab, ignore=lambda d, names: _ignore(d, names) + (
+        ["lab-01"] if os.path.abspath(d) == os.path.dirname(own) else []))
+    tree = os.path.join(lab, "frozen", "lab-01")
+    shutil.copytree(frozen_root, tree)  # the suite's frozen root, not the lab's own
+    target = os.path.join(tree, *FROZEN_PLANT.split("/"))
     data = _rd(target)
     _wr(target, data[:-1] + bytes([data[-1] ^ 0x01]))  # one byte changed
     out = os.path.join(work, "CF-FROZEN", "out")
     p = subprocess.run([sys.executable, "-B", os.path.join(lab, "src", "run_lab05_wp3.py"), "--out", out],
                        capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     wrote = os.path.exists(out) and bool(os.listdir(out))
-    ok = p.returncode != 0 and not wrote and "REFUSING TO RUN" in p.stderr
-    obs = "exit %d; %s; record written: %s" % (
-        p.returncode, "REFUSING TO RUN reported" if "REFUSING TO RUN" in p.stderr else "no refusal message",
-        "yes" if wrote else "no")
+    refused = FROZEN_REFUSAL in p.stderr
+    named = ("MISMATCH " + FROZEN_PLANT) in p.stderr
+    ok = p.returncode != 0 and not wrote and refused and named
+    obs = "exit %d; refusal %r %s; check output names MISMATCH %s: %s; record written: %s" % (
+        p.returncode, FROZEN_REFUSAL, "reported" if refused else "not reported", FROZEN_PLANT,
+        "yes" if named else "no", "yes" if wrote else "no")
     return _row("CF-FROZEN", obs, ok, _label(True, ok))
 
 
@@ -445,7 +456,7 @@ def run_suite(frozen_root, work, lab_dir=LAB_DIR):
                                         "missing a per-question row"),
         "CF-REC-BASE": _record_case("CF-REC-BASE", recs, work, _plant_base, DIFF_RET,
                                     "baseline sha256 differs"),
-        "CF-FROZEN": case_frozen(work, lab_dir),
+        "CF-FROZEN": case_frozen(work, frozen_root, lab_dir),
         "CF-FU3": case_probe_record("CF-FU3", recs, work, _plant_fu3),
         "CF-FU4": case_fu4(evidence, baselines, work),
         "CF-FU6": case_probe_record("CF-FU6", recs, work, _plant_fu6),
@@ -456,7 +467,7 @@ def run_suite(frozen_root, work, lab_dir=LAB_DIR):
 METHOD = [
     "Evidence cases copy the needed frozen files (hash-checked reads) into a scratch tree, plant the change there, score the scratch bytes through the scorer modules, and diff the scratch run against baselines built from the unchanged frozen evidence (diff.build_diff). The WP-2 command is not used for them, because it pins the manifest and the evidence hashes.",
     "Record cases run the WP-2 command into a scratch directory, copy it per case, plant the change, and run validate.validate_file on the planted record. A required record case is detected only when the validator rejects the record for the expected reason.",
-    "CF-FROZEN copies the lab folder (with the restored frozen files) into scratch, changes one byte there, and runs the copy's WP-3 command.",
+    "CF-FROZEN copies the lab folder into scratch, puts a copy of the suite's frozen root at frozen/lab-01 in the copy, changes one byte of checker/output/wp6/mapping-generate.json there, and runs the copy's WP-3 command. It is detected only on a non-zero exit, no record written, the refusal message 'REFUSING TO RUN: check_frozen.py exit', and check output naming MISMATCH checker/output/wp6/mapping-generate.json.",
     "A probe (CF-FU3, CF-FU4, CF-FU6) is detected when the grader goes red. A probe that does not go red is labelled GRADER_GAP. No scorer, diff, or validator was changed to close a gap.",
 ]
 

@@ -71,15 +71,52 @@ class Suite(unittest.TestCase):
             self.assertIn("regressed rows: %s;" % pair, r["observed_signal"])
             self.assertEqual(r["label"], "OBSERVED")
 
+    REASONS = {"CF-REC-BLEND": "blended or combined score key", "CF-REC-NOPQ": "no per_question rows",
+               "CF-REC-MISSPAIR": "missing a per-question row", "CF-REC-BASE": "baseline sha256 differs"}
+
     def test_record_plants_are_rejected_for_the_expected_reason(self):
         for cid in ("CF-REC-BLEND", "CF-REC-NOPQ", "CF-REC-MISSPAIR", "CF-REC-BASE"):
             self.assertTrue(self.by[cid]["detected"], cid)
             self.assertIn("validator rejected", self.by[cid]["observed_signal"])
+            self.assertNotIn("not among the errors", self.by[cid]["observed_signal"])
+            self.assertIn(self.REASONS[cid], self.by[cid]["observed_signal"])
 
     def test_frozen_case_refuses(self):
         r = self.by["CF-FROZEN"]
         self.assertTrue(r["detected"])
         self.assertIn("record written: no", r["observed_signal"])
+        self.assertIn("REFUSING TO RUN: check_frozen.py exit", r["observed_signal"])
+        self.assertIn("MISMATCH checker/output/wp6/mapping-generate.json", r["observed_signal"])
+        self.assertIn("checker/output/wp6/mapping-generate.json", r["planted_change"])
+        self.assertNotIn("rank.opt1", r["planted_change"])
+
+    def test_frozen_case_uses_the_passed_frozen_root(self):
+        with tempfile.TemporaryDirectory() as t:
+            lab = os.path.join(t, "lab")
+            shutil.copytree(ts.LAB, lab, ignore=shutil.ignore_patterns("__pycache__", ".git", "*.pyc"))
+            shutil.rmtree(os.path.join(lab, "frozen", "lab-01"))  # the lab's own tree is not restored
+            os.makedirs(os.path.join(lab, "frozen", "lab-01"))
+            r = cs.case_frozen(os.path.join(t, "w"), FROZEN, lab)
+            self.assertTrue(r["detected"], r["observed_signal"])
+            self.assertIn("MISMATCH checker/output/wp6/mapping-generate.json", r["observed_signal"])
+
+    def test_frozen_case_not_detected_for_another_refusal(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = os.path.join(t, "root")
+            ts.make_frozen(root, {"a.txt": b"one\n"})  # wrong manifest: refuses, but not via check_frozen
+            os.makedirs(os.path.join(root, *"checker/output/wp6".split("/")))
+            with open(os.path.join(root, *cs.FROZEN_PLANT.split("/")), "wb") as f:
+                f.write(b"x\n")
+            r = cs.case_frozen(os.path.join(t, "w"), root)
+            self.assertFalse(r["detected"])
+
+    def test_rejected_exception_is_not_a_rejection(self):
+        with mock.patch.object(validate, "validate_file", side_effect=OSError("boom")):
+            ok, obs = cs._rejected("x", "some reason")
+            self.assertFalse(ok)
+            self.assertIn("OSError", obs)
+            self.assertIn("boom", obs)
+            self.assertFalse(cs._rejected("x")[0])
 
     def test_probes_are_recorded_not_required(self):
         for cid in ("CF-FU3", "CF-FU4", "CF-FU6"):
