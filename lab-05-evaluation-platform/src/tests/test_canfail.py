@@ -1,0 +1,182 @@
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import testsupport as ts
+import canfail_suite as cs
+import diff as diffmod
+import evidence as ev
+import run_lab05_wp3 as cmd
+import validate
+
+SCRIPT = os.path.join(ts.SRC, "run_lab05_wp3.py")
+SELFPROOF = os.path.join(ts.SRC, "selfproof_lab05_wp3.py")
+ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+FROZEN = ev.DEFAULT_ROOT
+COMMITTED = os.path.join(ts.LAB, "docs", "engineering", "returns", "evidence", "wp3-canfail-record.json")
+IDS = ["CF-CTRL", "CF-EV-RH", "CF-EV-GR", "CF-EV-CV", "CF-REC-BLEND", "CF-REC-NOPQ", "CF-REC-MISSPAIR",
+       "CF-REC-BASE", "CF-FROZEN", "CF-FU3", "CF-FU4", "CF-FU6"]
+
+
+def tree_hashes(root):
+    out = {}
+    for d, _, files in os.walk(root):
+        for n in files:
+            p = os.path.join(d, n)
+            with open(p, "rb") as f:
+                out[os.path.relpath(p, root)] = hashlib.sha256(f.read()).hexdigest()
+    return out
+
+
+def run_cmd(out, *extra):
+    return subprocess.run([sys.executable, "-B", SCRIPT, "--out", out] + list(extra),
+                          capture_output=True, text=True, env=ENV)
+
+
+class Suite(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.before = tree_hashes(FROZEN)
+        cls.rows = cs.run(FROZEN)
+        cls.by = {r["case_id"]: r for r in cls.rows}
+        cls.after = tree_hashes(FROZEN)
+
+    def test_every_preregistered_case_runs_in_order(self):
+        self.assertEqual([r["case_id"] for r in self.rows], IDS)
+        self.assertEqual([c[0] for c in cs.CASES], IDS)
+
+    def test_row_fields(self):
+        for r in self.rows:
+            self.assertEqual(set(r), {"case_id", "group", "required", "planted_change", "expected_signal",
+                                      "observed_signal", "detected", "label"})
+            self.assertIsInstance(r["detected"], bool)
+
+    def test_control_is_green(self):
+        r = self.by["CF-CTRL"]
+        self.assertTrue(r["detected"])
+        self.assertIn("regressed rows: none", r["observed_signal"])
+
+    def test_evidence_plants_regress_exactly_the_planted_pair(self):
+        for cid, pair in (("CF-EV-RH", "Q01/retrieval_hit vs lab01-wp8-retrieval-best-arm"),
+                          ("CF-EV-GR", "Q02/grounding vs lab01-wp6-generator-grounding"),
+                          ("CF-EV-CV", "Q01/citation_valid vs lab01-wp6-generator-grounding")):
+            r = self.by[cid]
+            self.assertTrue(r["detected"], cid)
+            self.assertIn("regressed rows: %s;" % pair, r["observed_signal"])
+            self.assertEqual(r["label"], "OBSERVED")
+
+    def test_record_plants_are_rejected_for_the_expected_reason(self):
+        for cid in ("CF-REC-BLEND", "CF-REC-NOPQ", "CF-REC-MISSPAIR", "CF-REC-BASE"):
+            self.assertTrue(self.by[cid]["detected"], cid)
+            self.assertIn("validator rejected", self.by[cid]["observed_signal"])
+
+    def test_frozen_case_refuses(self):
+        r = self.by["CF-FROZEN"]
+        self.assertTrue(r["detected"])
+        self.assertIn("record written: no", r["observed_signal"])
+
+    def test_probes_are_recorded_not_required(self):
+        for cid in ("CF-FU3", "CF-FU4", "CF-FU6"):
+            r = self.by[cid]
+            self.assertFalse(r["required"])
+            self.assertEqual(r["label"], "OBSERVED" if r["detected"] else "GRADER_GAP")
+
+    def test_worktree_frozen_files_unchanged_after_suite(self):
+        self.assertEqual(self.before, self.after)
+
+    def test_no_blended_score_in_record(self):
+        rec = cs.build_record(self.rows, "0" * 64)
+        errs = []
+        def walk(o):
+            if isinstance(o, dict):
+                validate._names(o, "canfail", errs)
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(rec)
+        self.assertEqual(errs, [])
+
+    def test_committed_record_matches_a_fresh_record(self):
+        if not os.path.exists(COMMITTED):
+            self.skipTest("no committed record")
+        fresh = cs.build_record(self.rows, cmd.wp2.PINNED_MANIFEST_SHA256)
+        with open(COMMITTED, "rb") as f:
+            self.assertEqual(f.read(), ts.records.canonical_bytes(fresh))
+
+
+class SuiteCanFail(unittest.TestCase):
+    """The suite itself can go red: with a detection disabled, a planted miss is not detected."""
+
+    def test_disabled_diff_detection_is_reported_as_not_detected(self):
+        evidence = ev.Evidence(FROZEN)
+        baselines = cs._baselines(evidence)
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(diffmod, "classify", lambda d, b, r: "unchanged"):
+            for fn in (cs.case_ev_rh, cs.case_ev_gr, cs.case_ev_cv):
+                row = fn(evidence, baselines, work)
+                self.assertFalse(row["detected"], row["case_id"])
+                self.assertEqual(row["label"], "NOT_AS_EXPECTED")
+
+    def test_disabled_validator_is_reported_as_not_detected(self):
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(validate, "validate_file", lambda *a, **k: []):
+            recs = os.path.join(work, "recs")
+            rc, err = cs.build_wp2_records(FROZEN, recs)
+            self.assertEqual(rc, 0, err)
+            row = cs._record_case("CF-REC-BLEND", recs, work, cs._plant_blend, cs.RUN_JSON, "blended")
+            self.assertFalse(row["detected"])
+
+    def test_selfproof_script_holds(self):
+        p = subprocess.run([sys.executable, "-B", SELFPROOF], capture_output=True, text=True, env=ENV)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("SELF-PROOF HOLDS", p.stdout)
+
+
+class Command(unittest.TestCase):
+    def test_refuses_when_check_frozen_fails(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = os.path.join(tmp, "lab-01")
+            shutil.copytree(FROZEN, root)
+            target = os.path.join(root, "wp8", "output", "rank.opt1.jsonl")
+            with open(target, "ab") as f:
+                f.write(b" ")
+            p = run_cmd(out, "--frozen-root", root)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("REFUSING TO RUN: check_frozen.py exit", p.stderr)
+            self.assertEqual(os.listdir(out), [])
+
+    def test_refuses_another_tree_with_its_own_manifest(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            ts.make_frozen(root, {"a.txt": b"one\n"})
+            p = run_cmd(out, "--frozen-root", root)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("pinned", p.stderr)
+            self.assertEqual(os.listdir(out), [])
+
+    def test_two_runs_are_byte_identical_and_exit_zero(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            p1, p2 = run_cmd(a), run_cmd(b)
+            self.assertEqual((p1.returncode, p2.returncode), (0, 0), p1.stderr + p2.stderr)
+            with open(os.path.join(a, cmd.RECORD_NAME), "rb") as f1, open(os.path.join(b, cmd.RECORD_NAME), "rb") as f2:
+                d1, d2 = f1.read(), f2.read()
+            self.assertEqual(d1, d2)
+            rec = json.loads(d1)
+            self.assertEqual([c["case_id"] for c in rec["cases"]], IDS)
+            self.assertTrue(rec["required_cases_all_detected"])
+            self.assertEqual(p1.stdout.count(" | detected: "), len(IDS))
+
+    def test_works_from_another_working_directory(self):
+        with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as cwd:
+            p = subprocess.run([sys.executable, "-B", SCRIPT, "--out", out], capture_output=True, text=True,
+                               env=ENV, cwd=cwd)
+            self.assertEqual(p.returncode, 0, p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

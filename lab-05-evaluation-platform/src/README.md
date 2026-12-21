@@ -72,3 +72,23 @@ Subset tag: `retrieval_hit` copies the evidence `subset` (`Q`, `H`, `F`). `groun
 ## 7. Files
 
 `scorer_retrieval_hit.py`, `scorer_grounding.py`, `scorer_citation_valid.py` (each self-contained; its sha256 goes in `scorer_set`), `dimensions.py` (declared values and direction), `evidence.py` (manifest-checked reads), `records.py`, `baseline.py`, `diff.py`, `validate.py`, `run_lab05_wp2.py`, `tests/`.
+
+## 8. WP-3: can-fail suite (planted regressions must go red)
+
+Pre-registration: `docs/engineering/wp3-preregistration.md`. The suite plants one change per case in a scratch copy and records whether the WP-2 grader goes red. It sets no bar and writes no blended score. It never writes to `frozen/lab-01/` and does not change a scorer, the diff, or the validator (a case that does not go red is a recorded grader gap).
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp3.py --out DIR
+```
+
+It runs from any working directory, after the restore step (section 1). It runs the manifest pin and `frozen/check_frozen.py` first and refuses (exit 1, writes nothing) unless both pass. It writes `DIR/wp3-canfail-record.json` (`l05-canfail/1`, deterministic) and prints one line per case: id, expected signal, observed signal, detected, label. Exit 0 when every required case (CF-CTRL, CF-EV-*, CF-REC-*, CF-FROZEN) matches its expected signal, else 1. The probes CF-FU3, CF-FU4, CF-FU6 are recorded; a probe that does not go red is labelled `GRADER_GAP` and does not change the exit code. Options: `--out`, `--frozen-root`. A copy of the record is committed at `docs/engineering/returns/evidence/wp3-canfail-record.json`.
+
+Methods: evidence cases copy the needed frozen files (hash-checked) to scratch, plant the change there, score the scratch bytes through the scorer modules, and diff against baselines built from the unchanged frozen evidence (the WP-2 command pins the evidence hashes, so it is not used for these). Record cases run the WP-2 command into scratch, plant the change in a copy, and run the validator; a required record case counts only when the validator rejects it for the expected reason. CF-FROZEN changes one byte in a scratch copy of the whole lab folder and runs the copy's WP-3 command.
+
+Suite self can-fail proof (disables one detection in a scratch copy of the lab, so the suite must report the planted misses as not detected and exit non-zero):
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/selfproof_lab05_wp3.py
+```
+
+WP-3 tests are in `src/tests/test_canfail.py` (run with the command in section 4). Files: `canfail_suite.py`, `run_lab05_wp3.py`, `selfproof_lab05_wp3.py`.
