@@ -85,7 +85,7 @@ class TestOcrContract(unittest.TestCase):
             _sample_factory,
             input_kind="image",
         )
-        self.assertIn("invalid_utf8_skipped", passed)
+        self.assertIn("unreadable_bytes", passed)
         self.assertNotIn("invalid_utf8", passed)
 
 
@@ -571,6 +571,126 @@ class TestWp4Fixes(unittest.TestCase):
 
         with self.assertRaises(AssertionError):
             ocr_contract.contract_checks(nan_adapter, "nan_adapter", _sample_factory)
+
+
+
+class TestWp4AdvisorPass2(unittest.TestCase):
+    def test_record_null_currency_without_missing_routes_human_review(self) -> None:
+        def null_currency_adapter(path: Path) -> dict:
+            return ocr_adapter.ok_record(
+                "null_curr",
+                str(path),
+                {
+                    "invoice_id": path.stem,
+                    "vendor_id": "V-001",
+                    "vendor_name": "Alderbrook Paperworks Ltd.",
+                    "invoice_date": "2026-01-05",
+                    "currency": None,
+                    "line_items": [
+                        {
+                            "line": 1,
+                            "description": "Paper case",
+                            "quantity": 1,
+                            "unit_price": 10.0,
+                            "line_total": 10.0,
+                        }
+                    ],
+                    "subtotal": 10.0,
+                    "tax": 0.0,
+                    "total": 10.0,
+                    "missing": [],
+                },
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "null_curr.json"
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {"null_curr": null_currency_adapter}):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_wp4.run_wp4(lab, adapter_cli="null_curr", out_path=out)
+            self.assertEqual(code, 0)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(data["ocr_errors"], 0)
+            rec = data["records"][0]
+            missing_fields = {m["field"] for m in rec["missing"]}
+            self.assertIn("currency", missing_fields)
+            self.assertEqual(data["routed"][0]["route"], "human-review")
+            self.assertTrue(all(r["route"] == "human-review" for r in data["routed"]))
+
+    def test_ok_with_non_null_reason_counts_as_ocr_error(self) -> None:
+        def bad_reason_adapter(path: Path) -> dict:
+            return {
+                "adapter": "bad_reason",
+                "source": str(path),
+                "status": "ok",
+                "kind": "text",
+                "text": SAMPLE_TEXT,
+                "record": None,
+                "reason": "should be null",
+                "confidence": None,
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "bad_reason.json"
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {"bad_reason": bad_reason_adapter}):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_wp4.run_wp4(lab, adapter_cli="bad_reason", out_path=out)
+            self.assertEqual(code, 0)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(data["ocr_errors"], 32)
+            self.assertTrue(all(r["route"] == "human-review" for r in data["routed"]))
+            self.assertIn(
+                "ocr error: contract violation",
+                data["records"][0]["missing"][0]["reason"],
+            )
+
+    def test_ok_text_with_non_null_record_counts_as_ocr_error(self) -> None:
+        def bad_text_record_adapter(path: Path) -> dict:
+            return {
+                "adapter": "bad_text_rec",
+                "source": str(path),
+                "status": "ok",
+                "kind": "text",
+                "text": SAMPLE_TEXT,
+                "record": {"invoice_id": path.stem},
+                "reason": None,
+                "confidence": None,
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab(Path(tmp) / "lab")
+            out = lab / "outputs" / "bad_text_rec.json"
+            with mock.patch.dict(ocr_adapter.ADAPTERS, {"bad_text_rec": bad_text_record_adapter}):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_wp4.run_wp4(lab, adapter_cli="bad_text_rec", out_path=out)
+            self.assertEqual(code, 0)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(data["ocr_errors"], 32)
+            self.assertTrue(all(r["route"] == "human-review" for r in data["routed"]))
+            self.assertIn(
+                "ocr error: contract violation",
+                data["records"][0]["missing"][0]["reason"],
+            )
+
+    def test_contract_checks_raises_value_error_for_png_input_kind(self) -> None:
+        with self.assertRaises(ValueError):
+            ocr_contract.contract_checks(
+                ocr_adapter.fake_ocr_adapter,
+                "fake_ocr",
+                _sample_factory,
+                input_kind="png",
+            )
+
+    def test_contract_checks_image_mode_includes_unreadable_bytes(self) -> None:
+        passed = ocr_contract.contract_checks(
+            ocr_adapter.fake_ocr_adapter,
+            "fake_ocr",
+            _sample_factory,
+            input_kind="image",
+        )
+        self.assertIn("unreadable_bytes", passed)
+
 
 if __name__ == "__main__":
     unittest.main()

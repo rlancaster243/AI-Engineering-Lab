@@ -105,6 +105,8 @@ def contract_checks(
     input_kind: str = "text",
 ) -> list[str]:
     """Run all WP-4 OCR adapter contract checks; raise AssertionError on any failure."""
+    if input_kind not in ("text", "image"):
+        raise ValueError(f"input_kind must be 'text' or 'image', got {input_kind!r}")
     passed: list[str] = []
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -145,16 +147,14 @@ def contract_checks(
             raise AssertionError(f"directory: expected status 'error', got {res_dir['status']!r}")
         passed.append("directory")
 
-        # 5. Invalid UTF-8 gives status error with reason and no crash (text adapters only).
-        if input_kind == "image":
-            passed.append("invalid_utf8_skipped")
-        else:
-            bad_utf8_path = tmp_dir / "bad_utf8.txt"
-            bad_utf8_path.write_bytes(b"\xff\xfe\x80\x00invalid")
-            res_bad = _safe_call(adapter, bad_utf8_path, "invalid_utf8")
-            validate_result_schema(res_bad, name)
-            if res_bad["status"] != "error":
-                raise AssertionError(f"invalid_utf8: expected status 'error', got {res_bad['status']!r}")
-            passed.append("invalid_utf8")
+        # 5. Invalid UTF-8 / unreadable bytes gives status error with reason and no crash.
+        check_name = "unreadable_bytes" if input_kind == "image" else "invalid_utf8"
+        bad_bytes_path = tmp_dir / "bad_utf8.txt"
+        bad_bytes_path.write_bytes(b"\xff\xfe\x80\x00invalid")
+        res_bad = _safe_call(adapter, bad_bytes_path, check_name)
+        validate_result_schema(res_bad, name)
+        if res_bad["status"] != "error":
+            raise AssertionError(f"{check_name}: expected status 'error', got {res_bad['status']!r}")
+        passed.append(check_name)
 
     return passed

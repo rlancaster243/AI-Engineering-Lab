@@ -13,7 +13,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from extractor import empty_record, extract
-from ocr_adapter import chosen_adapter_name, error_result, select_adapter
+from ocr_adapter import RESULT_KEYS, chosen_adapter_name, error_result, select_adapter
 from router import route_record
 from validator import load_date_range, load_registry, validate_record
 
@@ -76,6 +76,11 @@ def _normalize_record(raw: object, fallback_id: str) -> tuple[dict, bool]:
                 record["invoice_id"] = inv_id
         elif field in raw:
             record[field] = raw[field]
+            if raw[field] is None and field not in named_fields:
+                missing.append(
+                    {"field": field, "reason": "null value from adapter record with no missing entry"}
+                )
+                named_fields.add(field)
         else:
             record[field] = None
             if field not in named_fields:
@@ -158,12 +163,19 @@ def run_wp4(lab_root: Path, adapter_cli: str | None = None, out_path: Path | Non
         status = result.get("status")
         kind = result.get("kind")
         confidence = result.get("confidence")
+        missing_keys = [k for k in RESULT_KEYS if k not in result]
 
         if status != "ok":
             raw_reason = result.get("reason")
             reason = raw_reason.strip() if isinstance(raw_reason, str) and raw_reason.strip() else "unknown adapter error"
             ocr_errors += 1
             rec = empty_record(inv_id, f"ocr error: {reason}")
+        elif missing_keys:
+            ocr_errors += 1
+            rec = empty_record(
+                inv_id,
+                f"ocr error: contract violation missing required keys: {', '.join(missing_keys)}",
+            )
         elif reported_adapter != adapter_name:
             ocr_errors += 1
             rec = empty_record(
@@ -176,17 +188,36 @@ def run_wp4(lab_root: Path, adapter_cli: str | None = None, out_path: Path | Non
                 inv_id,
                 f"ocr error: invalid confidence {confidence!r}",
             )
+        elif result["reason"] is not None:
+            ocr_errors += 1
+            rec = empty_record(
+                inv_id,
+                f"ocr error: contract violation ok result has non-null reason {result['reason']!r}",
+            )
         elif kind == "text":
             text = result.get("text")
-            if isinstance(text, str):
+            if result["record"] is not None:
+                ocr_errors += 1
+                rec = empty_record(
+                    inv_id,
+                    "ocr error: contract violation ok text result has non-null record",
+                )
+            elif isinstance(text, str):
                 rec = extract(text, inv_id)
             else:
                 ocr_errors += 1
                 rec = empty_record(inv_id, "ocr error: text result has non-string text")
         elif kind == "record":
-            rec, is_err = _normalize_record(result.get("record"), inv_id)
-            if is_err:
+            if result["text"] is not None:
                 ocr_errors += 1
+                rec = empty_record(
+                    inv_id,
+                    "ocr error: contract violation ok record result has non-null text",
+                )
+            else:
+                rec, is_err = _normalize_record(result.get("record"), inv_id)
+                if is_err:
+                    ocr_errors += 1
         else:
             ocr_errors += 1
             rec = empty_record(inv_id, f"ocr error: invalid result kind {kind!r}")
