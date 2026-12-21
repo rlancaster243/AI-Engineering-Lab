@@ -151,6 +151,19 @@ def normalize(text):
     return " ".join(text.casefold().split())
 
 
+def conflict_report_key(report, documents):
+    sides = report.get("sides")
+    if not isinstance(sides, list) or not sides:
+        return None
+    contents = set()
+    for side in sides:
+        if not valid_source_range(side, documents) or not isinstance(side.get("value"), str):
+            return None
+        contents.add((side["source"], side["start_line"], side["end_line"],
+                      normalize(side["value"])))
+    return tuple(sorted(contents))
+
+
 def check_conflict_report(report, message, truth_sides, citations, documents, problems):
     sides = report.get("sides")
     if not isinstance(sides, list) or not sides:
@@ -213,19 +226,24 @@ def check_draft(draft, question, citations, documents, problems):
         problems.append(f"{expected} draft requires an empty conflicts list")
     if expected == "conflict":
         truth_sides = truth["conflict"]["sides"]
-        if (not isinstance(reports, list) or not reports
-                or any(not isinstance(report, dict) or report.get("status") != "unresolved"
-                       for report in reports)
-                or answer is not None):
+        if not isinstance(reports, list):
+            reports = []
+        unresolved = (bool(reports) and answer is None
+                      and all(isinstance(report, dict) and report.get("status") == "unresolved"
+                              for report in reports))
+        if not unresolved:
             problems.append("missing unresolved conflict report")
-        else:
-            message = draft.get("message")
-            seen_reports = []
-            for report in reports:
-                if report in seen_reports:
+        message = draft.get("message")
+        seen_reports = set()
+        for report in reports:
+            if not isinstance(report, dict):
+                continue
+            key = conflict_report_key(report, documents)
+            if key is not None:
+                if key in seen_reports:
                     problems.append("duplicate conflict report")
-                    continue
-                seen_reports.append(report)
+                seen_reports.add(key)
+            if unresolved:
                 check_conflict_report(report, message, truth_sides, citations, documents, problems)
         if not all(any(overlaps(citation, side) for citation in citations)
                    for side in truth_sides):

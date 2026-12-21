@@ -342,6 +342,16 @@ class ComparisonTests(ScratchTest):
         self.assertIn("L04-Q01", result["mismatch_ids"])
         self.assertIn("duplicate conflict report", result["mismatch_details"]["L04-Q01"])
 
+    def test_duplicate_conflict_report_with_different_metadata_fails(self):
+        def add_duplicate_report(row):
+            report = row["conflicts"][0]
+            sides = [dict(side) for side in report["sides"]]
+            sides[0]["claim"] = sides[0]["value"]
+            row["conflicts"].append(dict(report, sides=sides))
+
+        self.mutate_draft("L04-Q01", add_duplicate_report)
+        self.assert_mismatch("L04-Q01", "duplicate conflict report")
+
     def test_conflict_report_with_duplicate_side_fails(self):
         def add_duplicate_side(row):
             sides = row["conflicts"][0]["sides"]
