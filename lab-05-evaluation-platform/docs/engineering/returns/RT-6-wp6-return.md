@@ -4,7 +4,7 @@
 Self-check only. The builder is not the reviewer. CodexBot is the second reader, and Solutions Architecture does the intake check. Labels: CONFIRMED, OBSERVED, HELD, INFERRED, OPEN, BLOCKED. Runtime: the Mesh computer only. No paid service, no GCP, no model call, no LLM judge call.
 
 ## Requested (Mesh assignment ask-wmqeri; brief L0205-W6-L05-WP6)
-Build the Lab 05 WP-6 packet. Build the two picks that Russell chose: L05-1 closes the grader gaps CF-FU3, CF-FU4, and CF-FU6, and L05-2 builds the partial `abstain_correct` scorer for Q01 to Q20. Beside the picks, ingest frozen evidence copies of Labs 02, 03, and 04, pinned by sha256. Branch `claude/lab05-wp6`, base `main` at `c9e108bc20bfd83a5a5761248265b3b7c836916f`. Brief sha256 `628bf9a7827b9c864f4e50045bc54386ac243a766f06870da13268595f3fd57a`, checked before the start. The hash matched. Commit only. No push, no PR, no comment.
+Build the Lab 05 WP-6 packet. Build the two picks that Russell chose. L05-1 closes the grader gaps CF-FU3, CF-FU4, and CF-FU6. L05-2 builds the partial `abstain_correct` scorer for Q01 to Q20. Beside the picks, ingest frozen evidence copies of Labs 02, 03, and 04, pinned by sha256. Branch `claude/lab05-wp6`, base `main` at `c9e108bc20bfd83a5a5761248265b3b7c836916f`. Brief sha256 `628bf9a7827b9c864f4e50045bc54386ac243a766f06870da13268595f3fd57a`, checked before the start. The hash matched. Commit only. No push, no PR, no comment.
 
 ## Result (OBSERVED)
 - Hardening plan: `docs/engineering/wp6-hardening-plan.md`. It is the first commit after the base (`66fdfc0`, 2026-12-21 07:45:53 CT). It names the two picks, the ingest list with sha256, the before values, and the expected can-fail signals. It sets no bar.
@@ -18,7 +18,7 @@ Build the Lab 05 WP-6 packet. Build the two picks that Russell chose: L05-1 clos
 - Can-fail proofs: `src/canfail_lab05_wp6.py`, with committed base copies in `docs/engineering/wp6-base-versions/`.
 
 ## Attempted
-The worker (`claude-sonnet-5-5`, medium) wrote the plan, the build, and the fixes. The operator made the worktree, fetched the base read-only, restored the frozen files, ran the read-only reviews (`claude-opus-5-5`, medium), ran the clean-export checks, and wrote this return.
+The worker (`claude-sonnet-5-5`, medium) wrote the plan, the build, and the fixes. The operator made the worktree and fetched the base read-only. The operator restored the frozen files. The operator ran the read-only reviews (`claude-opus-5-5`, medium) and the clean-export checks. The operator wrote this return.
 
 ## Commit order (OBSERVED, git log)
 1. `66fdfc0f2f51ea96a35f4475e0f531e3066663fe` hardening plan (first commit after the base)
@@ -35,7 +35,7 @@ The worker (`claude-sonnet-5-5`, medium) wrote the plan, the build, and the fixe
 ## Restore steps (OBSERVED)
 1. Amendment 1: from `lab-05-evaluation-platform/`, restore each of the 7 missing frozen Lab 01 files with `git show 9abdd24510527e6aaedb0227eda3790bcccb11bd:<source path> > frozen/lab-01/<frozen path>`.
 2. Ingest (definition 6): from `lab-05-evaluation-platform/`, for each line of `frozen/lab-0N/MANIFEST.sha256`, run `git show c9e108bc20bfd83a5a5761248265b3b7c836916f:<source path> > frozen/lab-0N/<frozen path>`. `python3 -B frozen/restore_ingest.py` does the same step.
-3. On a `git archive` export, run both restores in a repository that holds the commits, then copy the files into the export at the same frozen paths.
+3. On a `git archive` export, run both restores in a repository that holds the commits. Then copy the files into the export at the same frozen paths.
 4. On the clean export, before the restores, `check_frozen.py` exits 1 (7 missing) and `check_frozen_ingest.py` exits 1 (18 missing). After the restores, both exit 0.
 
 ## Before and after per pick (OBSERVED, clean export after the restores)
@@ -50,7 +50,7 @@ The worker (`claude-sonnet-5-5`, medium) wrote the plan, the build, and the fixe
 
 - CF-FU3: the validator rejects `detail.fail_statuses = {"note": 75}`. The reason starts with "blended or combined score key". Keys of `grounding` `fail_statuses` must match `^(PASS|FAIL)_[A-Z0-9_]+$`.
 - CF-FU6: the validator rejects `test_set.id` `other-test-set-id`. The reason names `test_set.id`. It also checks `test_set.sha256` for every id.
-- CF-FU4: the diff shows `regressed` for (F01, `citation_valid`). The scorer checks the structure of unchecked citations on claim-less rows: section number 01 to 05, ordinal inside the section chunk count, section title, and the two source names equal.
+- CF-FU4: the diff shows `regressed` for (F01, `citation_valid`). The scorer checks the structure of unchecked citations on claim-less rows. It checks the section number (01 to 05) and the ordinal (inside the section chunk count). It also checks the section title and that the two source names are equal.
 - L05-1 limit (INFERRED): the frozen set holds no full chunk list. A well-formed id with the right title and an ordinal inside the range is not caught, even if no chunk holds it. The CF-FU3 check covers `fail_statuses` only, not `invalid_reasons`.
 - The WP-5 Wilson values are recorded here, because rule 23 keeps the committed WP-5 record unchanged. The WP-6 record holds the probe counts, but not the intervals.
 
@@ -165,7 +165,7 @@ exit=0
 ```
 
 ## Review rounds (read-only `claude-opus-5-5`, medium)
-- Round 1, head `055b9bb`: 0 BLOCKER, 0 MAJOR, 6 MINOR, 3 NIT. Four MINOR items were fixed in `a10da51`: a false plan claim that the ingest hashes match the brief (corrected in a new dated file), a weaker edited WP-3 record test (a new probe-row test restores the coverage), an unpinned section title table (a new test pins it), and `eval()` on frozen text (now `ast.literal_eval`). One MINOR item is recorded here: the WP-5 probe Wilson interval before and after. One MINOR item is recorded here: the method text in a fresh WP-3 record still says that no scorer, diff, or validator was changed to close a gap. That sentence is stale after L05-1. The suite is not edited, because that is not needed for L05-1.
+- Round 1, head `055b9bb`: 0 BLOCKER, 0 MAJOR, 6 MINOR, 3 NIT. Commit `a10da51` fixed four MINOR items. First, the plan said that the ingest hashes match the brief, and a new dated file corrects this. Second, the edited WP-3 record test was weaker, and a new probe-row test restores the coverage. Third, the section title table was not pinned, and a new test pins it. Fourth, a test used `eval()` on frozen text, and it now uses `ast.literal_eval`. One MINOR item is recorded here: the WP-5 probe Wilson interval before and after. One MINOR item is recorded here. The method text in a fresh WP-3 record still says that no scorer, diff, or validator was changed to close a gap. That sentence is stale after L05-1. The suite is not edited, because that is not needed for L05-1.
 - Round 2, head `a10da51`: no findings. VERDICT: CLEAN. One optional note: the README test list omits two new WP-6 test files. This is not a finding.
 
 ## Deviations
