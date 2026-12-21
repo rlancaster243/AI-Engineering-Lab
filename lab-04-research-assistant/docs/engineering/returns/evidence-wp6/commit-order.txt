@@ -1,0 +1,4 @@
+9b60220e4598d39fa8a4e393a2494b5f88058dfe 2026-12-21 07:52:53 -0600 Lab 04 WP-6: WP-6 tests look up the drafter helper at call time so a removed fix fails by assertion
+0106302c1729a71a7c8a34fc8e6327131ce2b2e5 2026-12-21 07:50:11 -0600 Lab 04 WP-6: advisor fixes, typographic apostrophe in the negation rule, stronger L04-2 scan tests
+f7179e1799ef40d60aeffaf41416b555356b9e83 2026-12-21 07:47:05 -0600 Lab 04 WP-6: L04-1 negated-question abstention and verifier guard, L04-2 literal name and scan exemption, WP-5 test updates under amendments 1 and 2, WP-6 tests and measurement
+debf8ae5b47e7b7465dd5bd42738a858b6d117dd 2026-12-21 07:31:23 -0600 Lab 04 WP-6: pre-register hardening plan for L04-1 and L04-2

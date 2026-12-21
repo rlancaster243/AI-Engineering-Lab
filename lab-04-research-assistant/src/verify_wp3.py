@@ -39,6 +39,7 @@ FIELDS = {
 }
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 ATTRIBUTION = re.compile(r'The notice says “(.+)”', re.S)
+NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
 CITATION_KEYS = ("source", "start_line", "end_line", "quote")
 
 
@@ -127,7 +128,7 @@ def citation_error(citation, corpus, documents, errors):
     return None
 
 
-def passage_verdict(field, claim, citation, lines):
+def passage_verdict(field, claim, citation, lines, query_negated=False):
     if field == "notice":
         attributed = ATTRIBUTION.fullmatch(claim)
         if attributed and citation["source"] == "notice.txt":
@@ -145,6 +146,8 @@ def passage_verdict(field, claim, citation, lines):
         if value == normalize(claim):
             if denied:
                 return "contradicts", "passage explicitly denies the claimed field value"
+            if query_negated and not NEGATION_WORD.search(claim):
+                return "does_not_address", "question is negated and the claim is positive"
             return "supports", "passage asserts the complete claimed field value"
         if not denied:
             return "contradicts", "passage asserts an incompatible field value"
@@ -154,6 +157,7 @@ def passage_verdict(field, claim, citation, lines):
 def verify_draft(draft, corpus, log):
     ident, status = draft["id"], draft.get("status")
     query, documents, errors = bind_fetches(ident, corpus, log)
+    query_negated = bool(NEGATION_WORD.search(query))
     field = identify_field(query)
     citations = draft.get("citations")
     answer = draft.get("answer")
@@ -175,7 +179,8 @@ def verify_draft(draft, corpus, log):
     elif status != "conflict":
         diagnostics.append("unknown draft status")
 
-    conflict = check_conflicts(draft, citations, invalid, documents, field)
+    conflict = check_conflicts(draft, citations, invalid, documents, field,
+                               query_negated=query_negated)
     if status == "conflict":
         for side in conflict["reported_sides"]:
             claims.setdefault(normalize(side["value"]), side["value"])
@@ -189,7 +194,8 @@ def verify_draft(draft, corpus, log):
             else:
                 lines = documents[citation["source"]].lines[
                     citation["start_line"] - 1:citation["end_line"]]
-                verdict, reason = passage_verdict(field, claim, citation, lines)
+                verdict, reason = passage_verdict(field, claim, citation, lines,
+                                                  query_negated=query_negated)
             if verdict == "supports":
                 supported.add(key)
             record = {key: citation.get(key) if isinstance(citation, dict) else None
@@ -200,7 +206,7 @@ def verify_draft(draft, corpus, log):
     return summary, rows
 
 
-def check_conflicts(draft, citations, invalid, documents, field):
+def check_conflicts(draft, citations, invalid, documents, field, query_negated=False):
     inventory = {}
     for name, document in sorted(documents.items()):
         # Judge field assertions independently of the draft's selection.
@@ -258,7 +264,8 @@ def check_conflicts(draft, citations, invalid, documents, field):
                 continue
             value = normalize(side["value"])
             verdict, _ = passage_verdict(field, side["value"], citation,
-                                         citation["quote"].split("\n"))
+                                         citation["quote"].split("\n"),
+                                         query_negated=query_negated)
             if verdict != "supports" or value not in inventory:
                 defects.add("side_citation_does_not_support_value")
                 continue
