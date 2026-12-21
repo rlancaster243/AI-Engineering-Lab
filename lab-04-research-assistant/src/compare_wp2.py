@@ -129,10 +129,15 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
         return
     verified_sides = []
     side_values = set()
+    side_passages = set()
     for side in sides:
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
             continue
+        passage = (side["source"], side["start_line"], side["end_line"])
+        if passage in side_passages:
+            problems.append("duplicate conflict report side passage")
+        side_passages.add(passage)
         quote = side.get("quote")
         if not any(citation["source"] == side["source"]
                    and citation["start_line"] == side["start_line"]

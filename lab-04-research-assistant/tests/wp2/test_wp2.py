@@ -278,6 +278,16 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
         self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
 
+    def test_conflict_report_with_duplicate_side_fails(self):
+        def add_duplicate_side(row):
+            sides = row["conflicts"][0]["sides"]
+            anniversary = next(side for side in sides if side["source"] == "anniversary.txt")
+            sides.append(dict(anniversary))
+            row["message"] = render_conflict_message(sides)
+
+        self.mutate_draft("L04-Q01", add_duplicate_side)
+        self.assert_mismatch("L04-Q01", "duplicate conflict report side passage")
+
     def test_conflict_report_with_unrelated_third_side_fails(self):
         def add_unrelated_side(row):
             citation = {
