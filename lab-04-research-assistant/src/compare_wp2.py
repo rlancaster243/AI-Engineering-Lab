@@ -196,6 +196,9 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
             continue
+        unknown = side.keys() - {"source", "start_line", "end_line", "quote", "value", "claim"}
+        if unknown:
+            problems.append("conflict side unknown fields: " + ", ".join(sorted(unknown)))
         passage = (side["source"], side["start_line"], side["end_line"])
         if passage in side_passages:
             problems.append("duplicate conflict report side passage")
@@ -262,6 +265,9 @@ def check_draft(draft, question, citations, documents, problems):
         for report in reports:
             if not isinstance(report, dict):
                 continue
+            unknown = report.keys() - {"status", "sides"}
+            if unknown:
+                problems.append("conflict report unknown fields: " + ", ".join(sorted(unknown)))
             key = conflict_report_key(report, documents)
             if key is not None:
                 if key in seen_reports:
@@ -303,6 +309,9 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
         missing = {"status", "answer", "message", "citations"} - draft.keys()
         if missing:
             problems[ident].append("draft missing fields: " + ", ".join(sorted(missing)))
+        unknown = draft.keys() - {"id", "status", "answer", "message", "citations", "conflicts"}
+        if unknown:
+            problems[ident].append("draft unknown fields: " + ", ".join(sorted(unknown)))
         status = draft.get("status")
         reports = draft.get("conflicts")
         if isinstance(reports, list):

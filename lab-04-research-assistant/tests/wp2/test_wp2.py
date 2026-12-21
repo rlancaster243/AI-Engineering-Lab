@@ -229,6 +229,10 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q04", lambda row: row.pop("answer"))
         self.assert_mismatch("L04-Q04", "draft missing fields: answer")
 
+    def test_unknown_draft_field_is_a_mismatch(self):
+        self.mutate_draft("L04-Q04", lambda row: row.update(notes="Additional claim"))
+        self.assert_mismatch("L04-Q04", "draft unknown fields: notes")
+
     def test_missing_conflict_message_preserves_counts(self):
         self.mutate_draft("L04-Q01", lambda row: row.pop("message"))
         result = self.run_comparison()
@@ -404,6 +408,37 @@ class ComparisonTests(ScratchTest):
     def test_one_sided_conflict_report_fails_with_both_citations(self):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
         self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
+
+    def test_conflict_report_with_resolution_is_a_mismatch_and_exits_zero(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0].update(
+            resolution="The charter is correct. The library opened in 1912."
+        ))
+        process = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+             "--output-dir", str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        result = json.loads(process.stdout)
+        self.assertEqual(result["matches"], 17)
+        self.assertEqual(result["mismatches"], 1)
+        self.assertEqual(result["mismatch_details"], {
+            "L04-Q01": ["conflict report unknown fields: resolution"],
+        })
+
+    def test_unknown_conflict_side_field_is_a_mismatch(self):
+        self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].update(
+            preferred=True
+        ))
+        self.assert_mismatch("L04-Q01", "conflict side unknown fields: preferred")
+
+    def test_conflict_side_claim_equal_to_value_is_allowed(self):
+        def add_claim(row):
+            side = row["conflicts"][0]["sides"][0]
+            side["claim"] = side["value"]
+
+        self.mutate_draft("L04-Q01", add_claim)
+        self.assertEqual(self.run_comparison()["mismatch_ids"], [])
 
     def test_duplicate_conflict_report_is_counted_and_fails(self):
         baseline = self.run_comparison()
