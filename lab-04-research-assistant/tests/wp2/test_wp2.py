@@ -221,6 +221,15 @@ class ComparisonTests(ScratchTest):
         self.remove_event("L04-Q16", "search")
         self.assert_mismatch("L04-Q16", "missing search record")
 
+    def test_removing_search_results_and_fetches_fails_for_abstention(self):
+        search = next(row for row in self.events if row["question_id"] == "L04-Q16"
+                      and row["event"] == "search")
+        self.assertTrue(search["results"])
+        search["results"].clear()
+        self.remove_event("L04-Q16", "fetch")
+        self.assert_mismatch("L04-Q16", "logged search results differ from deterministic search")
+        self.assert_mismatch("L04-Q16", "missing verified fetch for search result")
+
     def test_invalid_search_result_fails(self):
         search = next(row for row in self.events if row["question_id"] == "L04-Q04"
                       and row["event"] == "search")
@@ -268,6 +277,20 @@ class ComparisonTests(ScratchTest):
     def test_one_sided_conflict_report_fails_with_both_citations(self):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
         self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
+
+    def test_conflict_message_giving_only_one_answer_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row.update(message="The library opened in 1912."))
+        self.assert_mismatch("L04-Q01", "conflict message omits source or claim")
+
+    def test_conflict_report_with_same_value_on_both_sides_fails(self):
+        def reuse_value(row):
+            for side in row["conflicts"][0]["sides"]:
+                self.assertIn("library opening", side["quote"])
+                side["value"] = "library opening"
+            row["message"] = "ANNIVERSARY.TXT and CHARTER.TXT both mention the LIBRARY OPENING."
+
+        self.mutate_draft("L04-Q01", reuse_value)
+        self.assert_mismatch("L04-Q01", "conflict report requires at least two sides with different claims or values")
 
     def test_conflict_report_without_sides_key_fails(self):
         self.mutate_draft("L04-Q02", lambda row: row["conflicts"][0].pop("sides"))

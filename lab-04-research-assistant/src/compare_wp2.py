@@ -6,6 +6,7 @@ from pathlib import Path
 
 from corpus import Corpus
 from drafter import NO_ANSWER
+from fake_search import FakeSearch
 from wp2_loop import DRAFTS_FILE, LOG_FILE
 
 
@@ -68,7 +69,9 @@ def citation_error(citation, verified, documents):
     return None
 
 
-def check_log(events, questions, documents, problems):
+def check_log(events, questions, documents, search, problems):
+    expected_hits = {ident: search.search(question["text"])
+                     for ident, question in questions.items()}
     logged = set()
     searched = set()
     returned = {ident: set() for ident in questions}
@@ -84,6 +87,8 @@ def check_log(events, questions, documents, problems):
             hits = event.get("results")
             if event.get("query") == questions[ident]["text"] and isinstance(hits, list):
                 searched.add(ident)
+                if hits != expected_hits[ident]:
+                    problems[ident].append("logged search results differ from deterministic search")
                 for hit in hits:
                     if (valid_source_range(hit, documents)
                             and type(hit.get("score")) is int and hit["score"] > 0):
@@ -106,17 +111,23 @@ def check_log(events, questions, documents, problems):
     for ident in questions:
         if ident not in searched:
             problems[ident].append("missing search record")
-        for source in sorted(returned[ident] - verified[ident]):
+        expected_sources = {hit["source"] for hit in expected_hits[ident]}
+        for source in sorted(expected_sources - verified[ident]):
             problems[ident].append(f"missing verified fetch for search result: {source}")
     return verified
 
 
-def check_conflict_report(report, truth_sides, citations, documents, problems):
+def normalize(text):
+    return " ".join(text.casefold().split())
+
+
+def check_conflict_report(report, message, truth_sides, citations, documents, problems):
     sides = report.get("sides")
     if not isinstance(sides, list) or not sides:
         problems.append("missing conflict report sides")
         return
     verified_sides = []
+    side_claims = set()
     for side in sides:
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
@@ -135,7 +146,14 @@ def check_conflict_report(report, truth_sides, citations, documents, problems):
         ):
             problems.append("conflict side claim or value absent from its quote")
             continue
+        normalized_claims = frozenset(normalize(claim) for claim in claims)
+        side_claims.add(normalized_claims)
+        if (normalize(side["source"]) not in message
+                or any(claim not in message for claim in normalized_claims)):
+            problems.append(f'conflict message omits source or claim for {side["source"]}')
         verified_sides.append(side)
+    if len(side_claims) < 2:
+        problems.append("conflict report requires at least two sides with different claims or values")
     if (len({side["source"] for side in verified_sides}) < 2
             or not all(any(overlaps(side, expected) for side in verified_sides)
                        for expected in truth_sides)):
@@ -157,8 +175,12 @@ def check_draft(draft, question, citations, documents, problems):
                 or draft["answer"] is not None):
             problems.append("missing unresolved conflict report")
         else:
+            message = draft.get("message")
+            message = normalize(message) if isinstance(message, str) else ""
+            if not message:
+                problems.append("missing conflict message")
             for report in reports:
-                check_conflict_report(report, truth_sides, citations, documents, problems)
+                check_conflict_report(report, message, truth_sides, citations, documents, problems)
         if not all(any(overlaps(citation, side) for citation in citations)
                    for side in truth_sides):
             problems.append("missing citation for a conflict side")
@@ -184,7 +206,8 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
     documents = {name: corpus.fetch(name) for name in sorted(corpus.hashes)}
     problems = {ident: [] for ident in sorted(questions)}
     with (output_dir / LOG_FILE).open(encoding="utf-8") as log:
-        verified = check_log(map(json.loads, log), loop_questions, documents, problems)
+        verified = check_log(map(json.loads, log), loop_questions, documents,
+                             FakeSearch(corpus), problems)
 
     counts = dict(drafts=len(drafts), matches=0, mismatches=0, citations=0,
                   citation_checks=0, citation_checks_passed=0, conflict_reports=0, abstentions=0)
