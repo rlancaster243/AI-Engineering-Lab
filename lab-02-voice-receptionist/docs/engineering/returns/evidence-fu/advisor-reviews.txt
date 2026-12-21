@@ -1,0 +1,15 @@
+Neon advisor reviews, Lab 02 FU
+
+=== round 1
+     23 requested=gemini-4-neon model=gemini-4-neon finish=STOP
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 23 =====
+1. **NIT** — `lab-02-voice-receptionist/docs/engineering/lab02-fu-record-notes-2026-12-21.md` (line 28, `## Cause`):
+   - **Problem:** The note states in the present tense that "`tools.ToolLayer.mutate` checks identity first, then the read-back." That was true at WP-5, but on current `main` (after WP-6 added the `call_ended` guard in `lab-02-voice-receptionist/src/tools.py`), `ToolLayer.mutate` checks `call_ended` first, then identity, then the read-back.
+   - **Suggested fix:** Reword to either "At WP-5, `tools.ToolLayer.mutate` checked identity first, then the read-back." or "`tools.ToolLayer.mutate` checks identity before the read-back (after `call_ended`)."
+
+=== round 2
+     13 requested=gemini-4-neon model=gemini-4-neon finish=STOP
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 13 =====
+No findings.
+
+Round 1 NIT: accepted. The seat changed the Cause sentence to past tense at WP-5. Commit 0685c9d4.

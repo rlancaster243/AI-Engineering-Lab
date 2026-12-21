@@ -1,0 +1,6 @@
+Lab 02 FU commit order, base b986f9e9f772db49f2e09d6770fd23f3850a4f8e
+32ab20c20b80e3a649cafe2c1f3590cf17ae57bc 2026-12-21 10:26:48 -0600 Lab 02 FU: follow-up plan (L02-3, L02-6)
+66f57c72bc61f43cdbc3019f69e5360b66353c7b 2026-12-21 10:28:24 -0600 Lab 02 FU: L02-3 DEV-WP5-1 record note and L02-6 read-back conflicting-verb test
+0685c9d40fd74bf1b7a8acf6c0044f84fad24cb5 2026-12-21 10:33:28 -0600 Lab 02 FU: advisor NIT, record note says the WP-5 mutate order
+
+return commit follows this file

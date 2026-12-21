@@ -1,0 +1,79 @@
+Lab 02 FU can-fail proof, 2026-12-21 10:37:04 CST, head 0685c9d40fd74bf1b7a8acf6c0044f84fad24cb5
+
+=== Base, unmodified
+  BOOK_HEAD + ['Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=13
+  BOOK_HEAD + ['Yes.', 'Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=18
+  BOOK_HEAD + ['Yes.', 'Yes, move it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=18
+  earlier test:
+test_conflicting_verb_does_not_mutate_in_the_loop (test_review2_fixes.Round4Tests.test_conflicting_verb_does_not_mutate_in_the_loop) ... ok
+
+=== L02-6 before: base + plant
+planted L02-6 loop change in lab-02-voice-receptionist/src/loop.py
+--- /dev/fd/63	2026-12-21 10:37:04.927966912 -0600
++++ lab-02-voice-receptionist/src/loop.py	2026-12-21 10:37:04.923966931 -0600
+@@ -566,7 +566,8 @@
+             self._leave_readback()
+             return self.consider("%sT%s" % (day, clock), "", "response")
+         # a plain yes, once the text that repeats the pending date and time is removed; nothing else
+-        if nlu.is_readback_yes(t, self.pending):
++        _conflict = any(v in t.split() for v in ("cancel", "move", "reschedule")) and self.pending["kind"] == "booked"
++        if nlu.is_readback_yes(t, self.pending) or (nlu.is_yes(t) and _conflict):
+             return self.commit()
+         if nlu.is_negative(t):
+             self._leave_readback()
+  BOOK_HEAD + ['Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=13
+  BOOK_HEAD + ['Yes.', 'Yes, cancel it.']: outcome=booked calendar_change=1 first_read_back_index=15 last_caller_index=18
+  BOOK_HEAD + ['Yes.', 'Yes, move it.']: outcome=booked calendar_change=1 first_read_back_index=15 last_caller_index=18
+  [lab-02-voice-receptionist/src/tests] Ran 230 tests in 15.915s
+  [lab-02-voice-receptionist/src/tests] OK
+  [lab-02-voice-receptionist/tests/tests] Ran 122 tests in 0.794s
+  [lab-02-voice-receptionist/tests/tests] OK
+  tests that fail (src/tests + tests/tests): 0
+  earlier test under the plant:
+test_conflicting_verb_does_not_mutate_in_the_loop (test_review2_fixes.Round4Tests.test_conflicting_verb_does_not_mutate_in_the_loop) ... ok
+
+=== Head, unmodified
+  BOOK_HEAD + ['Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=13
+  BOOK_HEAD + ['Yes.', 'Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=18
+  BOOK_HEAD + ['Yes.', 'Yes, move it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=18
+  new L02-6 test:
+test_conflicting_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_conflicting_verb_at_readback_does_not_book) ... ok
+test_move_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_move_verb_at_readback_does_not_book) ... ok
+test_plain_yes_at_readback_still_books (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_plain_yes_at_readback_still_books) ... ok
+Ran 3 tests in 0.006s
+OK
+
+=== L02-6 after: head + plant
+planted L02-6 loop change in lab-02-voice-receptionist/src/loop.py
+--- /dev/fd/63	2026-12-21 10:37:35.103823238 -0600
++++ lab-02-voice-receptionist/src/loop.py	2026-12-21 10:37:35.099823256 -0600
+@@ -566,7 +566,8 @@
+             self._leave_readback()
+             return self.consider("%sT%s" % (day, clock), "", "response")
+         # a plain yes, once the text that repeats the pending date and time is removed; nothing else
+-        if nlu.is_readback_yes(t, self.pending):
++        _conflict = any(v in t.split() for v in ("cancel", "move", "reschedule")) and self.pending["kind"] == "booked"
++        if nlu.is_readback_yes(t, self.pending) or (nlu.is_yes(t) and _conflict):
+             return self.commit()
+         if nlu.is_negative(t):
+             self._leave_readback()
+  BOOK_HEAD + ['Yes, cancel it.']: outcome=no_change calendar_change=0 first_read_back_index=15 last_caller_index=13
+  BOOK_HEAD + ['Yes.', 'Yes, cancel it.']: outcome=booked calendar_change=1 first_read_back_index=15 last_caller_index=18
+  BOOK_HEAD + ['Yes.', 'Yes, move it.']: outcome=booked calendar_change=1 first_read_back_index=15 last_caller_index=18
+  [lab-02-voice-receptionist/src/tests] FAIL: test_conflicting_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_conflicting_verb_at_readback_does_not_book)
+  [lab-02-voice-receptionist/src/tests] FAIL: test_move_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_move_verb_at_readback_does_not_book)
+  [lab-02-voice-receptionist/src/tests] Ran 233 tests in 10.800s
+  [lab-02-voice-receptionist/src/tests] FAILED (failures=2)
+  [lab-02-voice-receptionist/tests/tests] Ran 122 tests in 0.650s
+  [lab-02-voice-receptionist/tests/tests] OK
+  tests that fail (src/tests + tests/tests): 2
+  new L02-6 test under the plant:
+test_conflicting_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_conflicting_verb_at_readback_does_not_book) ... FAIL
+test_move_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_move_verb_at_readback_does_not_book) ... FAIL
+test_plain_yes_at_readback_still_books (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_plain_yes_at_readback_still_books) ... ok
+AssertionError: Lists differ: [{'seq': 22, 'kind': 'calendar_change', 'o[453 chars]1'}}] != []
+AssertionError: Lists differ: [{'seq': 22, 'kind': 'calendar_change', 'o[453 chars]1'}}] != []
+Ran 3 tests in 0.007s
+FAILED (failures=2)
+  earlier test under the plant:
+test_conflicting_verb_does_not_mutate_in_the_loop (test_review2_fixes.Round4Tests.test_conflicting_verb_does_not_mutate_in_the_loop) ... ok
