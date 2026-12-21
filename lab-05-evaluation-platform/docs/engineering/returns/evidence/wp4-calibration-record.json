@@ -336,7 +336,7 @@
   "label_register": {
     "human_label_files": [],
     "path": "docs/engineering/wp4-label-register.json",
-    "sha256": "d4de268e9aabf7b5098c304ad450ca4c41e270e4d2d32e5e0239a7990de7bd91"
+    "sha256": "179e609db575f38468911bea246adf794c2ce0040f0e6c16a5e4fd822e62c8ba"
   },
   "schema": "l05-calibration/1"
 }

@@ -39,9 +39,11 @@ def _say(s=""):
 
 def proof_a():
     _say("(a) a judged row without agreement_rate is rejected")
-    good = {"kind": "judge", "judge_id": cal.JUDGE_ID, "agreement_rate": 1.0, "agreement_n": 19,
+    good = {"kind": "judge", "judge_id": cal.JUDGE_ID, "agreement_rate": 0.5, "agreement_n": 4,
             "question_id": "Q05", "subset": "Q", "dimension": cal.DIMENSION, "value": "supported", "label": "OBSERVED",
-            "detail": {"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN"}}
+            "detail": {"label_source": "human", "human_n": 4, "human_agreement": "2/4"}}  # synthetic shape check, not a label
+    proxy = dict(good, agreement_rate=1.0, agreement_n=19,
+                 detail={"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN"})
     bad = {k: v for k, v in good.items() if k != "agreement_rate"}
     _say("command: calibration.check_judged_rows([row with agreement_rate])")
     e_good = cal.check_judged_rows([good])
@@ -49,7 +51,10 @@ def proof_a():
     _say("command: calibration.check_judged_rows([same row, agreement_rate removed])")
     e_bad = cal.check_judged_rows([bad])
     _say("output: %s" % e_bad)
-    return not e_good and any("agreement_rate" in e for e in e_bad)
+    _say("command: calibration.check_judged_rows([row with the agent proxy 19/19 as its source, human_n 0])")
+    e_proxy = cal.check_judged_rows([proxy])
+    _say("output: %s" % e_proxy)
+    return not e_good and any("agreement_rate" in e for e in e_bad) and any("label_source" in e for e in e_proxy)
 
 
 def proof_b(work):
@@ -78,6 +83,8 @@ def proof_b(work):
 
 def proof_c(work):
     _say("(c) one changed judge label lowers the agreement count by one")
+    _say("note: proof (c) runs the harness directly (calibration.run), not the WP-4 command, because an edited manifest "
+         "fails the command's manifest pin. The scratch copy gets a matching edited manifest and register sha256.")
     root = os.path.join(work, "c", "frozen")
     shutil.copytree(ev.DEFAULT_ROOT, root)
     jpath = os.path.join(root, *cal.CLAUDEBOT.split("/"))

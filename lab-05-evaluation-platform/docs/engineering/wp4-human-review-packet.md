@@ -3,7 +3,7 @@
 
 Status: OPEN. No human has reviewed these items. The builder leaves every field below empty and does not fill it. This file is generated from the frozen `layer-b-packet.md` (sha256 `f304be77e6020f579e08cedf67908ccdda51b239efd8b5b3e154136cc037064b`) by `src/human_packet.py`. It shows no agent label.
 
-How to review: for each item, read the claim and the passage. Judge whether the passage states or directly implies every part of the claim, without outside knowledge. Write your label and a one-line reason in the fields under the item. Write your name once in the reviewer field. Only a label that a named human reviewer wrote counts as a human-reviewed label. The label words for a returned file are decided with the review (OPEN); the harness reads one line per item: item id, label word, reason.
+How to review: for each item, read the claim and the passage. Judge whether the passage states or directly implies every part of the claim, without outside knowledge. Write your label and a one-line reason in the fields under the item. The label is one of two words in upper case: SUPPORTED or UNSUPPORTED. Write your name once in the reviewer field. Only a label that a named human reviewer wrote counts as a human-reviewed label. A returned file is one line per item (`I0NN LABEL reason`) under a `Reviewer: <name>` line. The exact format, the file path, and the register step are in `docs/engineering/wp4-human-label-format.md`.
 
 Reviewer name:
 

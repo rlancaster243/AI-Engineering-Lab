@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,14 +25,21 @@ def read(p):
         return f.read()
 
 
-def tiny_root(root, judge, reference, human=None, ids=("I001", "I002", "I003")):
-    """A tiny frozen root with a packet, a key, and label files. Returns (register, evidence)."""
+SYNTH_REVIEWER = "Rowan Quill"  # clearly synthetic test name, never committed as a label
+HUMAN_REL = cal.HUMAN_DIR + "synthetic-test-labels.txt"
+
+
+def human_text(body, name=SYNTH_REVIEWER):
+    return "Reviewer: %s\n%s" % (name, body)
+
+
+def tiny_root(root, judge, reference, human=None, ids=("I001", "I002", "I003"), lab=None):
+    """A tiny frozen root with a packet, a key, and label files. Returns (register, evidence).
+    A human file (full text) is written under lab/docs/engineering/human-labels/, outside the manifest."""
     packet = "# Layer B review\n\nintro\n\n" + "".join(
         "## %s\n\n**Question** q %s\n\n**Claim** c %s\n\n**Passage**\n\np %s\n\n" % (i, i, i, i) for i in ids)
     key = json.dumps({"seed": 1, "items": {i: "Q0%d-c1" % n for n, i in enumerate(ids, 1)}})
     files = {cal.PACKET: packet.encode(), cal.KEY: key.encode(), cal.CLAUDEBOT: judge.encode(), cal.EXAMINER: reference.encode()}
-    if human is not None:
-        files[cal.WP6 + "human-labels.txt"] = human.encode()
     ts.make_frozen(root, files)
     e = ev.Evidence(root)
     reg = {"schema": cal.SCHEMA_REGISTER, "agent_seats": ["Debug Examiner"], "human_label_files": [],
@@ -40,10 +48,16 @@ def tiny_root(root, judge, reference, human=None, ids=("I001", "I002", "I003")):
                 "writer": "ClaudeBot reviewer seat", "writer_kind": "agent"},
                {"path": cal.EXAMINER, "role": "agent_reference", "sha256": ev.sha256_bytes(files[cal.EXAMINER]),
                 "writer": "Debug Examiner", "writer_kind": "agent"}]}
+    reg["human_reviewers"] = []
     if human is not None:
-        reg["files"].append({"path": cal.WP6 + "human-labels.txt", "role": "human", "writer": "R. Reviewer",
-                             "writer_kind": "human", "sha256": ev.sha256_bytes(files[cal.WP6 + "human-labels.txt"])})
-        reg["human_label_files"] = [cal.WP6 + "human-labels.txt"]
+        full = os.path.join(lab, *HUMAN_REL.split("/"))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb") as f:
+            f.write(human.encode())
+        reg["files"].append({"path": HUMAN_REL, "role": "human", "writer": SYNTH_REVIEWER,
+                             "writer_kind": "human", "sha256": ev.sha256_bytes(human.encode())})
+        reg["human_label_files"] = [HUMAN_REL]
+        reg["human_reviewers"] = [SYNTH_REVIEWER]
     return reg, e
 
 
@@ -99,9 +113,40 @@ class RegisterTests(unittest.TestCase):
         self.assertTrue(any("human_label_files" in e for e in cal.check_register(r)))
 
     def test_is_agent_seat(self):
-        for w in ("Debug Examiner", "ClaudeBot reviewer seat", "codexbot", "some LLM judge"):
+        for w in ("Debug Examiner", "ClaudeBot reviewer seat", "codexbot", "some LLM judge", "claude-fable-5-2",
+                  "claude-opus-5-5", "gpt-6.2-sol", "Claude", "Codex", "Mesh Orchestrator", "TBD", "unknown", "x", ""):
             self.assertTrue(cal.is_agent_seat(w), w)
-        self.assertFalse(cal.is_agent_seat("R. Reviewer"))
+        self.assertFalse(cal.is_agent_seat("Rowan Quill"))
+
+    def human_entry(self, writer, reviewers):
+        r = copy.deepcopy(self.reg)
+        r["files"].append({"path": HUMAN_REL, "role": "human", "writer": writer, "writer_kind": "human",
+                           "sha256": "3" * 64})
+        r["human_label_files"] = [HUMAN_REL]
+        r["human_reviewers"] = reviewers
+        return cal.check_register(r)
+
+    def test_committed_human_reviewers_empty(self):
+        self.assertEqual(self.reg["human_reviewers"], [])
+
+    def test_human_writer_must_be_on_allowlist(self):
+        self.assertEqual(self.human_entry(SYNTH_REVIEWER, [SYNTH_REVIEWER]), [])
+        self.assertTrue(any("human_reviewers" in e for e in self.human_entry(SYNTH_REVIEWER, [])))
+        self.assertTrue(any("human_reviewers" in e for e in self.human_entry(SYNTH_REVIEWER, ["Other Person"])))
+
+    def test_model_ids_and_generic_names_rejected_as_human_writers(self):
+        for w in ("claude-fable-5-2", "claude-opus-5-5", "gpt-6.2-sol", "Claude", "Codex", "Mesh Orchestrator",
+                  "TBD", "unknown", "x"):
+            # even when the name is put on the allowlist, it is rejected
+            errs = self.human_entry(w, [w])
+            self.assertTrue(any("agent" in e for e in errs), w)
+            # and when it is not on the allowlist
+            self.assertTrue(any("not on human_reviewers" in e for e in self.human_entry(w, [])), w)
+
+    def test_bad_human_reviewers_list_rejected(self):
+        r = copy.deepcopy(self.reg)
+        r["human_reviewers"] = "Rowan Quill"
+        self.assertTrue(cal.check_register(r))
 
 
 class ParseTests(unittest.TestCase):
@@ -123,9 +168,9 @@ class ParseTests(unittest.TestCase):
 
 class AgreementTests(unittest.TestCase):
     def build(self, judge, reference, human=None):
-        with tempfile.TemporaryDirectory() as d:
-            reg, e = tiny_root(d, judge, reference, human)
-            return cal.build_record(e, reg, "0" * 64)
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as lab:
+            reg, e = tiny_root(d, judge, reference, human, lab=lab)
+            return cal.build_record(e, reg, "0" * 64, lab_dir=lab)
 
     def test_all_agree(self):
         r = self.build(L3, L3)
@@ -150,12 +195,51 @@ class AgreementTests(unittest.TestCase):
         self.assertIsNone(row["agreement"]["agent_reference"])
 
     def test_human_file_gives_human_agreement(self):
-        r = self.build(L3, L3, human="I001 SUPPORTED a\nI002 UNSUPPORTED b\n")
+        r = self.build(L3, L3, human=human_text("I001 SUPPORTED a\nI002 UNSUPPORTED b\n"))
         self.assertEqual(r["human_agreement"], "1/2")
         self.assertEqual(r["human_n"], 2)
         self.assertEqual(r["gaps"], [])
         self.assertEqual(r["agent_agreement"]["n"], 3)  # sources stay separate
         self.assertEqual(r["human_source"]["writer_kind"], "human")
+        self.assertNotIn(HUMAN_REL, r["inputs"])  # not frozen evidence, so not in the manifest-pinned inputs
+        self.assertEqual(r["human_source"]["path"], HUMAN_REL)
+
+    def test_human_file_outside_manifest_not_readable_as_evidence(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as lab:
+            reg, e = tiny_root(d, L3, L3, human_text("I001 SUPPORTED a\n"), lab=lab)
+            with self.assertRaises(ev.EvidenceError):
+                e.read(HUMAN_REL)
+
+    def test_human_file_problems_rejected(self):
+        bad = {
+            "lower case word": human_text("I001 supported a\n"),
+            "no reason": human_text("I001 SUPPORTED\n"),
+            "no reviewer line": "I001 SUPPORTED a\n",
+            "wrong reviewer": human_text("I001 SUPPORTED a\n", name="Someone Else"),
+            "repeat": human_text("I001 SUPPORTED a\nI001 SUPPORTED b\n"),
+            "unknown item": human_text("I009 SUPPORTED a\n"),
+        }
+        for why, text in bad.items():
+            with self.assertRaises(cal.CalibrationError, msg=why):
+                self.build(L3, L3, human=text)
+
+    def test_human_file_sha_and_path_checked(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as lab:
+            reg, e = tiny_root(d, L3, L3, human_text("I001 SUPPORTED a\n"), lab=lab)
+            reg["files"][2]["sha256"] = "2" * 64
+            with self.assertRaises(cal.CalibrationError):
+                cal.build_record(e, reg, "0" * 64, lab_dir=lab)
+            reg["files"][2]["sha256"] = ev.sha256_bytes(human_text("I001 SUPPORTED a\n").encode())
+            reg["files"][2]["path"] = "frozen/lab-01/" + HUMAN_REL
+            reg["human_label_files"] = [reg["files"][2]["path"]]
+            self.assertTrue(any("human label file path" in x for x in cal.check_register(reg)))
+
+    def test_writer_not_on_human_reviewers_rejected_by_harness(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as lab:
+            reg, e = tiny_root(d, L3, L3, human_text("I001 SUPPORTED a\n"), lab=lab)
+            reg["human_reviewers"] = []
+            with self.assertRaises(cal.CalibrationError):
+                cal.build_record(e, reg, "0" * 64, lab_dir=lab)
 
     def test_register_sha_mismatch_rejected(self):
         with tempfile.TemporaryDirectory() as d:
@@ -172,6 +256,31 @@ class AgreementTests(unittest.TestCase):
             with self.assertRaises(cal.CalibrationError):
                 cal.build_record(e, reg, "0" * 64)
 
+    def test_command_reads_human_file_in_a_scratch_lab_copy(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            lab = os.path.join(d, "lab")
+            shutil.copytree(ts.LAB, lab, ignore=shutil.ignore_patterns("__pycache__", ".git", "*.pyc"))
+            text = human_text("I001 SUPPORTED a\nI009 UNSUPPORTED b\nI002 UNSUPPORTED c\n")
+            hp = os.path.join(lab, *HUMAN_REL.split("/"))
+            os.makedirs(os.path.dirname(hp))
+            with open(hp, "w") as f:
+                f.write(text)
+            rp = os.path.join(lab, cal.REGISTER_REL)
+            with open(rp) as f:
+                reg = json.load(f)
+            reg["human_reviewers"] = [SYNTH_REVIEWER]
+            reg["human_label_files"] = [HUMAN_REL]
+            reg["files"].append({"path": HUMAN_REL, "role": "human", "writer": SYNTH_REVIEWER, "writer_kind": "human",
+                                 "sha256": ev.sha256_bytes(text.encode())})
+            with open(rp, "w") as f:
+                json.dump(reg, f)
+            p = subprocess.run([sys.executable, "-B", os.path.join(lab, "src", "run_lab05_wp4.py"), "--out",
+                                os.path.join(d, "o")], capture_output=True, text=True, env=ENV)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("human_agreement: 2/3 | human_n: 3", p.stdout)
+            self.assertIn("agent_agreement: 19/19", p.stdout)
+
     def test_unknown_item_id_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             reg, e = tiny_root(d, L3 + "I004 SUPPORTED z\n", L3)
@@ -183,7 +292,7 @@ class JudgedRowTests(unittest.TestCase):
     def row(self, **kw):
         r = {"kind": "judge", "judge_id": "j", "agreement_rate": 0.5, "agreement_n": 4, "question_id": "Q05",
              "subset": "Q", "dimension": cal.DIMENSION, "value": "supported", "label": "OBSERVED",
-             "detail": {"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN"}}
+             "detail": {"label_source": "human", "human_n": 4, "human_agreement": "2/4"}}
         r.update(kw)
         return r
 
@@ -201,9 +310,25 @@ class JudgedRowTests(unittest.TestCase):
                    {"judge_id": ""}):
             self.assertTrue(cal.check_judged_rows([self.row(**kw)]), kw)
 
-    def test_label_source_and_human_open_required(self):
-        self.assertTrue(cal.check_judged_rows([self.row(detail={"human_n": 0, "human_agreement": "OPEN"})]))
-        self.assertTrue(cal.check_judged_rows([self.row(detail={"label_source": "x", "human_n": 0, "human_agreement": "0.9"})]))
+    def test_label_source_must_be_human(self):
+        for src in ("agent_reference", "judge_self", "agent", "x"):
+            errs = cal.check_judged_rows([self.row(detail={"label_source": src, "human_n": 4, "human_agreement": "2/4"})])
+            self.assertTrue(any("label_source" in e for e in errs), src)
+        self.assertTrue(cal.check_judged_rows([self.row(detail={"human_n": 4, "human_agreement": "2/4"})]))
+
+    def test_agent_proxy_rate_with_open_human_agreement_rejected(self):
+        d = {"label_source": "agent_reference", "human_n": 0, "human_agreement": "OPEN"}
+        self.assertTrue(cal.check_judged_rows([self.row(agreement_rate=1.0, agreement_n=19, detail=d)]))
+
+    def test_human_n_zero_rejected_even_when_open_recorded(self):
+        d = {"label_source": "human", "human_n": 0, "human_agreement": "OPEN"}
+        errs = cal.check_judged_rows([self.row(detail=d)])
+        self.assertTrue(any("human_n" in e for e in errs))
+
+    def test_agreement_n_must_equal_human_n(self):
+        d = {"label_source": "human", "human_n": 3, "human_agreement": "2/3"}
+        self.assertTrue(cal.check_judged_rows([self.row(agreement_n=4, detail=d)]))
+        self.assertTrue(cal.check_judged_rows([self.row(detail={"label_source": "human", "human_n": 4})]))
 
     def test_does_not_replace_rule_score(self):
         self.assertTrue(cal.check_judged_rows([self.row(dimension="grounding")]))
@@ -310,11 +435,21 @@ class HumanPacketTests(unittest.TestCase):
         self.assertEqual(self.text.count("\nHuman label:\n\nReason:\n"), 19)
 
     def test_no_agent_label_or_justification(self):
-        self.assertNotIn("SUPPORTED", self.text)
+        body = self.text[self.text.index("\n## I001"):]
+        self.assertNotIn("SUPPORTED", body)  # label words appear only in the instruction header
+        self.assertIn("SUPPORTED or UNSUPPORTED", self.text)
+        self.assertIn("wp4-human-label-format.md", self.text)
+        self.assertEqual(len(re.findall(r"^I\d{3} (?:UN)?SUPPORTED", self.text, re.M)), 0)
         e = ev.Evidence()
         for p in (cal.EXAMINER, cal.CLAUDEBOT):
             for lab, just in cal.parse_labels(e.read(p).decode("utf-8")).values():
                 self.assertNotIn(just, self.text)
+
+    def test_format_file_exists_and_names_rules(self):
+        t = read(os.path.join(ts.LAB, "docs", "engineering", "wp4-human-label-format.md")).decode("utf-8")
+        for needle in ("SUPPORTED", "UNSUPPORTED", "Reviewer:", "docs/engineering/human-labels/", "human_reviewers"):
+            self.assertIn(needle, t)
+        self.assertFalse(os.path.exists(os.path.join(ts.LAB, "docs", "engineering", "human-labels")))
 
     def test_register_line_one_tag(self):
         self.assertEqual(self.text.split("\n")[0], "[register: ste-core]")

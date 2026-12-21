@@ -20,6 +20,7 @@
     }
   ],
   "human_label_files": [],
-  "note": "Label register for the Lab 05 WP-4 calibration. No human label file exists (OBSERVED, Mesh finding in the WP-4 brief). The two Layer B label files are agent labels (OBSERVED: the Lab 01 WP-6 record says Debug Examiner and ClaudeBot read the packet; both are agent seats). An agent label never counts as a human label.",
+  "human_reviewers": [],
+  "note": "Label register for the Lab 05 WP-4 calibration. No human label file exists (OBSERVED, Mesh finding in the WP-4 brief). The two Layer B label files are agent labels (OBSERVED: the Lab 01 WP-6 record says Debug Examiner and ClaudeBot read the packet; both are agent seats). An agent label never counts as a human label. human_reviewers is the allowlist of confirmed human writers. It is empty: no human reviewer is confirmed. A file marked human is accepted only if its writer is on that list. See docs/engineering/wp4-human-label-format.md.",
   "schema": "l05-label-register/1"
 }

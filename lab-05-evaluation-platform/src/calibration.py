@@ -2,8 +2,10 @@
 
 Joins, per Layer B item, the judge label, the agent reference label, and the human
 label if one exists. Computes agreement per item and per label source (agree/n).
-Reads frozen files only through evidence.Evidence (manifest-checked). No model call,
-no network. The judge is a recorded label file (see docs/engineering/wp4-preregistration.md).
+Reads frozen files only through evidence.Evidence (manifest-checked). A human label
+file is not frozen evidence: it is read from docs/engineering/human-labels/ under the lab
+folder and checked against its register sha256 (format: docs/engineering/wp4-human-label-format.md).
+No model call, no network. The judge is a recorded label file (see docs/engineering/wp4-preregistration.md).
 Human agreement is OPEN while no human label file exists. No agent label counts as a
 human label. No blended score, no bar.
 """
@@ -27,12 +29,18 @@ CLAUDEBOT = WP6 + "claudebot-reviewer-labels.txt"
 LAYER_B_AGENT_FILES = (EXAMINER, CLAUDEBOT)  # agent reader files, pinned in code
 LABEL_WORDS = ("SUPPORTED", "UNSUPPORTED")
 KNOWN_AGENT_SEATS = ("debug examiner", "claudebot reviewer seat", "claudebot", "codexbot", "dsh-judge")
-AGENT_WORDS = {"claudebot", "codexbot", "examiner", "agent", "model", "llm", "judge", "seat", "bot"}
+# Defence in depth only. The gate is the human_reviewers allowlist in the register.
+AGENT_WORDS = {"claudebot", "codexbot", "claude", "codex", "gpt", "gemini", "hermes", "fable", "opus", "sonnet",
+               "haiku", "mesh", "orchestrator", "examiner", "agent", "model", "llm", "ai", "judge", "seat", "bot",
+               "dsh", "reviewer", "tbd", "unknown", "none", "na", "anonymous", "human", "test"}
+HUMAN_DIR = "docs/engineering/human-labels/"
 REGISTER_REL = os.path.join("docs", "engineering", "wp4-label-register.json")
 DEFAULT_REGISTER = os.path.join(ev.LAB_DIR, REGISTER_REL)
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 ROLES = ("judge", "agent_reference", "human")
 LABEL_LINE = re.compile(r"^(I\d{3}) (SUPPORTED|UNSUPPORTED)(?: (.*))?$")
+HUMAN_LINE = re.compile(r"^(I\d{3}) (SUPPORTED|UNSUPPORTED) (\S.*)$")
+REVIEWER_LINE = re.compile(r"^Reviewer: (\S.*)$")
 RULE_JUDGE_KEYS = ("kind", "judge_id", "agreement_rate", "agreement_n")
 DETAIL_SOURCE_KEYS = ("label_source", "human_agreement", "human_n")
 
@@ -42,10 +50,22 @@ class CalibrationError(Exception):
 
 
 def is_agent_seat(writer, seats=()):
+    """True for an agent-looking or placeholder writer. Not the gate: a human writer must also be
+    on the register's human_reviewers list (see check_register)."""
     w = (writer or "").strip().casefold()
-    if w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats}:
+    if len(w) < 3 or w in KNOWN_AGENT_SEATS or w in {s.casefold() for s in seats}:
         return True
-    return bool(AGENT_WORDS & set(re.split(r"[^a-z0-9-]+", w)))
+    return bool(AGENT_WORDS & set(re.split(r"[^a-z0-9]+", w)))
+
+
+def human_path_error(path):
+    """None if path is a lab-relative human label file path under HUMAN_DIR, else the reason."""
+    if not isinstance(path, str) or not path.startswith(HUMAN_DIR) or not path.endswith(".txt"):
+        return "human label file path must be %s*.txt" % HUMAN_DIR
+    rest = path[len(HUMAN_DIR):]
+    if not rest or "/" in rest or "\\" in rest or ".." in rest:
+        return "human label file path must be a plain file name under %s" % HUMAN_DIR
+    return None
 
 
 # ------------------------------------------------------------------ register
@@ -67,6 +87,14 @@ def check_register(reg):
     if not isinstance(files, list) or not files:
         return ["register has no files list"]
     seats = reg.get("agent_seats") if isinstance(reg.get("agent_seats"), list) else []
+    reviewers = reg.get("human_reviewers", [])
+    if not isinstance(reviewers, list) or not all(isinstance(x, str) and x.strip() for x in reviewers):
+        errs.append("human_reviewers must be a list of non-empty names")
+        reviewers = []
+    for x in reviewers:
+        if is_agent_seat(x, seats):
+            errs.append("human_reviewers entry %r looks like an agent or a placeholder" % x)
+    allowed = {x.strip().casefold() for x in reviewers}
     roles = {}
     human_paths = []
     for i, f in enumerate(files):
@@ -91,6 +119,11 @@ def check_register(reg):
             human_paths.append(path)
             if is_agent_seat(writer, seats):
                 errs.append("%s: label file marked human but its writer %r is an agent seat" % (where, writer))
+            if not isinstance(writer, str) or writer.strip().casefold() not in allowed:
+                errs.append("%s: writer %r is not on human_reviewers; a human label needs a confirmed reviewer" % (where, writer))
+            perr = human_path_error(path)
+            if perr:
+                errs.append("%s: %s" % (where, perr))
         if path in LAYER_B_AGENT_FILES and kind != "agent":
             errs.append("%s: %s is a Layer B agent label file and must be marked agent" % (where, path))
         roles[role] = roles.get(role, 0) + 1
@@ -118,6 +151,55 @@ def parse_labels(text, where="labels"):
             raise CalibrationError("%s line %d: repeated item id %s" % (where, n, m.group(1)))
         out[m.group(1)] = (m.group(2), m.group(3) or "")
     return out
+
+
+def parse_human_file(text, where="human labels"):
+    """(reviewer name, {item id: (label, reason)}) for a returned human file. Strict: the first
+    non-blank line is 'Reviewer: <name>'; every other non-blank line is 'I0NN SUPPORTED|UNSUPPORTED <reason>'
+    with an upper-case label word and a non-empty reason."""
+    reviewer, out = None, {}
+    for n, line in enumerate(text.split("\n"), 1):
+        if not line.strip():
+            continue
+        if reviewer is None:
+            m = REVIEWER_LINE.match(line)
+            if not m or not m.group(1).strip():
+                raise CalibrationError("%s line %d: the first line must be 'Reviewer: <name>'" % (where, n))
+            reviewer = m.group(1).strip()
+            continue
+        m = HUMAN_LINE.match(line)
+        if not m:
+            raise CalibrationError("%s line %d: not '<item id> SUPPORTED|UNSUPPORTED <reason>'" % (where, n))
+        if m.group(1) in out:
+            raise CalibrationError("%s line %d: repeated item id %s" % (where, n, m.group(1)))
+        out[m.group(1)] = (m.group(2), m.group(3))
+    if reviewer is None:
+        raise CalibrationError("%s: no 'Reviewer: <name>' line" % where)
+    return reviewer, out
+
+
+def read_human_file(f, lab_dir):
+    """Read a registered human label file from under lab_dir (not frozen evidence). Checks the path,
+    the register sha256, and that the reviewer line names the registered writer."""
+    perr = human_path_error(f["path"])
+    if perr:
+        raise CalibrationError(perr)
+    base = os.path.realpath(os.path.join(lab_dir, *HUMAN_DIR.strip("/").split("/")))
+    full = os.path.realpath(os.path.join(lab_dir, *f["path"].split("/")))
+    if os.path.dirname(full) != base:
+        raise CalibrationError("human label file resolves outside %s: %s" % (HUMAN_DIR, f["path"]))
+    try:
+        with open(full, "rb") as fh:
+            data = fh.read()
+        text = data.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise CalibrationError("human label file unreadable: %s: %s" % (f["path"], e))
+    if ev.sha256_bytes(data) != f["sha256"]:
+        raise CalibrationError("register sha256 differs from the file bytes: %s" % f["path"])
+    reviewer, labs = parse_human_file(text, f["path"])
+    if reviewer.casefold() != f["writer"].strip().casefold():
+        raise CalibrationError("Reviewer line %r does not match the registered writer %r" % (reviewer, f["writer"]))
+    return labs
 
 
 ITEM_HEAD = re.compile(r"^## (I\d{3})$", re.M)
@@ -153,7 +235,7 @@ def _rate(agree, n):
     return round(agree / n, 4) if n else None
 
 
-def build_record(evidence, register, register_sha256, check_frozen_exit=0):
+def build_record(evidence, register, register_sha256, check_frozen_exit=0, lab_dir=ev.LAB_DIR):
     """Join and compare. `evidence` is an evidence.Evidence (or a subclass that plants a change)."""
     errs = check_register(register)
     if errs:
@@ -161,6 +243,9 @@ def build_record(evidence, register, register_sha256, check_frozen_exit=0):
     by_role = {f["role"]: f for f in register["files"]}
     texts = {}
     for f in register["files"]:
+        if f["role"] == "human":
+            texts["human"] = read_human_file(f, lab_dir)
+            continue
         data = evidence.read(f["path"])
         if ev.sha256_bytes(data) != f["sha256"]:
             raise CalibrationError("register sha256 differs from the file bytes: %s" % f["path"])
@@ -201,7 +286,7 @@ def build_record(evidence, register, register_sha256, check_frozen_exit=0):
         "label": "OBSERVED",
         "judge": {"judge_id": JUDGE_ID, "source": "recorded label file, no model call", "path": judge_f["path"],
                   "sha256": judge_f["sha256"], "writer": judge_f["writer"], "writer_kind": judge_f["writer_kind"]},
-        "inputs": {p: evidence.sha_of(p) for p in sorted({PACKET, KEY} | {f["path"] for f in register["files"]})},
+        "inputs": {p: evidence.sha_of(p) for p in sorted({PACKET, KEY} | {f["path"] for f in register["files"] if f["role"] != "human"})},
         "label_register": {"path": REGISTER_REL.replace(os.sep, "/"), "sha256": register_sha256,
                            "human_label_files": sorted(register.get("human_label_files") or [])},
         "evidence": {"manifest_sha256": evidence.manifest_sha256, "check_frozen_exit": check_frozen_exit},
@@ -224,18 +309,22 @@ def build_record(evidence, register, register_sha256, check_frozen_exit=0):
     }
 
 
-def run(frozen_root=ev.DEFAULT_ROOT, register_path=DEFAULT_REGISTER, check_frozen_exit=0, evidence=None):
+def run(frozen_root=ev.DEFAULT_ROOT, register_path=DEFAULT_REGISTER, check_frozen_exit=0, evidence=None,
+        lab_dir=ev.LAB_DIR):
     reg, sha = load_register(register_path)
-    return build_record(evidence or ev.Evidence(frozen_root), reg, sha, check_frozen_exit)
+    return build_record(evidence or ev.Evidence(frozen_root), reg, sha, check_frozen_exit, lab_dir)
 
 
 # --------------------------------------------------------------- judged rows
 def check_judged_rows(rows, rule_rows=()):
     """Errors for judged rows in l05-run/1 form. Done here, not in the validator (brief rule 19).
 
-    A judged row has kind judge, judge_id, agreement_rate (0..1), agreement_n (>= 1), and names its
-    label source in detail.label_source. With detail.human_n 0 it records detail.human_agreement OPEN.
-    It must not sit on a rule dimension and must not replace a rule score for the same pair."""
+    Strict reading of contract 4.1 (agreement_n counts human-reviewed examples). A judged row has kind
+    judge, judge_id, agreement_rate (0..1), agreement_n (>= 1), detail.label_source "human", detail.human_n
+    >= 1 equal to agreement_n, and detail.human_agreement not OPEN. A row whose agreement comes from the
+    agent proxy, or whose human_n is 0, is rejected: with no human-reviewed example the human agreement
+    stays OPEN in the calibration record and no judged row is written. It must not sit on a rule
+    dimension and must not replace a rule score for the same pair."""
     errs = []
     rule_pairs = {(r["question_id"], r["dimension"]) for r in rule_rows}
     rule_dims = {d for d, m in dimensions.DIMENSIONS.items() if getattr(m, "KIND", "rule") == "rule"}
@@ -257,8 +346,19 @@ def check_judged_rows(rows, rule_rows=()):
         d = r.get("detail") if isinstance(r.get("detail"), dict) else {}
         if not (isinstance(d.get("label_source"), str) and d["label_source"]):
             errs.append("%s: detail.label_source must name the label source" % w)
-        if d.get("human_n") == 0 and d.get("human_agreement") != "OPEN":
-            errs.append("%s: human_n is 0, so detail.human_agreement must be OPEN" % w)
+        elif d["label_source"] != "human":
+            errs.append("%s: detail.label_source is %r; a judged row's agreement must come from human labels, "
+                        "not an agent proxy" % (w, d["label_source"]))
+        hn = d.get("human_n")
+        if not (isinstance(hn, int) and not isinstance(hn, bool)):
+            errs.append("%s: detail.human_n must be an integer" % w)
+        elif hn < 1:
+            errs.append("%s: detail.human_n is %d; with no human-reviewed example the human agreement is OPEN "
+                        "and no judged row may carry a rate" % (w, hn))
+        elif n != hn:
+            errs.append("%s: agreement_n must equal detail.human_n (the count of human-reviewed examples)" % w)
+        if d.get("human_agreement") in (None, "OPEN"):
+            errs.append("%s: detail.human_agreement must be the human agreement, not OPEN" % w)
         if r.get("dimension") in rule_dims or (r.get("question_id"), r.get("dimension")) in rule_pairs:
             errs.append("%s: a judged row must not replace a rule score (%s, %s)" % (w, r.get("question_id"), r.get("dimension")))
     return errs
