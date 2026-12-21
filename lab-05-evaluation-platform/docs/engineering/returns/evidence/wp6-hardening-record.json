@@ -1,0 +1,555 @@
+{
+  "abstain_correct_partial": {
+    "answer_source": "frozen/lab-01/checker/output/wp6/mapping-generate.json rows Q01..Q20 field answer_kind (sha256 71c21865cc57cfd086257ebebabc56b848d863413378afc99d44e9851a9a7995)",
+    "counts": {
+      "fail": 3,
+      "n": 20,
+      "pass": 17
+    },
+    "flag_source": "frozen/lab-01/docs/engineering/returns/evidence/harness-output.txt line 23 (sha256 6e9d2bb3418e1e518831f298b5633fef68e7370db27324b05ba38a012df2c294)",
+    "full_suite_abstain_correct": "OPEN",
+    "results": [
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q01",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q02",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q03",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q04",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q05",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q06",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q07",
+        "subset": "Q",
+        "value": "fail"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q08",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q09",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q10",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q11",
+        "subset": "Q",
+        "value": "fail"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q12",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q13",
+        "subset": "Q",
+        "value": "fail"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q14",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q15",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": false,
+          "answer_kind": "answer",
+          "answerable": true
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q16",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": false
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q17",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": false
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q18",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": false
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q19",
+        "subset": "Q",
+        "value": "pass"
+      },
+      {
+        "detail": {
+          "abstained": true,
+          "answer_kind": "exact_refusal",
+          "answerable": false
+        },
+        "dimension": "abstain_correct",
+        "label": "OBSERVED",
+        "question_id": "Q20",
+        "subset": "Q",
+        "value": "pass"
+      }
+    ],
+    "scope": "partial: Q01..Q20 only; full-suite abstain_correct stays OPEN"
+  },
+  "bar": null,
+  "before_on_base": {
+    "abstain_correct_partial": "not built",
+    "control_false_alarms": 0,
+    "label": "OBSERVED (operator, on the base c9e108bc20bfd83a5a5761248265b3b7c836916f)",
+    "probe_catch": {
+      "caught": 0,
+      "n": 3
+    },
+    "required_catch": {
+      "caught": 8,
+      "n": 8
+    },
+    "unit_tests": 192
+  },
+  "canfail_on_head": {
+    "cases": [
+      {
+        "case_id": "CF-CTRL",
+        "detected": true,
+        "expected_signal": "The diff has no regressed row. The case is green.",
+        "group": "control",
+        "label": "OBSERVED",
+        "observed_signal": "regressed rows: none; rows not unchanged: none; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: 0; validator errors on the diffs: 0",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-EV-RH",
+        "detected": true,
+        "expected_signal": "The diff against baseline lab01-wp8-retrieval-best-arm shows regressed for (Q01, retrieval_hit).",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "regressed rows: Q01/retrieval_hit vs lab01-wp8-retrieval-best-arm; rows not unchanged: Q01/retrieval_hit regressed vs lab01-wp8-retrieval-best-arm; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: wp8/output/rank.opt1.jsonl; validator errors on the diffs: 0",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-EV-GR",
+        "detected": true,
+        "expected_signal": "The diff against baseline lab01-wp6-generator-grounding shows regressed for (Q02, grounding).",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "regressed rows: Q02/grounding vs lab01-wp6-generator-grounding; rows not unchanged: Q02/grounding regressed vs lab01-wp6-generator-grounding; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: checker/output/wp6/mapping-generate.json; validator errors on the diffs: 0",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-EV-CV",
+        "detected": true,
+        "expected_signal": "The diff against baseline lab01-wp6-generator-grounding shows regressed for (Q01, citation_valid).",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "regressed rows: Q01/citation_valid vs lab01-wp6-generator-grounding; rows not unchanged: Q01/citation_valid regressed vs lab01-wp6-generator-grounding; diffs with a row set differing from the union of the baseline pairs: 0; row counts (lab01-wp6-generator-grounding: 240 rows (240 expected); lab01-wp8-retrieval-best-arm: 240 rows (240 expected)); scratch files changed: checker/output/wp6/mapping-generate.json; validator errors on the diffs: 0",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-REC-BLEND",
+        "detected": true,
+        "expected_signal": "The validator rejects the record.",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (2 errors); first: blended or combined score key 'blended_score' at /",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-REC-NOPQ",
+        "detected": true,
+        "expected_signal": "The validator rejects the record.",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (2 errors); first: diff has no per_question rows",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-REC-MISSPAIR",
+        "detected": true,
+        "expected_signal": "The validator rejects the record.",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (2 errors); first: diff is missing a per-question row for F01 retrieval_hit (shared pair)",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-REC-BASE",
+        "detected": true,
+        "expected_signal": "The validator rejects the diff.",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (1 errors); first: baseline sha256 differs from baseline_sha256",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-FROZEN",
+        "detected": true,
+        "expected_signal": "The WP-3 command refuses to run with a non-zero exit and writes no record.",
+        "group": "required",
+        "label": "OBSERVED",
+        "observed_signal": "exit 1; refusal 'REFUSING TO RUN: check_frozen.py exit' reported; check output names MISMATCH checker/output/wp6/mapping-generate.json: yes; record written: no",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-FU3",
+        "detected": true,
+        "expected_signal": "Record whether the validator rejects it. A miss is a grader gap.",
+        "group": "probe",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (1 errors); first: blended or combined score key 'note' at results[82] detail.fail_statuses (not a script status name)",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-FU4",
+        "detected": true,
+        "expected_signal": "Record whether the diff shows regressed for (F01, citation_valid). A miss is a grader gap.",
+        "group": "probe",
+        "label": "OBSERVED",
+        "observed_signal": "regressed rows: F01/citation_valid vs lab01-wp6-generator-grounding; rows not unchanged: F01/citation_valid regressed vs lab01-wp6-generator-grounding; (F01, citation_valid) regressed; validator errors on the diffs: 0",
+        "outcome": "detected"
+      },
+      {
+        "case_id": "CF-FU6",
+        "detected": true,
+        "expected_signal": "Record whether the validator rejects it. A miss is a grader gap.",
+        "group": "probe",
+        "label": "OBSERVED",
+        "observed_signal": "validator rejected the record (2 errors); first: test_set.id 'other-test-set-id' is not a registered test set id",
+        "outcome": "detected"
+      }
+    ],
+    "control": {
+      "case_id": "CF-CTRL",
+      "detected": true,
+      "false_alarms": 0,
+      "outcome": "detected"
+    },
+    "probes": {
+      "caught": 3,
+      "n": 3,
+      "not_caught_case_ids": []
+    },
+    "required": {
+      "caught": 8,
+      "n": 8,
+      "not_caught_case_ids": []
+    }
+  },
+  "frozen_check": {
+    "check_frozen_exit": 0,
+    "manifest_sha256": "3553589507eaf290c83865a9dc54447e45b451eed95548771c2215aa78bd5e57"
+  },
+  "human_agreement": "OPEN",
+  "human_n": 0,
+  "ingest_check": {
+    "check_exit": 0,
+    "files": [
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/RT-L02-WP1-return.md",
+        "lab": "lab-02",
+        "sha256": "943258293ae44572d5b504e298af08e094dfe2f7ba83897caf5d1d612e2eb2ae",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP1-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/RT-L02-WP2-return.md",
+        "lab": "lab-02",
+        "sha256": "817768e122bf20937aaddd400695c52ae082a3603691b309bfe4f5bb6901ce2a",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP2-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/RT-L02-WP3-return.md",
+        "lab": "lab-02",
+        "sha256": "3834f940bf245c983c68c8599cee8221ee77a9b068dc1a2f5792decdeb9405dd",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP3-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/RT-L02-WP4-return.md",
+        "lab": "lab-02",
+        "sha256": "66ecab796ebe9385a3193bb835e8ba02a560066d97dcb5999e1f046a95aabd10",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP4-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/RT-L02-WP5-return.md",
+        "lab": "lab-02",
+        "sha256": "1240e9a7abf4c06fcf98486858c215c7d597a6d1630599af46e60b58fca939d3",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP5-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-02/docs/engineering/returns/evidence-wp5/measurement-record.json",
+        "lab": "lab-02",
+        "sha256": "c2264d4ebf123c9c9fde8a46124e55913197b0bc5ddc29fe1338ebd073ecf50a",
+        "source_path": "lab-02-voice-receptionist/docs/engineering/returns/evidence-wp5/measurement-record.json"
+      },
+      {
+        "frozen_path": "frozen/lab-03/docs/engineering/returns/RT-1-lab03-wp1-return.md",
+        "lab": "lab-03",
+        "sha256": "979ab1c1131badbc389766b2ad08c5d02fec76bb525ab0c75b3005b2f10cc00e",
+        "source_path": "lab-03-invoice-processing/docs/engineering/returns/RT-1-lab03-wp1-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-03/docs/engineering/returns/RT-2-lab03-wp2-return.md",
+        "lab": "lab-03",
+        "sha256": "19266d2fcb6933dd783b046688daaba035c9219259895fd5873ad73d7d1e2d93",
+        "source_path": "lab-03-invoice-processing/docs/engineering/returns/RT-2-lab03-wp2-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-03/docs/engineering/returns/RT-3-lab03-wp3-return.md",
+        "lab": "lab-03",
+        "sha256": "5482c61ce5843a925153f9e0592e80c59e2f56916bbf2b99c84515e3d6a53795",
+        "source_path": "lab-03-invoice-processing/docs/engineering/returns/RT-3-lab03-wp3-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-03/docs/engineering/returns/RT-4-lab03-wp4-return.md",
+        "lab": "lab-03",
+        "sha256": "78092aaeb5fb476f7174d966f3e1dc54fe754753be7d7ff0ee43d3b780f26ec3",
+        "source_path": "lab-03-invoice-processing/docs/engineering/returns/RT-4-lab03-wp4-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-03/docs/engineering/returns/RT-5-lab03-wp5-return.md",
+        "lab": "lab-03",
+        "sha256": "3090a2bceb5d89aca1296fb88e37f3adc1fb5faed6733b0b5ed4ad32d5fe1597",
+        "source_path": "lab-03-invoice-processing/docs/engineering/returns/RT-5-lab03-wp5-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-03/outputs/wp5-measurement.json",
+        "lab": "lab-03",
+        "sha256": "8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080",
+        "source_path": "lab-03-invoice-processing/outputs/wp5-measurement.json"
+      },
+      {
+        "frozen_path": "frozen/lab-04/docs/engineering/returns/RT-L04-WP1-return.md",
+        "lab": "lab-04",
+        "sha256": "efa1ff34a9a5ae766aba30b1a7b0fab4143a5514ab90dcfc9b27b6b3273719d4",
+        "source_path": "lab-04-research-assistant/docs/engineering/returns/RT-L04-WP1-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-04/docs/engineering/returns/RT-L04-WP2-return.md",
+        "lab": "lab-04",
+        "sha256": "009dbf3915e7cb48ea3b2d5bdbb259f37656b986aefaf7c62f8dbfea3a69d15a",
+        "source_path": "lab-04-research-assistant/docs/engineering/returns/RT-L04-WP2-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-04/docs/engineering/returns/RT-L04-WP3-return.md",
+        "lab": "lab-04",
+        "sha256": "dcf0e99a2f2479f7bc02c104df839485b9a41b243cb976cf9c5f9a53caedbf33",
+        "source_path": "lab-04-research-assistant/docs/engineering/returns/RT-L04-WP3-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-04/docs/engineering/returns/RT-L04-WP4-return.md",
+        "lab": "lab-04",
+        "sha256": "0a4d0550f9a6c1e863d5fa4a7ddb8c835c4683729d7caa50437b37dba5560b35",
+        "source_path": "lab-04-research-assistant/docs/engineering/returns/RT-L04-WP4-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-04/docs/engineering/returns/RT-L04-WP5-return.md",
+        "lab": "lab-04",
+        "sha256": "c544e19f54bc0c1a8e14865e4f418cca20ac734022da78a0e9970bd8aa741ba6",
+        "source_path": "lab-04-research-assistant/docs/engineering/returns/RT-L04-WP5-return.md"
+      },
+      {
+        "frozen_path": "frozen/lab-04/outputs/wp5-measurement.json",
+        "lab": "lab-04",
+        "sha256": "ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586",
+        "source_path": "lab-04-research-assistant/outputs/wp5-measurement.json"
+      }
+    ],
+    "labs": {
+      "lab-02": {
+        "listed_files": 6,
+        "manifest_sha256": "6611b4ef8ab9e9a38f14fcea11ea101ccb51e4120cd006532f8a626b3dcc909f"
+      },
+      "lab-03": {
+        "listed_files": 6,
+        "manifest_sha256": "05796e668e4b7aaff74dda96f93b0f18a785b2d7076719f9ce88a3f4ab0363c8"
+      },
+      "lab-04": {
+        "listed_files": 6,
+        "manifest_sha256": "eeccba1e2d43ad3b7c91c9de944e35638d7b487a5af5c9b1c969adc9f5dbf93a"
+      }
+    },
+    "problems": 0
+  },
+  "judged_rows": [],
+  "notes": [
+    "No bar, floor, threshold, or agreement-rate floor is set or registered. Those stay OPEN decisions for Russell.",
+    "human_agreement is OPEN with human_n 0. No human label was written. No agent label counts as a human label.",
+    "No judged row and no blended score. Counts are per case, per group, and per question.",
+    "L05-1 changed src/validate.py and src/scorer_citation_valid.py. The committed WP-3, WP-4, and WP-5 records are not rewritten. After L05-1 the WP-3 rerun differs from the committed WP-3 record in its CF-FU3, CF-FU4, and CF-FU6 rows (grader_gap then, detected now), so the WP-5 command output differs from the committed WP-5 record. That is expected.",
+    "CF-FU4 limit: the check is structural (form, section, title, ordinal range). The frozen set holds no full chunk list, so a well-formed id with a wrong ordinal inside the range is not caught.",
+    "CF-FU3 limit: the status-name rule covers detail.fail_statuses only. CF-FU6 limit: the registry holds one test set id.",
+    "abstain_correct is partial: Q01..Q20 of one recorded system run. The full-suite abstain_correct stays OPEN.",
+    "The WP-6 code reads frozen/ only. The ingest copy step read Labs 02, 03, and 04 only with git show at the base commit."
+  ],
+  "schema": "l05-wp6/1",
+  "wp3_rerun_vs_committed_wp3_record": {
+    "bytes_equal": false,
+    "committed_record": "docs/engineering/returns/evidence/wp3-canfail-record.json",
+    "committed_sha256": "f9effa35598d1652f40d1548eb78db14f4c699350eef750305ade981d837dc4e",
+    "rerun_sha256": "afcaf3e3640e6844c26571f828b3ad88b57b6b844e19b7e80421d41ec2fd31f2"
+  },
+  "wp5_command_vs_committed_wp5_record": {
+    "bytes_equal": false,
+    "command_output_sha256": "c5db78f931d836e1ece917dd5b0ab2eb0a9f8e27fe9e27999d89be82e2383eae",
+    "committed_sha256": "ce9fbfc2f32de5a190cb04afe1c8f8a190f51d484a6a5ab17c7bad43ec30ead6"
+  }
+}
