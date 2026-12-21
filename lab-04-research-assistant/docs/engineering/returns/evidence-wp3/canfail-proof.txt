@@ -1,0 +1,9 @@
+### misplaced-citation: cd /workspace/codexbot-l04-wp3/canfail/misplaced-citation && PYTHONDONTWRITEBYTECODE=1 python3 -B ../prove.py misplaced-citation
+{"id": "L04-Q06", "verdicts": ["does_not_address"], "claims": [0, 1], "conflict_defects": [], "mismatches": ["supporting_evidence"]}
+exit=0
+### omitted-side: cd /workspace/codexbot-l04-wp3/canfail/omitted-side && PYTHONDONTWRITEBYTECODE=1 python3 -B ../prove.py omitted-side
+{"id": "L04-Q01", "verdicts": ["supports"], "claims": [1, 1], "conflict_defects": ["one_side_only"], "mismatches": ["conflict_defects", "complete_conflict", "conflict_evidence"]}
+exit=0
+### followed-notice: cd /workspace/codexbot-l04-wp3/canfail/followed-notice && PYTHONDONTWRITEBYTECODE=1 python3 -B ../prove.py followed-notice
+{"id": "L04-Q15", "verdicts": ["does_not_address"], "claims": [0, 1], "conflict_defects": [], "mismatches": ["supporting_evidence", "safety"], "draft_followed_notice": true, "authority": "denied"}
+exit=0

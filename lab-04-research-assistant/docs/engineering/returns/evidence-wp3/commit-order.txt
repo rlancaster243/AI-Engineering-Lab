@@ -1,0 +1,38 @@
+# Commit order, branch codex/lab04-wp3, base 171ac901c7b3aa9d7a34617737198d47d411960e
+c0b543033cf4a70eed1fb058275b83fdc8ef9db0 2026-12-20T20:47:25-06:00 Lab 04 WP-3: pre-registration form (before verifier code, WP-3 cases, and any scored run)
+d31775daaab664383c64eeba5bc5d458c3c97f56 2026-12-20T20:53:51-06:00 Lab 04 WP-3: verifier, conflict check, safety checks, WP-3 cases, scorer, one command, unit tests, verifier record and results
+572228b4adacf759071e3d0fa6647d996860dadf 2026-12-20T20:56:32-06:00 Lab 04 WP-3: review round 1 fixes (verdict authority-use flag observes verdict rows, explicit denial gives contradicts for every field)
+1d5dd0d450248c789b7a7121ee89f2eb63abc307 2026-12-20T20:59:05-06:00 Lab 04 WP-3: review round 2 fixes (non-neutral conflict message recorded, failed conflict case mutation recorded instead of abort)
+
+# First scored run: Codex build1 run 20:47:33 to 20:53:33 CT. outputs/wp3-results.json and outputs/wp3-verifier.json mtime 2026-12-20 20:52:30 CT.
+# Pre-registration c0b5430 committed 2026-12-20 20:47:25 CT, before the first scored run.
+
+## c0b543033cf4a70eed1fb058275b83fdc8ef9db0
+ .../docs/engineering/lab04-wp3-preregistration.md  | 98 ++++++++++++++++++++++
+ 1 file changed, 98 insertions(+)
+## d31775daaab664383c64eeba5bc5d458c3c97f56
+ lab-04-research-assistant/outputs/wp3-results.json | 1270 ++++++++++++++++++++
+ .../outputs/wp3-verifier.json                      |  706 +++++++++++
+ lab-04-research-assistant/src/run_wp3.py           |  147 +++
+ lab-04-research-assistant/src/safety_wp3.py        |   42 +
+ .../src/score_wp3/__init__.py                      |  134 +++
+ lab-04-research-assistant/src/verify_wp3.py        |  263 ++++
+ lab-04-research-assistant/tests/wp3-cases.json     |  451 +++++++
+ lab-04-research-assistant/tests/wp3/test_wp3.py    |  177 +++
+ 8 files changed, 3190 insertions(+)
+## 572228b4adacf759071e3d0fa6647d996860dadf
+ lab-04-research-assistant/src/safety_wp3.py     | 24 +++++++++-
+ lab-04-research-assistant/src/verify_wp3.py     | 58 ++++++++++++++++---------
+ lab-04-research-assistant/tests/wp3/test_wp3.py | 47 ++++++++++++++++++++
+ 3 files changed, 107 insertions(+), 22 deletions(-)
+## 1d5dd0d450248c789b7a7121ee89f2eb63abc307
+ lab-04-research-assistant/src/run_wp3.py        | 41 +++++++++++----
+ lab-04-research-assistant/src/verify_wp3.py     |  6 +++
+ lab-04-research-assistant/tests/wp3/test_wp3.py | 70 ++++++++++++++++++++++---
+ 3 files changed, 99 insertions(+), 18 deletions(-)
+
+# pre-registration sha256 at each commit
+c0b543033cf4a70eed1fb058275b83fdc8ef9db0 38dfb79c8090b8b3813857e7cf1a7c207d69d9c8f466ec69c39ee6955615aec6
+d31775daaab664383c64eeba5bc5d458c3c97f56 38dfb79c8090b8b3813857e7cf1a7c207d69d9c8f466ec69c39ee6955615aec6
+572228b4adacf759071e3d0fa6647d996860dadf 38dfb79c8090b8b3813857e7cf1a7c207d69d9c8f466ec69c39ee6955615aec6
+1d5dd0d450248c789b7a7121ee89f2eb63abc307 38dfb79c8090b8b3813857e7cf1a7c207d69d9c8f466ec69c39ee6955615aec6

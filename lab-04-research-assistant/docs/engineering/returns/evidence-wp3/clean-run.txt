@@ -1,0 +1,84 @@
+# Clean git archive export of 1d5dd0d450248c789b7a7121ee89f2eb63abc307, run 2026-12-20 21:00:40 CST
+## A1 WP-1 checker
+PASS schema
+PASS corpus_manifest
+PASS source_references
+PASS passage_locations
+PASS ground_truth_rules
+PASS conflict_records
+PASS coverage
+PASS golden_lock
+PASS injection_invariant
+SUMMARY: PASS; problems=0
+exit=0
+## A2 WP-1 unit tests
+Ran 40 tests in 1.564s
+
+OK
+## A2 WP-2 unit tests
+Ran 67 tests in 1.860s
+
+OK
+## A8 WP-3 unit tests
+Ran 10 tests in 0.069s
+
+OK
+## A4 WP-3 one command
+{
+  "baseline": {
+    "claims": {
+      "supported": 18,
+      "total": 18
+    },
+    "conflicts": {
+      "found": 3,
+      "present": 3
+    }
+  },
+  "cases": {
+    "claims": {
+      "supported": 11,
+      "total": 11
+    },
+    "conflicts": {
+      "found": 0,
+      "present": 3
+    }
+  },
+  "mismatch_ids": [],
+  "baseline_wp2_byte_identical": {
+    "wp2-drafts.json": true,
+    "wp2-search-fetch-log.jsonl": true
+  }
+}
+exit=0
+wp2-drafts.json regenerated == committed
+wp2-search-fetch-log.jsonl regenerated == committed
+wp3-verifier.json regenerated == committed
+wp3-results.json regenerated == committed
+## A3 WP-2 command on a disposable copy of the export
+{
+  "drafts": 18,
+  "matches": 18,
+  "mismatches": 0,
+  "citations": 20,
+  "citation_checks": 20,
+  "citation_checks_passed": 20,
+  "conflict_reports": 3,
+  "abstentions": 3,
+  "mismatch_ids": [],
+  "mismatch_details": {}
+}
+exit=0
+wp2-drafts.json byte-identical
+wp2-search-fetch-log.jsonl byte-identical
+## A10 scope
+lab-04-research-assistant/docs/engineering/lab04-wp3-preregistration.md
+lab-04-research-assistant/outputs/wp3-results.json
+lab-04-research-assistant/outputs/wp3-verifier.json
+lab-04-research-assistant/src/run_wp3.py
+lab-04-research-assistant/src/safety_wp3.py
+lab-04-research-assistant/src/score_wp3/__init__.py
+lab-04-research-assistant/src/verify_wp3.py
+lab-04-research-assistant/tests/wp3-cases.json
+lab-04-research-assistant/tests/wp3/test_wp3.py
