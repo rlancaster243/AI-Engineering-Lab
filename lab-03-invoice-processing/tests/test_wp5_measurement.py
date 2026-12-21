@@ -288,6 +288,7 @@ class TestWP5Measurement(unittest.TestCase):
             self.assertNotIsInstance(hqp_c["value"], bool)
 
     def test_input_errors_exit_2_and_write_no_file(self) -> None:
+        script = TESTS_DIR / "measure_wp5.py"
         result, gt = _make_synthetic_pair()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -307,14 +308,23 @@ class TestWP5Measurement(unittest.TestCase):
             self.assertEqual(_run_quiet(["--result", str(bad_p), "--ground-truth", str(gt_p), "--out", str(out_p)]), 2)
             self.assertFalse(out_p.exists())
 
-            # NaN in input
-            nan_p = root / "nan.json"
-            nan_p.write_text(
-                json.dumps(result).replace('"ocr_errors": 0', '"ocr_errors": NaN'),
-                encoding="utf-8",
-            )
-            self.assertEqual(_run_quiet(["--result", str(nan_p), "--ground-truth", str(gt_p), "--out", str(out_p)]), 2)
-            self.assertFalse(out_p.exists())
+            # non-standard JSON constants in an extra unchecked field
+            for const in ("NaN", "Infinity", "-Infinity"):
+                bad_const = copy.deepcopy(result)
+                bad_const["records"][0]["confidence"] = "__BAD_CONST__"
+                const_p = root / f"const_{const.lower()}.json"
+                const_p.write_text(
+                    json.dumps(bad_const).replace('"__BAD_CONST__"', const),
+                    encoding="utf-8",
+                )
+                proc = subprocess.run(
+                    [sys.executable, str(script), "--lab-root", str(root), "--result", str(const_p), "--ground-truth", str(gt_p), "--out", str(out_p)],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(proc.returncode, 2)
+                self.assertFalse(out_p.exists())
+                self.assertIn("invalid JSON constant", proc.stdout)
 
             # duplicate id
             dup = copy.deepcopy(result)
