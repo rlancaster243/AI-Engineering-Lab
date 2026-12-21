@@ -84,3 +84,29 @@ python3 lab-03-invoice-processing/src/run_validation.py
 python3 lab-03-invoice-processing/tests/compare_validation.py
 python3 -m unittest lab-03-invoice-processing/tests/test_wp3_validation.py
 ```
+
+## WP-4: OCR Adapter Layer (Scope A)
+
+WP-4 Scope A adds the OCR adapter layer before the dependency pick. It adds no real OCR engine and installs no package. The default adapter is the fake OCR.
+
+### WP-4 Files
+
+- `src/ocr_adapter.py` — OCR adapter interface result schema, the fake OCR adapter, and the selector. The default adapter is `fake_ocr`. `LAB03_OCR_ADAPTER` or `--adapter` can name another registered adapter.
+- `src/render_fixtures.py` — Deterministic stdlib PNG renderer for the 32 text invoices. It writes untracked images to `fixtures/images/` and the committed manifest `fixtures/manifest.json`. `--check` renders to a temporary directory and compares sha256 values.
+- `src/run_wp4.py` — One command that runs the selected OCR path, extraction, validation, and routing on all 32 invoices and writes `outputs/wp4-result.json`.
+- `outputs/wp4-result.json` — WP-4 result produced by `src/run_wp4.py`.
+- `fixtures/manifest.json` — Render tool, settings, and sha256 values for the text and image of each invoice.
+- `tests/ocr_contract.py` — Contract checks that each OCR adapter, fake or real, must pass.
+- `tests/compare_wp4.py` — Compares `outputs/wp4-result.json` with `tests/ground-truth.json` (counts only; no bar or threshold).
+- `tests/test_wp4_ocr.py` — Unit tests for the WP-4 modules.
+- `docs/engineering/wp4-preregistration.md` — Pre-registration form for WP-4.
+
+### WP-4 Usage
+
+```bash
+python3 lab-03-invoice-processing/src/render_fixtures.py
+python3 lab-03-invoice-processing/src/render_fixtures.py --check
+python3 lab-03-invoice-processing/src/run_wp4.py
+python3 lab-03-invoice-processing/tests/compare_wp4.py
+python3 -m unittest lab-03-invoice-processing/tests/test_wp4_ocr.py
+```

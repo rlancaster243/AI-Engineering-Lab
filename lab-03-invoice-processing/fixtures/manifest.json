@@ -1,0 +1,308 @@
+{
+  "schema_version": "1",
+  "packet": "L0205-W4-L03-WP4",
+  "render_tool": "src/render_fixtures.py (stdlib PNG)",
+  "settings": {
+    "font": "builtin-5x7-ascii",
+    "glyph_width": 5,
+    "glyph_height": 7,
+    "scale": 2,
+    "glyph_spacing_px": 1,
+    "margin_px": 20,
+    "line_height_px": 18,
+    "background": "white",
+    "foreground": "black",
+    "unknown_glyph": "hollow-box",
+    "png_color_type": "grayscale-8bit"
+  },
+  "images": [
+    {
+      "invoice_id": "INV-001",
+      "text_file": "corpus/invoices/INV-001.txt",
+      "text_sha256": "8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4",
+      "image_file": "fixtures/images/INV-001.png",
+      "image_sha256": "db7eeb5d79ff3ae708cec6e850f82b48b40bdb5fdab4cd7f9d3d3445d64fbdc0",
+      "width": 567,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-002",
+      "text_file": "corpus/invoices/INV-002.txt",
+      "text_sha256": "5d8fc29e0a3983bd43af16061e3a85ec07a203ba2a992be4e0679a4c04f9b727",
+      "image_file": "fixtures/images/INV-002.png",
+      "image_sha256": "6431f7a8e0c22bd9ac876058e45f6db3e562e62402c040d8b53ce69fe86e8ce4",
+      "width": 523,
+      "height": 238
+    },
+    {
+      "invoice_id": "INV-003",
+      "text_file": "corpus/invoices/INV-003.txt",
+      "text_sha256": "a1fa98cfa8f93607a192a4619a719c9652ebf43abf5cedb14ec210b83cd0088c",
+      "image_file": "fixtures/images/INV-003.png",
+      "image_sha256": "4a635de5993a449aec0c6be92ae38edaa25d29754e1393d903be836fb5b1e4bd",
+      "width": 611,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-004",
+      "text_file": "corpus/invoices/INV-004.txt",
+      "text_sha256": "04a11a243a66a808d1704e5aeb59b5f061dd49ae2566b1398c64b06fa270c77e",
+      "image_file": "fixtures/images/INV-004.png",
+      "image_sha256": "81b87ef00ddbfdc3df1697917cd02727a852a68371556d15365f18c24215d9ee",
+      "width": 534,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-005",
+      "text_file": "corpus/invoices/INV-005.txt",
+      "text_sha256": "3c5e9ab2c4abf4ad8f80f28e7def74f7ab39f5bff0cdeeb4b316a8659c13db75",
+      "image_file": "fixtures/images/INV-005.png",
+      "image_sha256": "e487500aec0d1dcaeb1cb7afe973719dd7d12cf90c14001ca1a3cfd391d8aa9d",
+      "width": 677,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-006",
+      "text_file": "corpus/invoices/INV-006.txt",
+      "text_sha256": "1633de29ffa053af8c2080e1733b480ec8c9f92131b7d9239b33a64f2e3b2961",
+      "image_file": "fixtures/images/INV-006.png",
+      "image_sha256": "e88ef735c36506b342270eed49fbea1025ed80450ac2ce150a39df0258625f07",
+      "width": 534,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-007",
+      "text_file": "corpus/invoices/INV-007.txt",
+      "text_sha256": "cdeea42ad3e574ede79c2ef015f4896d006e35566ee8ae8f5ce3a4c31f942891",
+      "image_file": "fixtures/images/INV-007.png",
+      "image_sha256": "8dd1f444775505177856a77a8a3736d8af550240a73c51841abdaea47028cd11",
+      "width": 600,
+      "height": 292
+    },
+    {
+      "invoice_id": "INV-008",
+      "text_file": "corpus/invoices/INV-008.txt",
+      "text_sha256": "329f7df18ac599bacb2e0210aa09489620eea6b5bb889ba771c437056d166ee3",
+      "image_file": "fixtures/images/INV-008.png",
+      "image_sha256": "dc6d4475150a23c2bab71c2407c189c4d49d88239824d12327a43a21939dab31",
+      "width": 556,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-009",
+      "text_file": "corpus/invoices/INV-009.txt",
+      "text_sha256": "2b7cfde47410b96d3f5083432a9039a1e74c4f94e1d7076fed04a4962f42ac24",
+      "image_file": "fixtures/images/INV-009.png",
+      "image_sha256": "594edf5a67496d7f6db02b14102a8fd21613c82e7bc141fd799585fac0a231b5",
+      "width": 567,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-010",
+      "text_file": "corpus/invoices/INV-010.txt",
+      "text_sha256": "b38cace2f836c089793615ef01b70e17e17269ad42b5c474e7a9fb93e47318a2",
+      "image_file": "fixtures/images/INV-010.png",
+      "image_sha256": "54249b34cc98375bf89c4ee4b62ef8f93d6520512bebbc000acb6789f81b553a",
+      "width": 534,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-011",
+      "text_file": "corpus/invoices/INV-011.txt",
+      "text_sha256": "853013566c3ab82f728e08758929150caeb093b55cd258ed3b615fba20b5b3f9",
+      "image_file": "fixtures/images/INV-011.png",
+      "image_sha256": "9783f70ae93faf7e713dff3126135665be9cbe36220c7fdc02bc78084e308eac",
+      "width": 589,
+      "height": 238
+    },
+    {
+      "invoice_id": "INV-012",
+      "text_file": "corpus/invoices/INV-012.txt",
+      "text_sha256": "918daabbd202fda3489398fc36d71c6bd04c70d5ec12eae9144a1144e06d9077",
+      "image_file": "fixtures/images/INV-012.png",
+      "image_sha256": "16c06a84c38ce8e1a39e857460cdd67420ec944afd436c4ce004fdf728b93540",
+      "width": 578,
+      "height": 310
+    },
+    {
+      "invoice_id": "INV-013",
+      "text_file": "corpus/invoices/INV-013.txt",
+      "text_sha256": "fdca23e631ae59c91335f42fe423480f3cc234a651c8b64ecec957f50737192d",
+      "image_file": "fixtures/images/INV-013.png",
+      "image_sha256": "69e62143d83ff7a4f52f2ca89f4cabd23ae5e95bc497aa6f1b54902474854747",
+      "width": 677,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-014",
+      "text_file": "corpus/invoices/INV-014.txt",
+      "text_sha256": "8a816005a36c97dc7b10653cd91c8e44644ce7451064f2e278807c12a9f28a8f",
+      "image_file": "fixtures/images/INV-014.png",
+      "image_sha256": "fff8fb58cb3fe390b17c0cf7185201a69eee8a80716a9c6f7c84cc96d8436880",
+      "width": 600,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-015",
+      "text_file": "corpus/invoices/INV-015.txt",
+      "text_sha256": "2647eb1e21abb5c710f28e320fe9bc7035b47d6c7b90f5d78c6ee758831bce55",
+      "image_file": "fixtures/images/INV-015.png",
+      "image_sha256": "75edc5f9f7ffaab4cb309caa50e5d5a844b22e6b660cbbe2c3d2746dcc82db38",
+      "width": 589,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-016",
+      "text_file": "corpus/invoices/INV-016.txt",
+      "text_sha256": "3a082b7c73b2eca9fae278d7a1f6512f9302a2f044e56e19f6b26b3f65439c00",
+      "image_file": "fixtures/images/INV-016.png",
+      "image_sha256": "41f262e3d44546c32428d4e4aaa1684c194e3cd018997cb961986a0e898861d2",
+      "width": 556,
+      "height": 292
+    },
+    {
+      "invoice_id": "INV-017",
+      "text_file": "corpus/invoices/INV-017.txt",
+      "text_sha256": "9bde0d65ab0fbe62f4c16051be5407e029e878d30a09f1605a86ecf9db0e61e8",
+      "image_file": "fixtures/images/INV-017.png",
+      "image_sha256": "dbcbf0a234d1172b6c5d305c83a04d953fcedff61e441b3db67641f451cdb4c3",
+      "width": 578,
+      "height": 238
+    },
+    {
+      "invoice_id": "INV-018",
+      "text_file": "corpus/invoices/INV-018.txt",
+      "text_sha256": "1ec76a552f77e2812dfb5b9bf8549297691c0332d4ca1d2c70ab432534c9a0ec",
+      "image_file": "fixtures/images/INV-018.png",
+      "image_sha256": "2568a5219f2bb9984b87002a125e3da1b7dd1673a1bea8f0e58c07919ae72630",
+      "width": 556,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-019",
+      "text_file": "corpus/invoices/INV-019.txt",
+      "text_sha256": "7a3f0ca563ed49cd173ecd232c3d78b305e267d716164d7fb26405abff63e6e4",
+      "image_file": "fixtures/images/INV-019.png",
+      "image_sha256": "fc6206a774b680f2f4da4d197aaa4db10039e53cc97cd4d640099aa215813cdc",
+      "width": 600,
+      "height": 292
+    },
+    {
+      "invoice_id": "INV-020",
+      "text_file": "corpus/invoices/INV-020.txt",
+      "text_sha256": "90e35cdebefe82fcbbfd1344db9f89453e8e8a11f34b863528965415bac5df88",
+      "image_file": "fixtures/images/INV-020.png",
+      "image_sha256": "2a3fff420172788392ff0ac2d61ccf800cfcb6d01743d363a6593a397ca794df",
+      "width": 523,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-021",
+      "text_file": "corpus/invoices/INV-021.txt",
+      "text_sha256": "c3dd62432af65aed1cca3d088575b0ac66dd9f9179b250ea8da5355814430fac",
+      "image_file": "fixtures/images/INV-021.png",
+      "image_sha256": "72db0c8d67fe8a19fff3ea27e9a43176f5cf125bcad3fc305a7bf23de420c07f",
+      "width": 688,
+      "height": 328
+    },
+    {
+      "invoice_id": "INV-022",
+      "text_file": "corpus/invoices/INV-022.txt",
+      "text_sha256": "6aeb790970b4002c20c1420980128656fa1192abf30640171b744a64dc809573",
+      "image_file": "fixtures/images/INV-022.png",
+      "image_sha256": "b29b184cbdd45c1e351ce368e54f06bce7f3311ad99d924eef2e8acf892c56c3",
+      "width": 567,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-023",
+      "text_file": "corpus/invoices/INV-023.txt",
+      "text_sha256": "f891b4d7711a1d54eb1e26609770f7f6bcbc59eb763f5d57da7207f68c0db50d",
+      "image_file": "fixtures/images/INV-023.png",
+      "image_sha256": "b08ac878a38bf0ca85e2fa7915664c56f31154dce5cb437ccbcb7368ab799b87",
+      "width": 600,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-024",
+      "text_file": "corpus/invoices/INV-024.txt",
+      "text_sha256": "5f671b6a228c7e7b69c9ea3cee0c0f24b76d66784b9f131562697db4cd8a47b2",
+      "image_file": "fixtures/images/INV-024.png",
+      "image_sha256": "ebc1eb6d51ccc1f5cc8f2e3f1274a11f2d3e22c92b8d0e60ae4160f3a352f456",
+      "width": 567,
+      "height": 274
+    },
+    {
+      "invoice_id": "INV-025",
+      "text_file": "corpus/invoices/INV-025.txt",
+      "text_sha256": "34b33f950c61385975608ed44fd65371749435f63bf085d79666cf31c2d68566",
+      "image_file": "fixtures/images/INV-025.png",
+      "image_sha256": "005a6810aa1a27d8085b7c4f647627c4f618c5fbd26ac460fff588af080a8f73",
+      "width": 600,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-026",
+      "text_file": "corpus/invoices/INV-026.txt",
+      "text_sha256": "9af4f96eecca318e68d91f790de016e32c8bc1da5d8b5b9da3cdffa9877bb8f1",
+      "image_file": "fixtures/images/INV-026.png",
+      "image_sha256": "77a1624e3994674b2fc11aa5e32d573f37404d8539215ebc0b3a1e8bad9650b7",
+      "width": 677,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-027",
+      "text_file": "corpus/invoices/INV-027.txt",
+      "text_sha256": "8365bffda7fb2d1248853c4bde21c6e92c31275ddf637840a53cf7ba32a3da5c",
+      "image_file": "fixtures/images/INV-027.png",
+      "image_sha256": "f8346950dfebff81feb705203582029d8cc7ac4f5ca4850fb8f27e788d382a00",
+      "width": 523,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-028",
+      "text_file": "corpus/invoices/INV-028.txt",
+      "text_sha256": "eba0e7c833dcc1ea761c210a1454e98373f2cf5542dbc88dc9b8ff247fb77f8d",
+      "image_file": "fixtures/images/INV-028.png",
+      "image_sha256": "fe335d911cfb8de4386dae594aa4bc2707623cee0e7a0bad3b49795b0bbafb42",
+      "width": 567,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-029",
+      "text_file": "corpus/invoices/INV-029.txt",
+      "text_sha256": "87b41a62f7c048534f524c46bdbe6dd17745971c48d71788917da302c5080fbb",
+      "image_file": "fixtures/images/INV-029.png",
+      "image_sha256": "32ac0c79b91a0dd53ee350f42e708c0aefd376aebcc0ef2732e88259148bc952",
+      "width": 567,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-030",
+      "text_file": "corpus/invoices/INV-030.txt",
+      "text_sha256": "7eb3ad64327bec2a34953f871be5b1b67d45147d084010f1146f81a389e54fea",
+      "image_file": "fixtures/images/INV-030.png",
+      "image_sha256": "8671827dbdaeeaea06a883cae496aeaa2305a15a10d47b1be1b901da92236256",
+      "width": 556,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-031",
+      "text_file": "corpus/invoices/INV-031.txt",
+      "text_sha256": "9ca9ea80107e28bad7489490bec70f4a4a2bb3b1518bbc60fb13e7970d2337ba",
+      "image_file": "fixtures/images/INV-031.png",
+      "image_sha256": "054535717a7c5f048a63860ff70769faf186018037640e443919e8e576a85e83",
+      "width": 567,
+      "height": 256
+    },
+    {
+      "invoice_id": "INV-032",
+      "text_file": "corpus/invoices/INV-032.txt",
+      "text_sha256": "fddc01006299b63d2a0794385e3d3c71df63b314926b1b59abdef0db44f3504d",
+      "image_file": "fixtures/images/INV-032.png",
+      "image_sha256": "f1acf9e01fae40499e81fa5c00e04159e3a2c624e2385db4aacf244942b780b7",
+      "width": 589,
+      "height": 256
+    }
+  ]
+}

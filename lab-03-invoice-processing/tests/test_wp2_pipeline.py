@@ -558,14 +558,17 @@ class TestReviewFixes(unittest.TestCase):
             self.assertNotEqual(code, 0)
 
     def test_all_src_files_do_not_read_reference_files(self) -> None:
-        # WP-3 change (WP3-DEV-1): check only the WP-2 source files. The WP-3 validator
-        # reads the vendor registry and the date range by design (WP-3 brief, Inputs).
-        wp2_files = ("extractor.py", "fake_ocr.py", "run_pipeline.py")
-        for name in wp2_files:
-            path = SRC_DIR / name
+        # WP-4 (WP3-DEV-1 carried): scan all src files with an allow list.
+        src_files = sorted(p for p in SRC_DIR.iterdir() if p.is_file() and p.suffix == ".py")
+        self.assertTrue(src_files, f"no .py files found in {SRC_DIR}")
+        ref_allow = {"validator.py", "run_validation.py", "run_wp4.py"}
+        for path in src_files:
             source = path.read_text(encoding="utf-8")
-            for word in ("ground-truth", "ground_truth", "vendor-registry", "date-range"):
-                self.assertNotIn(word, source, f"found {word} in {name}")
+            for word in ("ground-truth", "ground_truth"):
+                self.assertNotIn(word, source, f"found {word} in {path.name}")
+            if path.name not in ref_allow:
+                for word in ("vendor-registry", "date-range"):
+                    self.assertNotIn(word, source, f"found {word} in {path.name}")
 
 
 class TestSecondReviewFixes(unittest.TestCase):
