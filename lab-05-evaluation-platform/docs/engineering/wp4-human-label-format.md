@@ -1,0 +1,13 @@
+[register: ste-core]
+# Lab 05 WP-4: returned human label file format
+
+This file defines the one format the WP-4 harness (`src/calibration.py`, `parse_human_file`) accepts for a human label file. It is the single definition. The human review packet and the amendment point here. Label: HELD (the contract owner may fold it in).
+
+1. **Label words.** `SUPPORTED` or `UNSUPPORTED`, in upper case. Nothing else is accepted (`supported`, `Yes`, `MAYBE` are rejected). Meaning: `SUPPORTED` if the passage states or directly implies every part of the claim without outside knowledge; `UNSUPPORTED` otherwise.
+2. **Reviewer line.** The first non-blank line is `Reviewer: <full name>`. It names the human who wrote the labels.
+3. **Item lines.** After the reviewer line, one line per item: `I0NN LABEL reason`, for example `I001 SUPPORTED the passage quotes the claim`. `I0NN` is an item id from the packet (`I001` to `I019`). The reason is a one-line text and is not empty. An item id appears at most once. A file may cover fewer than 19 items; `human_n` is the number of item lines. Blank lines are ignored. Any other line is an error.
+3a. **Encoding.** UTF-8. A leading byte order mark and CRLF line endings are accepted and ignored for parsing (the register sha256 is over the raw bytes). A file with a Reviewer line and no item lines is rejected.
+4. **File path.** A returned file is committed at `lab-05-evaluation-platform/docs/engineering/human-labels/<name>.txt` (in the lab folder, `docs/engineering/human-labels/<name>.txt`). A plain file name, no sub-folder. It is not under `frozen/lab-01/` and it is not listed in `MANIFEST.sha256` (the manifest is frozen and must not change). The harness reads it from that path and checks its sha256 against the register.
+5. **Register entry.** Add an entry to `docs/engineering/wp4-label-register.json` (a new dated change by the owner, not by the builder): `path` (as in item 4), `role` `human`, `sha256` of the file bytes, `writer` (the reviewer's name, equal to the `Reviewer:` line, ignoring case), `writer_kind` `human`. Add the path to `human_label_files`. **The writer must also be on `human_reviewers`** in the register. That list is empty now, because no human reviewer is confirmed (OPEN, Russell decides who reviews). The harness rejects a `human` entry whose writer is not on the list, and rejects any agent-looking or placeholder name, so an agent seat, a model id, or `TBD` can not be a human writer.
+6. **What it changes.** With a valid human file, `human_agreement` becomes `agree/n` in the calibration record and `human_n` is `n`. The agent-agreement proxy stays a separate field. No bar is set.
+7. **Builder rule.** The builder does not write a human label file. No file exists at this path now.

@@ -1,0 +1,342 @@
+{
+  "agent_agreement": {
+    "agree": 19,
+    "kind": "agent-agreement proxy; not a human agreement",
+    "n": 19,
+    "rate": 1.0,
+    "reference": {
+      "path": "checker/output/wp6/examiner-labels.txt",
+      "sha256": "7e8fe2385abaeb19b2d57eb1865042e5111fbe53e03cc7225159efdd4bda0407",
+      "writer": "Debug Examiner",
+      "writer_kind": "agent"
+    }
+  },
+  "dimension": "semantic_grounding",
+  "evidence": {
+    "check_frozen_exit": 0,
+    "manifest_sha256": "3553589507eaf290c83865a9dc54447e45b451eed95548771c2215aa78bd5e57"
+  },
+  "gaps": [
+    "no human label file exists; human agreement is OPEN with human_n 0"
+  ],
+  "human_agreement": "OPEN",
+  "human_n": 0,
+  "human_source": null,
+  "inputs": {
+    "checker/output/wp6/claudebot-reviewer-labels.txt": "078aefadf2e9a1ab716dbe29651bf782fdf1a9a49089f7bdaa95deee5e1009d4",
+    "checker/output/wp6/examiner-labels.txt": "7e8fe2385abaeb19b2d57eb1865042e5111fbe53e03cc7225159efdd4bda0407",
+    "checker/output/wp6/layer-b-packet-key.json": "407e86c8297457666f39cfea5c53e4f93c5dc7041c40afe30ceb4826fa787b2c",
+    "checker/output/wp6/layer-b-packet.md": "f304be77e6020f579e08cedf67908ccdda51b239efd8b5b3e154136cc037064b"
+  },
+  "items": [
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q04-c2",
+      "item_id": "I001",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q10-c4",
+      "item_id": "I002",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q10-c3",
+      "item_id": "I003",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q06-c1",
+      "item_id": "I004",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q10-c2",
+      "item_id": "I005",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q02-c1",
+      "item_id": "I006",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q01-c4",
+      "item_id": "I007",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q15-c1",
+      "item_id": "I008",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q05-c2",
+      "item_id": "I009",
+      "judge_label": "UNSUPPORTED",
+      "reference_labels": {
+        "agent_reference": "UNSUPPORTED",
+        "human": null,
+        "judge_file_self": "UNSUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q14-c1",
+      "item_id": "I010",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q12-c1",
+      "item_id": "I011",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q03-c1",
+      "item_id": "I012",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q01-c3",
+      "item_id": "I013",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q10-c1",
+      "item_id": "I014",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q01-c1",
+      "item_id": "I015",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q04-c1",
+      "item_id": "I016",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "CF-PARAPHRASE",
+      "item_id": "I017",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q01-c2",
+      "item_id": "I018",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    },
+    {
+      "agreement": {
+        "agent_reference": true,
+        "human": null,
+        "judge_self": true
+      },
+      "claim_id": "Q05-c1",
+      "item_id": "I019",
+      "judge_label": "SUPPORTED",
+      "reference_labels": {
+        "agent_reference": "SUPPORTED",
+        "human": null,
+        "judge_file_self": "SUPPORTED"
+      }
+    }
+  ],
+  "judge": {
+    "judge_id": "recorded-agent-claudebot-reviewer-wp6",
+    "path": "checker/output/wp6/claudebot-reviewer-labels.txt",
+    "sha256": "078aefadf2e9a1ab716dbe29651bf782fdf1a9a49089f7bdaa95deee5e1009d4",
+    "source": "recorded label file, no model call",
+    "writer": "ClaudeBot reviewer seat",
+    "writer_kind": "agent"
+  },
+  "judge_self_agreement": {
+    "agree": 19,
+    "independent": false,
+    "n": 19,
+    "note": "the judge file against its own file; the same labels, so not independent",
+    "rate": 1.0
+  },
+  "judged_rows": [],
+  "judged_rows_note": "no judged rows written in WP-4; a judged row needs the checks in calibration.check_judged_rows",
+  "label": "OBSERVED",
+  "label_register": {
+    "human_label_files": [],
+    "path": "docs/engineering/wp4-label-register.json",
+    "sha256": "179e609db575f38468911bea246adf794c2ce0040f0e6c16a5e4fd822e62c8ba"
+  },
+  "schema": "l05-calibration/1"
+}
