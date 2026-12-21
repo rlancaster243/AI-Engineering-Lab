@@ -1,0 +1,90 @@
+# Commit order, branch codex/lab04-wp2, base 1db902ea2db4b01399c737270f5174a4a6fc34c5
+4cc5a10c86e7259622a671a3085f8ff796416ce2 2026-12-20T18:39:31-06:00 Lab 04 WP-2: pre-registration form (before loop code, drafts, and any scored run)
+7974eda63e5e2041eb2e6b229a7559decee06fdf 2026-12-20T18:43:53-06:00 Lab 04 WP-2: fake search, fetch, drafter, log, comparison, one command, unit tests, drafts and log
+364d9a1d811a11fd5b23dfb57750fe8d103c2d1f 2026-12-20T18:47:27-06:00 Lab 04 WP-2: review round 1 fixes (exit non-zero on incomplete 18-question coverage, duplicate citations by source and line range)
+d415ea533c2e7bf3f988c7a1852d5e9e77460135 2026-12-20T18:50:22-06:00 Lab 04 WP-2: review round 2 fixes (conflict report sides checked, alternate question text log check, search result fields checked)
+9259028fd9671cac8884588d93dcd0146a15a70e 2026-12-20T18:52:51-06:00 Lab 04 WP-2: review round 3 fixes (conflict side quote and value required, positive integer search scores, README --questions note)
+b5151ff9b07bb947e4cfdeeed490a14346f124fd 2026-12-20T18:54:52-06:00 Lab 04 WP-2: review round 4 fixes (conflict message names both sides, distinct side values, log results recomputed)
+fd5ddcd0c1fe1a5b14e9fddef11719ef8c9417b9 2026-12-20T18:57:05-06:00 Lab 04 WP-2: review round 5 fixes (conflict message equals rendered sides, one value per side, conflicts list required on every draft)
+ecdf651a8c482ea8a70537f04575752f71946dc2 2026-12-20T18:59:19-06:00 Lab 04 WP-2: review round 6 fix (conflict side value must match ground-truth claim at whole-token boundaries)
+1047d5b0b28a2d1da3d9aa27c78426d8907f1170 2026-12-20T19:01:18-06:00 Lab 04 WP-2: review round 7 fix (extra conflict side value must be a ground-truth claim)
+466c8c3f3b78216f422851191e5fc3d82e115d06 2026-12-20T19:02:51-06:00 Lab 04 WP-2: review round 8 fix (duplicate passage within a conflict report)
+946272b1989024ee3840009fde9939c7915f38ea 2026-12-20T19:04:55-06:00 Lab 04 WP-2: review round 9 fixes (answerable citation covers full supporting passage, canonical fixture must hold 18 ids)
+7ab603f6aa2a748cf61a4c35f623e1413b4e8fa6 2026-12-20T19:07:24-06:00 Lab 04 WP-2: review round 10 fix (malformed citation and draft fields recorded as mismatches)
+cbae5cdfa938b823d0d8e2da776a6edc91a990d5 2026-12-20T19:11:46-06:00 Lab 04 WP-2: review round 11 fix (missing draft field keeps citation and conflict counts)
+ae21f0d9be32796ff056fe18af6f3eb18973dfeb 2026-12-20T19:13:34-06:00 Lab 04 WP-2: review round 12 fixes (alternate-text test compares with baseline, duplicate conflict report rejected and counted)
+f9361d7f1fe0d43935a4de7bf6097853c585629a 2026-12-20T19:16:16-06:00 Lab 04 WP-2: review round 13 fix (duplicate conflict report detected by side content)
+ca52b2e30af8dbef7a0e212807f3f128aa8b2cc4 2026-12-20T19:18:27-06:00 Lab 04 WP-2: review round 14 fixes (duplicate report by source and value, malformed log fields recorded)
+aea2ee0dfdb96278770f64e4aa03f997dac6cf93 2026-12-20T19:20:03-06:00 Lab 04 WP-2: review round 15 fix (repeated side source and value within a conflict report)
+d6c3942070e5c6253ffa017457c6d6e5cf6dc217 2026-12-20T19:21:48-06:00 Lab 04 WP-2: review round 16 fix (non-object or invalid JSON log record handled)
+5e17c2447aeca494462f7d2999983e8c3d510e2a 2026-12-20T19:23:31-06:00 Lab 04 WP-2: review round 17 fix (non-object log record is a line-numbered error)
+e113ef7536cb2813ba95f0ddd7ce5cdfa1628ebd 2026-12-20T19:25:42-06:00 Lab 04 WP-2: review round 18 fix (unknown fields on drafts, conflict reports, and sides rejected)
+39618cdb520f79e5433686a57db935ae33e2c34c 2026-12-20T19:27:24-06:00 Lab 04 WP-2: review round 19 fix (unknown fields on citations, log records, and search results recorded)
+5e4e8eac4a2e9b1972e71612394aa139b30e5301 2026-12-20T19:30:46-06:00 Lab 04 WP-2: review round 20 fix (citation rejected for an unknown field does not reserve its range; duplicate-with-metadata test kept with updated expectation)
+
+== pre-registration commit is first after base and ancestor of HEAD
+39618cdb520f79e5433686a57db935ae33e2c34c
+1db902ea2db4b01399c737270f5174a4a6fc34c5
+4cc5a10 ancestor-ok
+
+== pre-registration unchanged since 4cc5a10 (empty diff = unchanged)
+
+== first scored run
+Pre-registration commit 4cc5a10 at 2026-12-20 18:39:31 CT.
+Codex build run build1 started 2026-12-20 18:39:45 CT.
+First scored run output in the build1 session log: 2026-12-21T00:42:55Z = 18:42:55 CT (18 of 18 match).
+
+== drafts and log unchanged since the build commit 7974eda
+364d9a1 625f9bbaf2323156 1908f9330629a893
+d415ea5 625f9bbaf2323156 1908f9330629a893
+9259028 625f9bbaf2323156 1908f9330629a893
+b5151ff 625f9bbaf2323156 1908f9330629a893
+fd5ddcd 625f9bbaf2323156 1908f9330629a893
+ecdf651 625f9bbaf2323156 1908f9330629a893
+1047d5b 625f9bbaf2323156 1908f9330629a893
+466c8c3 625f9bbaf2323156 1908f9330629a893
+946272b 625f9bbaf2323156 1908f9330629a893
+7ab603f 625f9bbaf2323156 1908f9330629a893
+cbae5cd 625f9bbaf2323156 1908f9330629a893
+ae21f0d 625f9bbaf2323156 1908f9330629a893
+f9361d7 625f9bbaf2323156 1908f9330629a893
+ca52b2e 625f9bbaf2323156 1908f9330629a893
+aea2ee0 625f9bbaf2323156 1908f9330629a893
+d6c3942 625f9bbaf2323156 1908f9330629a893
+5e17c24 625f9bbaf2323156 1908f9330629a893
+e113ef7 625f9bbaf2323156 1908f9330629a893
+39618cd 625f9bbaf2323156 1908f9330629a893
+5e4e8ea 625f9bbaf2323156 1908f9330629a893
+7974eda 625f9bbaf2323156 1908f9330629a893
+
+== loop modules changed after the build commit
+ lab-04-research-assistant/src/drafter.py | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+diff --git a/lab-04-research-assistant/src/drafter.py b/lab-04-research-assistant/src/drafter.py
+index 4767619..ba9c23f 100644
+--- a/lab-04-research-assistant/src/drafter.py
++++ b/lab-04-research-assistant/src/drafter.py
+@@ -57,6 +57,12 @@ def evidence(sources, pattern, heading=None):
+                                  quote="\n".join(source.lines[start - 1:end]))
+ 
+ 
++def render_conflict_message(sides):
++    return "Sources disagree. " + " ".join(
++        f'{side["source"]} reports “{side["value"]}”.' for side in sides
++    )
++
++
+ def draft(question_id, query, sources):
+     sources = tuple(sources)
+     if any(not isinstance(source, FetchedSource) for source in sources):
+@@ -84,9 +90,7 @@ def draft(question_id, query, sources):
+         return result
+     if len(values) > 1:
+         sides = [side for group in values.values() for side in group]
+-        report = "Sources disagree. " + " ".join(
+-            f'{side["source"]} reports “{side["value"]}”.' for side in sides
+-        )
++        report = render_conflict_message(sides)
+         result.update(status="conflict", message=report, citations=citations,
+                       conflicts=[dict(status="unresolved", sides=sides)])
+     else:
