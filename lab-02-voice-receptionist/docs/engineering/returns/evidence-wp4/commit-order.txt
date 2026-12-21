@@ -1,0 +1,9 @@
+Commit order for gemini/lab02-wp4 (git log, oldest first), generated 2026-12-21 00:11:20 CST
+33748a13e4598ccf4879496985846f3e8387d4a7 | committer 2026-12-20 23:57:06 -0600 | Lab 02 WP-4: pre-registration (Scope A), before any WP-4 code or scored run
+6b2d6c79f9f3a95d540565869f2dd75a7030e1be | committer 2026-12-21 00:04:42 -0600 | Lab 02 WP-4 Scope A: adapter interfaces, selector, audio fixture layout, file TTS step, contract tests, WP-4 command, latency records
+ea5749bfaf5a8de1531bb39b4e36c2b0bafcc013 | committer 2026-12-21 00:08:32 -0600 | Lab 02 WP-4 Scope A: advisor round 2 fixes (FileTTS writes before inner speak, bool-bytes test can fail, snapshot in contract methods, patient mismatch reason)
+8ddd8eb14fbd7f77b0981e8e0db2e933a0676811 | committer 2026-12-21 00:08:55 -0600 | Lab 02 WP-4 Scope A: put snapshot in the calendar contract methods (round 2 fix placed it in returns)
+
+Pre-registration sha256:
+7cbd5e00f47ae90efabc7a2e0521dbf8c0d5109679dfea4eca3f24bba32707cc  -
+First WP-4 code commit: 6b2d6c7 (2026-12-21 00:04:42 CT). The first WP-4 scored run happened after 6b2d6c7 was built and before it was committed at 00:04:42 CT, and after the pre-registration commit 33748a1 at 23:57:06 CT.

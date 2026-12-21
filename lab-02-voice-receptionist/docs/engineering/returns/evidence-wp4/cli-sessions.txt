@@ -1,0 +1,10 @@
+Lab 02 WP-4 Scope A harness sessions (Gemini harness copy /workspace/swarm/wt/gemini/lab02-wp4-seat/harness.py, sha256 91becedf7681a86f64c65e160cb6b7f3af6304f116ab5806b503ecb8b16feb37)
+Times are file modification times of the captured responses, CT.
+
+build-1   gemini-4-helium (response model gemini-helium)  5 turns, ended 2026-12-20 23:58:19 CT. Turn 5 hit the output limit while planning. No file written.
+build-2   gemini-4-helium (response model gemini-helium) 10 turns, ended 2026-12-21 00:00:10 CT. Wrote the 8 new files. Tests passed.
+advisor-1 gemini-4-neon                                  11 turns, ended 2026-12-21 00:04:00 CT. 3 MAJOR, 2 MINOR, 1 MINOR, 1 NIT.
+advisor-2 gemini-4-neon                                  12 turns, ended 2026-12-21 00:08:09 CT. 1 MAJOR, 1 MINOR, 1 NIT.
+advisor-3 gemini-4-neon                                   9 turns, ended 2026-12-21 00:10:36 CT. "no findings".
+
+No fallback. No model mismatch. No HTTP 402 or billing error.

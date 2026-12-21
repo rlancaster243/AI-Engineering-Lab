@@ -1,0 +1,5 @@
+{
+  "schema": "lab02-wp4-audio-manifest-v1",
+  "files": [],
+  "note": "Scope A layout only. No caller audio exists. Scope B adds caller audio made with the picked TTS."
+}
