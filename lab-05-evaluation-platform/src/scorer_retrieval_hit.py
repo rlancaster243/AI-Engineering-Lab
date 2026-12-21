@@ -10,7 +10,10 @@ SCORER = "retrieval_hit_rule"
 VERSION = "1"
 VALUES = ["miss", "hit"]  # worst to best
 LABEL = "OBSERVED"
+KIND = "rule"
 DETAIL_KEYS = ("gold_full_rank", "gold_rank", "gold_rank_display")
+# Types the validator enforces: rank_or_null = null or int >= 1.
+DETAIL_TYPES = {"gold_full_rank": "rank_or_null", "gold_rank": "rank_or_null", "gold_rank_display": "rank_or_null"}
 
 
 def _is_rank(v):

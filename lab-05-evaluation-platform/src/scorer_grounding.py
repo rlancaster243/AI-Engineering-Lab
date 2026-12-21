@@ -26,6 +26,11 @@ VALUES = ["fail", "pass"]  # worst to best
 LABEL = "OBSERVED"
 DETAIL_KEYS = ("answer_kind", "citation_only_answer", "claims_checked", "claims_cut_by_action", "fail_statuses",
                "needs_read_claims", "recorded_claims_supported", "unsupported_claims", "vacuous")
+KIND = "rule"
+# Types the validator enforces: count = int >= 0, int_or_null, dict_count = {string: int >= 0}.
+DETAIL_TYPES = {"answer_kind": "str", "citation_only_answer": "bool", "claims_checked": "count",
+                "claims_cut_by_action": "count", "fail_statuses": "dict_count", "needs_read_claims": "count",
+                "recorded_claims_supported": "int_or_null", "unsupported_claims": "count", "vacuous": "bool"}
 _KINDS = ("answer", "exact_refusal", "citation_only")
 
 

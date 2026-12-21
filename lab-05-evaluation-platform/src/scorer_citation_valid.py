@@ -22,6 +22,11 @@ VALUES = ["fail", "pass"]  # worst to best
 LABEL = "OBSERVED"
 DETAIL_KEYS = ("citation_only_answer", "citations_checked", "claims_checked", "claims_with_invalid_citation",
                "invalid_reasons", "uncited_claims", "unchecked_citations", "vacuous")
+KIND = "rule"
+# Types the validator enforces: count = int >= 0, dict_count = {string: int >= 0}.
+DETAIL_TYPES = {"citation_only_answer": "bool", "citations_checked": "count", "claims_checked": "count",
+                "claims_with_invalid_citation": "count", "invalid_reasons": "dict_count",
+                "uncited_claims": "count", "unchecked_citations": "count", "vacuous": "bool"}
 
 
 def subset_of(qid):

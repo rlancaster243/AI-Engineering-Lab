@@ -40,7 +40,7 @@ def scorer_entry(module):
     with open(path, "rb") as f:
         code = f.read()
     return {"dimension": module.DIMENSION, "scorer": module.SCORER, "version": module.VERSION,
-            "code_sha256": sha256_bytes(code), "kind": "rule"}
+            "code_sha256": sha256_bytes(code), "kind": module.KIND}
 
 
 def test_set_block(results):

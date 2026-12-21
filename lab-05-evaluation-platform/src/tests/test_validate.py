@@ -75,23 +75,62 @@ class RunRecords(ValidatorBase):
         unsorted = json.dumps(self.run, separators=(",", ":")).encode("utf-8")
         self.assertTrue(any("sorted" in e for e in validate.validate_run(self.run, unsorted)))
 
-    def test_judged_row_ranges_and_kind_match(self):
+    def test_judge_on_a_rule_dimension_is_rejected(self):
         def judged(rate, n):
             r = copy.deepcopy(self.run)
-            r["scorer_set"][0]["kind"] = "judge"
             for row in r["results"]:
                 row.update({"kind": "judge", "judge_id": "j", "agreement_rate": rate, "agreement_n": n})
             return r
-        self.assertEqual(validate.validate_run(judged(0.8, 5)), [])
+        errs = validate.validate_run(judged(0.8, 5))
+        self.assertTrue(any("judge row on the rule dimension" in e for e in errs), errs)
+        self.assertTrue(any("does not match the scorer_set kind" in e for e in errs), errs)
         self.assertTrue(validate.validate_run(judged(1.5, 5)))
-        self.assertTrue(validate.validate_run(judged(-0.1, 5)))
         self.assertTrue(validate.validate_run(judged(0.8, 0)))
-        r = judged(0.8, 5)
-        r["scorer_set"][0]["kind"] = "rule"  # judged rows under a rule scorer
-        self.assertTrue(any("kind" in e for e in validate.validate_run(r)))
         r = copy.deepcopy(self.run)
-        r["scorer_set"][0]["kind"] = "judge"  # rule rows under a judge scorer
-        self.assertTrue(any("scorer_set kind" in e for e in validate.validate_run(r)))
+        r["scorer_set"][0]["kind"] = "judge"
+        errs = validate.validate_run(r)
+        self.assertTrue(any("scorer kind" in e for e in errs), errs)
+        self.assertTrue(any("scorer_set kind" in e for e in errs), errs)
+
+    def test_reordered_rows_pass(self):
+        r = copy.deepcopy(self.run)
+        r["results"].reverse()
+        self.assertEqual(validate.validate_run(r, ts.encode(r)), [])
+        d = copy.deepcopy(self.diff)
+        d["per_question"].reverse()
+        self.assertEqual(self.vd(d), [])
+
+    def test_detail_value_types_are_enforced(self):
+        def with_detail(dim, **kw):
+            r = copy.deepcopy(self.run)
+            row = next(x for x in r["results"] if x["dimension"] == dim)
+            row["detail"] = dict(row["detail"], **kw)
+            return validate.validate_run(r)
+        self.assertTrue(any("declared type" in e for e in with_detail("retrieval_hit", gold_rank=0.73)))
+        self.assertTrue(any("declared type" in e for e in with_detail("retrieval_hit", gold_rank=True)))
+        self.assertEqual(with_detail("retrieval_hit", gold_rank=3), [])
+
+    def test_observed_detail_value_cases_are_rejected(self):
+        import scorer_citation_valid as cv
+        import scorer_grounding as gr
+        good = {"citation_only_answer": False, "citations_checked": 2, "claims_checked": 1,
+                "claims_with_invalid_citation": 0, "invalid_reasons": {}, "uncited_claims": 0,
+                "unchecked_citations": 0, "vacuous": False}
+        self.assertEqual(validate._detail_errors(good, cv, "r"), [])
+        bad = dict(good, invalid_reasons={"overall_blended_score": 0.73})
+        errs = validate._detail_errors(bad, cv, "r")
+        self.assertTrue(any("declared type" in e for e in errs), errs)
+        self.assertTrue(any("blended" in e for e in errs), errs)
+        bad = dict(good, invalid_reasons={"overall_blended_score": 1})  # type ok, name blended
+        self.assertTrue(any("blended" in e for e in validate._detail_errors(bad, cv, "r")))
+        bad = dict(good, claims_checked=0.73)
+        self.assertTrue(any("declared type" in e for e in validate._detail_errors(bad, cv, "r")))
+        g = {"answer_kind": "answer", "citation_only_answer": False, "claims_checked": 1, "claims_cut_by_action": 0,
+             "fail_statuses": {}, "needs_read_claims": 0, "recorded_claims_supported": None,
+             "unsupported_claims": 0, "vacuous": False}
+        self.assertEqual(validate._detail_errors(g, gr, "r"), [])
+        self.assertTrue(validate._detail_errors(dict(g, fail_statuses=[1]), gr, "r"))
+        self.assertTrue(validate._detail_errors(dict(g, vacuous=1), gr, "r"))
 
     def test_judged_row_needs_agreement_fields(self):
         r = copy.deepcopy(self.run)
@@ -121,6 +160,17 @@ class DiffRecords(ValidatorBase):
         d["per_dimension"]["retrieval_hit"]["unchanged"] -= 1  # keep counts self-consistent
         errs = self.vd(d)
         self.assertTrue(any("missing a per-question row for Q02" in e for e in errs), errs)
+
+    def test_diff_validates_companion_records(self):
+        run2 = copy.deepcopy(self.run)
+        run2["results"].append(copy.deepcopy(run2["results"][0]))
+        run2["results"][-1]["value"] = "miss" if run2["results"][0]["value"] == "hit" else "hit"
+        errs = self.vd(self.diff, run=run2)
+        self.assertTrue(any(e.startswith("run record:") and "duplicate" in e for e in errs), errs)
+        base2 = copy.deepcopy(self.base)
+        base2["schema"] = "l05-run/9"
+        errs = self.vd(self.diff, base=base2)
+        self.assertTrue(any(e.startswith("baseline record:") and "schema" in e for e in errs), errs)
 
     def test_baseline_sha256_mismatch_is_rejected(self):
         errs = self.vd(self.diff, bb=self.bb + b" ")
@@ -152,10 +202,17 @@ def _row(q, dim, value):
     return {"question_id": q, "subset": "Q", "dimension": dim, "value": value, "detail": {}, "label": "OBSERVED"}
 
 
+def _add_grounding(rec, rows):
+    import scorer_grounding
+    rec["scorer_set"].append(records.scorer_entry(scorer_grounding))
+    rec["results"] = records.sort_results(rec["results"] + rows)
+    rec["per_dimension_counts"] = records.count_results(rec["results"])
+
+
 class UnionAndStructure(ValidatorBase):
     def test_run_only_dimension_gives_added_rows(self):
         run2 = copy.deepcopy(self.run)
-        run2["results"] += [_row("Q01", "grounding", "pass"), _row("Q02", "grounding", "fail")]
+        _add_grounding(run2, [_row("Q01", "grounding", "pass"), _row("Q02", "grounding", "fail")])
         d = diff.build_diff(run2, self.base, self.bb)
         added = [r for r in d["per_question"] if r["dimension"] == "grounding"]
         self.assertEqual([(r["question_id"], r["change"], r["baseline"]) for r in added],
@@ -165,7 +222,7 @@ class UnionAndStructure(ValidatorBase):
 
     def test_baseline_only_dimension_gives_removed_rows(self):
         base2 = copy.deepcopy(self.base)
-        base2["results"] += [_row("Q01", "grounding", "pass")]
+        _add_grounding(base2, [_row("Q01", "grounding", "pass")])
         bb2 = ts.encode(base2)
         d = diff.build_diff(self.run, base2, bb2)
         rem = [r for r in d["per_question"] if r["dimension"] == "grounding"]
@@ -174,7 +231,7 @@ class UnionAndStructure(ValidatorBase):
 
     def test_diff_dropping_run_only_rows_is_rejected(self):
         run2 = copy.deepcopy(self.run)
-        run2["results"] += [_row("Q01", "grounding", "pass")]
+        _add_grounding(run2, [_row("Q01", "grounding", "pass")])
         d = diff.build_diff(run2, self.base, self.bb)
         d["per_question"] = [r for r in d["per_question"] if r["dimension"] != "grounding"]
         del d["per_dimension"]["grounding"]
@@ -221,7 +278,7 @@ class UnionAndStructure(ValidatorBase):
         d["per_question"][0]["question_id"] = ["Q01"]
         self.assertTrue(self.vd(d))
         base2 = {"run_id": "base"}  # no results, no per_dimension_counts
-        self.assertTrue(any("no results" in e for e in self.vd(self.diff, base=base2)))
+        self.assertTrue(any("baseline record" in e and "results" in e for e in self.vd(self.diff, base=base2)))
         self.assertTrue(self.vd(self.diff, run=[1]))
 
     def test_file_level_malformed_does_not_crash(self):

@@ -92,6 +92,39 @@ def _isstr(v):
     return isinstance(v, str) and v != ""
 
 
+def _is_count(v):
+    return _isint(v) and v >= 0
+
+
+_TYPE_CHECKS = {
+    "count": _is_count,
+    "bool": lambda v: isinstance(v, bool),
+    "int_or_null": lambda v: v is None or _isint(v),
+    "rank_or_null": lambda v: v is None or (_isint(v) and v >= 1),
+    "str": lambda v: isinstance(v, str),
+    "str_or_null": lambda v: v is None or isinstance(v, str),
+    "list_str": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
+    "dict_count": lambda v: isinstance(v, dict) and all(isinstance(k, str) and _is_count(x) for k, x in v.items()),
+}
+
+
+def _detail_errors(detail, module, where):
+    """Key names and value types of a detail map, per the scorer's DETAIL_TYPES.
+    The blended-name check also covers keys inside detail maps."""
+    errs = []
+    types = getattr(module, "DETAIL_TYPES", {})
+    declared = set(getattr(module, "DETAIL_KEYS", ()))
+    for k in sorted(set(detail) - declared):
+        errs.append("%s: detail key %r is not declared by the %s scorer" % (where, k, module.DIMENSION))
+    for k in sorted(set(detail) & declared):
+        check = _TYPE_CHECKS.get(types.get(k))
+        if check is None or not check(detail[k]):
+            errs.append("%s: detail.%s is not of the declared type %s" % (where, k, types.get(k)))
+        if isinstance(detail[k], dict):
+            _names(detail[k], "%s detail.%s" % (where, k), errs)
+    return errs
+
+
 def _keys(obj, expected, where, errs, optional=()):
     if not isinstance(obj, dict):
         errs.append("%s is not an object" % where)
@@ -153,6 +186,10 @@ def validate_run(obj, raw=None):
                     errs.append("scorer_set: code_sha256 is not hex64 for %r" % (e["dimension"],))
                 if e["kind"] not in ("rule", "judge"):
                     errs.append("scorer_set: kind must be rule or judge")
+                elif isinstance(e["dimension"], str) and e["dimension"] in dimensions.DIMENSIONS and \
+                        e["kind"] != getattr(dimensions.DIMENSIONS[e["dimension"]], "KIND", "rule"):
+                    errs.append("scorer_set: kind %s does not match the scorer kind for %s"
+                                % (e["kind"], e["dimension"]))
                 if not _isstr(e["scorer"]) or not _isstr(e["version"]):
                     errs.append("scorer_set: scorer or version empty")
                 if _isstr(e["dimension"]):
@@ -192,6 +229,8 @@ def validate_run(obj, raw=None):
             errs.append("results[%d]: value %r is not declared for %s" % (i, r["value"], r["dimension"]))
             continue
         row_kind = "judge" if r.get("kind") == "judge" else "rule"
+        if row_kind == "judge" and getattr(dimensions.DIMENSIONS[r["dimension"]], "KIND", "rule") == "rule":
+            errs.append("results[%d]: judge row on the rule dimension %s" % (i, r["dimension"]))
         if r["dimension"] in set_kinds and set_kinds[r["dimension"]] != row_kind:
             errs.append("results[%d]: row kind %s does not match the scorer_set kind %s for %s"
                         % (i, row_kind, set_kinds[r["dimension"]], r["dimension"]))
@@ -200,9 +239,7 @@ def validate_run(obj, raw=None):
         if not isinstance(r["detail"], dict):
             errs.append("results[%d]: detail is not an object" % i)
         else:
-            declared = set(getattr(dimensions.DIMENSIONS[r["dimension"]], "DETAIL_KEYS", ()))
-            for k in sorted(set(r["detail"]) - declared):
-                errs.append("results[%d]: detail key %r is not declared by the %s scorer" % (i, k, r["dimension"]))
+            errs.extend(_detail_errors(r["detail"], dimensions.DIMENSIONS[r["dimension"]], "results[%d]" % i))
         key = (r["question_id"], r["dimension"])
         if key in seen:
             errs.append("results: duplicate row for %s %s" % key)
@@ -210,8 +247,6 @@ def validate_run(obj, raw=None):
         ok_rows.append(r)
     if set(d for _, d in seen) != set(set_dims):
         errs.append("results dimensions do not match scorer_set dimensions")
-    if [(r["dimension"], r["question_id"]) for r in ok_rows] != sorted((r["dimension"], r["question_id"]) for r in ok_rows):
-        errs.append("results are not sorted by (dimension, question_id)")
     # counts
     pdc = obj["per_dimension_counts"]
     if not isinstance(pdc, dict):
@@ -300,6 +335,10 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
         errs.append("baseline_id does not match the baseline record")
     if errs:
         return errs
+    for name, rec in (("run record", run), ("baseline record", baseline)):
+        errs.extend("%s: %s" % (name, e) for e in validate_run(rec))
+    if errs:
+        return errs
     brun, bbase = _pairs(run, "run record", errs), _pairs(baseline, "baseline record", errs)
     if errs:
         return errs
@@ -331,8 +370,6 @@ def validate_diff(obj, raw=None, run=None, baseline=None, baseline_bytes=None):
         exp_pd[d][row["change"]] += 1
     if pd != exp_pd:
         errs.append("per_dimension does not match the records")
-    if [(r["dimension"], r["question_id"]) for r in pq] != [(d, q) for (q, d) in order]:
-        errs.append("per_question rows are not in (dimension, question_id) order")
     return errs
 
 
