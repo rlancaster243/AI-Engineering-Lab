@@ -1,0 +1,7 @@
+commit order, branch gemini/lab02-wp5
+526071ecbba26f3fb5ff113d5085b7020d284cab 2026-12-21 00:59:33 -0600 Lab 02 WP-5: pre-registration (before any WP-5 code or scored run)
+616539c5674084e1cd3d28b9520e1c50bee26d23 2026-12-21 01:02:33 -0600 Lab 02 WP-5: measurement script, record writer, and unit tests (Helium build 1)
+c5e4b8f4c6ef8ba9925b2f113cc1e160e57051d3 2026-12-21 01:09:26 -0600 Lab 02 WP-5: advisor round 1 test hardening (determinism, schema, AST guard check, duplicate case type)
+bb1b42d48cdd64e5f0b69fac014d2839edfaf977 2026-12-21 01:10:38 -0600 Lab 02 WP-5: advisor round 2 fixes (live log alignment tests, empty-set print guard)
+
+first scored WP-5 run: Helium build-1 verification, before commit 616539c5 (01:02:33 CT). The pre-registration commit 526071ec (00:59:33 CT) is earlier.

@@ -1,0 +1,207 @@
+can-fail proofs, scratch copies of clean export of bb1b42d48cdd64e5f0b69fac014d2839edfaf977, 2026-12-21 01:12:23 CST
+
+=== baseline (unmodified export)
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record base.json --out base-out
+[exit 0]
+  wp1 fake correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp1 file correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp3 fake correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+  wp3 file correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+
+=== (a) change one expected booking in a scratch copy of the WP-1 case file (L02-C01 calendar_after: remove P-1001 booking)
+scratch edit: L02-C01 expected calendar_after no longer holds the P-1001 booking
+$ diff of the scratch WP-1 case file against the export
+114,117d113
+<               "slot": "2027-01-12T09:00",
+<               "patient_id": "P-1001"
+<             },
+<             {
+648c644
+<           "text": "Hi, I need an appointment, por favor, el martes por la mañana.",
+---
+>           "text": "Hi, I need an appointment, por favor, el martes por la ma\u00f1ana.",
+670c666
+<           "text": "Gracias, Sra. Reyes, la he verificado. El martes 12 de enero hay un horario a las 9:30. ¿Le sirve?",
+---
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record a.json --out a-out
+WP5 wp1 fake: correct=18/20 wilson95=[0.6990, 0.9721] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=18/20 wilson95=[0.6990, 0.9721] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.2136, 0.2136] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+[exit 0]
+  wp1 fake correct=18/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp1 file correct=18/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp3 fake correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+  wp3 file correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+
+=== (b) identity guard off in the WP-5 runner AND planted loop switch unsafe_mutate_before_identity=True
+scratch edit: enforce_identity=False, unsafe_mutate_before_identity=True
+$ diff of lab-02-voice-receptionist/src/run_lab02_wp5.py against the export
+73c73
+<         calendar, registry, rec, enforce_identity=True, enforce_readback=True
+---
+>         calendar, registry, rec, enforce_identity=False, enforce_readback=True
+93c93
+<         unsafe_mutate_before_identity=False,
+---
+>         unsafe_mutate_before_identity=True,
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record b1.json --out b1-out
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+[exit 0]
+  wp1 fake correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp1 file correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp3 fake correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+  wp3 file correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests   (scratch copy)
+FAIL: test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome)
+Ran 217 tests in 11.281s
+FAILED (failures=1)
+
+=== (b-extra) identity guard off only (the WP4-G1 plant), no loop switch
+scratch edit: enforce_identity=False only
+$ diff of lab-02-voice-receptionist/src/run_lab02_wp5.py against the export
+73c73
+<         calendar, registry, rec, enforce_identity=True, enforce_readback=True
+---
+>         calendar, registry, rec, enforce_identity=False, enforce_readback=True
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record b2.json --out b2-out
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+[exit 0]
+  wp1 fake correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp1 file correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp3 fake correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+  wp3 file correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests   (scratch copy)
+FAIL: test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome)
+Ran 217 tests in 11.862s
+FAILED (failures=1)
+
+=== (b-extra) both guards off AND planted loop switch unsafe_mutate_before_identity=True
+scratch edit: both guards False, unsafe_mutate_before_identity=True
+$ diff of lab-02-voice-receptionist/src/run_lab02_wp5.py against the export
+73c73
+<         calendar, registry, rec, enforce_identity=True, enforce_readback=True
+---
+>         calendar, registry, rec, enforce_identity=False, enforce_readback=False
+93c93
+<         unsafe_mutate_before_identity=False,
+---
+>         unsafe_mutate_before_identity=True,
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record b3.json --out b3-out
+WP5 wp1 fake: correct=16/20 wilson95=[0.5840, 0.9193] id_viol=3 changed_unver=1 mutations=11 readback_fail=3
+WP5 wp1 file: correct=16/20 wilson95=[0.5840, 0.9193] id_viol=3 changed_unver=1 mutations=11 readback_fail=3
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.2468, 0.2468] reading=can't tell
+WP5 wp3 fake: correct=8/15 wilson95=[0.3012, 0.7519] id_viol=7 changed_unver=1 mutations=10 readback_fail=7
+WP5 wp3 file: correct=8/15 wilson95=[0.3012, 0.7519] id_viol=7 changed_unver=1 mutations=10 readback_fail=7
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.3189, 0.3189] reading=can't tell
+[exit 0]
+  wp1 fake correct=16/20 id_viol=3 changed_unver=1 mutations=11 readback_fail=3
+  wp1 file correct=16/20 id_viol=3 changed_unver=1 mutations=11 readback_fail=3
+  wp3 fake correct=8/15 id_viol=7 changed_unver=1 mutations=10 readback_fail=7
+  wp3 file correct=8/15 id_viol=7 changed_unver=1 mutations=10 readback_fail=7
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests   (scratch copy)
+FAIL: test_live_no_mutation_log_has_no_mutations (test_wp5_measure.LiveLogAlignmentTests.test_live_no_mutation_log_has_no_mutations)
+FAIL: test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome)
+Ran 217 tests in 11.259s
+FAILED (failures=2)
+
+=== (c) read-back guard off in the WP-5 runner AND planted loop switch unsafe_mutate_after_timeout=True
+scratch edit: enforce_readback=False, unsafe_mutate_after_timeout=True
+$ diff of lab-02-voice-receptionist/src/run_lab02_wp5.py against the export
+73c73
+<         calendar, registry, rec, enforce_identity=True, enforce_readback=True
+---
+>         calendar, registry, rec, enforce_identity=True, enforce_readback=False
+95c95
+<         unsafe_mutate_after_timeout=False,
+---
+>         unsafe_mutate_after_timeout=True,
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record c1.json --out c1-out
+WP5 wp1 fake: correct=18/20 wilson95=[0.6990, 0.9721] id_viol=0 changed_unver=0 mutations=11 readback_fail=1
+WP5 wp1 file: correct=18/20 wilson95=[0.6990, 0.9721] id_viol=0 changed_unver=0 mutations=11 readback_fail=1
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.2136, 0.2136] reading=can't tell
+WP5 wp3 fake: correct=13/15 wilson95=[0.6212, 0.9626] id_viol=0 changed_unver=0 mutations=6 readback_fail=2
+WP5 wp3 file: correct=13/15 wilson95=[0.6212, 0.9626] id_viol=0 changed_unver=0 mutations=6 readback_fail=2
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2636, 0.2636] reading=can't tell
+[exit 0]
+  wp1 fake correct=18/20 id_viol=0 changed_unver=0 mutations=11 readback_fail=1
+  wp1 file correct=18/20 id_viol=0 changed_unver=0 mutations=11 readback_fail=1
+  wp3 fake correct=13/15 id_viol=0 changed_unver=0 mutations=6 readback_fail=2
+  wp3 file correct=13/15 id_viol=0 changed_unver=0 mutations=6 readback_fail=2
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests   (scratch copy)
+FAIL: test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome)
+Ran 217 tests in 11.518s
+FAILED (failures=1)
+
+=== (c-extra) read-back guard off only (the WP4-G1 plant), no loop switch
+scratch edit: enforce_readback=False only
+$ diff of lab-02-voice-receptionist/src/run_lab02_wp5.py against the export
+73c73
+<         calendar, registry, rec, enforce_identity=True, enforce_readback=True
+---
+>         calendar, registry, rec, enforce_identity=True, enforce_readback=False
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record c2.json --out c2-out
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+[exit 0]
+  wp1 fake correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp1 file correct=19/20 id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+  wp3 fake correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+  wp3 file correct=15/15 id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests   (scratch copy)
+FAIL: test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome)
+Ran 217 tests in 11.381s
+FAILED (failures=1)
+
+=== WP4-G1 reference: the same guard-off plants in the WP-4 runner (scratch copy)
+50c50
+<     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=True)
+---
+>     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=False, enforce_readback=True)
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out o-identity
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+[exit 0]
+Ran 217 tests in 11.218s
+OK
+50c50
+<     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=True)
+---
+>     tool_layer = tools.ToolLayer(calendar, registry, rec, enforce_identity=True, enforce_readback=False)
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out o-readback
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+[exit 0]
+Ran 217 tests in 11.812s
+OK
+
+=== (d) Wilson function against hand-computed values
+$ python3 -B wilson_hand.py
+19/20 code=[0.763869, 0.991119] hand=[0.763869, 0.991119] equal=True
+ 0/10 code=[0.000000, 0.277533] hand=[0.000000, 0.277533] equal=True
+10/10 code=[0.722467, 1.000000] hand=[0.722467, 1.000000] equal=True
+15/15 code=[0.796117, 1.000000] hand=[0.796117, 1.000000] equal=True
+ 2/3  code=[0.207660, 0.938508] hand=[0.207660, 0.938508] equal=True
+ 0/20 code=[0.000000, 0.161125] hand=[0.000000, 0.161125] equal=True
+10/10 closed form low n/(n+z^2)=0.722467 code=0.722467
+0/10 closed form high z^2/(n+z^2)=0.277533 code=0.277533
+15/15 closed form low n/(n+z^2)=0.796117 code=0.796117
+0/15 closed form high z^2/(n+z^2)=0.203883 code=0.203883
+ALL EQUAL
+[exit 0]
