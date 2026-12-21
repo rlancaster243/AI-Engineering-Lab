@@ -278,6 +278,22 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"].pop())
         self.assert_mismatch("L04-Q01", "conflict report does not cover the ground-truth sides")
 
+    def test_conflict_report_with_unrelated_third_side_fails(self):
+        def add_unrelated_side(row):
+            citation = {
+                "source": "charter.txt",
+                "start_line": 5,
+                "end_line": 5,
+                "quote": "The opening collection contained 800 books.",
+            }
+            row["citations"].append(citation)
+            sides = row["conflicts"][0]["sides"]
+            sides.append(dict(citation, value="800 books"))
+            row["message"] = render_conflict_message(sides)
+
+        self.mutate_draft("L04-Q01", add_unrelated_side)
+        self.assert_mismatch("L04-Q01", "conflict report includes a value outside the ground-truth claims")
+
     def test_conflict_message_giving_only_one_answer_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row.update(message="The library opened in 1912."))
         self.assert_mismatch("L04-Q01", "conflict message differs from the rendered report sides")

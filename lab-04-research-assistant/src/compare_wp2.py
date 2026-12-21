@@ -154,6 +154,9 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
         verified_sides.append(side)
     if len(side_values) < 2:
         problems.append("conflict report requires at least two sides with different values")
+    truth_values = {normalize(side["claim"]) for side in truth_sides}
+    if side_values - truth_values:
+        problems.append("conflict report includes a value outside the ground-truth claims")
     if len(verified_sides) == len(sides) and message != render_conflict_message(verified_sides):
         problems.append("conflict message differs from the rendered report sides")
     if (len({side["source"] for side in verified_sides}) < 2
