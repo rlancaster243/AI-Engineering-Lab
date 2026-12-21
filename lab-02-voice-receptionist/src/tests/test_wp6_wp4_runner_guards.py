@@ -6,6 +6,7 @@ import unittest
 import helpers
 
 GUARDS = ("enforce_identity", "enforce_readback")
+BLOCKED_GETATTR_NAMES = ("ToolLayer", "__dict__", "__setattr__", "__delattr__")
 RUNNER_PATH = os.path.join(helpers.SRC, "run_lab02_wp4.py")
 
 
@@ -107,14 +108,14 @@ def check_source(source, filename="<string>"):
             fn = node.func
             fn_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else None)
             if fn_name == "getattr":
-                if len(node.args) < 2 or isinstance(node.args[1], ast.Starred):
-                    problems.append("getattr called with missing or starred attribute argument")
+                if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) < 2:
+                    problems.append("getattr called with missing or starred argument")
                 else:
                     arg = node.args[1]
                     if not (isinstance(arg, ast.Constant) and isinstance(arg.value, str)):
                         problems.append("getattr called with non-constant attribute name")
-                    elif arg.value == "ToolLayer":
-                        problems.append("ToolLayer accessed via getattr")
+                    elif arg.value in BLOCKED_GETATTR_NAMES:
+                        problems.append("%s accessed via getattr" % arg.value)
 
     for node in ast.walk(tree):
         if _is_tool_layer_ref(node) and id(node) not in call_funcs:
@@ -178,6 +179,7 @@ class GuardCheckerUnitTests(unittest.TestCase):
             "getattr(tools, name)(c, r, rec, True, True)",
             "getattr(tools, *args)(c, r, rec, True, True)",
             "getattr(*args)(c, r, rec, True, True)",
+            'getattr(*args, "fallback")(c, r, rec, False, False)',
         )
         for snippet in rejected:
             self.assertTrue(check_source(snippet), "expected rejection: %s" % snippet)
@@ -212,6 +214,9 @@ class GuardCheckerUnitTests(unittest.TestCase):
             "getattr(tl, name)",
             "getattr(tl, *args)",
             "getattr(*args)",
+            'getattr(tl, "__dict__").update(enforce_identity=False)',
+            'getattr(tl, "__setattr__")("enforce_identity", False)',
+            'getattr(tl, "__delattr__")("enforce_identity")',
         )
         for snippet in rejected:
             self.assertTrue(check_source(base + snippet), "expected rejection: %s" % snippet)
