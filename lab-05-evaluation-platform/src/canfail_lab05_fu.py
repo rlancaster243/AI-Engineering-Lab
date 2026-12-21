@@ -94,10 +94,10 @@ def run_tests(lab, modules):
     return p.returncode == 0, " ".join(lines)
 
 
-def failing_names(lab, modules):
+def failing_names(lab, modules, kinds=("FAIL: ", "ERROR: ")):
     p = subprocess.run([sys.executable, "-B", "-m", "unittest"] + modules, capture_output=True, text=True, env=ENV,
                        cwd=os.path.join(lab, "src", "tests"))
-    return sorted({x.split(" ", 2)[1] for x in (p.stdout + p.stderr).splitlines() if x.startswith(("FAIL: ", "ERROR: "))})
+    return sorted({x.split(" ", 2)[1] for x in (p.stdout + p.stderr).splitlines() if x.startswith(kinds)})
 
 
 def count_set_a(lab):
@@ -182,7 +182,10 @@ def proof_b(work):
     bk_ok, bk_line = run_tests(lab, BACKSTOP_MOD)
     cal_ok, cal_line = run_tests(lab, ["test_calibration"])
     print("base: command: python3 -B -m unittest test_fu_backstop -> %s" % bk_line)
-    print("base: failing tests: %s" % "; ".join(failing_names(lab, BACKSTOP_MOD)))
+    print("base: behavior failures (the base accepts names it should reject): %s"
+          % "; ".join(failing_names(lab, BACKSTOP_MOD, ("FAIL: ",))))
+    print("base: errors only because the base has no agent_rule or _tokens (not a behavior difference): %s"
+          % "; ".join(failing_names(lab, BACKSTOP_MOD, ("ERROR: ",))))
     print("base: set A names that pass: %s of %s" % (b_pass, n))
     print("base: command: python3 -B -m unittest test_calibration -> %s" % cal_line)
     ok = h_ok and h_pass == "0" and b_pass == "21" and not bk_ok and cal_ok

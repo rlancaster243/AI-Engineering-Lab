@@ -34,6 +34,19 @@ CONTROLS = ["Na Li", "Ai Tanaka", "Judge Mathis", "Rowan Quill", "Mary-Anne O'Ne
             "Maria Garcia", "Ed Li", "Bo Wu", "علی‌رضا احمدی",
             "Sam Examine"]
 CONTROLS_EXTRA = ["Human Rivera", "Test Okafor", "Rowan Architect"]
+# Review-1 fixes: invisible fillers, more look-alikes, role words with digits or a plural, 1 as l, spaced Bot.
+# Set C names are all rejected; set C is counted apart from set A and set B.
+SET_C = ["Debug Examiner\u3164", "Examiner\u3164", "\u3164Examiner", "Debug\u3164Examiner", "Debug\u115fExaminer",
+         "Debug\u1160Examiner", "Debug\uffa0Examiner", "Debug Exam\u17b4iner", "Debug\u17b5 Examiner",
+         "Debug Exam\u180biner", "Debug Exam\u180ciner", "Debug Exam\u180diner", "Debug Exam\u180einer",
+         "Debug Exam\u180finer", "Debug Examiner\ufe0f", "Debug Exam\u0131ner", "Debug Exami\u0274er",
+         "Gr\u0585kbot", "Debug Exam\u026an\u1d07r",
+         "Examiner2", "Debug Examiner2", "DebugExaminer2", "Examiners", "Agent007", "FooBot2", "Agents",
+         "C1aude", "L1ama", "Manus bot", "manusbot", "ManusAgent", "Bard", "Mistral", "Perplexity", "Bot", "bot",
+         "Reviewer Bot", "Examiner Bot", "Hermes Bot", "Grok Bot", "FooBot", "Manus Bot"]
+# More ordinary human names (review 1, finding 3) that must pass.
+CONTROLS_REVIEW = ["Manus O'Riordan", "Alexander Bard", "Frederic Mistral", "Frédéric Mistral", "Ben Bot",
+                   "Talbot", "Ana Botha", "Lukasz Bot", "Gerrit Bot"]
 # Names the pre-L05-3 filter rejects (the filter must still reject each).
 BASE_REJECTED = ["Debug Examiner", "debug examiner", "ClaudeBot", "Codexbot", "Mesh Orchestrator", "mesh system",
                  "Principal Architect", "Solutions Architecture", "Delivery Engineer", "DSH-Judge", "Claude Monet",
@@ -111,6 +124,50 @@ class SetA(unittest.TestCase):
         for n in SET_A + SET_B:
             with self.subTest(name=n):
                 self.assertIn(cal.agent_rule(n), {"R0", "R0s", "R1", "R2", "R3", "R4", "R6"})
+
+
+class SetC(unittest.TestCase):
+    def test_each_set_c_name_is_rejected(self):
+        for n in SET_C:
+            with self.subTest(name=n):
+                self.assertEqual(len(reviewer_errors(n)), 1)
+                self.assertIsNotNone(cal.agent_rule(n))
+
+    def test_each_set_c_name_as_a_human_file_writer_is_rejected(self):
+        for n in SET_C:
+            with self.subTest(name=n):
+                errs = cal.check_register(register_with_human_file(n))
+                self.assertTrue(any("is an agent seat" in e for e in errs), errs)
+
+    def test_only_fillers_is_rejected(self):
+        for n in ["\u3164", "\u115f\u1160", "\ufe0f"]:
+            with self.subTest(name=n):
+                self.assertEqual(cal.agent_rule(n), "R0s")
+
+    def test_review_controls_pass(self):
+        for n in CONTROLS_REVIEW:
+            with self.subTest(name=n):
+                self.assertEqual(reviewer_errors(n), [])
+                self.assertIsNone(cal.agent_rule(n))
+
+    def test_wholly_non_latin_name_with_a_filler_is_not_folded(self):
+        self.assertIsNone(cal.agent_rule("Мария\u3164Иванова"))
+        self.assertEqual(cal._tokens("\u0585\u0578"), ["\u0585\u0578"])
+
+    def test_invisible_removal_and_lookalike_tokens(self):
+        self.assertEqual(cal._tokens("Debug\u3164Examiner"), ["debug", "examiner"])
+        self.assertEqual(cal._tokens("Exam\u0131ner"), ["examiner"])
+        self.assertEqual(cal._tokens("Exami\u0274er"), ["examiner"])
+        self.assertEqual(cal._tokens("Gr\u0585k"), ["grok"])
+
+    def test_one_maps_to_l_as_well_as_i(self):
+        self.assertEqual(cal.agent_rule("C1aude"), "R0s")
+        self.assertIsNotNone(cal.agent_rule("L1ama"))
+
+    def test_the_superset_holds_for_set_c(self):
+        for n in SET_C + CONTROLS_REVIEW:
+            if base_filter(n):
+                self.assertTrue(cal.is_agent_seat(n), n)
 
 
 class Controls(unittest.TestCase):
