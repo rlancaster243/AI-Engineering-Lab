@@ -106,3 +106,17 @@ It runs the manifest pin and `frozen/check_frozen.py` first and refuses (exit 1,
 Human review packet for Russell: `docs/engineering/wp4-human-review-packet.md`, generated from the frozen packet by `src/human_packet.py` (19 items, no agent label, empty label fields).
 
 Can-fail proofs (a) to (d), in scratch copies: `PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/canfail_lab05_wp4.py`. Tests: `src/tests/test_calibration.py` (run with the command in section 4). Files: `calibration.py`, `run_lab05_wp4.py`, `human_packet.py`, `canfail_lab05_wp4.py`.
+
+## 10. WP-5: measurement
+
+Pre-registration: `docs/engineering/wp5-preregistration.md`. No model call, no network, no paid service. It sets no bar, floor, or threshold, and writes no blended score, no judged row, and no human label.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp5.py --out DIR
+```
+
+It runs the manifest pin and `frozen/check_frozen.py` first and refuses (exit 1, writes nothing) unless both pass. Then it reruns the WP-3 suite (`canfail_suite.run`) through `src/measurement.py` and writes `DIR/wp5-measurement-record.json` (`l05-measurement/1`, deterministic). It prints one line per case (id, group, detected, caught, novelty, outcome) and the summary counts. Exit 0 when the record was written.
+
+The seed set is the 12 WP-3 cases (1 control, 8 required, 3 probes). No new seed was added, so the new-seed comparison does not apply. The measurement is not blind: the builder knew the committed WP-3 record. A seeded case is caught when the WP-3 suite marks it `detected`. The probes CF-FU3, CF-FU4, and CF-FU6 stay grader gaps and count as not caught. The record holds `caught/n` for the required group and for the probe group, each with a 95% Wilson score interval; the control result with its false-alarm count (the regressed rows it shows); a novelty score per case (the share of a case's description tokens that no other seeded case uses; definition in the pre-registration, which borrows only the idea of "previously unseen" content from arXiv:2612.29384 and does not follow that paper's monitor); `human_agreement` `OPEN` with `human_n` 0; and `"catch_rate_bar": null`. It also records whether the rebuilt WP-3 record bytes equal the committed WP-3 record. A copy of the measurement record is committed at `docs/engineering/returns/evidence/wp5-measurement-record.json`.
+
+Can-fail proofs (a) to (d), in scratch copies: `PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/canfail_lab05_wp5.py`. Tests: `src/tests/test_measurement.py` (`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-05-evaluation-platform/src/tests -p 'test_measurement.py'`). Files: `measurement.py`, `run_lab05_wp5.py`, `canfail_lab05_wp5.py`.
