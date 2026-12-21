@@ -12,6 +12,11 @@ from wp2_loop import DRAFTS_FILE, LOG_FILE
 
 
 CANONICAL_QUESTION_IDS = frozenset(f"L04-Q{number:02d}" for number in range(1, 19))
+LOG_FIELDS = {"question_id", "sequence", "event"}
+LOG_EVENT_FIELDS = {
+    "search": LOG_FIELDS | {"query", "results"},
+    "fetch": LOG_FIELDS | {"source", "sha256", "manifest_ok"},
+}
 
 
 def default_fixture(lab):
@@ -130,6 +135,11 @@ def check_log(log, questions, documents, search, problems):
         if ident not in questions:
             raise ValueError(f"Log references an unknown id: {ident}")
         logged.add(ident)
+        if isinstance(kind, str) and kind in LOG_EVENT_FIELDS:
+            unknown = event.keys() - LOG_EVENT_FIELDS[kind]
+            if unknown:
+                problems[ident].append(f"{kind} log record unknown fields: "
+                                       + ", ".join(sorted(unknown)))
         if type(event.get("sequence")) is not int or event["sequence"] != number:
             problems[ident].append("out-of-order log sequence")
         if kind == "search":
@@ -140,6 +150,11 @@ def check_log(log, questions, documents, search, problems):
                 if hits != expected_hits[ident]:
                     problems[ident].append("logged search results differ from deterministic search")
                 for hit in hits:
+                    if isinstance(hit, dict):
+                        unknown = hit.keys() - {"source", "start_line", "end_line", "score", "text"}
+                        if unknown:
+                            problems[ident].append("search result unknown fields: "
+                                                   + ", ".join(sorted(unknown)))
                     if (valid_source_range(hit, documents)
                             and type(hit.get("score")) is int and hit["score"] > 0):
                         returned[ident].add(hit["source"])
@@ -334,12 +349,16 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
                 problems[ident].append(error)
                 continue
             span = (citation["source"], citation["start_line"], citation["end_line"])
+            unknown = citation.keys() - {"source", "start_line", "end_line", "quote"}
+            if unknown:
+                problems[ident].append("citation unknown fields: " + ", ".join(sorted(unknown)))
             if span in cited_ranges:
                 problems[ident].append("duplicate citation")
             else:
                 cited_ranges.add(span)
-                valid.append(citation)
-                counts["citation_checks_passed"] += 1
+                if not unknown:
+                    valid.append(citation)
+                    counts["citation_checks_passed"] += 1
         check_draft(draft, questions[ident], valid, documents, problems[ident])
     failures = {ident: messages for ident, messages in problems.items() if messages}
     counts.update(matches=len(questions) - len(failures), mismatches=len(failures),

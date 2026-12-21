@@ -352,6 +352,24 @@ class ComparisonTests(ScratchTest):
         self.remove_event("L04-Q16", "search")
         self.assert_mismatch("L04-Q16", "missing search record")
 
+    def test_unknown_log_fields_are_question_mismatches(self):
+        for kind, field, value in (("search", "manifest_ok", True),
+                                   ("fetch", "query", "unexpected query")):
+            with self.subTest(kind=kind):
+                events = [dict(row) for row in self.events]
+                event = next(row for row in events if row["question_id"] == "L04-Q01"
+                             and row["event"] == kind)
+                event[field] = value
+                self.write_log(events)
+                self.assert_mismatch("L04-Q01", f"{kind} log record unknown fields: {field}")
+
+    def test_unknown_search_result_field_is_a_mismatch(self):
+        search = next(row for row in self.events if row["question_id"] == "L04-Q01"
+                      and row["event"] == "search")
+        search["results"][0]["quote"] = search["results"][0]["text"]
+        self.write_log(self.events)
+        self.assert_mismatch("L04-Q01", "search result unknown fields: quote")
+
     def test_removing_search_results_and_fetches_fails_for_abstention(self):
         search = next(row for row in self.events if row["question_id"] == "L04-Q16"
                       and row["event"] == "search")
@@ -386,6 +404,22 @@ class ComparisonTests(ScratchTest):
     def test_wrong_quote_fails(self):
         self.mutate_draft("L04-Q04", lambda row: row["citations"][0].update(quote="wrong"))
         self.assert_mismatch("L04-Q04", "citation quote differs")
+
+    def test_unknown_citation_field_is_a_mismatch_and_exits_zero(self):
+        self.mutate_draft("L04-Q01", lambda row: row["citations"][0].update(
+            resolution="The charter is correct. The library opened in 1912."
+        ))
+        process = subprocess.run(
+            [sys.executable, "-B", str(SRC / "compare_wp2.py"), str(LAB.parent),
+             "--output-dir", str(self.scratch)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        result = json.loads(process.stdout)
+        self.assertEqual(result["matches"], 17)
+        self.assertEqual(result["mismatch_ids"], ["L04-Q01"])
+        self.assertIn("citation unknown fields: resolution",
+                      result["mismatch_details"]["L04-Q01"])
 
     def test_out_of_range_quote_fails(self):
         self.mutate_draft("L04-Q04", lambda row: row["citations"][0].update(end_line=11))
