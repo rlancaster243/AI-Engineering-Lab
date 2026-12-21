@@ -99,7 +99,7 @@ def citation_error(citation, verified, documents):
     return None
 
 
-def check_log(events, questions, documents, search, problems):
+def check_log(log, questions, documents, search, problems):
     expected_hits = {ident: search.search(question["text"])
                      for ident, question in questions.items()}
     logged = set()
@@ -107,7 +107,17 @@ def check_log(events, questions, documents, search, problems):
     returned = {ident: set() for ident in questions}
     verified = {ident: set() for ident in questions}
     active_question = None
-    for number, event in enumerate(events, 1):
+    for number, line in enumerate(log, 1):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Log line {number} is not valid JSON: {exc.msg}") from exc
+        if not isinstance(event, dict):
+            message = f"Log line {number} must contain a JSON object"
+            if active_question is None:
+                raise ValueError(message)
+            problems[active_question].append(message)
+            continue
         ident = event.get("question_id")
         kind = event.get("event")
         if not isinstance(ident, str):
@@ -288,8 +298,7 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
     documents = {name: corpus.fetch(name) for name in sorted(corpus.hashes)}
     problems = {ident: [] for ident in sorted(questions)}
     with (output_dir / LOG_FILE).open(encoding="utf-8") as log:
-        verified = check_log(map(json.loads, log), loop_questions, documents,
-                             FakeSearch(corpus), problems)
+        verified = check_log(log, loop_questions, documents, FakeSearch(corpus), problems)
 
     counts = dict(drafts=len(drafts), matches=0, mismatches=0, citations=0,
                   citation_checks=0, citation_checks_passed=0, conflict_reports=0, abstentions=0)

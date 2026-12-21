@@ -273,6 +273,34 @@ class ComparisonTests(ScratchTest):
         self.write_log(self.events)
         self.assert_mismatch("L04-Q04", "invalid fetch record")
 
+    def test_non_object_fetch_record_is_a_mismatch_for_active_question(self):
+        index = next(index for index, event in enumerate(self.events)
+                     if event["question_id"] == "L04-Q01" and event["event"] == "fetch")
+        for value in (None, [], "fetch", 1, True):
+            with self.subTest(value=value):
+                events = self.events.copy()
+                events[index] = value
+                self.log_path.write_text("".join(json.dumps(event) + "\n" for event in events),
+                                         encoding="utf-8")
+                result = self.run_comparison()
+                self.assertEqual(result["mismatch_ids"], ["L04-Q01"])
+                self.assertIn(f"Log line {index + 1} must contain a JSON object",
+                              result["mismatch_details"]["L04-Q01"])
+
+    def test_non_object_log_record_without_active_question_names_line(self):
+        lines = self.log_path.read_text(encoding="utf-8").splitlines(keepends=True)
+        lines[0] = "null\n"
+        self.log_path.write_text("".join(lines), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Log line 1 must contain a JSON object"):
+            self.run_comparison()
+
+    def test_invalid_log_json_names_line(self):
+        lines = self.log_path.read_text(encoding="utf-8").splitlines(keepends=True)
+        lines[1] = "{\n"
+        self.log_path.write_text("".join(lines), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Log line 2 is not valid JSON"):
+            self.run_comparison()
+
     def test_malformed_log_fields_are_question_mismatches(self):
         ident = "L04-Q04"
         for kind, fields, message in (
