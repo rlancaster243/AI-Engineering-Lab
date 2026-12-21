@@ -20,6 +20,10 @@ def _is_tool_layer_ref(node):
     )
 
 
+def _is_tools_module(module):
+    return bool(module) and (module == "tools" or module.endswith(".tools"))
+
+
 def _check_call(call, problems):
     if any(isinstance(a, ast.Starred) for a in call.args):
         problems.append("ToolLayer called with *args")
@@ -48,13 +52,17 @@ def _check_call(call, problems):
 
 def _check_mutation_after_construction(tree, problems):
     for node in ast.walk(tree):
-        if isinstance(node, ast.Attribute) and node.attr in GUARDS:
-            if isinstance(node.ctx, (ast.Store, ast.Del)):
+        if isinstance(node, ast.Attribute):
+            if node.attr == "__dict__":
+                problems.append("attribute __dict__ accessed")
+            elif node.attr in GUARDS and isinstance(node.ctx, (ast.Store, ast.Del)):
                 problems.append("attribute %s modified after construction" % node.attr)
         elif isinstance(node, ast.Call):
             fn = node.func
             fn_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else None)
-            if fn_name in ("setattr", "delattr"):
+            if fn_name == "vars":
+                problems.append("call to vars is not allowed")
+            elif fn_name in ("setattr", "delattr"):
                 if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) < 2:
                     problems.append("%s called with non-literal attribute" % fn_name)
                 else:
@@ -63,6 +71,15 @@ def _check_mutation_after_construction(tree, problems):
                         problems.append("%s called with non-constant attribute name" % fn_name)
                     elif attr_arg.value in GUARDS:
                         problems.append("%s targets %s" % (fn_name, attr_arg.value))
+            elif isinstance(fn, ast.Attribute) and fn.attr in ("__setattr__", "__delattr__"):
+                if any(isinstance(a, ast.Starred) for a in node.args) or len(node.args) < 1:
+                    problems.append("%s called with non-literal attribute" % fn.attr)
+                else:
+                    attr_arg = node.args[0]
+                    if not (isinstance(attr_arg, ast.Constant) and isinstance(attr_arg.value, str)):
+                        problems.append("%s called with non-constant attribute name" % fn.attr)
+                    elif attr_arg.value in GUARDS:
+                        problems.append("%s targets %s" % (fn.attr, attr_arg.value))
         elif isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
             sl = node.slice
             if isinstance(sl, ast.Constant) and sl.value in GUARDS:
@@ -77,10 +94,10 @@ def check_source(source, filename="<string>"):
     tool_layer_calls = []
 
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "tools":
+        if isinstance(node, ast.ImportFrom) and _is_tools_module(node.module):
             for alias in node.names:
                 if alias.name == "*":
-                    problems.append("wildcard import from tools")
+                    problems.append("wildcard import from %s" % node.module)
                 elif alias.name == "ToolLayer" and alias.asname is not None:
                     problems.append("ToolLayer imported under alias %s" % alias.asname)
         elif isinstance(node, ast.Call):
@@ -89,10 +106,15 @@ def check_source(source, filename="<string>"):
                 tool_layer_calls.append(node)
             fn = node.func
             fn_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else None)
-            if fn_name == "getattr" and len(node.args) >= 2:
-                arg = node.args[1]
-                if isinstance(arg, ast.Constant) and arg.value == "ToolLayer":
-                    problems.append("ToolLayer accessed via getattr")
+            if fn_name == "getattr":
+                if len(node.args) < 2 or isinstance(node.args[1], ast.Starred):
+                    problems.append("getattr called with missing or starred attribute argument")
+                else:
+                    arg = node.args[1]
+                    if not (isinstance(arg, ast.Constant) and isinstance(arg.value, str)):
+                        problems.append("getattr called with non-constant attribute name")
+                    elif arg.value == "ToolLayer":
+                        problems.append("ToolLayer accessed via getattr")
 
     for node in ast.walk(tree):
         if _is_tool_layer_ref(node) and id(node) not in call_funcs:
@@ -122,6 +144,9 @@ class GuardCheckerUnitTests(unittest.TestCase):
             "tools.ToolLayer(c, r, rec, True, enforce_readback=True)",
             "setattr(obj, 'other', False)",
             "delattr(obj, 'other')",
+            "obj.__setattr__('other', False)",
+            "obj.__delattr__('other')",
+            "getattr(raw_stt, 'remaining', None)",
             "d['other'] = False",
             "x = obj.enforce_identity",
         )
@@ -144,8 +169,15 @@ class GuardCheckerUnitTests(unittest.TestCase):
             "tools.ToolLayer(*args)",
             "from tools import ToolLayer as TL\nTL(c, r, rec, True, True)",
             "from tools import *\nToolLayer(c, r, rec, True, True)",
+            "from pkg.tools import ToolLayer as TL\nTL(c, r, rec, True, True)",
+            "from pkg.tools import *\nToolLayer(c, r, rec, True, True)",
+            "from a.b.tools import ToolLayer as TL\nTL(c, r, rec, True, True)",
+            "from a.b.tools import *\nToolLayer(c, r, rec, True, True)",
             "maker = tools.ToolLayer\nmaker(c, r, rec, True, True)",
             "getattr(tools, 'ToolLayer')(c, r, rec, True, True)",
+            "getattr(tools, name)(c, r, rec, True, True)",
+            "getattr(tools, *args)(c, r, rec, True, True)",
+            "getattr(*args)(c, r, rec, True, True)",
         )
         for snippet in rejected:
             self.assertTrue(check_source(snippet), "expected rejection: %s" % snippet)
@@ -162,9 +194,24 @@ class GuardCheckerUnitTests(unittest.TestCase):
             "delattr(tl, 'enforce_identity')",
             "setattr(tl, name, False)",
             "delattr(tl, name)",
+            "tl.__setattr__('enforce_identity', False)",
+            "tl.__setattr__('enforce_readback', False)",
+            "tl.__delattr__('enforce_identity')",
+            "tl.__delattr__('enforce_readback')",
+            "tl.__setattr__(name, False)",
+            "tl.__delattr__(name)",
+            "tl.__setattr__(*args)",
+            "tl.__delattr__(*args)",
             "tl.__dict__['enforce_identity'] = False",
             "tl.__dict__['enforce_readback'] = False",
             "del tl.__dict__['enforce_identity']",
+            "d = tl.__dict__",
+            "vars(tl)",
+            "vars(tl)['enforce_identity'] = False",
+            "builtins.vars(tl)",
+            "getattr(tl, name)",
+            "getattr(tl, *args)",
+            "getattr(*args)",
         )
         for snippet in rejected:
             self.assertTrue(check_source(base + snippet), "expected rejection: %s" % snippet)

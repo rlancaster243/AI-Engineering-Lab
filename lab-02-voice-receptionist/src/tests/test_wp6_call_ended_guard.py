@@ -113,7 +113,7 @@ class CallEndedLoopIntegrationTests(unittest.TestCase):
             self.assertFalse(log["mutation_performed"], cid)
 
     def test_hangup_ends_call_and_blocks_later_mutation(self):
-        layer, cal, rec = _make_layer()
+        layer, cal, rec = _make_layer(enforce_identity=True, enforce_readback=False)
         dialogue = [
             helpers.caller("I'd like to book January 12 at 9:00 AM."),
             helpers.caller("P-1001, last name Alvarez."),
@@ -124,6 +124,8 @@ class CallEndedLoopIntegrationTests(unittest.TestCase):
         res = loop.run()
         self.assertIsNone(res["end_reason"])
         self.assertTrue(layer.call_ended)
+        self.assertFalse(res["mutation_performed"])
+        self.assertTrue(layer.verify_identity("P-1001", "Alvarez").value["verified"])
         change = {"kind": "booked", "patient_id": "P-1001", "slot": "2027-01-12T09:00"}
         before = cal.snapshot()
         obs = layer.mutate(change)
@@ -169,13 +171,8 @@ class CallEndedLoopIntegrationTests(unittest.TestCase):
 
     def test_exception_leaving_run_still_marks_call_ended(self):
         layer, _, rec = _make_layer()
-
-        class _ExplodingTTS(FakeTTS):
-            def speak(self, text, lang):
-                raise RuntimeError("boom")
-
         loop = loop_mod.TurnLoop(
-            FakeSTT([]), _ExplodingTTS(), layer, datetime.date(2027, 1, 7), rec
+            FakeSTT([]), FakeTTS(), layer, datetime.date(2027, 1, 7), rec
         )
         loop._adapter = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom"))
         with self.assertRaises(RuntimeError):
