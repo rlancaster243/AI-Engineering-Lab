@@ -177,3 +177,116 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Run the WP-6 citation checker tests
         run: python3 -B -m unittest discover -s lab-01-document-assistant/checker/tests -v
+
+  lab-02-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the Lab 02 caller test set
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py
+      - name: Run the Lab 02 source tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests -v
+      - name: Run the Lab 02 test-folder tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests -v
+      - name: Run the Lab 02 WP-3 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --out "$RUNNER_TEMP/lab02-wp3"
+      - name: Run the Lab 02 WP-4 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out "$RUNNER_TEMP/lab02-wp4"
+      - name: Run the Lab 02 WP-4 checks with file TTS
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --tts file --out "$RUNNER_TEMP/lab02-wp4-file"
+      - name: Run the Lab 02 WP-5 measurement
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record "$RUNNER_TEMP/lab02-wp5.json" --out "$RUNNER_TEMP/lab02-wp5"
+
+  lab-03-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the Lab 03 corpus
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/tests/check_corpus.py
+      - name: Run the Lab 03 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-03-invoice-processing/tests -v
+      - name: Run the Lab 03 pipeline
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/src/run_pipeline.py
+      - name: Run the Lab 03 validation
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/src/run_validation.py
+      - name: Run the Lab 03 WP-4 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/src/run_wp4.py
+      - name: Compare the Lab 03 WP-4 output
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/tests/compare_wp4.py
+      - name: Measure the Lab 03 WP-5 record
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/tests/measure_wp5.py
+      - name: Run the Lab 03 WP-6 signal checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/tests/wp6_signals.py
+      - name: Measure the Lab 03 follow-up signals
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-03-invoice-processing/tests/measure_fu_signals.py --out "$RUNNER_TEMP/lab03-fu-signals.json"
+
+  lab-04-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the Lab 04 question set
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/check_question_set.py
+      - name: Run the Lab 04 base tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests -v
+      - name: Run the Lab 04 WP-2 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2 -v
+      - name: Run the Lab 04 WP-3 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3 -v
+      - name: Run the Lab 04 WP-4 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4 -v
+      - name: Run the Lab 04 WP-5 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp5 -v
+      - name: Run the Lab 04 WP-6 tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp6 -v
+      - name: Run the Lab 04 follow-up tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu -v
+      - name: Run the Lab 04 WP-2 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp2.py .
+      - name: Run the Lab 04 WP-3 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp3.py .
+      - name: Run the Lab 04 WP-4 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/src/run_wp4.py .
+      - name: Check the Lab 04 follow-up opposing verdicts
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-04-research-assistant/tests/fu/check_fu_opposing.py
+
+  lab-05-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Restore the 7 untracked Lab 01 frozen files
+        working-directory: lab-05-evaluation-platform
+        run: |
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            head=${line%%$'\t'*}
+            src=${line#*$'\t'}
+            frozen=${head#*  }
+            if [ ! -f "frozen/lab-01/$frozen" ]; then
+              mkdir -p "$(dirname "frozen/lab-01/$frozen")"
+              git show 9abdd24510527e6aaedb0227eda3790bcccb11bd:"$src" > "frozen/lab-01/$frozen"
+            fi
+          done < frozen/lab-01/MANIFEST.sha256
+      - name: Restore the Lab 02, Lab 03, and Lab 04 ingest copies
+        working-directory: lab-05-evaluation-platform
+        run: python3 -B frozen/restore_ingest.py
+      - name: Check the restored Lab 01 frozen files
+        working-directory: lab-05-evaluation-platform
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B frozen/check_frozen.py
+      - name: Check the restored ingest copies
+        working-directory: lab-05-evaluation-platform
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B frozen/check_frozen_ingest.py
+      - name: Run the Lab 05 tests
+        working-directory: lab-05-evaluation-platform
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s src/tests -v
+      - name: Run the Lab 05 WP-2 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp2.py --out "$RUNNER_TEMP/lab05-wp2"
+      - name: Run the Lab 05 WP-3 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp3.py --out "$RUNNER_TEMP/lab05-wp3"
+      - name: Run the Lab 05 WP-4 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp4.py --out "$RUNNER_TEMP/lab05-wp4"
+      - name: Run the Lab 05 WP-5 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp5.py --out "$RUNNER_TEMP/lab05-wp5"
+      - name: Run the Lab 05 WP-6 checks
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp6.py --out "$RUNNER_TEMP/lab05-wp6"
