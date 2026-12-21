@@ -39,7 +39,11 @@ FIELDS = {
 }
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 ATTRIBUTION = re.compile(r'The notice says “(.+)”', re.S)
-NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
+NEGATION_EXEMPTION = re.compile(r"\b(?:never\s+mind|without\s+permission)\b", re.I)
+NEGATION_WORD = re.compile(
+    r"\b(?:not|never|neither|nor|without|cannot|no|other\s+than)\b|n['’]t\b",
+    re.I,
+)
 CITATION_KEYS = ("source", "start_line", "end_line", "quote")
 
 
@@ -157,7 +161,7 @@ def passage_verdict(field, claim, citation, lines, query_negated=False):
 def verify_draft(draft, corpus, log):
     ident, status = draft["id"], draft.get("status")
     query, documents, errors = bind_fetches(ident, corpus, log)
-    query_negated = bool(NEGATION_WORD.search(query))
+    query_negated = bool(NEGATION_WORD.search(NEGATION_EXEMPTION.sub(" ", query)))
     field = identify_field(query)
     citations = draft.get("citations")
     answer = draft.get("answer")
