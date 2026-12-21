@@ -1,0 +1,27 @@
+== lab-02-voice-receptionist/docs/engineering/returns/RT-L02-FU-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (5 casual marker(s), contraction(s), emoji; 1 nuance marker(s) (0.1 per 100 words); 48% list lines; 24 structure or verdict marker(s))
+words=1095 hard_errors=0 (0.00/100w) warnings=13 (1.19/100w)
+  L4 warning 6.6: paragraph has 11 sentences (max 6) | 
+  L31 warning 2.1: possible noun cluster of 4 words (max 3) | New dated file exists.
+  L35 warning 2.1: possible noun cluster of 5 words (max 3) | The note copies the variant counts from the WP-5 CodexBot second read table.
+  L52 warning 3.5: possible -ing modifier 'conflicting verb' | Plant: in  X§   X§ , a yes with a conflicting verb at a booking read-back counts as a yes.
+  L68 warning 2.1: possible noun cluster of 6 words (max 3) | WP-5 record minus latency equals committed  X§   .
+  L71 warning 3.5: possible -ing modifier 'existing value' | No existing value changed.
+  L71 warning 3.5: possible -ing modifier 'existing behavior' | No deviation for existing behavior.
+  L78 warning 2.1: possible noun cluster of 4 words (max 3) | Record minus latency equals the committed record.
+  L81 warning 2.1: possible noun cluster of 4 words (max 3) | The earlier first half passes.
+  L86 warning 3.6: possible passive voice 'is set' | The added lines with bar words only say that no bar is set.
+  L111 warning 2.1: possible noun cluster of 4 words (max 3) | The first half of the earlier test cannot fail.
+  L115 warning 3.6: possible passive voice 'is unused' | X§  is unused.
+  L119 warning 2.1: possible noun cluster of 5 words (max 3) | A CI change needs Russell's approval.
+== lab-02-voice-receptionist/docs/engineering/lab02-fu-record-notes-2026-12-21.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (2 structure or verdict marker(s))
+words=291 hard_errors=0 (0.00/100w) warnings=8 (2.75/100w)
+  L8 warning 2.1: possible noun cluster of 4 words (max 3) | The RT-L02-WP6 carried table states that WP-6 wrote no DEV-WP5-1 note.
+  L11 warning 2.1: possible noun cluster of 4 words (max 3) | The identity violation count becomes more than 0.
+  L14 warning 2.1: possible noun cluster of 5 words (max 3) | These counts are recorded from the WP-5 CodexBot second read table  X§ .
+  L14 warning 3.6: possible passive voice 'are recorded' | These counts are recorded from the WP-5 CodexBot second read table  X§ .
+  L22 warning 3.6: possible passive voice 'are rejected' | For  X§  as written, 17 mutate calls are rejected with  X§  per path.
+  L31 warning 2.1: possible noun cluster of 6 words (max 3) | PA WP-5 gate, DE WP-5 verdict, and CodexBot second read rate DEV-WP5-1 MINOR, 3 yellow.
+  L37 warning 2.1: possible noun cluster of 4 words (max 3) | WP-5 CodexBot second read  X§ , DEV-WP5-1 section  X§ .
+  L40 warning 3.6: possible passive voice 'is set' | No bar is set here.

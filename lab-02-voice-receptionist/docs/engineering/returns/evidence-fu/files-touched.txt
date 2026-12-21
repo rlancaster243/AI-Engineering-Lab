@@ -1,0 +1,6 @@
+git diff --name-status b986f9e9 HEAD (before the return commit)
+A	lab-02-voice-receptionist/docs/engineering/lab02-fu-follow-up-plan.md
+A	lab-02-voice-receptionist/docs/engineering/lab02-fu-record-notes-2026-12-21.md
+A	lab-02-voice-receptionist/src/tests/test_fu_conflicting_verb_readback.py
+
+modified or deleted existing files: 0

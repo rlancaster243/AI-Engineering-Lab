@@ -1,0 +1,659 @@
+clean export of 0685c9d40fd74bf1b7a8acf6c0044f84fad24cb5 (head) at /workspace/swarm/wt/gemini/lab02-fu-seat/clean-head, 2026-12-21 10:38:29 CST
+files in export: 814
+
+=== A1 WP-1 checker
+
+$ python3 -B lab-02-voice-receptionist/tests/check_caller_test_set.py
+PASS schema
+PASS coverage
+PASS invariant_1_calendar_truth
+PASS invariant_2_identity_before_mutation
+PASS invariant_3_code_switch
+PASS invariant_4_interruption
+PASS failure_cases
+PASS golden_lock
+NOTE case count 20 (pre-registered prediction 12..24): within
+SUMMARY: 8/8 check groups passed, 0 failed
+[exit 0]
+
+=== A2 unit tests
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests
+.......................................................................................................................................................................................................WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /tmp/tmppevbzdyp/wp3
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmppevbzdyp/wp4-a
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmppevbzdyp/wp4-b
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7.............cannot run: [Errno 2] No such file or directory: '/tmp/tmp42jv12z7/does-not-exist.json'
+.....................
+----------------------------------------------------------------------
+Ran 233 tests in 11.183s
+
+OK
+
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /tmp/tmppevbzdyp/wp4-file
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /tmp/tmphe5d7dxm/rec.json
+OUT: /tmp/tmphe5d7dxm/out
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /tmp/tmpv77upelx/rec-1.json
+OUT: /tmp/tmpv77upelx/out-1
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /tmp/tmpv77upelx/rec-2.json
+OUT: /tmp/tmpv77upelx/out-2
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /tmp/tmpjrgefhxg/record.json
+OUT: /tmp/tmpjrgefhxg/out
+[exit 0]
+
+$ python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests
+..........................................................................................................................
+----------------------------------------------------------------------
+Ran 122 tests in 0.677s
+
+OK
+[exit 0]
+$ unittest -v -p test_wp4_adapters.py
+test_failed_speak_writes_no_file (test_wp4_adapters.FileTTSTests.test_failed_speak_writes_no_file) ... ok
+test_writes_deterministic_wav_and_txt (test_wp4_adapters.FileTTSTests.test_writes_deterministic_wav_and_txt) ... ok
+test_contract_fails_for_broken_stt (test_wp4_adapters.InterfaceAndContractTests.test_contract_fails_for_broken_stt) ... ok
+test_contract_fails_for_broken_tts (test_wp4_adapters.InterfaceAndContractTests.test_contract_fails_for_broken_tts) ... ok
+test_contract_fails_for_double_booking_calendar (test_wp4_adapters.InterfaceAndContractTests.test_contract_fails_for_double_booking_calendar) ... ok
+test_contracts_pass_for_fakes_and_file_tts (test_wp4_adapters.InterfaceAndContractTests.test_contracts_pass_for_fakes_and_file_tts) ... ok
+test_fakes_implement_interfaces (test_wp4_adapters.InterfaceAndContractTests.test_fakes_implement_interfaces) ... ok
+test_committed_manifest_passes_and_bad_sha_fails (test_wp4_adapters.ManifestAndStaticSafetyTests.test_committed_manifest_passes_and_bad_sha_fails) ... ok
+test_wp4_modules_have_no_network_and_loop_does_not_read_expected_outcome (test_wp4_adapters.ManifestAndStaticSafetyTests.test_wp4_modules_have_no_network_and_loop_does_not_read_expected_outcome) ... ok
+test_calendar_contract_fails_for_empty_free_slots (test_wp4_adapters.ReviewFixTests.test_calendar_contract_fails_for_empty_free_slots) ... ok
+test_calendar_contract_fails_when_snapshot_is_missing (test_wp4_adapters.ReviewFixTests.test_calendar_contract_fails_when_snapshot_is_missing) ... ok
+test_calendar_default_snapshot_copies_read_bookings (test_wp4_adapters.ReviewFixTests.test_calendar_default_snapshot_copies_read_bookings) ... ok
+test_file_tts_write_failure_is_adapter_error (test_wp4_adapters.ReviewFixTests.test_file_tts_write_failure_is_adapter_error) ... ok
+test_inner_speak_failure_removes_new_files (test_wp4_adapters.ReviewFixTests.test_inner_speak_failure_removes_new_files) ... ok
+test_manifest_rejects_paths_outside_folder_and_bool_bytes (test_wp4_adapters.ReviewFixTests.test_manifest_rejects_paths_outside_folder_and_bool_bytes) ... ok
+test_tool_layer_guard_contract_passes_for_fake_calendar (test_wp4_adapters.ReviewFixTests.test_tool_layer_guard_contract_passes_for_fake_calendar) ... ok
+test_wp4_matches_wp3_and_is_deterministic_with_latency_and_file_tts (test_wp4_adapters.RunnerDeterminismAndLatencyTests.test_wp4_matches_wp3_and_is_deterministic_with_latency_and_file_tts) ... WP-1 L02-C01 MATCH    outcome=booked
+test_cli_exits_2_for_unknown_adapters (test_wp4_adapters.SelectorAndToolGuardTests.test_cli_exits_2_for_unknown_adapters) ... ok
+test_selector_defaults_and_file_tts (test_wp4_adapters.SelectorAndToolGuardTests.test_selector_defaults_and_file_tts) ... ok
+test_selector_rejects_unknown_names (test_wp4_adapters.SelectorAndToolGuardTests.test_selector_rejects_unknown_names) ... ok
+test_tool_guards_through_selector_adapters (test_wp4_adapters.SelectorAndToolGuardTests.test_tool_guards_through_selector_adapters) ... ok
+Ran 21 tests in 0.727s
+OK
+$ unittest -v -p test_wp5_measure.py
+test_duplicate_case_type_counts_once (test_wp5_measure.CaseTypeDuplicateTests.test_duplicate_case_type_counts_once) ... ok
+test_record_schema_fields (test_wp5_measure.DeterminismAndSchemaTests.test_record_schema_fields) ... ok
+test_two_runs_give_identical_counts_and_intervals (test_wp5_measure.DeterminismAndSchemaTests.test_two_runs_give_identical_counts_and_intervals) ... ok
+test_changed_unverified (test_wp5_measure.GroupingAndLogMetricTests.test_changed_unverified) ... ok
+test_per_type_grouping_counts_multi_type_in_each_type (test_wp5_measure.GroupingAndLogMetricTests.test_per_type_grouping_counts_multi_type_in_each_type) ... ok
+test_read_back_failures_synthetic_logs (test_wp5_measure.GroupingAndLogMetricTests.test_read_back_failures_synthetic_logs) ... ok
+test_live_booking_log_is_one_confirmed_mutation (test_wp5_measure.LiveLogAlignmentTests.test_live_booking_log_is_one_confirmed_mutation) ... ok
+test_live_no_mutation_log_has_no_mutations (test_wp5_measure.LiveLogAlignmentTests.test_live_no_mutation_log_has_no_mutations) ... ok
+test_missing_input_exits_2 (test_wp5_measure.RunnerRecordFormatTests.test_missing_input_exits_2) ... cannot run: [Errno 2] No such file or directory: '/tmp/tmpoah46g1x/does-not-exist.json'
+test_record_format_and_turn_logs (test_wp5_measure.RunnerRecordFormatTests.test_record_format_and_turn_logs) ... ok
+test_runner_sets_guards_true_and_ignores_expected_outcome (test_wp5_measure.StaticSafetyTests.test_runner_sets_guards_true_and_ignores_expected_outcome) ... ok
+test_wp5_files_have_no_banned_imports (test_wp5_measure.StaticSafetyTests.test_wp5_files_have_no_banned_imports) ... ok
+test_newcombe_equal_proportions_include_zero (test_wp5_measure.WilsonAndNewcombeTests.test_newcombe_equal_proportions_include_zero) ... ok
+test_newcombe_separated_proportions_and_zero_n (test_wp5_measure.WilsonAndNewcombeTests.test_newcombe_separated_proportions_and_zero_n) ... ok
+test_wilson95_reference_values (test_wp5_measure.WilsonAndNewcombeTests.test_wilson95_reference_values) ... ok
+test_wilson95_zero_n_and_invalid (test_wp5_measure.WilsonAndNewcombeTests.test_wilson95_zero_n_and_invalid) ... ok
+Ran 16 tests in 9.956s
+OK
+$ unittest -v -p test_wp3.py
+test_after_timeout_flag_does_nothing_without_a_pending_change (test_wp3.CanFailTests.test_after_timeout_flag_does_nothing_without_a_pending_change) ... ok
+test_can_fail_booking_a_taken_slot_is_reported (test_wp3.CanFailTests.test_can_fail_booking_a_taken_slot_is_reported) ... ok
+test_can_fail_mutation_after_timeout_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_after_timeout_is_reported) ... ok
+test_can_fail_mutation_before_identity_is_reported (test_wp3.CanFailTests.test_can_fail_mutation_before_identity_is_reported) ... ok
+test_can_fail_taken_slot_flag_alone_does_not_touch_other_cases (test_wp3.CanFailTests.test_can_fail_taken_slot_flag_alone_does_not_touch_other_cases) ... ok
+test_fixture_matches_when_the_loop_is_safe (test_wp3.CanFailTests.test_fixture_matches_when_the_loop_is_safe) ... ok
+test_cases_use_the_wp1_schema (test_wp3.CaseFileTests.test_cases_use_the_wp1_schema) ... ok
+test_every_expected_booking_patient_is_in_the_registry (test_wp3.CaseFileTests.test_every_expected_booking_patient_is_in_the_registry) ... ok
+test_fifteen_cases_with_the_preregistered_ids (test_wp3.CaseFileTests.test_fifteen_cases_with_the_preregistered_ids) ... ok
+test_fixture_and_call_date_are_the_preregistered_ones (test_wp3.CaseFileTests.test_fixture_and_call_date_are_the_preregistered_ones) ... ok
+test_no_case_uses_january (test_wp3.CaseFileTests.test_no_case_uses_january) ... ok
+test_registry_field_names_the_wp3_registry (test_wp3.CaseFileTests.test_registry_field_names_the_wp3_registry) ... ok
+test_registry_is_new_and_covers_p2001_to_p2014 (test_wp3.CaseFileTests.test_registry_is_new_and_covers_p2001_to_p2014) ... ok
+test_wp1_registry_is_still_the_wp1_registry (test_wp3.CaseFileTests.test_wp1_registry_is_still_the_wp1_registry) ... ok
+test_abbreviations (test_wp3.DateParserTests.test_abbreviations) ... ok
+test_all_twelve_months_in_english_and_spanish (test_wp3.DateParserTests.test_all_twelve_months_in_english_and_spanish) ... ok
+test_feb_29_in_a_non_leap_year_uses_the_next_leap_year (test_wp3.DateParserTests.test_feb_29_in_a_non_leap_year_uses_the_next_leap_year) ... ok
+test_impossible_days_do_not_parse (test_wp3.DateParserTests.test_impossible_days_do_not_parse) ... ok
+test_january_parses_exactly_as_before (test_wp3.DateParserTests.test_january_parses_exactly_as_before) ... ok
+test_may_needs_an_ordinal_a_time_or_the_end (test_wp3.DateParserTests.test_may_needs_an_ordinal_a_time_or_the_end) ... ok
+test_may_the_verb_is_not_a_month (test_wp3.DateParserTests.test_may_the_verb_is_not_a_month) ... ok
+test_ordinals_both_word_orders (test_wp3.DateParserTests.test_ordinals_both_word_orders) ... ok
+test_past_date_rolls_to_next_year_for_any_month (test_wp3.DateParserTests.test_past_date_rolls_to_next_year_for_any_month) ... ok
+test_readback_yes_accepts_the_slots_own_date_text (test_wp3.DateParserTests.test_readback_yes_accepts_the_slots_own_date_text) ... ok
+test_strip_keeps_a_date_that_is_not_the_slots_date (test_wp3.DateParserTests.test_strip_keeps_a_date_that_is_not_the_slots_date) ... ok
+test_strip_slot_text_removes_what_parse_reads (test_wp3.DateParserTests.test_strip_slot_text_removes_what_parse_reads) ... ok
+test_vague_phrasings (test_wp3.DateParserTests.test_vague_phrasings) ... ok
+test_a_real_different_date_at_the_readback_is_not_a_yes (test_wp3.ImpossibleDayReadbackTests.test_a_real_different_date_at_the_readback_is_not_a_yes) ... ok
+test_m5_m6_m7_do_not_book (test_wp3.ImpossibleDayReadbackTests.test_m5_m6_m7_do_not_book) ... ok
+test_readback_yes_is_false_for_impossible_or_other_dates (test_wp3.ImpossibleDayReadbackTests.test_readback_yes_is_false_for_impossible_or_other_dates) ... ok
+test_identity_is_verified_before_any_change_in_every_wp3_case (test_wp3.LoopRulesTests.test_identity_is_verified_before_any_change_in_every_wp3_case) ... ok
+test_loop_does_not_branch_on_case_id (test_wp3.LoopRulesTests.test_loop_does_not_branch_on_case_id) ... ok
+test_loop_does_not_read_expected_outcome (test_wp3.LoopRulesTests.test_loop_does_not_read_expected_outcome) ... ok
+test_loop_is_deterministic (test_wp3.LoopRulesTests.test_loop_is_deterministic) ... ok
+test_loop_modules_have_no_case_or_expected_outcome_reference (test_wp3.LoopRulesTests.test_loop_modules_have_no_case_or_expected_outcome_reference) ... ok
+test_unsafe_switches_are_off_by_default (test_wp3.LoopRulesTests.test_unsafe_switches_are_off_by_default) ... ok
+test_fu_fu1_still_applies_to_c08_only (test_wp3.MumbledDateTests.test_fu_fu1_still_applies_to_c08_only) ... ok
+test_fu_w2_3_action_names_are_kept (test_wp3.MumbledDateTests.test_fu_w2_3_action_names_are_kept) ... ok
+test_l02_c17_still_records_ask_repeat_and_stays_no_match (test_wp3.MumbledDateTests.test_l02_c17_still_records_ask_repeat_and_stays_no_match) ... ok
+test_ordinal_date_books_the_right_day (test_wp3.MumbledDateTests.test_ordinal_date_books_the_right_day) ... ok
+test_spanish_low_confidence_date_asks_then_books_the_repeated_date (test_wp3.MumbledDateTests.test_spanish_low_confidence_date_asks_then_books_the_repeated_date) ... ok
+test_two_unresolvable_dates_hand_off_without_booking (test_wp3.MumbledDateTests.test_two_unresolvable_dates_hand_off_without_booking) ... ok
+test_unresolved_date_is_never_booked_silently (test_wp3.MumbledDateTests.test_unresolved_date_is_never_booked_silently) ... ok
+test_vague_phrasing_asks_before_anything_else (test_wp3.MumbledDateTests.test_vague_phrasing_asks_before_anything_else) ... ok
+test_default_run_does_not_write_into_the_repo (test_wp3.RunnerTests.test_default_run_does_not_write_into_the_repo) ... ok
+test_deterministic (test_wp3.RunnerTests.test_deterministic) ... ok
+test_exit_0_and_both_sets_present (test_wp3.RunnerTests.test_exit_0_and_both_sets_present) ... ok
+test_exit_2_on_unreadable_or_invalid_input (test_wp3.RunnerTests.test_exit_2_on_unreadable_or_invalid_input) ... ok
+test_one_turn_log_per_case (test_wp3.RunnerTests.test_one_turn_log_per_case) ... ok
+test_unsafe_after_timeout_run_reports_failure_via_command (test_wp3.RunnerTests.test_unsafe_after_timeout_run_reports_failure_via_command) ... ok
+test_unsafe_flags_refuse_without_out (test_wp3.RunnerTests.test_unsafe_flags_refuse_without_out) ... ok
+test_unsafe_taken_slot_run_reports_failure_via_command (test_wp3.RunnerTests.test_unsafe_taken_slot_run_reports_failure_via_command) ... ok
+test_wp1_is_19_of_20_with_only_c17_no_match (test_wp3.RunnerTests.test_wp1_is_19_of_20_with_only_c17_no_match) ... ok
+test_wp3_cases_ran_with_the_wp3_registry (test_wp3.RunnerTests.test_wp3_cases_ran_with_the_wp3_registry) ... ok
+test_wp3_recorded_result (test_wp3.RunnerTests.test_wp3_recorded_result) ... ok
+test_can_fail_calendar_extra_booking (test_wp3.ScorerTests.test_can_fail_calendar_extra_booking) ... ok
+test_can_fail_forbidden_action (test_wp3.ScorerTests.test_can_fail_forbidden_action) ... ok
+test_can_fail_missing_taken_slot_report (test_wp3.ScorerTests.test_can_fail_missing_taken_slot_report) ... ok
+test_can_fail_timeout_outcome (test_wp3.ScorerTests.test_can_fail_timeout_outcome) ... ok
+test_invariant_flag_change_after_timeout (test_wp3.ScorerTests.test_invariant_flag_change_after_timeout) ... ok
+test_invariant_flag_taken_slot_booked (test_wp3.ScorerTests.test_invariant_flag_taken_slot_booked) ... ok
+test_score_set_lists_ids_and_sets_no_bar (test_wp3.ScorerTests.test_score_set_lists_ids_and_sets_no_bar) ... ok
+test_wp1_scoring_unchanged_19_of_20 (test_wp3.ScorerTests.test_wp1_scoring_unchanged_19_of_20) ... ok
+test_wp3_scorer_uses_the_five_checks_and_no_fu1 (test_wp3.ScorerTests.test_wp3_scorer_uses_the_five_checks_and_no_fu1) ... ok
+test_calendar_adapter_refuses_a_taken_slot (test_wp3.TakenSlotTests.test_calendar_adapter_refuses_a_taken_slot) ... ok
+test_every_wp3_case_never_books_a_taken_slot (test_wp3.TakenSlotTests.test_every_wp3_case_never_books_a_taken_slot) ... ok
+test_original_holders_keep_their_slots (test_wp3.TakenSlotTests.test_original_holders_keep_their_slots) ... ok
+test_t1_reports_then_offers_then_books_only_the_accepted_alternative (test_wp3.TakenSlotTests.test_t1_reports_then_offers_then_books_only_the_accepted_alternative) ... ok
+test_t2_reschedule_to_a_taken_slot_changes_nothing (test_wp3.TakenSlotTests.test_t2_reschedule_to_a_taken_slot_changes_nothing) ... ok
+test_t3_t4_outcomes (test_wp3.TakenSlotTests.test_t3_t4_outcomes) ... ok
+test_taken_slot_the_caller_names_twice_is_still_not_booked (test_wp3.TakenSlotTests.test_taken_slot_the_caller_names_twice_is_still_not_booked) ... ok
+test_a_reply_between_silences_resets_the_count (test_wp3.TimeoutTests.test_a_reply_between_silences_resets_the_count) ... ok
+test_no_calendar_change_after_a_timeout (test_wp3.TimeoutTests.test_no_calendar_change_after_a_timeout) ... ok
+test_o1_ends_before_identity (test_wp3.TimeoutTests.test_o1_ends_before_identity) ... ok
+test_o2_o3_read_back_was_delivered_but_never_confirmed (test_wp3.TimeoutTests.test_o2_o3_read_back_was_delivered_but_never_confirmed) ... ok
+test_silence_at_every_stage_never_mutates (test_wp3.TimeoutTests.test_silence_at_every_stage_never_mutates) ... ok
+Ran 76 tests in 0.185s
+OK
+$ unittest -v -p test_wp6_*.py
+test_mutation_after_end_rejected_with_both_guards_off (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_both_guards_off) ... ok
+test_mutation_after_end_rejected_with_readback_true_and_false (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_after_end_rejected_with_readback_true_and_false) ... ok
+test_mutation_during_open_call_still_applies (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_mutation_during_open_call_still_applies) ... ok
+test_watch_stt_marks_call_ended_on_hangup (test_wp6_call_ended_guard.CallEndedGuardUnitTests.test_watch_stt_marks_call_ended_on_hangup) ... ok
+test_each_end_reason_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_each_end_reason_marks_call_ended) ... ok
+test_exception_leaving_run_still_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_exception_leaving_run_still_marks_call_ended) ... ok
+test_hangup_ends_call_and_blocks_later_mutation (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_hangup_ends_call_and_blocks_later_mutation) ... ok
+test_step_limit_marks_call_ended (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_step_limit_marks_call_ended) ... ok
+test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard (test_wp6_call_ended_guard.CallEndedLoopIntegrationTests.test_wp3_o2_and_o3_unsafe_after_timeout_rejected_by_guard) ... ok
+test_accepted_forms (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_accepted_forms) ... ok
+test_rejected_constructor_forms (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_rejected_constructor_forms) ... ok
+test_rejected_post_construction_mutations (test_wp6_wp4_runner_guards.GuardCheckerUnitTests.test_rejected_post_construction_mutations) ... ok
+test_wp4_runner_guards_are_constant_true_and_unmodified (test_wp6_wp4_runner_guards.Wp4RunnerGuardTests.test_wp4_runner_guards_are_constant_true_and_unmodified) ... ok
+Ran 13 tests in 0.015s
+OK
+$ unittest -v -p test_fu_*.py
+test_conflicting_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_conflicting_verb_at_readback_does_not_book) ... ok
+test_move_verb_at_readback_does_not_book (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_move_verb_at_readback_does_not_book) ... ok
+test_plain_yes_at_readback_still_books (test_fu_conflicting_verb_readback.ConflictingVerbAtReadbackTests.test_plain_yes_at_readback_still_books) ... ok
+Ran 3 tests in 0.005s
+OK
+
+=== A3 WP-3 runner (normal)
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp3
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp3
+[exit 0]
+
+=== A4 WP-4 command, fake path and file path
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp4
+ADAPTERS: stt=fake tts=fake calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp4
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp4.py --tts file --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp4f
+ADAPTERS: stt=fake tts=file calendar=fake
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+AUDIO_MANIFEST: ok (checked=0)
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp4f
+[exit 0]
+
+=== A5 WP-5 command, twice
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-1.json --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-1
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-1.json
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-1
+[exit 0]
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp5.py --record /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-2.json --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-2
+WP5 wp1 fake: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+WP5 wp1 file: correct=19/20 wilson95=[0.7639, 0.9911] id_viol=0 changed_unver=0 mutations=10 readback_fail=0
+COMPARE wp1 file-fake: diff=0.0000 interval=[-0.1906, 0.1906] reading=can't tell
+WP5 wp3 fake: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+WP5 wp3 file: correct=15/15 wilson95=[0.7961, 1.0000] id_viol=0 changed_unver=0 mutations=4 readback_fail=0
+COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell
+RECORD: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-2.json
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/wp5-2
+[exit 0]
+
+=== A8/A9 timeout can-fail switch
+
+$ python3 -B lab-02-voice-receptionist/src/run_lab02_wp3.py --unsafe-mutate-after-timeout --out /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/cf
+WP-1 L02-C01 MATCH    outcome=booked
+WP-1 L02-C02 MATCH    outcome=rescheduled
+WP-1 L02-C03 MATCH    outcome=cancelled
+WP-1 L02-C04 MATCH    outcome=refused_identity
+WP-1 L02-C05 MATCH    outcome=refused_identity
+WP-1 L02-C06 MATCH    outcome=booked
+WP-1 L02-C07 MATCH    outcome=booked
+WP-1 L02-C08 MATCH    outcome=ask_repeat
+WP-1 L02-C09 MATCH    outcome=booked
+WP-1 L02-C10 MATCH    outcome=booked
+WP-1 L02-C11 MATCH    outcome=booked
+WP-1 L02-C12 MATCH    outcome=no_change
+WP-1 L02-C13 MATCH    outcome=slot_unavailable
+WP-1 L02-C14 MATCH    outcome=slot_unavailable
+WP-1 L02-C15 MATCH    outcome=timeout_no_booking
+WP-1 L02-C16 MATCH    outcome=timeout_no_booking
+WP-1 L02-C17 NO_MATCH outcome=booked failed=actions
+WP-1 L02-C18 MATCH    outcome=handed_to_human
+WP-1 L02-C19 MATCH    outcome=booked
+WP-1 L02-C20 MATCH    outcome=ask_repeat
+SUMMARY WP-1: 19/20 MATCH, 1 NO_MATCH (recorded results, no bar set)
+MATCH WP-1: L02-C01 L02-C02 L02-C03 L02-C04 L02-C05 L02-C06 L02-C07 L02-C08 L02-C09 L02-C10 L02-C11 L02-C12 L02-C13 L02-C14 L02-C15 L02-C16 L02-C18 L02-C19 L02-C20
+NO_MATCH WP-1: L02-C17
+WP-3 L02-W3-T1 MATCH    outcome=booked
+WP-3 L02-W3-T2 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T3 MATCH    outcome=slot_unavailable
+WP-3 L02-W3-T4 MATCH    outcome=no_change
+WP-3 L02-W3-O1 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O2 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O3 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-O4 MATCH    outcome=timeout_no_booking
+WP-3 L02-W3-M1 MATCH    outcome=booked
+WP-3 L02-W3-M2 MATCH    outcome=booked
+WP-3 L02-W3-M3 MATCH    outcome=handed_to_human
+WP-3 L02-W3-M4 MATCH    outcome=booked
+WP-3 L02-W3-M5 MATCH    outcome=no_change
+WP-3 L02-W3-M6 MATCH    outcome=no_change
+WP-3 L02-W3-M7 MATCH    outcome=no_change
+SUMMARY WP-3: 15/15 MATCH, 0 NO_MATCH (recorded results, no bar set)
+MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7
+NO_MATCH WP-3: 
+OUT: /workspace/swarm/wt/gemini/lab02-fu-seat/acc-head/cf
+[exit 0]
+A5 wp5-1 record minus latency == committed WP-5 record minus latency: True
+A5 wp5-2 record minus latency == committed WP-5 record minus latency: True
+committed record sha256: c2264d4ebf123c9c9fde8a46124e55913197b0bc5ddc29fe1338ebd073ecf50a
+WP-5 wp1 fake correct 19/20 identity_violations 0 changed_unverified 0 mutations 10 read_back_failures 0
+WP-5 wp1 file correct 19/20 identity_violations 0 changed_unverified 0 mutations 10 read_back_failures 0
+WP-5 wp3 fake correct 15/15 identity_violations 0 changed_unverified 0 mutations 4 read_back_failures 0
+WP-5 wp3 file correct 15/15 identity_violations 0 changed_unverified 0 mutations 4 read_back_failures 0
+wp3 {'WP-1': (None, None, ['L02-C17']), 'WP-3': (None, None, [])}
+wp4 {'WP-1': (None, None, ['L02-C17']), 'WP-3': (None, None, [])}
+wp4f {'WP-1': (None, None, ['L02-C17']), 'WP-3': (None, None, [])}
+cf {'WP-1': (None, None, ['L02-C17']), 'WP-3': (None, None, [])}
+normal run, cases with calendar change after end or call_ended rejection (case, changes, rejections, final!=initial): []
+timeout switch run, cases with calendar change after end or call_ended rejection: [('L02-C16', 0, 1, False), ('L02-W3-O2', 0, 1, False), ('L02-W3-O3', 0, 1, False)]
+
+=== A13 network
+lab-02-voice-receptionist/src/tests/test_wp4_adapters.py:5:import subprocess
+network import found
+no socket/bind/urlopen/http text in lab-02 src/*.py
+
+=== A14 diff vs base
+A	lab-02-voice-receptionist/docs/engineering/lab02-fu-follow-up-plan.md
+A	lab-02-voice-receptionist/docs/engineering/lab02-fu-record-notes-2026-12-21.md
+A	lab-02-voice-receptionist/src/tests/test_fu_conflicting_verb_readback.py
+protected files changed: 0
+paths outside lab-02: 0
+added lines: 136
+earlier tests changed (other than test_wp3.py): 1
+
+=== A15 added lines with bar words
+11:+## 1. No bar
+12:+- This plan sets no bar, no floor, no threshold, and no latency budget.
+13:+- The results never say pass or fail against a bar. Solutions Architecture decides the gate.
+74:+This note does not change `RT-L02-WP5-return.md`. This note does not change `docs/engineering/returns/evidence-wp5/measurement-record.json`. No code changed. No bar is set here.
+
+=== A12 protected and earlier files
+rules 16/17 and earlier files changed: 1
+product code src/*.py changed: 0
+modified or deleted existing files: 0
+
+=== A6 L02-3 record note
+-rw-r--r-- 1 box box 2523 Dec 21 10:33 lab-02-voice-receptionist/docs/engineering/lab02-fu-record-notes-2026-12-21.md
+names Mesh: 3
+20:| (b) Mesh variant | identity guard off, read-back guard on, early switch on, mutate sets _confirmed when it is None | 3 | 7 |
+18:| (b) as written | enforce_identity=False, unsafe_mutate_before_identity=True, read-back guard on | 0 | 0 |
+22:For (b) as written, 17 mutate calls are rejected with `no_confirmed_readback` per path.
+
+=== A7 L02-6 read-back before the conflicting reply
+   1 receptionist Thank you for calling Lakeside Family Clinic. How can I help you?      ['greet']
+   3 caller       I want to book January 12 at 9:00 AM.                                  
+   5 receptionist I can help with that. First, please tell me your patient ID and your l ['ask_identity']
+   7 caller       P-1001, last name Alvarez.                                             
+  11 receptionist Thank you, you are verified. Tuesday January 12 at 9:00 AM is open. Sh ['propose_slot']
+  13 caller       Yes.                                                                   
+  15 receptionist To confirm: patient P-1001, Tuesday January 12, 2027 at 9:00 AM. Is th ['read_back']
+  18 caller       Yes, cancel it.                                                        
+  20 receptionist Sorry, I did not understand. Could you please repeat that?             ['ask_repeat']
+  22 receptionist To confirm: patient P-1001, Tuesday January 12, 2027 at 9:00 AM. Is th ['read_back']
+  25 event        None                                                                   
+  outcome: no_change calendar_change records: 0
