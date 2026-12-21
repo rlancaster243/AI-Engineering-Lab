@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "packet": "L0205-W7-L03-FU",
+  "detector": "tests/wp6_signals.py:detect_threshold_signals_wp6",
+  "source_result": {
+    "path": "outputs/wp4-result.json",
+    "sha256": "31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b"
+  },
+  "threshold_signals": {
+    "status": "no per-invoice routing signal on this path"
+  },
+  "routing_threshold": null
+}
