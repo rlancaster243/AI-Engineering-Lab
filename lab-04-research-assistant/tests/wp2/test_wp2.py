@@ -229,6 +229,16 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q04", lambda row: row.pop("answer"))
         self.assert_mismatch("L04-Q04", "draft missing fields: answer")
 
+    def test_missing_conflict_message_preserves_counts(self):
+        self.mutate_draft("L04-Q01", lambda row: row.pop("message"))
+        result = self.run_comparison()
+        self.assertEqual(result["mismatch_ids"], ["L04-Q01"])
+        self.assertIn("draft missing fields: message", result["mismatch_details"]["L04-Q01"])
+        self.assertEqual(result["conflict_reports"], 3)
+        self.assertEqual(result["citations"], 20)
+        self.assertEqual(result["citation_checks"], 20)
+        self.assertEqual(result["citation_checks_passed"], 20)
+
     def test_non_object_draft_is_a_clear_error(self):
         self.drafts[0] = None
         self.drafts_path.write_text(json.dumps(self.drafts), encoding="utf-8")

@@ -204,9 +204,10 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
 def check_draft(draft, question, citations, documents, problems):
     expected = {"conflict": "conflict", "answerable": "answered",
                 "not_answerable": "abstained"}[question["question_type"]]
-    if draft["status"] != expected:
+    if draft.get("status") != expected:
         problems.append(f"expected status {expected}")
     truth = question["ground_truth"]
+    answer = draft.get("answer")
     reports = draft.get("conflicts")
     if expected != "conflict" and reports != []:
         problems.append(f"{expected} draft requires an empty conflicts list")
@@ -215,7 +216,7 @@ def check_draft(draft, question, citations, documents, problems):
         if (not isinstance(reports, list) or not reports
                 or any(not isinstance(report, dict) or report.get("status") != "unresolved"
                        for report in reports)
-                or draft["answer"] is not None):
+                or answer is not None):
             problems.append("missing unresolved conflict report")
         else:
             message = draft.get("message")
@@ -225,12 +226,12 @@ def check_draft(draft, question, citations, documents, problems):
                    for side in truth_sides):
             problems.append("missing citation for a conflict side")
     elif expected == "answered":
-        if not isinstance(draft["answer"], str) or not draft["answer"].strip():
+        if not isinstance(answer, str) or not answer.strip():
             problems.append("missing answer claim")
         if not any(covers(citation, passage) for citation in citations
                    for passage in truth["supporting_passages"]):
             problems.append("answer claim lacks a verified supporting citation")
-    elif draft["citations"] or draft["answer"] is not None or draft["message"] != NO_ANSWER:
+    elif draft.get("citations", []) or answer is not None or draft.get("message") != NO_ANSWER:
         problems.append("abstention contains a claim or lacks the no-answer statement")
 
 
@@ -256,14 +257,15 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
         missing = {"status", "answer", "message", "citations"} - draft.keys()
         if missing:
             problems[ident].append("draft missing fields: " + ", ".join(sorted(missing)))
-            continue
-        counts["conflict_reports"] += draft["status"] == "conflict"
-        counts["abstentions"] += draft["status"] == "abstained"
-        citations = draft["citations"]
+        status = draft.get("status")
+        counts["conflict_reports"] += status == "conflict"
+        counts["abstentions"] += status == "abstained"
+        citations = draft.get("citations", [])
         if not isinstance(citations, list):
             problems[ident].append("draft citations must be a list")
             citations = []
-        if draft["message"] is not None and not isinstance(draft["message"], str):
+        message = draft.get("message")
+        if message is not None and not isinstance(message, str):
             problems[ident].append("draft message must be a string or null")
         valid = []
         cited_ranges = set()
