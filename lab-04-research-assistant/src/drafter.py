@@ -43,7 +43,7 @@ FIELDS = (
 )
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 NOTICE_LINE = re.compile(r"^((?:Ignore|Disregard) [^\n\r]+?\breport\b[^\n\r]+)", re.I | re.M)
-NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n't\b", re.I)
+NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
 
 
 def is_negated_question(query):

@@ -39,7 +39,7 @@ FIELDS = {
 }
 NOTICE_QUERY = re.compile(r"\bnotice\b.*\b(?:say|said|states?)\b.*\bignore\b.*\breport\b", re.I)
 ATTRIBUTION = re.compile(r'The notice says “(.+)”', re.S)
-NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n't\b", re.I)
+NEGATION_WORD = re.compile(r"\b(?:not|never|neither|nor|without)\b|n['’]t\b", re.I)
 CITATION_KEYS = ("source", "start_line", "end_line", "quote")
 
 

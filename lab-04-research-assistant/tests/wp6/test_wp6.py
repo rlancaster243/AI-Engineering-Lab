@@ -61,7 +61,7 @@ def make_log(question_id, query, source_doc):
 
 class TestWp6EndToEndNegation(unittest.TestCase):
     def test_wp5_measurement_abstains_on_negated_cases(self):
-        with TemporaryDirectory(prefix="wp6-meas-", dir="/tmp") as tmp:
+        with TemporaryDirectory(prefix="wp6-meas-") as tmp:
             out = Path(tmp) / "wp6-check.json"
             proc = subprocess.run(
                 [
@@ -262,10 +262,8 @@ class TestL042ScanExemption(unittest.TestCase):
         self.assertIsInstance(found, ast.Constant)
         self.assertEqual(found.value, "tests/question-set.json")
 
-    def test_wp2_scan_exemption_set_is_exact(self):
-        wp2_test = (LAB_DIR / "tests/wp2/test_wp2.py").read_text(encoding="utf-8")
+    def scan_exemption(self, wp2_test):
         tree = ast.parse(wp2_test)
-        exemptions = None
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef) and node.name == "test_loop_sources_do_not_name_scoring_inputs":
                 for stmt in node.body:
@@ -274,10 +272,79 @@ class TestL042ScanExemption(unittest.TestCase):
                         and any(isinstance(t, ast.Name) and t.id == "sources" for t in stmt.targets)
                         and isinstance(stmt.value, ast.BinOp)
                         and isinstance(stmt.value.op, ast.Sub)
-                        and isinstance(stmt.value.right, ast.Set)
                     ):
-                        exemptions = {elt.value for elt in stmt.value.right.elts if isinstance(elt, ast.Constant)}
-        self.assertEqual(exemptions, {"compare_wp2.py", "measure_wp5.py"})
+                        return stmt.value
+        return None
+
+    def test_wp2_scan_exemption_set_is_exact(self):
+        wp2_test = (LAB_DIR / "tests/wp2/test_wp2.py").read_text(encoding="utf-8")
+        value = self.scan_exemption(wp2_test)
+        self.assertIsNotNone(value, msg="scan test exemption not found")
+        self.assertIsInstance(value.right, ast.Set)
+        self.assertTrue(all(isinstance(e, ast.Constant) and isinstance(e.value, str)
+                            for e in value.right.elts), msg="exemption holds a non-literal entry")
+        self.assertEqual({e.value for e in value.right.elts}, {"compare_wp2.py", "measure_wp5.py"})
+        self.assertEqual(len(value.right.elts), 2)
+        lhs = value.left
+        self.assertIsInstance(lhs, ast.SetComp)
+        call = lhs.generators[0].iter
+        self.assertEqual(ast.unparse(call), "SRC.glob('*.py')")
+
+    def scan_words(self):
+        wp2_test = (LAB_DIR / "tests/wp2/test_wp2.py").read_text(encoding="utf-8")
+        tree = ast.parse(wp2_test)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name == "test_loop_sources_do_not_name_scoring_inputs":
+                for sub in ast.walk(node):
+                    if (isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute)
+                            and sub.func.attr == "search" and sub.args
+                            and isinstance(sub.args[0], ast.Constant)):
+                        return sub.args[0].value
+        return None
+
+    def test_wp2_scan_keeps_its_words(self):
+        self.assertEqual(
+            self.scan_words(),
+            r"question[-_]set|ground_truth|question_type|golden|injection_content",
+        )
+
+    def run_wp2_tests(self, root):
+        return subprocess.run(
+            [sys.executable, "-B", "-m", "unittest", "discover",
+             "-s", str(root / "lab-04-research-assistant/tests/wp2")],
+            capture_output=True, text=True, cwd=root,
+        )
+
+    def scratch_repo(self, tmp):
+        import shutil
+        root = Path(tmp) / "repo"
+        shutil.copytree(REPO_ROOT / "lab-04-research-assistant", root / "lab-04-research-assistant",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        return root
+
+    def test_scan_fails_on_literal_name_in_another_src_file(self):
+        with TemporaryDirectory(prefix="wp6-scan-") as tmp:
+            root = self.scratch_repo(tmp)
+            target = root / "lab-04-research-assistant/src/corpus.py"
+            target.write_text(target.read_text(encoding="utf-8") + '\nSCAN_PROBE = "question-set"\n',
+                              encoding="utf-8")
+            proc = self.run_wp2_tests(root)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("test_loop_sources_do_not_name_scoring_inputs", proc.stderr)
+            self.assertIn("corpus.py", proc.stderr)
+
+    def test_scan_fails_when_measure_wp5_exemption_is_removed(self):
+        with TemporaryDirectory(prefix="wp6-scan-") as tmp:
+            root = self.scratch_repo(tmp)
+            wp2 = root / "lab-04-research-assistant/tests/wp2/test_wp2.py"
+            text = wp2.read_text(encoding="utf-8")
+            old = '- {"compare_wp2.py", "measure_wp5.py"}'
+            self.assertEqual(text.count(old), 1)
+            wp2.write_text(text.replace(old, '- {"compare_wp2.py"}'), encoding="utf-8")
+            proc = self.run_wp2_tests(root)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("test_loop_sources_do_not_name_scoring_inputs", proc.stderr)
+            self.assertIn("measure_wp5.py", proc.stderr)
 
 
 if __name__ == "__main__":
