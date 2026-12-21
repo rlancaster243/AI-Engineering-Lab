@@ -1,4 +1,5 @@
 """WP-6 L05-1 tests: CF-FU3 (validator), CF-FU6 (validator), CF-FU4 (citation_valid scorer)."""
+import ast
 import copy
 import json
 import os
@@ -120,8 +121,26 @@ class Fu4Structural(unittest.TestCase):
     def test_table_matches_frozen_chunk_stats(self):
         text = ev.Evidence(FROZEN).read("docs/engineering/returns/evidence/wp2-chunk-stats.txt").decode("utf-8")
         line = [x for x in text.split("\n") if x.startswith("chunks per section:")][0]
-        pairs = eval(line.split(":", 1)[1].strip(), {"__builtins__": {}})  # a literal list of tuples from the frozen file
+        pairs = ast.literal_eval(line.split(":", 1)[1].strip())  # a literal list of tuples from the frozen file
         self.assertEqual(dict(pairs), cv.SECTION_CHUNKS)
+
+    def test_section_titles_match_frozen_mapping_files(self):
+        evidence = ev.Evidence(FROZEN)
+        seen = {}
+        def walk(o):
+            if isinstance(o, dict):
+                if "section_number" in o and "section" in o:
+                    seen.setdefault(o["section_number"], set()).add(o["section"])
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        for name in ("generate", "descriptive"):
+            walk(json.loads(evidence.read("checker/output/wp6/mapping-%s.json" % name).decode("utf-8")))
+        self.assertEqual(sorted(seen), sorted(cv.SECTION_TITLES))
+        for n, title in cv.SECTION_TITLES.items():
+            self.assertEqual(seen[n], {title}, n)
 
     def test_limit_in_range_id_that_no_chunk_holds_is_not_caught(self):
         # Documented limit: structure only. An id inside the range is accepted even if no such chunk exists.
