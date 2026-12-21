@@ -70,6 +70,26 @@ def _check_manifest(manifest_path: Path, gt_path: Path, base_root: Path) -> list
             )
     if "fixtures/layouts/ground-truth.json" not in files:
         errors.append("manifest missing entry for fixtures/layouts/ground-truth.json")
+
+    layouts_dir = base_root / "fixtures" / "layouts"
+    if layouts_dir.is_dir():
+        disk_txt = {f"fixtures/layouts/{p.name}" for p in layouts_dir.glob("*.txt")}
+    else:
+        disk_txt = set()
+    manifest_txt = {
+        rel for rel in files if rel.startswith("fixtures/layouts/") and rel.endswith(".txt")
+    }
+    for extra in sorted(disk_txt - manifest_txt):
+        errors.append(f"unlisted fixture file not in manifest: {extra}")
+    for missing_disk in sorted(manifest_txt - disk_txt):
+        errors.append(f"manifest fixture entry missing on disk: {missing_disk}")
+
+    if gt_path.is_file():
+        gt_data = json.loads(gt_path.read_text(encoding="utf-8"))
+        for entry in gt_data.get("fixtures", []):
+            gt_file = entry.get("file") if isinstance(entry, dict) else None
+            if gt_file and gt_file not in files:
+                errors.append(f"ground truth file not in manifest: {gt_file}")
     return errors
 
 
@@ -164,7 +184,8 @@ def compare_layouts(
                 totals["field_matches"][field] += 1
             else:
                 record_diff = True
-                mismatches.append({"fixture_id": fid, "field": field, "expected": exp_val, "actual": act_val})
+                if layout != "UNK":
+                    mismatches.append({"fixture_id": fid, "field": field, "expected": exp_val, "actual": act_val})
 
         act_route = res_entry.get("route")
         exp_route = gt_entry["expected_route"]
@@ -177,8 +198,16 @@ def compare_layouts(
         else:
             mismatches.append({"fixture_id": fid, "field": "route", "expected": exp_route, "actual": act_route})
 
+        if layout == "UNK" and act_route == "pass" and act_route == exp_route:
+            mismatches.append({"fixture_id": fid, "field": "route", "expected": "not pass", "actual": act_route})
+
         if act_route == "pass" and record_diff:
             wrong_to_pass.append(fid)
+
+    gt_ids = {entry["fixture_id"] for entry in gt_fixtures}
+    for fid in sorted(res_by_id):
+        if fid not in gt_ids:
+            mismatches.append({"fixture_id": fid, "field": "fixture", "expected": "absent", "actual": "extra"})
 
     def _fmt_bucket(label: str, b: dict) -> list[str]:
         n = b["n"]

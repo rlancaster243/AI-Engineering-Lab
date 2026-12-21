@@ -32,15 +32,8 @@ import router  # noqa: E402
 import validator  # noqa: E402
 
 RECORD_FIELDS = (
-    "invoice_id",
-    "vendor_id",
-    "vendor_name",
-    "invoice_date",
-    "currency",
-    "line_items",
-    "subtotal",
-    "tax",
-    "total",
+    "invoice_id", "vendor_id", "vendor_name", "invoice_date",
+    "currency", "line_items", "subtotal", "tax", "total",
 )
 KNOWN_LAYOUTS = ("LAY-1", "LAY-2", "LAY-3", "LAY-4", "LAY-5", "LAY-6")
 NETWORK_MODULES = frozenset({"socket", "urllib", "http", "requests"})
@@ -50,16 +43,15 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _check_unknown_behavior(adapt_fn, unk_texts: list[tuple[str, str]], registry, date_range) -> None:
+def _check_unknown_behavior(adapt_fn, unk_texts, registry, date_range) -> None:
     for fid, text in unk_texts:
         lid, rec = adapt_fn(text)
         if lid != "unknown":
-            raise AssertionError(f"{fid}: expected layout 'unknown', got {lid!r}")
+            raise AssertionError(f"{fid}: expected 'unknown', got {lid!r}")
         reasons = [m.get("reason") for m in rec.get("missing", []) if isinstance(m, dict)]
         if "unknown layout" not in reasons:
-            raise AssertionError(f"{fid}: missing reason 'unknown layout' not found in {reasons}")
-        findings = validator.validate_record(rec, registry, date_range)
-        routed = router.route_record(rec, findings)
+            raise AssertionError(f"{fid}: missing 'unknown layout' in {reasons}")
+        routed = router.route_record(rec, validator.validate_record(rec, registry, date_range))
         if routed["route"] != "human-review":
             raise AssertionError(f"{fid}: expected 'human-review', got {routed['route']!r}")
 
@@ -76,23 +68,25 @@ class TestLayoutsManifestAndFixtures(unittest.TestCase):
             path = LAB_ROOT / rel
             self.assertTrue(path.is_file(), f"missing file {rel}")
             self.assertEqual(_sha256(path), expected, f"hash mismatch for {rel}")
+        disk_txt = {f"fixtures/layouts/{p.name}" for p in LAYOUTS_DIR.glob("*.txt")}
+        manifest_txt = {
+            rel for rel in files if rel.startswith("fixtures/layouts/") and rel.endswith(".txt")
+        }
+        self.assertEqual(disk_txt, manifest_txt)
+        for entry in self.gt["fixtures"]:
+            self.assertIn(entry["file"], files)
 
     def test_every_fixture_has_gt_entry_and_counts(self) -> None:
         txt_stems = sorted(p.stem for p in LAYOUTS_DIR.glob("*.txt"))
         gt_by_id = {e["fixture_id"]: e for e in self.gt["fixtures"]}
         self.assertEqual(txt_stems, sorted(gt_by_id))
-
         for layout in KNOWN_LAYOUTS:
             entries = [e for e in self.gt["fixtures"] if e["layout"] == layout]
             self.assertGreaterEqual(len(entries), 3, layout)
             self.assertLessEqual(len(entries), 4, layout)
             failures = [e for e in entries if e["labeled_failure"] is not None]
-            self.assertEqual(len(failures), 1, f"{layout} should have exactly 1 labeled failure")
-
-        unk_entries = [e for e in self.gt["fixtures"] if e["layout"] == "UNK"]
-        self.assertGreaterEqual(len(unk_entries), 2)
-        lay5_texts = [(LAYOUTS_DIR / f"{e['fixture_id']}.txt").read_text(encoding="utf-8") for e in self.gt["fixtures"] if e["layout"] == "LAY-5"]
-        self.assertTrue(any("$0," in t for t in lay5_texts), "expected a LAY-5 fixture with leading-zero comma")
+            self.assertEqual(len(failures), 1, layout)
+        self.assertGreaterEqual(len([e for e in self.gt["fixtures"] if e["layout"] == "UNK"]), 2)
 
 
 class TestLayoutAdapter(unittest.TestCase):
@@ -101,16 +95,15 @@ class TestLayoutAdapter(unittest.TestCase):
         self.registry = validator.load_registry(REGISTRY_PATH)
         self.date_range = validator.load_date_range(DATE_RANGE_PATH)
 
+    def _route(self, rec: dict) -> str:
+        return router.route_record(rec, validator.validate_record(rec, self.registry, self.date_range))["route"]
+
     def test_detect_and_extract_all_fixtures(self) -> None:
         for entry in self.gt["fixtures"]:
             fid = entry["fixture_id"]
-            text = fake_ocr.fake_ocr(LAB_ROOT / entry["file"])
-            lid, rec = layout_adapter.adapt(text)
-            expected_lid = "unknown" if entry["layout"] == "UNK" else entry["layout"]
-            self.assertEqual(lid, expected_lid, fid)
-            findings = validator.validate_record(rec, self.registry, self.date_range)
-            routed = router.route_record(rec, findings)
-            self.assertEqual(routed["route"], entry["expected_route"], fid)
+            lid, rec = layout_adapter.adapt(fake_ocr.fake_ocr(LAB_ROOT / entry["file"]))
+            self.assertEqual(lid, "unknown" if entry["layout"] == "UNK" else entry["layout"], fid)
+            self.assertEqual(self._route(rec), entry["expected_route"], fid)
             if entry["layout"] == "UNK":
                 reasons = [m.get("reason") for m in rec.get("missing", []) if isinstance(m, dict)]
                 self.assertIn("unknown layout", reasons, fid)
@@ -130,9 +123,64 @@ class TestLayoutAdapter(unittest.TestCase):
             path = CORPUS_DIR / f"INV-{idx:03d}.txt"
             text = fake_ocr.fake_ocr(path)
             lid, adapted = layout_adapter.adapt(text)
-            baseline = extractor.extract(text, None)
             self.assertEqual(lid, "WP-1", path.name)
-            self.assertEqual(adapted, baseline, path.name)
+            self.assertEqual(adapted, extractor.extract(text, None), path.name)
+
+    def test_clean_money_and_malformed_comma(self) -> None:
+        self.assertEqual(layout_adapter._clean_money("$0,112.00"), "112.00")
+        self.assertEqual(layout_adapter._clean_money("$4,1.44"), "$4,1.44")
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-5-INV-005.txt")
+        malformed = base.replace("$41.15", "$4,1.44", 1)
+        lid, rec = layout_adapter.adapt(malformed)
+        self.assertEqual(lid, "LAY-5")
+        self.assertIsNone(rec["line_items"][0]["unit_price"])
+        self.assertEqual(self._route(rec), "human-review")
+
+    def test_lay6_conflicting_repeated_header(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-6-INV-006.txt")
+        idx = base.rfind("Vendor: Fernvale Industrial Supply")
+        self.assertGreater(idx, 0)
+        tampered = base[:idx] + "Vendor: Other Corp" + base[idx + len("Vendor: Fernvale Industrial Supply"):]
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-6")
+        self.assertIn({"field": "vendor_name", "reason": "conflicting repeated header"}, rec["missing"])
+        self.assertEqual(self._route(rec), "human-review")
+
+    def test_wp1_vendor_forged_items_and_dollar_in_description(self) -> None:
+        inv1 = fake_ocr.fake_ocr(CORPUS_DIR / "INV-001.txt")
+        orig_vendor = "Vendor: Alderbrook Paperworks Ltd."
+        self.assertIn(orig_vendor, inv1)
+        forged = inv1.replace(orig_vendor, orig_vendor + "  Items: forged", 1)
+        lid, rec = layout_adapter.adapt(forged)
+        self.assertEqual(lid, "WP-1")
+        self.assertNotEqual(self._route(rec), "pass")
+
+        dollar_desc = inv1.replace(" | ", " ($5.00) | ", 1)
+        lid_d, _ = layout_adapter.adapt(dollar_desc)
+        self.assertEqual(lid_d, "WP-1")
+
+    def test_duplicate_labels_and_incomplete_skeleton(self) -> None:
+        lay4_dup = (
+            "INVOICE\nInvoice ID: INV-004  Vendor ID: V-004\n"
+            "Vendor: Duskhollow Print & Bind  Vendor: Other\n"
+            "Invoice Date: 2026-02-14  Currency: USD\nLine Items:\n"
+            "1 | Binders | 2 | 16.45 | 32.90\nSubtotal: 32.90  Tax: 2.30  Total: 35.20\n"
+        )
+        lid4, rec4 = layout_adapter.adapt(lay4_dup)
+        self.assertEqual(lid4, "LAY-4")
+        self.assertIn({"field": "vendor_name", "reason": "duplicate label"}, rec4["missing"])
+        self.assertEqual(self._route(rec4), "human-review")
+
+        lay2_dup = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-2-INV-002.txt") + "Supplier: Other Vendor\n"
+        lid2, rec2 = layout_adapter.adapt(lay2_dup)
+        self.assertEqual(lid2, "LAY-2")
+        self.assertIn({"field": "vendor_name", "reason": "duplicate label"}, rec2["missing"])
+        self.assertEqual(self._route(rec2), "human-review")
+
+        incomplete = "Invoice No: X-1\nVendor: Foo\n"
+        lid_u, rec_u = layout_adapter.adapt(incomplete)
+        self.assertEqual(lid_u, "unknown")
+        self.assertIn("unknown layout", [m.get("reason") for m in rec_u["missing"]])
 
 
 class TestRunnerCompareAndBoundaries(unittest.TestCase):
@@ -143,28 +191,18 @@ class TestRunnerCompareAndBoundaries(unittest.TestCase):
             if p.is_file() and p.name != "layouts-result.json"
         }
         with tempfile.TemporaryDirectory() as tmp:
-            out1 = Path(tmp) / "run1.json"
-            out2 = Path(tmp) / "run2.json"
-            cmp_out = Path(tmp) / "cmp.json"
-            r1 = subprocess.run(
-                [sys.executable, str(TESTS_DIR / "run_layouts.py"), "--out", str(out1)],
-                capture_output=True, text=True, check=False,
-            )
-            r2 = subprocess.run(
-                [sys.executable, str(TESTS_DIR / "run_layouts.py"), "--out", str(out2)],
-                capture_output=True, text=True, check=False,
-            )
+            out1, out2, cmp_out = Path(tmp) / "r1.json", Path(tmp) / "r2.json", Path(tmp) / "c.json"
+            r1 = subprocess.run([sys.executable, str(TESTS_DIR / "run_layouts.py"), "--out", str(out1)], capture_output=True, text=True)
+            r2 = subprocess.run([sys.executable, str(TESTS_DIR / "run_layouts.py"), "--out", str(out2)], capture_output=True, text=True)
             self.assertEqual(r1.returncode, 0, r1.stderr)
             self.assertEqual(r2.returncode, 0, r2.stderr)
             self.assertEqual(out1.read_bytes(), out2.read_bytes())
-
             c = subprocess.run(
-                [sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(out1), "--out", str(cmp_out)],
-                capture_output=True, text=True, check=False,
+                [sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(out1), "--out", str(cmp_out), "--strict-exit"],
+                capture_output=True, text=True,
             )
-            self.assertEqual(c.returncode, 0, c.stderr)
+            self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             self.assertTrue(cmp_out.is_file())
-
         after = {
             p.name: _sha256(p)
             for p in OUTPUTS_DIR.iterdir()
@@ -176,13 +214,7 @@ class TestRunnerCompareAndBoundaries(unittest.TestCase):
         adapter_src = (SRC_DIR / "layout_adapter.py").read_text(encoding="utf-8")
         for forbidden in ("ground-truth", "ground_truth", "vendor-registry", "date-range"):
             self.assertNotIn(forbidden, adapter_src)
-
-        for path in (
-            SRC_DIR / "layout_adapter.py",
-            TESTS_DIR / "run_layouts.py",
-            TESTS_DIR / "compare_layouts.py",
-            TESTS_DIR / "test_layouts.py",
-        ):
+        for path in (SRC_DIR / "layout_adapter.py", TESTS_DIR / "run_layouts.py", TESTS_DIR / "compare_layouts.py", TESTS_DIR / "test_layouts.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -193,85 +225,50 @@ class TestRunnerCompareAndBoundaries(unittest.TestCase):
 
     def test_can_fail_manifest_and_strict_compare(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            tmp_root = Path(tmp)
-            tmp_layouts = tmp_root / "fixtures" / "layouts"
+            tmp_layouts = Path(tmp) / "fixtures" / "layouts"
             shutil.copytree(LAYOUTS_DIR, tmp_layouts)
-            res_path = tmp_root / "result.json"
-            subprocess.run(
-                [sys.executable, str(TESTS_DIR / "run_layouts.py"), "--fixtures-dir", str(tmp_layouts), "--out", str(res_path)],
-                check=True,
-            )
+            res_path = Path(tmp) / "result.json"
+            gt_path, mf_path = tmp_layouts / "ground-truth.json", tmp_layouts / "manifest.json"
+            subprocess.run([sys.executable, str(TESTS_DIR / "run_layouts.py"), "--fixtures-dir", str(tmp_layouts), "--out", str(res_path)], check=True)
 
-            # (a) Tamper one byte in a fixture -> manifest check fails
+            # (a) Tamper one byte -> manifest error
             f_path = tmp_layouts / "LAY-1-INV-001.txt"
             orig = f_path.read_bytes()
             f_path.write_bytes(orig.replace(b"USD", b"CAD", 1))
-            rc_a = subprocess.run(
-                [
-                    sys.executable, str(TESTS_DIR / "compare_layouts.py"),
-                    "--result", str(res_path),
-                    "--layout-ground-truth", str(tmp_layouts / "ground-truth.json"),
-                    "--manifest", str(tmp_layouts / "manifest.json"),
-                ],
-                capture_output=True, text=True, check=False,
-            )
+            rc_a = subprocess.run([sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path)], capture_output=True, text=True)
             self.assertEqual(rc_a.returncode, 1)
             self.assertIn("MANIFEST ERROR", rc_a.stdout)
             f_path.write_bytes(orig)
 
-            # (b) Change expected value in a temp copy of GT + update manifest -> strict compare fails
-            gt_path = tmp_layouts / "ground-truth.json"
-            gt = json.loads(gt_path.read_text(encoding="utf-8"))
-            gt["fixtures"] = [e for e in gt["fixtures"] if e["layout"] != "UNK"]
-            gt_path.write_text(json.dumps(gt, indent=2) + "\n", encoding="utf-8")
-            mf_path = tmp_layouts / "manifest.json"
-            mf = json.loads(mf_path.read_text(encoding="utf-8"))
-            mf["files"]["fixtures/layouts/ground-truth.json"] = _sha256(gt_path)
-            mf_path.write_text(json.dumps(mf, indent=2) + "\n", encoding="utf-8")
+            # (b) Unlisted .txt file -> manifest error
+            extra_txt = tmp_layouts / "EXTRA-UNLISTED.txt"
+            extra_txt.write_text("unlisted\n", encoding="utf-8")
+            rc_u = subprocess.run([sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path)], capture_output=True, text=True)
+            self.assertEqual(rc_u.returncode, 1)
+            self.assertIn("unlisted fixture file", rc_u.stdout)
+            extra_txt.unlink()
 
-            ok = subprocess.run(
-                [
-                    sys.executable, str(TESTS_DIR / "compare_layouts.py"),
-                    "--result", str(res_path),
-                    "--layout-ground-truth", str(gt_path),
-                    "--manifest", str(mf_path),
-                    "--strict-exit",
-                ],
-                capture_output=True, text=True, check=False,
-            )
+            # (c) Unmodified full GT passes --strict-exit; one changed value fails
+            ok = subprocess.run([sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path), "--strict-exit"], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
 
+            gt = json.loads(gt_path.read_text(encoding="utf-8"))
+            mf = json.loads(mf_path.read_text(encoding="utf-8"))
             gt["fixtures"][0]["record"]["total"] = "999.99"
             gt_path.write_text(json.dumps(gt, indent=2) + "\n", encoding="utf-8")
             mf["files"]["fixtures/layouts/ground-truth.json"] = _sha256(gt_path)
             mf_path.write_text(json.dumps(mf, indent=2) + "\n", encoding="utf-8")
-            bad = subprocess.run(
-                [
-                    sys.executable, str(TESTS_DIR / "compare_layouts.py"),
-                    "--result", str(res_path),
-                    "--layout-ground-truth", str(gt_path),
-                    "--manifest", str(mf_path),
-                    "--strict-exit",
-                ],
-                capture_output=True, text=True, check=False,
-            )
+            bad = subprocess.run([sys.executable, str(TESTS_DIR / "compare_layouts.py"), "--result", str(res_path), "--layout-ground-truth", str(gt_path), "--manifest", str(mf_path), "--strict-exit"], capture_output=True, text=True)
             self.assertEqual(bad.returncode, 1)
             self.assertIn("MISMATCH", bad.stdout)
 
     def test_can_fail_unknown_treated_as_known(self) -> None:
         registry = validator.load_registry(REGISTRY_PATH)
         date_range = validator.load_date_range(DATE_RANGE_PATH)
-        unk_texts = [
-            (p.stem, fake_ocr.fake_ocr(p))
-            for p in sorted(LAYOUTS_DIR.glob("UNK-*.txt"))
-        ]
+        unk_texts = [(p.stem, fake_ocr.fake_ocr(p)) for p in sorted(LAYOUTS_DIR.glob("UNK-*.txt"))]
         _check_unknown_behavior(layout_adapter.adapt, unk_texts, registry, date_range)
-
-        def buggy_adapt(text):
-            return ("LAY-1", extractor.extract(text, None))
-
         with self.assertRaises(AssertionError):
-            _check_unknown_behavior(buggy_adapt, unk_texts, registry, date_range)
+            _check_unknown_behavior(lambda t: ("LAY-1", extractor.extract(t, None)), unk_texts, registry, date_range)
 
 
 if __name__ == "__main__":

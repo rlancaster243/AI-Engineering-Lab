@@ -19,7 +19,19 @@ import extractor  # noqa: E402
 WP1_HEADER_ORDER = (
     "Invoice ID:", "Vendor ID:", "Vendor:", "Invoice Date:", "Currency:",
 )
+WP1_SPLIT_LABELS = WP1_HEADER_ORDER + ("Subtotal:", "Tax:", "Total:")
 WP1_ALL_LABELS = WP1_HEADER_ORDER + ("Line Items:", "Subtotal:", "Tax:", "Total:")
+LABEL_TO_FIELD = {
+    "Invoice ID:": "invoice_id",
+    "Vendor ID:": "vendor_id",
+    "Vendor:": "vendor_name",
+    "Invoice Date:": "invoice_date",
+    "Currency:": "currency",
+    "Line Items:": "line_items",
+    "Subtotal:": "subtotal",
+    "Tax:": "tax",
+    "Total:": "total",
+}
 CANONICAL_LOWER = {label.lower(): label for label in WP1_ALL_LABELS}
 SYNONYM_MAP = {
     "invoice no:": "Invoice ID:",
@@ -41,7 +53,8 @@ SYNONYM_MAP = {
 
 _ALL_KEYS = sorted(set(CANONICAL_LOWER) | set(SYNONYM_MAP), key=len, reverse=True)
 _LABEL_ALT = "|".join(re.escape(k) for k in _ALL_KEYS)
-_LABEL_TOKEN_RE = re.compile(rf"(?:^|\s{{2,}})({_LABEL_ALT})", re.IGNORECASE)
+_CANON_ALT = "|".join(re.escape(k) for k in WP1_SPLIT_LABELS)
+_CANON_TOKEN_RE = re.compile(rf"(?:^|\s{{2,}})({_CANON_ALT})")
 _LINE_PREFIX_RE = re.compile(rf"^({_LABEL_ALT})(.*)$", re.IGNORECASE)
 _PAGE_FOOTER_RE = re.compile(r"^\s*page\s+\d+\s+of\s+\d+\s*$", re.IGNORECASE)
 _CONTINUED_RE = re.compile(r"^\s*continued\s+on\s+next\s+page\s*$", re.IGNORECASE)
@@ -50,6 +63,8 @@ _MMDDYYYY_RE = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
 _MONEY_FMT_RE = re.compile(
     r"(?:\$[0-9][0-9,]*\.[0-9]{2}|[0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{2})"
 )
+_PLAIN_MONEY_RE = re.compile(r"^\$?([0-9]+\.[0-9]{2})$")
+_THOUSANDS_MONEY_RE = re.compile(r"^\$?(0|[1-9][0-9]{0,2})((?:,[0-9]{3})+)\.([0-9]{2})$")
 _PIPE_ROW_RE = re.compile(r"\s\|\s")
 _WP1_PREFIXES = frozenset(WP1_ALL_LABELS)
 
@@ -71,9 +86,7 @@ def _has_synonym_or_lowercase_label(lines: list[str]) -> bool:
             continue
         raw = m.group(1)
         low = raw.lower()
-        if low in SYNONYM_MAP:
-            return True
-        if low in CANONICAL_LOWER and raw != CANONICAL_LOWER[low]:
+        if low in SYNONYM_MAP or (low in CANONICAL_LOWER and raw != CANONICAL_LOWER[low]):
             return True
     return False
 
@@ -88,13 +101,28 @@ def _find_space_header_idx(lines: list[str]) -> int | None:
 
 
 def _has_lay5_formats(lines: list[str]) -> bool:
+    in_items = False
     for line in lines:
         s = line.strip()
+        if s == "Line Items:":
+            in_items = True
+            continue
         if s.startswith("Invoice Date:"):
             if _MMDDYYYY_RE.fullmatch(s[len("Invoice Date:"):].strip()):
                 return True
-        if _MONEY_FMT_RE.search(s):
-            return True
+            continue
+        matched = next((p for p in ("Subtotal:", "Tax:", "Total:") if s.startswith(p)), None)
+        if matched is not None:
+            in_items = False
+            if _MONEY_FMT_RE.fullmatch(s[len(matched):].strip()):
+                return True
+            continue
+        if in_items and _PIPE_ROW_RE.search(line):
+            parts = [p.strip() for p in line.split(" | ")]
+            if len(parts) == 5 and (
+                _MONEY_FMT_RE.fullmatch(parts[3]) or _MONEY_FMT_RE.fullmatch(parts[4])
+            ):
+                return True
     return False
 
 
@@ -122,19 +150,26 @@ def _has_all_wp1_labels_and_pipes(lines: list[str]) -> bool:
     return has_pipe and all(label in present for label in WP1_ALL_LABELS)
 
 
+def _has_complete_wp1_skeleton(lines: list[str]) -> bool:
+    present: set[str] = set()
+    for line in lines:
+        for label in WP1_ALL_LABELS:
+            if line.startswith(label):
+                present.add(label)
+                break
+    return all(label in present for label in WP1_ALL_LABELS)
+
+
 def detect_layout(text: str) -> str:
     """Detect layout id from printed invoice text only."""
     lines = text.splitlines()
     if any(_PAGE_FOOTER_RE.match(ln) or _CONTINUED_RE.match(ln) for ln in lines):
         return "LAY-6"
-    if any(len(_LABEL_TOKEN_RE.findall(ln)) >= 2 for ln in lines):
+    if any(len(_CANON_TOKEN_RE.findall(ln)) >= 2 for ln in lines):
         return "LAY-4"
     if _has_synonym_or_lowercase_label(lines):
         return "LAY-2"
-    if (
-        _find_space_header_idx(lines) is not None
-        and not any(ln.strip() == "Line Items:" for ln in lines)
-    ):
+    if _find_space_header_idx(lines) is not None and not any(ln.strip() == "Line Items:" for ln in lines):
         return "LAY-3"
     if _has_lay5_formats(lines):
         return "LAY-5"
@@ -143,11 +178,11 @@ def detect_layout(text: str) -> str:
     return "unknown"
 
 
-def _normalize_lay6(lines: list[str]) -> list[str]:
+def _normalize_lay6(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     out: list[str] = []
-    seen_title = False
-    seen_items = False
-    seen_hdrs: set[str] = set()
+    extra: list[dict[str, str]] = []
+    seen_title = seen_items = False
+    seen_hdrs: dict[str, str] = {}
     for line in lines:
         s = line.strip()
         if not s or _PAGE_FOOTER_RE.match(s) or _CONTINUED_RE.match(s):
@@ -164,18 +199,21 @@ def _normalize_lay6(lines: list[str]) -> list[str]:
             continue
         hdr = next((p for p in WP1_HEADER_ORDER if line.startswith(p)), None)
         if hdr is not None:
+            val = line[len(hdr):].strip()
             if hdr not in seen_hdrs:
-                seen_hdrs.add(hdr)
+                seen_hdrs[hdr] = val
                 out.append(line)
+            elif val != seen_hdrs[hdr]:
+                extra.append({"field": LABEL_TO_FIELD[hdr], "reason": "conflicting repeated header"})
             continue
         out.append(line)
-    return out
+    return out, extra
 
 
-def _normalize_lay4(lines: list[str]) -> list[str]:
+def _normalize_lay4(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     out: list[str] = []
     for line in lines:
-        matches = list(_LABEL_TOKEN_RE.finditer(line))
+        matches = list(_CANON_TOKEN_RE.finditer(line))
         if len(matches) < 2:
             out.append(line)
             continue
@@ -187,27 +225,46 @@ def _normalize_lay4(lines: list[str]) -> list[str]:
             seg = line[st:end].strip()
             if seg:
                 out.append(seg)
-    return out
+    extra: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for line in out:
+        for label in WP1_SPLIT_LABELS:
+            if line.startswith(label):
+                if label in seen:
+                    extra.append({"field": LABEL_TO_FIELD[label], "reason": "duplicate label"})
+                else:
+                    seen.add(label)
+                break
+    return out, extra
 
 
-def _normalize_lay2(lines: list[str]) -> list[str]:
+def _normalize_lay2(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     out: list[str] = []
+    extra: list[dict[str, str]] = []
+    seen: dict[str, str] = {}
     for line in lines:
         m = _LINE_PREFIX_RE.match(line.strip())
         if not m:
             out.append(line)
             continue
-        low = m.group(1).lower()
-        rest = m.group(2).strip()
+        low, rest = m.group(1).lower(), m.group(2).strip()
         canon = SYNONYM_MAP.get(low) or CANONICAL_LOWER.get(low)
-        out.append(line if canon is None else (f"{canon} {rest}" if rest else canon))
-    return out
+        if canon is None:
+            out.append(line)
+            continue
+        if canon in seen:
+            if rest != seen[canon]:
+                extra.append({"field": LABEL_TO_FIELD[canon], "reason": "duplicate label"})
+        else:
+            seen[canon] = rest
+        out.append(f"{canon} {rest}" if rest else canon)
+    return out, extra
 
 
-def _normalize_lay3(lines: list[str]) -> list[str]:
+def _normalize_lay3(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     hdr_idx = _find_space_header_idx(lines)
     if hdr_idx is None:
-        return lines
+        return lines, []
     out = list(lines[:hdr_idx]) + ["Line Items:"]
     for idx in range(hdr_idx + 1, len(lines)):
         s = lines[idx].strip()
@@ -216,25 +273,30 @@ def _normalize_lay3(lines: list[str]) -> list[str]:
         if any(s.startswith(p) for p in _WP1_PREFIXES):
             out.extend(lines[idx:])
             break
-        parts = [p.strip() for p in re.split(r"\s{2,}", s) if p.strip()]
-        out.append(" | ".join(parts))
-    return out
+        out.append(" | ".join(p.strip() for p in re.split(r"\s{2,}", s) if p.strip()))
+    return out, []
 
 
 def _clean_money(token: str) -> str:
     val = token.strip()
-    if val.startswith("$"):
-        val = val[1:]
-    had_comma = "," in val
-    val = val.replace(",", "")
-    if had_comma and "." in val:
-        whole, frac = val.split(".", 1)
-        if whole.isdigit() and frac.isdigit():
-            val = f"{whole.lstrip('0') or '0'}.{frac}"
+    m_plain = _PLAIN_MONEY_RE.fullmatch(val)
+    if m_plain:
+        return m_plain.group(1)
+    m_thou = _THOUSANDS_MONEY_RE.fullmatch(val)
+    if m_thou:
+        first, rest_groups, frac = m_thou.groups()
+        digits = rest_groups.replace(",", "")
+        if first == "0":
+            # The fixtures print a leading "0," group because every WP-1 value is below 1000.00.
+            # Drop that group and the zero padding in the next group, for example "0,018.90" -> "18.90".
+            digits = digits.lstrip("0") or "0"
+        else:
+            digits = first + digits
+        return f"{digits}.{frac}"
     return val
 
 
-def _normalize_lay5(lines: list[str]) -> list[str]:
+def _normalize_lay5(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     out: list[str] = []
     in_items = False
     for line in lines:
@@ -255,12 +317,11 @@ def _normalize_lay5(lines: list[str]) -> list[str]:
         if in_items and _PIPE_ROW_RE.search(line):
             parts = [p.strip() for p in line.split(" | ")]
             if len(parts) == 5:
-                parts[3] = _clean_money(parts[3])
-                parts[4] = _clean_money(parts[4])
+                parts[3], parts[4] = _clean_money(parts[3]), _clean_money(parts[4])
                 out.append(" | ".join(parts))
                 continue
         out.append(line)
-    return out
+    return out, []
 
 
 def adapt(text: str) -> tuple[str, dict]:
@@ -280,6 +341,16 @@ def adapt(text: str) -> tuple[str, dict]:
             "LAY-3": _normalize_lay3,
             "LAY-5": _normalize_lay5,
         }
-        return (layout_id, extractor.extract("\n".join(normalizers[layout_id](text.splitlines())), None))
+        norm_lines, extra_missing = normalizers[layout_id](text.splitlines())
+        if not _has_complete_wp1_skeleton(norm_lines):
+            return ("unknown", _unknown_record(text))
+        rec = extractor.extract("\n".join(norm_lines), None)
+        if extra_missing:
+            missing = rec.get("missing")
+            if not isinstance(missing, list):
+                missing = []
+                rec["missing"] = missing
+            missing.extend(extra_missing)
+        return (layout_id, rec)
     except Exception:
         return ("unknown", _unknown_record(text))
