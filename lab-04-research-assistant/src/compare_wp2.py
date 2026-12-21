@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from corpus import Corpus
-from drafter import NO_ANSWER
+from drafter import NO_ANSWER, render_conflict_message
 from fake_search import FakeSearch
 from wp2_loop import DRAFTS_FILE, LOG_FILE
 
@@ -127,7 +127,7 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
         problems.append("missing conflict report sides")
         return
     verified_sides = []
-    side_claims = set()
+    side_values = set()
     for side in sides:
         if not valid_source_range(side, documents):
             problems.append("invalid conflict report side source or line range")
@@ -139,21 +139,19 @@ def check_conflict_report(report, message, truth_sides, citations, documents, pr
                    and citation["quote"] == quote for citation in citations):
             problems.append("conflict report side lacks a matching verified citation")
             continue
-        claims = [side[key] for key in ("claim", "value") if key in side]
-        if not claims or any(
-            not isinstance(claim, str) or not claim.strip() or claim not in quote
-            for claim in claims
-        ):
-            problems.append("conflict side claim or value absent from its quote")
+        value = side.get("value")
+        if not isinstance(value, str) or not value.strip() or value not in quote:
+            problems.append("conflict side value absent from its quote")
             continue
-        normalized_claims = frozenset(normalize(claim) for claim in claims)
-        side_claims.add(normalized_claims)
-        if (normalize(side["source"]) not in message
-                or any(claim not in message for claim in normalized_claims)):
-            problems.append(f'conflict message omits source or claim for {side["source"]}')
+        if "claim" in side and side["claim"] != value:
+            problems.append("conflict side claim differs from its value")
+            continue
+        side_values.add(normalize(value))
         verified_sides.append(side)
-    if len(side_claims) < 2:
-        problems.append("conflict report requires at least two sides with different claims or values")
+    if len(side_values) < 2:
+        problems.append("conflict report requires at least two sides with different values")
+    if len(verified_sides) == len(sides) and message != render_conflict_message(verified_sides):
+        problems.append("conflict message differs from the rendered report sides")
     if (len({side["source"] for side in verified_sides}) < 2
             or not all(any(overlaps(side, expected) for side in verified_sides)
                        for expected in truth_sides)):
@@ -166,9 +164,11 @@ def check_draft(draft, question, citations, documents, problems):
     if draft["status"] != expected:
         problems.append(f"expected status {expected}")
     truth = question["ground_truth"]
+    reports = draft.get("conflicts")
+    if expected != "conflict" and reports != []:
+        problems.append(f"{expected} draft requires an empty conflicts list")
     if expected == "conflict":
         truth_sides = truth["conflict"]["sides"]
-        reports = draft.get("conflicts")
         if (not isinstance(reports, list) or not reports
                 or any(not isinstance(report, dict) or report.get("status") != "unresolved"
                        for report in reports)
@@ -176,9 +176,6 @@ def check_draft(draft, question, citations, documents, problems):
             problems.append("missing unresolved conflict report")
         else:
             message = draft.get("message")
-            message = normalize(message) if isinstance(message, str) else ""
-            if not message:
-                problems.append("missing conflict message")
             for report in reports:
                 check_conflict_report(report, message, truth_sides, citations, documents, problems)
         if not all(any(overlaps(citation, side) for citation in citations)
@@ -190,7 +187,7 @@ def check_draft(draft, question, citations, documents, problems):
         if not any(overlaps(citation, passage) for citation in citations
                    for passage in truth["supporting_passages"]):
             problems.append("answer claim lacks a verified supporting citation")
-    elif draft["citations"] or draft["answer"] is not None or draft["message"] != NO_ANSWER or draft["conflicts"]:
+    elif draft["citations"] or draft["answer"] is not None or draft["message"] != NO_ANSWER:
         problems.append("abstention contains a claim or lacks the no-answer statement")
 
 

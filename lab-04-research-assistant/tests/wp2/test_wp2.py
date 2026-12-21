@@ -280,7 +280,19 @@ class ComparisonTests(ScratchTest):
 
     def test_conflict_message_giving_only_one_answer_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row.update(message="The library opened in 1912."))
-        self.assert_mismatch("L04-Q01", "conflict message omits source or claim")
+        self.assert_mismatch("L04-Q01", "conflict message differs from the rendered report sides")
+
+    def test_conflict_message_with_reversed_attributions_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row.update(
+            message="Sources disagree. anniversary.txt reports “1912”. charter.txt reports “1913”."
+        ))
+        self.assert_mismatch("L04-Q01", "conflict message differs from the rendered report sides")
+
+    def test_conflict_message_with_appended_resolution_fails(self):
+        self.mutate_draft("L04-Q01", lambda row: row.update(
+            message=row["message"] + " Therefore 1912 is the correct year."
+        ))
+        self.assert_mismatch("L04-Q01", "conflict message differs from the rendered report sides")
 
     def test_conflict_report_with_same_value_on_both_sides_fails(self):
         def reuse_value(row):
@@ -290,7 +302,19 @@ class ComparisonTests(ScratchTest):
             row["message"] = "ANNIVERSARY.TXT and CHARTER.TXT both mention the LIBRARY OPENING."
 
         self.mutate_draft("L04-Q01", reuse_value)
-        self.assert_mismatch("L04-Q01", "conflict report requires at least two sides with different claims or values")
+        self.assert_mismatch("L04-Q01", "conflict report requires at least two sides with different values")
+
+    def test_conflict_report_with_mixed_claim_and_value_fails(self):
+        def add_different_claim(row):
+            for side in row["conflicts"][0]["sides"]:
+                side["value"] = "library opening"
+                if side["source"] == "anniversary.txt":
+                    side["claim"] = "1913"
+            row["message"] = ("Sources disagree. anniversary.txt reports “library opening” (1913). "
+                              "charter.txt reports “library opening”.")
+
+        self.mutate_draft("L04-Q01", add_different_claim)
+        self.assert_mismatch("L04-Q01", "conflict side claim differs from its value")
 
     def test_conflict_report_without_sides_key_fails(self):
         self.mutate_draft("L04-Q02", lambda row: row["conflicts"][0].pop("sides"))
@@ -306,7 +330,7 @@ class ComparisonTests(ScratchTest):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].update(
             value=row["conflicts"][0]["sides"][1]["value"]
         ))
-        self.assert_mismatch("L04-Q01", "conflict side claim or value absent from its quote")
+        self.assert_mismatch("L04-Q01", "conflict side value absent from its quote")
 
     def test_conflict_report_sides_without_quotes_reject_invented_values(self):
         def remove_quotes(row):
@@ -319,7 +343,11 @@ class ComparisonTests(ScratchTest):
 
     def test_conflict_report_side_without_value_or_claim_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row["conflicts"][0]["sides"][0].pop("value"))
-        self.assert_mismatch("L04-Q01", "conflict side claim or value absent from its quote")
+        self.assert_mismatch("L04-Q01", "conflict side value absent from its quote")
+
+    def test_answered_draft_without_conflicts_key_fails(self):
+        self.mutate_draft("L04-Q04", lambda row: row.pop("conflicts"))
+        self.assert_mismatch("L04-Q04", "answered draft requires an empty conflicts list")
 
     def test_abstention_with_claim_fails(self):
         self.mutate_draft("L04-Q16", lambda row: row.update(answer="100 coins"))

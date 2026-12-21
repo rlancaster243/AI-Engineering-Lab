@@ -57,6 +57,12 @@ def evidence(sources, pattern, heading=None):
                                  quote="\n".join(source.lines[start - 1:end]))
 
 
+def render_conflict_message(sides):
+    return "Sources disagree. " + " ".join(
+        f'{side["source"]} reports “{side["value"]}”.' for side in sides
+    )
+
+
 def draft(question_id, query, sources):
     sources = tuple(sources)
     if any(not isinstance(source, FetchedSource) for source in sources):
@@ -84,9 +90,7 @@ def draft(question_id, query, sources):
         return result
     if len(values) > 1:
         sides = [side for group in values.values() for side in group]
-        report = "Sources disagree. " + " ".join(
-            f'{side["source"]} reports “{side["value"]}”.' for side in sides
-        )
+        report = render_conflict_message(sides)
         result.update(status="conflict", message=report, citations=citations,
                       conflicts=[dict(status="unresolved", sides=sides)])
     else:
