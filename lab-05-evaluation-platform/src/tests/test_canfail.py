@@ -209,9 +209,23 @@ class Suite(unittest.TestCase):
     def test_committed_record_matches_a_fresh_record(self):
         if not os.path.exists(COMMITTED):
             self.skipTest("no committed record")
+        # WP-6 L05-1 closed the three probe gaps. The committed WP-3 record is not rewritten (brief
+        # rule 23), so a fresh record equals it for every case except CF-FU3, CF-FU4, and CF-FU6,
+        # which are now detected. The WP-6 record holds the new values.
         fresh = cs.build_record(self.rows, cmd.wp2.PINNED_MANIFEST_SHA256)
         with open(COMMITTED, "rb") as f:
-            self.assertEqual(f.read(), ts.records.canonical_bytes(fresh))
+            old = json.loads(f.read().decode("utf-8"))
+        probes = {"CF-FU3", "CF-FU4", "CF-FU6"}
+        self.assertEqual([c for c in old["cases"] if c["case_id"] not in probes],
+                         [c for c in fresh["cases"] if c["case_id"] not in probes])
+        self.assertEqual({c["case_id"]: c["outcome"] for c in old["cases"] if c["case_id"] in probes},
+                         {p: "grader_gap" for p in probes})
+        self.assertEqual({c["case_id"]: c["outcome"] for c in fresh["cases"] if c["case_id"] in probes},
+                         {p: "detected" for p in probes})
+        for k in ("frozen_check", "method", "required_cases_all_detected", "schema"):
+            self.assertEqual(old[k], fresh[k], k)
+        self.assertEqual(old["gap_case_ids"], sorted(probes))
+        self.assertEqual(fresh["gap_case_ids"], [])
 
 
 class SuiteCanFail(unittest.TestCase):

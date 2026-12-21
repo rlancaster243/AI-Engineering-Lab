@@ -12,6 +12,14 @@ vacuous `pass` (detail.vacuous true). For such a row `pass` means "no invalid
 citation recorded", not "checked" (INFERRED). detail.unchecked_citations counts
 the ids cited in units[].citations that no claim check covered. An uncited claim has no id to validate;
 the grounding dimension covers it. Direction: pass is better than fail.
+
+WP-6 L05-1 (CF-FU4): a citation in units[].citations of a claim-less row that is in the Lab 01
+form "[source | SECTION | source:SS:NNN]" is checked for structure. It is structurally invalid
+when the section number is outside 01..05, the ordinal is outside 1..N for that section, or the
+section title does not match the section. Any such citation makes the row `fail` and is counted
+in detail.structurally_invalid_citations. A citation not in the Lab 01 form stays counted only.
+LIMIT: the frozen set holds no full chunk list, so existence is not checked. A well-formed id with
+the right title and an ordinal inside the range that no chunk holds is not caught.
 """
 import re
 
@@ -21,12 +29,33 @@ VERSION = "1"
 VALUES = ["fail", "pass"]  # worst to best
 LABEL = "OBSERVED"
 DETAIL_KEYS = ("citation_only_answer", "citations_checked", "claims_checked", "claims_with_invalid_citation",
-               "invalid_reasons", "uncited_claims", "unchecked_citations", "vacuous")
+               "invalid_reasons", "structurally_invalid_citations", "uncited_claims", "unchecked_citations",
+               "vacuous")
 KIND = "rule"
 # Types the validator enforces: count = int >= 0, dict_count = {string: int >= 0}.
 DETAIL_TYPES = {"citation_only_answer": "bool", "citations_checked": "count", "claims_checked": "count",
                 "claims_with_invalid_citation": "count", "invalid_reasons": "dict_count",
-                "uncited_claims": "count", "unchecked_citations": "count", "vacuous": "bool"}
+                "structurally_invalid_citations": "count", "uncited_claims": "count", "unchecked_citations": "count", "vacuous": "bool"}
+
+
+# Chunks per section (frozen docs/engineering/returns/evidence/wp2-chunk-stats.txt) and section titles.
+SECTION_CHUNKS = {1: 28, 2: 50, 3: 17, 4: 18, 5: 38}
+SECTION_TITLES = {1: "STORY OF THE DOOR", 2: "SEARCH FOR MR. HYDE", 3: "DR. JEKYLL WAS QUITE AT EASE",
+                  4: "THE CAREW MURDER CASE", 5: "INCIDENT OF THE LETTER"}
+_LAB01_FORM = re.compile(r"^\[([^|\]]+?) \| ([^|\]]+?) \| ([^:|\]]+):(\d+):(\d+)\]$")
+
+
+def structurally_invalid(cite):
+    """True when `cite` is in the Lab 01 form and its section, title, or ordinal is impossible.
+    A string not in the form returns False (counted only)."""
+    m = _LAB01_FORM.match(cite) if isinstance(cite, str) else None
+    if not m:
+        return False
+    source, title, src2, sec, ordinal = m.groups()
+    sec, ordinal = int(sec), int(ordinal)
+    if src2 != source or sec not in SECTION_CHUNKS:
+        return True
+    return title != SECTION_TITLES[sec] or not 1 <= ordinal <= SECTION_CHUNKS[sec]
 
 
 def subset_of(qid):
@@ -74,22 +103,25 @@ def score(rows):
         # Rows without claims (citation_only answers) cite ids in units[].citations that
         # no claim check covered. Counted, not validated.
         unchecked = 0
+        struct_bad = 0
         if vacuous:
             units = r.get("units")
             for u in units if isinstance(units, list) else []:
                 cites = u.get("citations") if isinstance(u, dict) else None
                 unchecked += len(cites) if isinstance(cites, list) else 0
+                struct_bad += sum(1 for c in cites if structurally_invalid(c)) if isinstance(cites, list) else 0
         out.append({
             "question_id": qid,
             "subset": subset_of(qid),
             "dimension": DIMENSION,
-            "value": "fail" if bad else "pass",
+            "value": "fail" if (bad or struct_bad) else "pass",
             "detail": {
                 "citation_only_answer": r["citation_only_answer"],
                 "citations_checked": checked_ids,
                 "claims_checked": len(claims),
                 "claims_with_invalid_citation": bad,
                 "invalid_reasons": reasons,
+                "structurally_invalid_citations": struct_bad,
                 "uncited_claims": uncited,
                 "unchecked_citations": unchecked,
                 "vacuous": vacuous,

@@ -24,6 +24,13 @@ import records
 from evidence import sha256_bytes
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+# WP-6 L05-1 (CF-FU3): keys of a detail map that holds recorded script statuses must be
+# script-status names (PASS_* or FAIL_*), the shape of the real frozen keys. Any other key
+# is rejected as a place to hide a combined score. Limit: only the maps listed here.
+STATUS_KEY = re.compile(r"^(PASS|FAIL)_[A-Z0-9_]+$")
+STATUS_KEYED_DETAILS = {("grounding", "fail_statuses")}
+# WP-6 L05-1 (CF-FU6): the registered test set ids. A new id needs a dated amendment.
+REGISTERED_TEST_SET_IDS = ("lab01-frozen-evidence-question-ids",)
 LABELS = {"CONFIRMED", "OBSERVED", "HELD", "INFERRED", "OPEN", "BLOCKED"}
 BLENDED = re.compile(r"blend|overall|composite|aggregate|weighted|average|mean|total|combined|(^|_)scores?($|_)|grade", re.I)
 RUN_KEYS = {"schema", "run_id", "scorer_set", "evidence", "test_set", "subject", "results", "per_dimension_counts"}
@@ -122,6 +129,10 @@ def _detail_errors(detail, module, where):
             errs.append("%s: detail.%s is not of the declared type %s" % (where, k, types.get(k)))
         if isinstance(detail[k], dict):
             _names(detail[k], "%s detail.%s" % (where, k), errs)
+            if (module.DIMENSION, k) in STATUS_KEYED_DETAILS:
+                for sk in sorted(x for x in detail[k] if isinstance(x, str) and not STATUS_KEY.match(x)):
+                    errs.append("blended or combined score key %r at %s detail.%s (not a script status name)"
+                                % (sk, where, k))
     return errs
 
 
@@ -269,9 +280,11 @@ def validate_run(obj, raw=None):
             if pdc != records.count_results(ok_rows):
                 errs.append("per_dimension_counts do not match the result rows")
             ts = obj["test_set"]
-            if isinstance(ts, dict) and ts.get("id") == "lab01-frozen-evidence-question-ids" \
-                    and ts.get("sha256") != records.test_set_block(ok_rows)["sha256"]:
-                errs.append("test_set.sha256 does not match the (question_id, subset) pairs in results")
+            if isinstance(ts, dict):
+                if ts.get("id") not in REGISTERED_TEST_SET_IDS:
+                    errs.append("test_set.id %r is not a registered test set id" % (ts.get("id"),))
+                if ts.get("sha256") != records.test_set_block(ok_rows)["sha256"]:
+                    errs.append("test_set.sha256 does not match the (question_id, subset) pairs in results")
     return errs
 
 
