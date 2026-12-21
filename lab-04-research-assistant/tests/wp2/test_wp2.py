@@ -430,10 +430,28 @@ class ComparisonTests(ScratchTest):
         self.assert_mismatch("L04-Q04", "duplicate citation")
 
     def test_duplicate_citation_with_different_metadata_fails(self):
+        # Since round 19 an extra field is itself a mismatch, so the second copy is
+        # rejected as an unknown field before the duplicate check runs.
         self.mutate_draft("L04-Q04", lambda row: row["citations"].append(
             dict(row["citations"][0], note="second citation")
         ))
-        self.assert_mismatch("L04-Q04", "duplicate citation")
+        self.assert_mismatch("L04-Q04", "citation unknown fields: note")
+
+    def test_citation_with_unknown_field_does_not_affect_valid_citation_in_either_order(self):
+        ident = "L04-Q04"
+        original = next(row["citations"] for row in self.drafts if row["id"] == ident)
+        rejected = dict(original[0], note="extra field")
+        for rejected_first in (True, False):
+            with self.subTest(rejected_first=rejected_first):
+                citations = original.copy()
+                citations.insert(0 if rejected_first else 1, rejected)
+                self.mutate_draft(ident, lambda row: row.update(citations=citations))
+                result = self.run_comparison()
+                self.assertEqual(result["citation_checks"], 21)
+                self.assertEqual(result["citation_checks_passed"], 20)
+                self.assertEqual(result["mismatch_details"], {
+                    ident: ["citation unknown fields: note"],
+                })
 
     def test_one_sided_conflict_fails(self):
         self.mutate_draft("L04-Q01", lambda row: row["citations"].pop())

@@ -348,17 +348,17 @@ def compare(question_path, corpus_dir, output_dir, *, loop_question_path=None):
             if error:
                 problems[ident].append(error)
                 continue
-            span = (citation["source"], citation["start_line"], citation["end_line"])
             unknown = citation.keys() - {"source", "start_line", "end_line", "quote"}
             if unknown:
                 problems[ident].append("citation unknown fields: " + ", ".join(sorted(unknown)))
+                continue
+            span = (citation["source"], citation["start_line"], citation["end_line"])
             if span in cited_ranges:
                 problems[ident].append("duplicate citation")
-            else:
-                cited_ranges.add(span)
-                if not unknown:
-                    valid.append(citation)
-                    counts["citation_checks_passed"] += 1
+                continue
+            cited_ranges.add(span)
+            valid.append(citation)
+            counts["citation_checks_passed"] += 1
         check_draft(draft, questions[ident], valid, documents, problems[ident])
     failures = {ident: messages for ident, messages in problems.items() if messages}
     counts.update(matches=len(questions) - len(failures), mismatches=len(failures),
