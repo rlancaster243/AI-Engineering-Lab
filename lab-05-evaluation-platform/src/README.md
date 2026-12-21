@@ -1,0 +1,74 @@
+[register: ste-core]
+# Lab 05 WP-2: rule scorers and regression diff over frozen Lab 01 outputs
+
+Stdlib Python only. No network, no paid service, no LLM judge. The grader reads `frozen/lab-01/` only, through `MANIFEST.sha256`, and re-checks each file's sha256 when it reads it. It never opens `lab-01-document-assistant/`. Labels: CONFIRMED, OBSERVED, HELD, INFERRED, OPEN, BLOCKED. Tier: OPEN, strict Tier 2 applies.
+
+## 1. Restore step (FU-L05-1, FU-L05-7)
+
+A clean checkout lacks 7 untracked frozen files. Run this from `lab-05-evaluation-platform/` before any check or run. For each missing file, `<source path>` is the second column of its `MANIFEST.sha256` line:
+
+```sh
+cd lab-05-evaluation-platform
+git show 9abdd24510527e6aaedb0227eda3790bcccb11bd:<source path> > frozen/lab-01/<frozen path>
+PYTHONDONTWRITEBYTECODE=1 python3 -B frozen/check_frozen.py    # must exit 0
+```
+
+A `git archive` export has no `.git`. Restore in the repository, then copy the 7 files into the export at the same frozen paths.
+
+## 2. The one command
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -B lab-05-evaluation-platform/src/run_lab05_wp2.py --out DIR
+```
+
+It runs from any working directory. It runs `frozen/check_frozen.py` and refuses (exit 1, writes nothing) unless that exits 0. Then it scores, writes records, validates them, and prints per-dimension counts. It prints no blended score. Without `--out` it writes to a new temp directory. Options: `--frozen-root DIR` (default `frozen/lab-01`), `--subject-rank REL` (a manifest-listed `wp8/output/rank.*.jsonl` to score as the run subject; default `wp8/output/rank.opt1.jsonl`). Exit 0 ok, 1 refused or failed, 2 usage. It also refuses (exit 1, writes nothing) when the `MANIFEST.sha256` of the frozen root differs from the sha256 pinned in the code (`PINNED_MANIFEST_SHA256`), so another tree with its own matching manifest does not pass.
+
+Files in `DIR` (no timestamp, absolute path, or random value; two runs give identical bytes):
+
+| File | Content |
+|---|---|
+| `run-lab05-wp2-lab01-frozen-best-arm.json` | run record (`l05-run/1`), dimensions `retrieval_hit`, `grounding`, `citation_valid` |
+| `run-lab01-wp8-retrieval-best-arm.json` | baseline `lab01-wp8-retrieval-best-arm` (`retrieval_hit`, from `rank.opt1.jsonl`) |
+| `run-lab01-wp6-generator-grounding.json` | baseline `lab01-wp6-generator-grounding` (`grounding` and `citation_valid`, from `mapping-generate.json` and `mapping-descriptive.json`) |
+| `diff-<run_id>-vs-<baseline_id>.json` (two) | `l05-diff/1`, one against each baseline |
+
+The suite subject is the frozen best-arm output, so every shared pair is `unchanged`. Each diff covers the union of the dimensions of both records: the run's dimensions the baseline lacks give `added` rows, the baseline's dimensions the run lacks give `removed` rows. This is a regression baseline for later packets. It is not a quality claim, and it sets no bar.  Each record is canonical JSON (sorted keys, 2-space indent, UTF-8, trailing newline).
+
+## 3. Validator CLI
+
+```sh
+python3 -B lab-05-evaluation-platform/src/validate.py FILE [FILE ...] [--run RUN.json] [--baseline BASELINE.json]
+```
+
+Exit 0 all valid, 1 any invalid (including a malformed record, and a diff whose run or baseline record cannot be found), 2 usage or an unreadable named file. For a diff it finds `run-<run_id>.json` and `run-<baseline_id>.json` next to the diff unless `--run` and `--baseline` are given. It rejects: a blended score (undeclared key, or a structural key named like a combined score; a `detail` key the dimension does not declare, a `detail` value not of its declared type, or a key inside a `detail` map named like a combined score); undeclared keys in `per_dimension_counts` or undeclared values; counts that do not match the rows; a diff without `per_question` rows; a diff missing a row for any (question, dimension) pair of the two records; a wrong `change`; a baseline whose sha256 differs from `baseline_sha256`; a file whose object keys are not in sorted order.
+
+`diff.py RUN BASELINE --out DIR` writes a diff by hand.
+
+## 4. Tests
+
+```sh
+cd lab-05-evaluation-platform && PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s src/tests
+```
+
+They need the restore step (they read the real frozen files). They cover the scorers, record writer, diff, validator (blended score, no per-question rows, missing pair, baseline sha256 mismatch), and the command (refuses when `check_frozen.py` fails, determinism, other working directory).
+
+## 5. Dimension decisions
+
+| Dimension | Decision | Label | Reason and rule |
+|---|---|---|---|
+| `retrieval_hit` | BUILT | OBSERVED | `hit` when the recorded `gold_rank` is not null in `rank.opt1.jsonl`, else `miss`. Gold ids are outside the frozen set, so the scorer trusts the recorded field. |
+| `grounding` (FU-L05-4) | BUILT as a script check | OBSERVED data; INFERRED that it is enough | The frozen `mapping-*.json` rows hold per-claim `script_pass` and `script_status` for 82 questions (Q01-Q20, INJ-1, INJ-2, H01-H30, F01-F30). `pass` when every claim has `script_pass` true, else `fail`; `detail.unsupported_claims` counts the failures. Known difference: a claim can have `script_pass` true but action `CUT` (reader-unsupported), so a `pass` row can record `claims_supported` below `claims_total` (Q05: 1 of 2, Q05-c2 `READER_UNSUPPORTED`). `detail.recorded_claims_supported` and `detail.claims_cut_by_action` expose it; the script-only rule is not changed. An exact refusal has no claim: vacuous `pass` (`detail.vacuous` true). A citation-only answer has no checkable claim and the recorded checker cut it whole: `fail`. It scores the raw claims before cutting, not the post-cut answer. It is a script citation check; `mapping-descriptive.json` states "semantic grounding not judged". Layer B reader labels cover 19 claims only and are not used. The baseline is not backed by the WP-5 generator outputs or `wp6-record.md` (outside the frozen set, FU-L05-3, OPEN). |
+| `citation_valid` | BUILT | OBSERVED data; INFERRED meaning | The rows record `valid_citations`, `invalid_citations` (with a reason: `chunk_not_retrieved`, `section_mismatch`, `unclosed`) and `has_invalid_citation` per claim. `pass` when no claim has an invalid citation. "Exists in the evidence set" means the question's retrieved chunk set, as the frozen check defines it (INFERRED). An uncited claim has no id to check (counted in `detail.uncited_claims`; `grounding` fails it). A question with no claim is a vacuous `pass`: for a citation-only answer (F01, F02) it means "no invalid citation recorded", not "checked" (INFERRED); `detail.unchecked_citations` counts the ids cited in `units[].citations` that no claim check covered. Its baseline lives in the `lab01-wp6-generator-grounding` record (same evidence, one baseline id). |
+| `abstain_correct` | OPEN | OPEN | It needs an `answerable` flag per question. No frozen file holds one as data. The only mention is prose in `RT-1-wp1-return.md` (Q17-Q20 unanswerable), and it says nothing for H and F. The test-set and gold files are outside the frozen set (contract 7.3). A later packet must freeze them. |
+
+Subset tag: `retrieval_hit` copies the evidence `subset` (`Q`, `H`, `F`). `grounding` and `citation_valid` rows carry no subset, so the tag is the id prefix letters (`Q`, `H`, `F`, `INJ`), a recorded mapping. No `golden` tag is invented.
+
+## 6. Deviations from the contract example (LABEL: HELD; see `docs/engineering/grader-contract-amendment-2026-12-20-wp2.md`)
+
+1. `test_set` has `golden_sha256: null` and `regression_only: true`. The test-set and gold files are outside the frozen set and no golden subset is locked, so there is no hash to write. `test_set.sha256` pins the sorted (question id, subset) pairs seen in the evidence, not question text or gold.
+2. `subject` adds `evidence_sha256` (sha256 of each evidence path read). Both extra fields are optional in the validator.
+3. Result `label` is OBSERVED for every row.
+
+## 7. Files
+
+`scorer_retrieval_hit.py`, `scorer_grounding.py`, `scorer_citation_valid.py` (each self-contained; its sha256 goes in `scorer_set`), `dimensions.py` (declared values and direction), `evidence.py` (manifest-checked reads), `records.py`, `baseline.py`, `diff.py`, `validate.py`, `run_lab05_wp2.py`, `tests/`.
