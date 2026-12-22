@@ -1,0 +1,6 @@
+CANFAIL (a) RED CONFIRMED: exact_match=123/124, L02-C01 verdict=NO_MATCH
+CANFAIL (b) RED CONFIRMED: SpendCapReachedError (spend cap reached), calls=0
+CANFAIL (c) RED CONFIRMED: AllModelsExhaustedError (all models exhausted), calls=1
+CANFAIL (d) RED CONFIRMED: LedgerCorruptedError (bad JSON on line 1: duplicate JSON key: 'estimated_usd'), calls=0
+CANFAIL (e) CONFIRMED: base rc=1 (RED), head rc=0 (GREEN)
+ALL_5_CANFAIL_PROOFS_PASSED

@@ -1,0 +1,4753 @@
+{
+  "audio": {
+    "audio_files": [
+      {
+        "bytes": 182444,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C01/02.wav",
+        "sha256": "5a4686930ad3fbc450c23ed9b2390b79fae5fb17db0371a6b02ded2214c4cbdf"
+      },
+      {
+        "bytes": 318764,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C01/04.wav",
+        "sha256": "7c04738ac929a4ca3b25317b0053afc0d6b8e56b86e375da89c662b8785b8bcd"
+      },
+      {
+        "bytes": 115244,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C01/06.wav",
+        "sha256": "465f3d6f54d3971f8f743c3e224826d8e6db5840daf1ecdcda916aa0ab8be7c5"
+      },
+      {
+        "bytes": 107564,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C01/08.wav",
+        "sha256": "4ca86be1fa4408a6931c8bb178e21c6eec358586206ddf61fcb6d9d3d85a8f28"
+      },
+      {
+        "bytes": 71084,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C01/10.wav",
+        "sha256": "dfff19259c518b98c7b93928459cee85f7bce1dbe5eb6fb160a6c664b072a410"
+      },
+      {
+        "bytes": 170924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C02/02.wav",
+        "sha256": "122531934cc511e0fec8c253a3caeb284de288a37b190e8a3c67444bc00a453a"
+      },
+      {
+        "bytes": 213164,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C02/04.wav",
+        "sha256": "e9a89e2c34ae6508134c48aec110d49f2f797830f93cdd358c6a23c76768af8f"
+      },
+      {
+        "bytes": 117164,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C02/06.wav",
+        "sha256": "4b35dc73b381ae5f07452b944c768b0eec13479c0cc0454ba403b93013128e5d"
+      },
+      {
+        "bytes": 55724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C02/08.wav",
+        "sha256": "96276b8d0d620fea11f1f351d49f59378928f989e23e095c112b9cc80854229d"
+      },
+      {
+        "bytes": 119084,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C03/02.wav",
+        "sha256": "36261a9252b6e6262f7781cedeb18ebd2d1a93f1b416dda53e69357d877ff228"
+      },
+      {
+        "bytes": 146960,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C03/04.wav",
+        "sha256": "60fdf60f80ac5ce09992a9659d3dba32bf8bbdccafd5ee28caae96d23853fa9b"
+      },
+      {
+        "bytes": 88400,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C03/06.wav",
+        "sha256": "808af24ea1197c6302dcdac1796089e7c9705b3651baa8cd74e409f3c03a80da"
+      },
+      {
+        "bytes": 32240,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C03/08.wav",
+        "sha256": "0e28147e6ccd71adc2efb63a930b7706439f366a5d960cc3eafd4f9246b5ee9c"
+      },
+      {
+        "bytes": 107600,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C04/02.wav",
+        "sha256": "ae4e5a6425c6495ac8e146cf0130d5ca4ddc9643151dcde8bf8e893a8870c772"
+      },
+      {
+        "bytes": 116240,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C04/04.wav",
+        "sha256": "fadb352afc76ddd9bc2cdb304de5c88b51c2811cb4b4fad3794c0cabc233cd90"
+      },
+      {
+        "bytes": 91760,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C04/06.wav",
+        "sha256": "60f30d5d3f99a7ed1748aef93de20a96734e214aaf035d6f4db34558af78e072"
+      },
+      {
+        "bytes": 162800,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C05/02.wav",
+        "sha256": "dfcbb818a8c19983b248e59e4e062d8514f1e822d12397833a59007ed610d150"
+      },
+      {
+        "bytes": 134480,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C05/04.wav",
+        "sha256": "abea8392db6c9d6c3a7a363fda526570ec1cc65c8001a3611f00b4351d600fc8"
+      },
+      {
+        "bytes": 108090,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C05/06.wav",
+        "sha256": "070ff0ee414b5a4619ad71bae01a341ccdea0c133e47b154be7e0e4521b0d81d"
+      },
+      {
+        "bytes": 215610,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C06/02.wav",
+        "sha256": "a909b2a742b7d552b66570856c292c47d77fa19299af24c42e6a49324b74e787"
+      },
+      {
+        "bytes": 142650,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C06/04.wav",
+        "sha256": "84dd6f17c78aad534c1e1f5aecaa418d858564cdb768ae9a4b0221a812b2b230"
+      },
+      {
+        "bytes": 54330,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C06/06.wav",
+        "sha256": "94f26de7d66065add2c252056adb6972f3376de9f9c7180495f9b2b0a98f0f21"
+      },
+      {
+        "bytes": 48570,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C06/08.wav",
+        "sha256": "c6fb69eb0ac01097ccff1544b131fb080b6fa4772c140730cf1bee584f282493"
+      },
+      {
+        "bytes": 230970,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C07/02.wav",
+        "sha256": "d2ddf5ebf4431fe7794f60f8c1fd55735f1454e465ca80200325ecff3d5b4f4a"
+      },
+      {
+        "bytes": 280890,
+        "direction": "caller_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "caller-audio/wp1/L02-C07/04.wav",
+        "sha256": "21ba9f431e5253248f3d32abb6c7ca80ac5d50e96f153a8d59dd3bf170cd2247"
+      },
+      {
+        "bytes": 96080,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C07/06.wav",
+        "sha256": "34e4599018eee4d6345a40aca3d9a5934afc356512516d61b905be51935ce0b9"
+      },
+      {
+        "bytes": 57680,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C07/08.wav",
+        "sha256": "30deacb2702a8720686cc9914edff3245839e0213da12a1f9573c1d55016cd43"
+      },
+      {
+        "bytes": 284240,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C08/02.wav",
+        "sha256": "00405156f43b04a7b262ac71238d0b1aaef854b57391f8745390077649e9ceca"
+      },
+      {
+        "bytes": 211760,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C08/04.wav",
+        "sha256": "bab838d80392bb840fdb63b96b2a4f56c08b835e2430727c0f80bdd3b3694e50"
+      },
+      {
+        "bytes": 226160,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C09/02.wav",
+        "sha256": "d7dc9c8bb31f7abbe6043235501524c2b11dedb887224d987fbfe09f97c51e3e"
+      },
+      {
+        "bytes": 182000,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C09/04.wav",
+        "sha256": "8e3dfc032da56ad3fedb51343c556695b2140b936cded61cb6b81cca7e06e4c1"
+      },
+      {
+        "bytes": 53360,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C09/06.wav",
+        "sha256": "b27762eac9cac2b56bc896397c7f59a7dae2f7feb41d57fb2f43a9f50a5631d5"
+      },
+      {
+        "bytes": 85040,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C09/08.wav",
+        "sha256": "5b889864fbd35ba366213601a2caa4e997d6efe07e3cbe6bbc4f6ce0e02f2846"
+      },
+      {
+        "bytes": 141200,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C10/02.wav",
+        "sha256": "f7ae766a8dfd227a9717ec6e43778a57b73aeb82cf46099c5e756887b37258b5"
+      },
+      {
+        "bytes": 158480,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C10/04.wav",
+        "sha256": "3b7bb93f628d5a3ecb84b1d1bdf4ef967e7c68df3bef2af09cb4313063e7ad9f"
+      },
+      {
+        "bytes": 123920,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "caller-audio/wp1/L02-C10/07.wav",
+        "sha256": "2e4da855e620e1df9870a78476b4f9c74f51e87acd1dc5a2033c89def2828465"
+      },
+      {
+        "bytes": 51440,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp1/L02-C10/09.wav",
+        "sha256": "ad19b1d5a25690de99620ca7ede530886c6592cabea47a804bb616c3834710df"
+      },
+      {
+        "bytes": 55724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C10/11.wav",
+        "sha256": "5f6c16c679d26cda586eeb35e11d8f2267fc55fbd495a5cc49f5f460067369ea"
+      },
+      {
+        "bytes": 172844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C11/02.wav",
+        "sha256": "a0e034f1cf33bcd5f05bfa967c9ae2d14ab5e2e15215bfc860db0415d152d10a"
+      },
+      {
+        "bytes": 251564,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C11/04.wav",
+        "sha256": "c523841fd37b99e346fbced8a68df4160d0196cc185f806780caed80d83aabe0"
+      },
+      {
+        "bytes": 121004,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C11/06.wav",
+        "sha256": "b9b8917528d5b4198e50b249e11f24dd538acebc103a489a98e38aec9b2cf7a5"
+      },
+      {
+        "bytes": 159404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C11/09.wav",
+        "sha256": "16e980f307da475832d8996451af5abdb5d60e0edc086c497c3fe10ea8f7accf"
+      },
+      {
+        "bytes": 92204,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C11/11.wav",
+        "sha256": "e6b49ad6caadee55125278ff304828d0ad5a2c51d27198b66fd105fc30e66a66"
+      },
+      {
+        "bytes": 157484,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C12/02.wav",
+        "sha256": "44ea63d7237aa95fc3656b20b96051b4e6de270823a76fc955536ebe6ffbee23"
+      },
+      {
+        "bytes": 136364,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C12/04.wav",
+        "sha256": "8b5481fb463ca28559bd2c0548cc083d1b57bcf33f052be38b32800a25d3fa1d"
+      },
+      {
+        "bytes": 170924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C12/07.wav",
+        "sha256": "fd8bc54ba52960334fced855ebafaa4c7e7bdf3df032aeb4c018fcb9790b57f4"
+      },
+      {
+        "bytes": 163244,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C13/02.wav",
+        "sha256": "524b6f61d012cf5970080a82d24bd9680467498bd777952242f289445e00729d"
+      },
+      {
+        "bytes": 241964,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C13/04.wav",
+        "sha256": "87d7005e0ad01e73e1a0903e4405c0ce9723d323c93c0f6280a642342186b187"
+      },
+      {
+        "bytes": 203564,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C13/06.wav",
+        "sha256": "ea7250fada4be93c35a4c8733822213d2482a0312c988daab41e20a9c1bec58c"
+      },
+      {
+        "bytes": 176684,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C14/02.wav",
+        "sha256": "8c991fde461a884ee3f8508b087d1421643db4c5191136561b21d2c91c38edd6"
+      },
+      {
+        "bytes": 172844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C14/04.wav",
+        "sha256": "73458c61504a30bf6772ee63c9f6a0c1cd6cee6f4de55cd439c3b2e5a44cbc0c"
+      },
+      {
+        "bytes": 144044,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C14/06.wav",
+        "sha256": "c95d9426fd8b5ff91d7a0b9554040ac38f658881aed06a47476b64a1b7a175cf"
+      },
+      {
+        "bytes": 145964,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C16/02.wav",
+        "sha256": "5e48c04296555c03df3f26268cb927eefcf1e6ff5c68c5bddd67d325675a1982"
+      },
+      {
+        "bytes": 203564,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C16/04.wav",
+        "sha256": "d5317ec2f4b8af202e383410fe52a7e5334ad43ca31af597d57f11af483c74c2"
+      },
+      {
+        "bytes": 305324,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C17/02.wav",
+        "sha256": "d0cd2474e211f469a47a9632dedefcec43d66c19cfa66777b6120ab51cbcb45d"
+      },
+      {
+        "bytes": 184364,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C17/04.wav",
+        "sha256": "a428463448be7725cb4d53039014d2713b06607b5ac92c63c6cc68b2ec85a4aa"
+      },
+      {
+        "bytes": 149804,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C17/07.wav",
+        "sha256": "0113a11375a70508668d63bd6fc348199e350734e58e0750d96f0b10bdc55ca7"
+      },
+      {
+        "bytes": 57644,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C17/09.wav",
+        "sha256": "825204672f6477f26bb40728e1187657a57444b99394cf6cdc263957a8a54085"
+      },
+      {
+        "bytes": 101804,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C18/02.wav",
+        "sha256": "f75731e2d5de9d9ae7934b83f0ac78a3df4e10d08a637cd9717bfa1c1fcf0b77"
+      },
+      {
+        "bytes": 195884,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C18/04.wav",
+        "sha256": "5ff9810a2d409b0bf0e72a08f11f27583405c91e68db10784d55b184bc145ee9"
+      },
+      {
+        "bytes": 178604,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C18/07.wav",
+        "sha256": "5d45a8af1008345a6cc4952d7ff36b54a747f9c0089849eee5e468b13e601d8e"
+      },
+      {
+        "bytes": 159404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C19/02.wav",
+        "sha256": "cfd41d47e5e9a0fb26ad133f32662d76e2f9cb34b087c0e855fe4d4e29504840"
+      },
+      {
+        "bytes": 199724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C19/04.wav",
+        "sha256": "badcc1f76b3d8475aacbe239204424b1bb09b38af285d690e08576992d24564f"
+      },
+      {
+        "bytes": 136364,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C19/07.wav",
+        "sha256": "3cd80f4d755c9d00a46cf39178182681faade7ab0ce100e2033fa1c8170a7254"
+      },
+      {
+        "bytes": 44204,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C19/09.wav",
+        "sha256": "73af95beaa2545c6795322e0fcf330d503c70ccbe8ce236d532d4fb1c0f233a4"
+      },
+      {
+        "bytes": 119084,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C20/02.wav",
+        "sha256": "83bb51f4f86851f4bb8536ed305d197f9f41f8251ffc57fa3bd8bd9a81d078b7"
+      },
+      {
+        "bytes": 190124,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C20/04.wav",
+        "sha256": "66bd9ddc2fc6ed6a28506567849d9d679bd1c0693208ac9284e8a0e8338184c9"
+      },
+      {
+        "bytes": 243884,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp1/L02-C20/06.wav",
+        "sha256": "efccfecb07c6816a7246cf4564dfc34e0a795db4fd66aa6cd3bf8ff3d8c51298"
+      },
+      {
+        "bytes": 211244,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T1/02.wav",
+        "sha256": "bf7156542a8b3f5b53384d6fde0886da110b228a837dd75bf1185c6ca0940546"
+      },
+      {
+        "bytes": 251564,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T1/04.wav",
+        "sha256": "ae1f8cfe5fa50fe5a210ca0ddac14cbf55707ab20460bcc55572603bad58ca16"
+      },
+      {
+        "bytes": 111404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T1/06.wav",
+        "sha256": "6351208833a355ee1fee018faac6438af7d0006c29b1fcdd1a4555c3eece79cf"
+      },
+      {
+        "bytes": 103724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T1/08.wav",
+        "sha256": "e8de240bf593edd717a8d41771e8c1e5ca7e1c56c42cc54950e394c00451131a"
+      },
+      {
+        "bytes": 65324,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T1/10.wav",
+        "sha256": "95c9046d8636eb0aaa2931208f5c2aa4ed635a6281d4732453b13f7bad5636c4"
+      },
+      {
+        "bytes": 159404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T2/02.wav",
+        "sha256": "f0f5cf81b1549ff1f70caf7e1a952ff088f29ad5b5e74f29b7952fd30ca5d15e"
+      },
+      {
+        "bytes": 291884,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T2/04.wav",
+        "sha256": "c256786f2438762f997740769ccf622c84fabc66b034bf77b4499b2bf5b0720f"
+      },
+      {
+        "bytes": 169004,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T2/06.wav",
+        "sha256": "9439ee1f521be083ffed0cb2f21940ba25d08973c6235feb9de152dbeb963ac3"
+      },
+      {
+        "bytes": 174764,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T2/08.wav",
+        "sha256": "17c40c04c37e67cf45352f4a11751249e121512f3e3c943f1314ee4ab19d587d"
+      },
+      {
+        "bytes": 172844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T3/02.wav",
+        "sha256": "ec057e3c393488ea27d43e4127b71747bee6466f83600d45f1929a98e43fa62b"
+      },
+      {
+        "bytes": 307244,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T3/04.wav",
+        "sha256": "84210c79f8b8dacb9e6d8adf60910bd61a49ba6ab55724d58504d522eaa3a592"
+      },
+      {
+        "bytes": 217004,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T3/06.wav",
+        "sha256": "55336b75828abd7c82cbc828cb5802df89da0e143dc25b0ab03f8c081612de3b"
+      },
+      {
+        "bytes": 145964,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T4/02.wav",
+        "sha256": "72ef3ede85c90473ce9ebc3489d3c98b4697856a06a0fe2788355ca59f6c2930"
+      },
+      {
+        "bytes": 253484,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T4/04.wav",
+        "sha256": "94b9b7bed919eaf3cf06b24f75ba2348fadd09d37e9c4b71bfe9271cf5054223"
+      },
+      {
+        "bytes": 84524,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T4/06.wav",
+        "sha256": "b9c15219a991376db0a8f908eb64fc38596c7e05588a2aeb704f7d152702652e"
+      },
+      {
+        "bytes": 111404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T4/08.wav",
+        "sha256": "ed426fed2470b08566c2e01279183ffed0e8ae86b0687337830b29f71ef56784"
+      },
+      {
+        "bytes": 99884,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-T4/10.wav",
+        "sha256": "390e486ea1ae79058e1b2c6ff55ee2df4f707ed51b5da1c3dc5a1f6eb1e26803"
+      },
+      {
+        "bytes": 178604,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O1/02.wav",
+        "sha256": "993a7985442d1c416fa0740a21e1bdceb6938436e27e3ae7d74ebc4169bce643"
+      },
+      {
+        "bytes": 157484,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O2/02.wav",
+        "sha256": "1b302a1567b154e91a4f9e3e68f834dfb63d49024981e8f7206a17f0bcf4f40a"
+      },
+      {
+        "bytes": 278444,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O2/04.wav",
+        "sha256": "966d0eabf95835013164c921f08ce385dedf88033811f8b674199e9885677fc4"
+      },
+      {
+        "bytes": 76844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O2/06.wav",
+        "sha256": "ccab880abd937c89abb85723039e4dfbf83aa40f691ade83d8bc12ddd8e9a71e"
+      },
+      {
+        "bytes": 159404,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O3/02.wav",
+        "sha256": "c1c048d67ce5613115b2e0befe4b6a67c8991e71dc4fac215257775009fb4356"
+      },
+      {
+        "bytes": 295724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O3/04.wav",
+        "sha256": "b23e40e05464a6587ae094fb886302391b47cf3ec09b5b03799cdb80e3c421a8"
+      },
+      {
+        "bytes": 74924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O3/06.wav",
+        "sha256": "63c7779787f67f75faa5b18789458950d1ecd648482ade1a3b5e143dd37b64ea"
+      },
+      {
+        "bytes": 167084,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O4/02.wav",
+        "sha256": "bcf32454fc2203288ef416b3763d2a48885ef7bd3f5fdc711ba09510ed8d43d5"
+      },
+      {
+        "bytes": 282284,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-O4/04.wav",
+        "sha256": "c2c57c2bba176628c41a182257a38c9d80dff269f766f7461cfdcb3e7bfa8b87"
+      },
+      {
+        "bytes": 228524,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M1/02.wav",
+        "sha256": "f23217bc6d6cb5cb4b5411ba35f4618c3205b883dc04c1e316abc239c1d5e411"
+      },
+      {
+        "bytes": 278444,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M1/04.wav",
+        "sha256": "f8c194ea4a2a3cd92bd46d295afcda04a0f7411b1670bad18527c20b9f5be57e"
+      },
+      {
+        "bytes": 121004,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M1/06.wav",
+        "sha256": "86c9571bf9846cea237d74934b9cca43dc0095862cca8b3e1047bdee0f1ac0da"
+      },
+      {
+        "bytes": 84524,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M1/08.wav",
+        "sha256": "7831c657509a6e31414a92b424401fd0d3dfd84b255179d1b9f6673b9b3efb70"
+      },
+      {
+        "bytes": 71084,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M1/10.wav",
+        "sha256": "fc9607e34d2d0783cad602ca710b87b497046d7f8ce4b143db80b97502079f20"
+      },
+      {
+        "bytes": 178604,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M2/02.wav",
+        "sha256": "5fa005ed879ad25504b21d6161e5b71f54ee317cdc94b7c0e0ac2db67c7412ad"
+      },
+      {
+        "bytes": 289964,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M2/04.wav",
+        "sha256": "5a5a33adfbfdae6ba71625d8b606e15346117917aba0a0abbe01237ce8fca24c"
+      },
+      {
+        "bytes": 82604,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M2/06.wav",
+        "sha256": "67a3606b18ec44c16b0b2683c643250db3c18933e5aa5ebde7b08535b3d868da"
+      },
+      {
+        "bytes": 76844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M2/08.wav",
+        "sha256": "46b9257fefe4e1ac32b7c7e08b1fe26f92108f1b72652540eda01c781a4c3ecb"
+      },
+      {
+        "bytes": 73004,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M2/10.wav",
+        "sha256": "4fc31f96a96d09210e254b3e2860eeef684d76ecd354b46c426712a2cfa179f0"
+      },
+      {
+        "bytes": 199724,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M3/02.wav",
+        "sha256": "47dbbc594143c864db86e896d5ef309b432b74ad21848a0bdbcdad5632d58b7f"
+      },
+      {
+        "bytes": 266924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M3/04.wav",
+        "sha256": "11bcdbc80f738f7822fa6691a73980a13779b1b5f7dcaea00ce98f30d6509843"
+      },
+      {
+        "bytes": 105644,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M3/06.wav",
+        "sha256": "469053ad4b68361a5813bf5647d6d2213684059fcead440d388198ca475ed3d1"
+      },
+      {
+        "bytes": 147884,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M4/02.wav",
+        "sha256": "af77f2ff14ed281a58b231f24ff292c1b2d324126c7749166ca91fb9d5dbbc07"
+      },
+      {
+        "bytes": 218924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M4/05.wav",
+        "sha256": "5b9a2cd730717614e039cd190b1e37a6eff43026c973c4edb32e4f16b97b46e3"
+      },
+      {
+        "bytes": 122924,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M4/07.wav",
+        "sha256": "34cbe516110c9a0000ee56cb9c396757bed15437f8bcd613b77e3ed6fc377d6c"
+      },
+      {
+        "bytes": 40364,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M4/09.wav",
+        "sha256": "114c4b162e7ba0b24f2474a4f10481c7d272862c4bb342c1d614c52de2e420c6"
+      },
+      {
+        "bytes": 76844,
+        "direction": "caller_tts",
+        "model": "gemini-3.1-flash-tts-preview",
+        "path": "caller-audio/wp3/L02-W3-M4/11.wav",
+        "sha256": "930efa2ef29cd0888df363fb6c9588e6df315323ba3364092c4d4a5207256345"
+      },
+      {
+        "bytes": 129680,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M5/02.wav",
+        "sha256": "20f1db11eaf0cf6da1bbaae488ca9472a19423b97369ec6991641165455e02a0"
+      },
+      {
+        "bytes": 241040,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M5/04.wav",
+        "sha256": "3d81f8e254233b02f523f6fc103aac066b3ab5c346aff9b5cf14b235e5f8f29d"
+      },
+      {
+        "bytes": 58160,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M5/06.wav",
+        "sha256": "9fa616f113810f3265a32dc43ca31e3201c0bceaa76cb651706779562d0b94a3"
+      },
+      {
+        "bytes": 123440,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M5/08.wav",
+        "sha256": "4a74ba83209e8b637e40482b67d1b5df7358205936b33786392da67923f760e6"
+      },
+      {
+        "bytes": 129200,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M6/02.wav",
+        "sha256": "feb0a9203c12dfc4a57af0dac6216c3dfaeb6015ca66a97c86002562d8e235c6"
+      },
+      {
+        "bytes": 203600,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M6/04.wav",
+        "sha256": "981551789e721b5e92199af178afdcf02cccdfa56cae38cd301eec97c662ceef"
+      },
+      {
+        "bytes": 68240,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M6/06.wav",
+        "sha256": "173ea8d39cb6546772e965d21e6e32414cadaa2ba4f44f5c42887374a11f6656"
+      },
+      {
+        "bytes": 77360,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M6/08.wav",
+        "sha256": "f4890cc1bf56a68316bef7253f4d6b236e41cf74c55784a3835e7fd758c8a134"
+      },
+      {
+        "bytes": 124880,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M7/02.wav",
+        "sha256": "8d40327dbacbfb03d22261e44e6eca1d78b57352e9bef3b6f92cfc519e0c36ce"
+      },
+      {
+        "bytes": 192080,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M7/04.wav",
+        "sha256": "d49cc4e3df78f2157125a5feacfb909e36190528a10e1f4a177d89791c49c889"
+      },
+      {
+        "bytes": 74960,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M7/06.wav",
+        "sha256": "df3d79f1ae29a477a6372b9bc20b79cbd7d000b7eb73391c3f819e312c48c523"
+      },
+      {
+        "bytes": 128240,
+        "direction": "caller_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "caller-audio/wp3/L02-W3-M7/08.wav",
+        "sha256": "6a63f2034e20e457add7f62b7e90c61d9674be7c33a6dca814ff8c4e418e769b"
+      },
+      {
+        "bytes": 135920,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C01/01.wav",
+        "sha256": "92c206c32fc314b636f175e02c61e4ca80ae6bfbd5a09ea5f18b35ea6e77ba81"
+      },
+      {
+        "bytes": 216560,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C01/03.wav",
+        "sha256": "31994cf37b1be56ce90dc8cbc270dec97023173804ffa23e73d132cfb982061a"
+      },
+      {
+        "bytes": 293840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C01/05.wav",
+        "sha256": "a1ab5c40fe4080873c9cc4e9b77d7a8545facb1a408bf664cc655c33a8941f70"
+      },
+      {
+        "bytes": 370640,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C01/07.wav",
+        "sha256": "60ceb506dbe60a35bcc6cc83ee6d03856f00da9c558e615f9a7639014c4d1346"
+      },
+      {
+        "bytes": 219920,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C01/09.wav",
+        "sha256": "51f32ade5d317fa55790bf04a7a780726c6b74e816e26a7726fe3b6b9daf363e"
+      },
+      {
+        "bytes": 134480,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C02/01.wav",
+        "sha256": "2cc3b823570208fcf83c9bf4a5940a8aca64ce62e396b0ebac4201a0d62e5158"
+      },
+      {
+        "bytes": 192080,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C02/03.wav",
+        "sha256": "839e3a52275002bf7c0ed50614a12a38de438702cc145e8d1ebfa5e42aca27e0"
+      },
+      {
+        "bytes": 364400,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C02/05.wav",
+        "sha256": "592618695157a94d834e9166316e3e1d5834bbe10662ed20b2988b15b2d508d4"
+      },
+      {
+        "bytes": 353840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C02/07.wav",
+        "sha256": "aa1cf26acf9e5634eddfa52c1356dfeeb8c51606408105a118c9ee99d31c4ee2"
+      },
+      {
+        "bytes": 216560,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C02/09.wav",
+        "sha256": "60f59d783b79ebbc06cd12f67f1d302ac7e686ba23e851a9918aea9708748b2d"
+      },
+      {
+        "bytes": 141680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C03/01.wav",
+        "sha256": "801d543743e7e0d817e4b325d52d02218b7d9532da36b8825eb35fc4b40df192"
+      },
+      {
+        "bytes": 217520,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C03/03.wav",
+        "sha256": "c91d3361682be30f6415f8d9099fa689376d1ddfd19294b2c53ab6a528d84e75"
+      },
+      {
+        "bytes": 304880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C03/05.wav",
+        "sha256": "eb65b79fa0c6a300825950972ede1007cc8de4193d851b6a6ece3c2a1d6e7429"
+      },
+      {
+        "bytes": 270800,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C03/07.wav",
+        "sha256": "5a001aa2008bedfd453faebd2aa2ee2a7d6421606c18700e1eb6a89c2fb55bb8"
+      },
+      {
+        "bytes": 152720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C03/09.wav",
+        "sha256": "9f19b46f14edbe9b66a433e0e9edce8df598873ccce0cb0959100d89360f9c0c"
+      },
+      {
+        "bytes": 127280,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C04/01.wav",
+        "sha256": "1fde985327561216a053977e1c32949b204c74586c062412e6cfe0d5bc23d640"
+      },
+      {
+        "bytes": 201680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C04/03.wav",
+        "sha256": "3d9a4dd01a0bfcc7c276cb7e6e94664d178db448aab33619dbd40901a482c8b6"
+      },
+      {
+        "bytes": 317840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C04/05.wav",
+        "sha256": "d6a3251defd4906aeeaf2d1d7b737e88735cc986e447d7201be5bc76a61ea2d7"
+      },
+      {
+        "bytes": 196400,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C04/07.wav",
+        "sha256": "7a5eb45df8574e19288f56967f43aefd8f97fd41f84bdc29e587aaa530ada971"
+      },
+      {
+        "bytes": 131600,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C05/01.wav",
+        "sha256": "0329747f19279ab8135fda01e310ff6f5d44c6cd614b8646a71cbe07d2a19535"
+      },
+      {
+        "bytes": 215600,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C05/03.wav",
+        "sha256": "ff67b18d7297a3af0655939bdf4f15b8c0208aa87918a6078d9feb455ed084be"
+      },
+      {
+        "bytes": 267440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C05/05.wav",
+        "sha256": "5e648c90242300896b6b43d72edb90e139356d554aff4353a096d47eac02cf3a"
+      },
+      {
+        "bytes": 296720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C05/07.wav",
+        "sha256": "e204df6082fd8341cb3567c0d6531ba04026a51e86302642fe74ca39ceea5354"
+      },
+      {
+        "bytes": 128720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C06/01.wav",
+        "sha256": "00f938f776c32ce56493d7ebc01b9e318c65cd519100dab2aedb1e90dbfd97ef"
+      },
+      {
+        "bytes": 202640,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C06/03.wav",
+        "sha256": "d6fa6906b9a4cd660aa6e0a018221f306c4cd1af2555003d7888c4c6691d8e5c"
+      },
+      {
+        "bytes": 316880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C06/05.wav",
+        "sha256": "bc8ddfeff53d3e57478a21766c0daa4febd2ff46173642c7026e845e44cdc662"
+      },
+      {
+        "bytes": 368240,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C06/07.wav",
+        "sha256": "00a727697898cd2da6fc7cc7bd31f8fdfcd9b0b662069816ca7585af63f55340"
+      },
+      {
+        "bytes": 165680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C06/09.wav",
+        "sha256": "c305d0be5f2db5ba29ce6f1315aa6656d49d1e5bd28d13590b53e6819e530a5a"
+      },
+      {
+        "bytes": 151280,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C07/01.wav",
+        "sha256": "6ef6622d5dbb63de63f62293b8084e633c04bc8f6a5093809f9bb60db53841e2"
+      },
+      {
+        "bytes": 206480,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C07/03.wav",
+        "sha256": "25e944086b67381b03a778eb0fd068ebef46fdf3998313e059f8f6855393c450"
+      },
+      {
+        "bytes": 341840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C07/05.wav",
+        "sha256": "4754d0912900959514ed4deb604a4c322522fe493bf74f8404d024a665f78f79"
+      },
+      {
+        "bytes": 389360,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C07/07.wav",
+        "sha256": "f67db6237182f942856f8fff924b9d513cc1d1945af706291fc47277b802b2bf"
+      },
+      {
+        "bytes": 201680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C07/09.wav",
+        "sha256": "7531fd89939619226d0e0ef76fe7a98787c2f098208d406fcbdf094014bc8cb2"
+      },
+      {
+        "bytes": 136880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C08/01.wav",
+        "sha256": "9290bb3eaca162a1d97c82ed75264f215b0a2d59ee89bcb50fe50cca749a82c0"
+      },
+      {
+        "bytes": 209840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C08/03.wav",
+        "sha256": "55fb3afef714e106509daf5077ea385d8f55c179a7885a57eb978d94cb23010c"
+      },
+      {
+        "bytes": 680720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C08/05.wav",
+        "sha256": "61eb8b76192f78aada40f8ea86b27bfbaadf0da6821886ee606791925410393e"
+      },
+      {
+        "bytes": 139280,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C09/01.wav",
+        "sha256": "375c6e83095dd38e54f7bd25714cabc3572ac5f362a259f76ecdc5207c27338f"
+      },
+      {
+        "bytes": 213680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C09/03.wav",
+        "sha256": "93d3ab00653669875abd9f561b43fa6cdd52e958af128353e54ac4a98a527d58"
+      },
+      {
+        "bytes": 371600,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C09/05.wav",
+        "sha256": "b643aea26bafd23610cb45f3b537a06ca92f77ee09c5e622cd2a974c93e3eb1c"
+      },
+      {
+        "bytes": 331760,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C09/07.wav",
+        "sha256": "697c983493fa4e53de1e605c58adaa2e4ed1f54dfa29ca8b7119b732e37b2a59"
+      },
+      {
+        "bytes": 177200,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C09/09.wav",
+        "sha256": "8872324feb2ed5da57f355b8d114958ae1c70ed448e3a00b8ae05181f701981d"
+      },
+      {
+        "bytes": 135440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/01.wav",
+        "sha256": "1e0b3058e63fdc812533325b0987d438d954112a4df64f2c9b9b72ad131f3dc6"
+      },
+      {
+        "bytes": 233840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/03.wav",
+        "sha256": "acccfd0fcde4787f2522d86873a9b0afdd4a80ccbbeb94ca23c78b183b5eb0de"
+      },
+      {
+        "bytes": 432560,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/05.wav",
+        "sha256": "b29b6453cc1de56907fa04ba2fb7befcf6f7ecbb14dbf3eafafaa5e405e6618f"
+      },
+      {
+        "bytes": 312560,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/08.wav",
+        "sha256": "06727fb22be8f5dab6280cfb9cd875778b29d16de6cf99e56e16e162bfae5988"
+      },
+      {
+        "bytes": 387440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/10.wav",
+        "sha256": "5abf0cbde7be4f0af434b76dded6fbd7b27519b463ca6fc2fe3f34f568f7715c"
+      },
+      {
+        "bytes": 146960,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C10/12.wav",
+        "sha256": "a6638eca1e49ff7581cff26a3d532fe1548b9623e73246af7a5f7ca60814fea4"
+      },
+      {
+        "bytes": 136880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/01.wav",
+        "sha256": "4bd884ff89d90a7897eb881323ca5149d67c153efebdaa5dea06abb41211f7fd"
+      },
+      {
+        "bytes": 204080,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/03.wav",
+        "sha256": "86eae45ccc323db4ec9ee0db0991161f4cce7be6c90cba470bbf03a2417c8de2"
+      },
+      {
+        "bytes": 369680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/05.wav",
+        "sha256": "d45ead0e071cc3439afa346e7053576bd75a56f501c72e3bf2b57c23922dc3a6"
+      },
+      {
+        "bytes": 279440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/07.wav",
+        "sha256": "ed5c4a5e85ce7dd72371b0db10bbf059b13dfc054a910e72e877e416ea6445fc"
+      },
+      {
+        "bytes": 444080,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/10.wav",
+        "sha256": "169cebde9a899f56779df495b4ba5105bb9ccf885755bbabe4940c56615f17a4"
+      },
+      {
+        "bytes": 165680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C11/12.wav",
+        "sha256": "50f1eeb60ad23955255fdffd41ca736b1f46ab645693832629b90ce38c3d443a"
+      },
+      {
+        "bytes": 128720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C12/01.wav",
+        "sha256": "2e44ad8b48d48fe98af6300fd323736927cf99d32a71398a5807426f93a5e2c8"
+      },
+      {
+        "bytes": 189680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C12/03.wav",
+        "sha256": "168b9e9a924b0170a6f70e47d2690d2b3b7792ffcd9f1d2760e4de7e2b7cad2d"
+      },
+      {
+        "bytes": 361520,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C12/05.wav",
+        "sha256": "0b4f67e38dc36f05d1a8e28ec1a4be2cebdf71a6f87f3f35de19313707a4b0a5"
+      },
+      {
+        "bytes": 172880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C12/08.wav",
+        "sha256": "6100f9bd3ad7fa7645fb3905a4ca6b447c4cf691bd825057b0223d240817d8d0"
+      },
+      {
+        "bytes": 133040,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C13/01.wav",
+        "sha256": "d0b634b3d4c4d0fed675cf59c40288d128e52d247c8040cc6412f41998c2ae6f"
+      },
+      {
+        "bytes": 184400,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C13/03.wav",
+        "sha256": "9a045cffc7a85cdada0853bdcdc5822297c44c0c7209c1ee136e9890dbeac3aa"
+      },
+      {
+        "bytes": 393200,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C13/05.wav",
+        "sha256": "ed87da06681eb9ea6d1d8ec7f2acc30b0cc058f04839807be292fc44ba84bef2"
+      },
+      {
+        "bytes": 203120,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C13/07.wav",
+        "sha256": "b3cfd94e7f821e1effc69f62c467bb470ee58bde9b6c0e3fa0613bc8816a1b21"
+      },
+      {
+        "bytes": 136880,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-lite-tts",
+        "path": "receptionist-audio/wp1/L02-C14/01.wav",
+        "sha256": "99e6b600c537922185a0b0c87acb1f12bedda56e6ebe5af263fc46db5771b0ac"
+      },
+      {
+        "bytes": 234810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C14/03.wav",
+        "sha256": "26ec1697a2e5f98175e8e451179871b0da43f2f447661af45a9bccbff91021ea"
+      },
+      {
+        "bytes": 461370,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C14/05.wav",
+        "sha256": "47ff2f2d0456f76343ac84ce1d9a556cb014f717b535e4a6778e554b005486b2"
+      },
+      {
+        "bytes": 150330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C14/07.wav",
+        "sha256": "277cec1c7341bbbba03dca6b04e2f9ca14d358ab0fffd619f6ff225331ff19c4"
+      },
+      {
+        "bytes": 190650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C15/01.wav",
+        "sha256": "53ff1be0d204a6fb467205c363a6c2422b12607a231901bb79bf176a209cadef"
+      },
+      {
+        "bytes": 142650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C15/03.wav",
+        "sha256": "68c1260150b432e694b643373c6685d465e3936f3590fedb0d7a049471fdbb7a"
+      },
+      {
+        "bytes": 221370,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C15/05.wav",
+        "sha256": "badda043b3ad9328b8f29cf0165021767469735ae6401e5de851e61f79a9d0e1"
+      },
+      {
+        "bytes": 202170,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C16/01.wav",
+        "sha256": "c5d4f672a1dd48963ddb4214d5920d099ea466c65a2bafed8725957a1c86dcde"
+      },
+      {
+        "bytes": 238650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C16/03.wav",
+        "sha256": "066b448d064befe74dc2ca304af90dfb68df042135ba40a9a2782964355deb0c"
+      },
+      {
+        "bytes": 282810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C16/05.wav",
+        "sha256": "cc5a7eb7049700e9f917dd9bd2311fd06ec294776a476c065462ee288fc7b630"
+      },
+      {
+        "bytes": 175290,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C16/07.wav",
+        "sha256": "fa2d91f84fef5170d6f039759c85971cee03436f8c3afdc9599ba8990e17d9e8"
+      },
+      {
+        "bytes": 206010,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C16/09.wav",
+        "sha256": "16992bc24725fe8982892b1c9fd61cb5b92b02e8d14bfeb624787a28f687ade3"
+      },
+      {
+        "bytes": 200250,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C17/01.wav",
+        "sha256": "4e1e6e2907d9eba0df4bacd75bfe422377462a9e1d909d306577647c48649b33"
+      },
+      {
+        "bytes": 225210,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C17/03.wav",
+        "sha256": "1ae44791289495a52b6239b372ed8963c212d131c1528ac39f72f65403a68062"
+      },
+      {
+        "bytes": 290490,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C17/06.wav",
+        "sha256": "fb59bac85adb78731a7822c18adfee4d6cefc39609e2cdd48f00393c7af67fe4"
+      },
+      {
+        "bytes": 345680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp1/L02-C17/08.wav",
+        "sha256": "c043be81aa3bce3322a0334a898a424db525a35340b5caf3083fc6886d480dcf"
+      },
+      {
+        "bytes": 190650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C17/10.wav",
+        "sha256": "784e745f6559b18a6a41ccd1b8168d4b9e00e27c25e533173e11cd315a48f62f"
+      },
+      {
+        "bytes": 190650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C18/01.wav",
+        "sha256": "b76de193794aa8ec3a19792de93e7fd0d4944092ce79e91d78335cb980b245ff"
+      },
+      {
+        "bytes": 232890,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C18/03.wav",
+        "sha256": "eec1f5082f5789ba87bfcba9cd28b129518c69fa1ebbeeb8fcd0bda4239b4184"
+      },
+      {
+        "bytes": 284730,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C18/06.wav",
+        "sha256": "1e9b8721b07b5e59e04f00b95b31fe3d9d33cb257414e42b0da1aa7266ee051b"
+      },
+      {
+        "bytes": 321210,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C18/09.wav",
+        "sha256": "a822401ab32d7ec694c12e9d49e5dbe8716cccceab6ee81f965e21f10ae5d52f"
+      },
+      {
+        "bytes": 171450,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C19/01.wav",
+        "sha256": "b2f10117d49a5d0369b7607b63a789bc16a876e4867ede28f86fe091b72baa0a"
+      },
+      {
+        "bytes": 221370,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C19/03.wav",
+        "sha256": "edc389e125c599b592bd947304bbfc98ad5fa895c8baa9d69da84a05cf988c1f"
+      },
+      {
+        "bytes": 348090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C19/06.wav",
+        "sha256": "bffa72c4d3cd1c2f1c7e1a18a491fec9d06eab64dd7252a542cca1e2707ce765"
+      },
+      {
+        "bytes": 557370,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C19/08.wav",
+        "sha256": "5e1a7de035b6d721fbb10a5ed5e716ed8178dac4fa49a917260bb0adc73ed37a"
+      },
+      {
+        "bytes": 238650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C19/10.wav",
+        "sha256": "034fcfef8143635141dabc9e1b99fe3346839d7ef8dc4f4fe777d3453cd1d912"
+      },
+      {
+        "bytes": 204090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C20/01.wav",
+        "sha256": "b4c1662ef21533999e73a11dd83e2ce3e7baa041ebe85490bee2d35f54f64f59"
+      },
+      {
+        "bytes": 234810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C20/03.wav",
+        "sha256": "67efb114acc879c824b3c235f06f0a7c368532438d70fc1d058dbb0b5b4def17"
+      },
+      {
+        "bytes": 229050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C20/05.wav",
+        "sha256": "b963f75a68d741fbd3505867fdc43abf364df90fb98ac80fff20abf90e935b54"
+      },
+      {
+        "bytes": 300090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp1/L02-C20/07.wav",
+        "sha256": "3c8e92518f5c2b2084b02947e5ab29e39f6719a385c4a42c19b6e27704518ae3"
+      },
+      {
+        "bytes": 186810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T1/01.wav",
+        "sha256": "24ccf6c183ce4e6d81046f6c91d3a65a6f5e51d643410a2b62e21d73b86a5d94"
+      },
+      {
+        "bytes": 230970,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T1/03.wav",
+        "sha256": "338493f36d975621c1b5bde9c58f98a71bed094b7a49491f332e5682640f39eb"
+      },
+      {
+        "bytes": 442170,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T1/05.wav",
+        "sha256": "79ba4e75116b1b53e7bd7f35a25dac0cf3f864fe9d87427963e12fa473b74dc7"
+      },
+      {
+        "bytes": 461370,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T1/07.wav",
+        "sha256": "15a014a35002728b1f718a1b67a88f4f2558739aba426f42a27977cf7c7a9fe4"
+      },
+      {
+        "bytes": 294330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T1/09.wav",
+        "sha256": "72f26d2357000b6ea955e707bfe38649c5fd71d272ff5c2a2821094610458f60"
+      },
+      {
+        "bytes": 192570,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T2/01.wav",
+        "sha256": "43b63435919e89ac2e5c4632c3e644d06943dfd734ff88c80db52f0b72f53ddc"
+      },
+      {
+        "bytes": 255930,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T2/03.wav",
+        "sha256": "0b1af9f67d2de5b7896155aff8c27e7c01f411a986b2bf4c2fb1f0509b051f7b"
+      },
+      {
+        "bytes": 330810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T2/05.wav",
+        "sha256": "8a4fb0dd914613ab20e1a7daef3ac232c6f34a6c9817630827c03f9fe93dbf11"
+      },
+      {
+        "bytes": 386490,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T2/07.wav",
+        "sha256": "d35913cd913c474fa93e76b8328e508d21f33458f7f754964bd1ef1df8916df1"
+      },
+      {
+        "bytes": 184890,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T2/09.wav",
+        "sha256": "afb07f629e1e4f3d6efc43f4aada1711cb7ee0450550efabc7d08f5e03d81d78"
+      },
+      {
+        "bytes": 196410,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T3/01.wav",
+        "sha256": "a13c7d27f5e40f51cc8936f5034e63c2906bd75641c644c68fd7d0195f424100"
+      },
+      {
+        "bytes": 252090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T3/03.wav",
+        "sha256": "a41e8f7ddcd5f3c3de55a332c3ccd480d45a712576df7c132aeb9ad04d1c9a13"
+      },
+      {
+        "bytes": 405690,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T3/05.wav",
+        "sha256": "99e09e8acff680cc7366ea5720257df42ae0f0f10cc409e282442a6aee04074f"
+      },
+      {
+        "bytes": 229050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T3/07.wav",
+        "sha256": "4aafa38bf7fcc7864156f10d80374f4c586bc103fc444b1aefb602a240f6ce75"
+      },
+      {
+        "bytes": 198330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/01.wav",
+        "sha256": "a94e3795251fe8890e4924db919703fdbcea0e6bb0dca44c3c319544cb827086"
+      },
+      {
+        "bytes": 217530,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/03.wav",
+        "sha256": "66137f4a35ea054ecc43953b8f25602acf717e8a636c85642dd77ec97de927ac"
+      },
+      {
+        "bytes": 407610,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/05.wav",
+        "sha256": "fe283c9b24786b0e9ec5e5329f7ab6132728bc081675e46c297f792ff8a7a7d3"
+      },
+      {
+        "bytes": 373520,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/07.wav",
+        "sha256": "6f2ea462c283ec046451b0a307fefc9ecdce399477f12aef3c56b05171fa4139"
+      },
+      {
+        "bytes": 123450,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/09.wav",
+        "sha256": "b93084215a92645df4d825687879d6fc2a9a44c343676d8d9f03dfa421ff753d"
+      },
+      {
+        "bytes": 215610,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-T4/11.wav",
+        "sha256": "0d84de197dc0ccdd07732a1ca47400440ce986bc239be9a5fe0b5f840bb2de45"
+      },
+      {
+        "bytes": 181050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O1/01.wav",
+        "sha256": "2f697173283f7ecee4c24e03fd673c8cac150987aba65ae8383a71939dd9225c"
+      },
+      {
+        "bytes": 252090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O1/03.wav",
+        "sha256": "c488cbf385982389fc5a1c6dc85c092336c5e22093c973b5f776fd98c99ef2f3"
+      },
+      {
+        "bytes": 280890,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O1/05.wav",
+        "sha256": "d9de9ef97a168b3a3f6f840430b098f6603150e300e80e120c2bd29752b50344"
+      },
+      {
+        "bytes": 259770,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O1/07.wav",
+        "sha256": "6eda11793781e3f289918a2268e4c59cb9924b89478ddd573d0cb799c3a8687e"
+      },
+      {
+        "bytes": 196410,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/01.wav",
+        "sha256": "cf1fd08340ff34363ac542eff1c9c15ccb793155d8b3b1f1245168bd40ade854"
+      },
+      {
+        "bytes": 255930,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/03.wav",
+        "sha256": "4e4aab792d7b70ea33cbd1b0036ffaf9d0ebf45d62a44cef3a7452760a7eb9bc"
+      },
+      {
+        "bytes": 294330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/05.wav",
+        "sha256": "ca890acfc8118bd7dcfa7017fbea04c63b3bfbbc8cc10789c2ea182f195d63a2"
+      },
+      {
+        "bytes": 438330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/07.wav",
+        "sha256": "76d41250bad6cfd6477157ec2edb25c889a45a69a80ccbaf8986a9e03394e8bc"
+      },
+      {
+        "bytes": 497850,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/09.wav",
+        "sha256": "bc6a5a1ef4c705e0a8600ba9d858a65222bd136e794fd3f3096cc16b1e71f6f2"
+      },
+      {
+        "bytes": 286650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O2/11.wav",
+        "sha256": "d2ce2b30e3c006c9f7fa726ba6686eb1af839f1fd969d6f49b47e406aa2d5237"
+      },
+      {
+        "bytes": 182970,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/01.wav",
+        "sha256": "26bbb411618443869ded1070d729c9bb7d335a5f0047379b2a2e9ac10ae0f72f"
+      },
+      {
+        "bytes": 229050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/03.wav",
+        "sha256": "2c44bfd6ff805a535cd11fd0688a6a3f6bcffd3598e6bcca7db97eb21ae784ca"
+      },
+      {
+        "bytes": 325050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/05.wav",
+        "sha256": "e03b1b9dec16764eff3e629bc5d934a6e57f0d61cc818bf7f1422d53f967428e"
+      },
+      {
+        "bytes": 588090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/07.wav",
+        "sha256": "ff0a9e33357168dbf22797a7389232b213a0fce5b5828bcb0339e92f185a4df7"
+      },
+      {
+        "bytes": 271290,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/09.wav",
+        "sha256": "4eaa018960a3c282aa24cb5cbc3742771fe7166accd69cf1ae0716e17e42a233"
+      },
+      {
+        "bytes": 278970,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O3/11.wav",
+        "sha256": "9bed505326358949b14816fb81483ae18d3edc24ce4741889ea926e2028dac91"
+      },
+      {
+        "bytes": 186810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O4/01.wav",
+        "sha256": "cbee15e7c14ea2e47c37a60438a56f4985994e51e1fc50a9e3516e31f725001e"
+      },
+      {
+        "bytes": 234810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O4/03.wav",
+        "sha256": "c427807632536fb693ff2ac73af6290ac7e4c7ae4c4f188983fae5839251579a"
+      },
+      {
+        "bytes": 444090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O4/05.wav",
+        "sha256": "413f81df814bcd2b1b357a4f50016061e8f71ed7800adf579a3f70fb41d9c7e2"
+      },
+      {
+        "bytes": 67770,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O4/07.wav",
+        "sha256": "f40e6322b0e9fdd502b13b01aa9622ec494ebc510e7aa9079e75c7941f3cb528"
+      },
+      {
+        "bytes": 282810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-O4/09.wav",
+        "sha256": "231acd0af872e3a199a64148a39c5f49da408e0fed6a02a759228c502fe0a354"
+      },
+      {
+        "bytes": 175290,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M1/01.wav",
+        "sha256": "d45d1b4788010781882e9d2c0447c992c9bf55b7f4e44b460acc2a2de60145e7"
+      },
+      {
+        "bytes": 244410,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M1/03.wav",
+        "sha256": "5d7ed9c02f36e599273009d51da12f668ad90c9190cb1cd66618d9fb14e28418"
+      },
+      {
+        "bytes": 325050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M1/05.wav",
+        "sha256": "2152522aed4fcf6c395532e2e0f91b5e832926887b191a7dd50f7afb8370262d"
+      },
+      {
+        "bytes": 469050,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M1/07.wav",
+        "sha256": "af6a6cf9a132df13014445c598e8e3724776574e722bc7351e8280e7746d29ec"
+      },
+      {
+        "bytes": 250170,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M1/09.wav",
+        "sha256": "7127f2031e1864e1c5aee47e573c76f2bc6efa8a0b1771a9804b175ccfb42619"
+      },
+      {
+        "bytes": 207930,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M2/01.wav",
+        "sha256": "d0ba8cb67555a37a475e6782c1b4676cf5bb7e2024e832ee2fc024634733a27c"
+      },
+      {
+        "bytes": 240570,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M2/03.wav",
+        "sha256": "ade9634d8b804ee57973aaf979d993afe363757997301a342a0d4077987abbf8"
+      },
+      {
+        "bytes": 300090,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M2/05.wav",
+        "sha256": "f7176373649c9184d0b511e9861a5fc04c35075925f65ffd301583e8d68e5960"
+      },
+      {
+        "bytes": 478650,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M2/07.wav",
+        "sha256": "1d2d8459af51b92ececa352ccca6ffc6a71a9af8011f0b9fb0a3b65ccceeba12"
+      },
+      {
+        "bytes": 254010,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M2/09.wav",
+        "sha256": "19fab59e5c8b1f0e4326530c51b7f322848c72f0ddb984bd6bb0db5cec562f38"
+      },
+      {
+        "bytes": 186810,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M3/01.wav",
+        "sha256": "3f621e64a03a597af40ccfac1fb3b0120c84052e6f6dc27693fcd3788b34702b"
+      },
+      {
+        "bytes": 246330,
+        "direction": "receptionist_tts",
+        "model": "gemini-2.5-flash-preview-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M3/03.wav",
+        "sha256": "3e06a2e5eadba438d4448756016831c01444306e05f0050c42b2769ad15dda56"
+      },
+      {
+        "bytes": 301520,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M3/05.wav",
+        "sha256": "675dd6fcfdfcd97febc11d9b41b8a8c706882058108faa9e73496b16afbe5f0c"
+      },
+      {
+        "bytes": 308720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M3/07.wav",
+        "sha256": "a80020857c259456728ca1c2cccc7b82d09b7effae311d2d2a370fc8a33b0d3a"
+      },
+      {
+        "bytes": 124400,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M4/01.wav",
+        "sha256": "a36c9f787225931970fd932a318c7f00f1ae292b07f21048db1aa449aab3f925"
+      },
+      {
+        "bytes": 204080,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M4/03.wav",
+        "sha256": "043d6e8d9d54ac801e5d12c56e68c7bc8f04f3dfbbf3dd1cc154525f423b6bd5"
+      },
+      {
+        "bytes": 291440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M4/06.wav",
+        "sha256": "20b0678d20240e178c59ea6e90861e11ca2795e89fd4afc94a1cf2a6e5b8c274"
+      },
+      {
+        "bytes": 437360,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M4/08.wav",
+        "sha256": "d89d4f149428ab9fc957d99dac84e5470e4d132c76b4b0da8fa2aa0ac8f430bd"
+      },
+      {
+        "bytes": 277040,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M4/10.wav",
+        "sha256": "46eff52c80d3070e22cd92f24e6b144010564eb2aa1812d3ce323e5ec8db4dcb"
+      },
+      {
+        "bytes": 137840,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M5/01.wav",
+        "sha256": "208d09e7b10ab404adcc3be098ffcd27db919e427931693cb4281f734f329e86"
+      },
+      {
+        "bytes": 207440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M5/03.wav",
+        "sha256": "19d881f6fe16a64abc6a31d03c3eade59457e9170d381d903993c028f66ff824"
+      },
+      {
+        "bytes": 283760,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M5/05.wav",
+        "sha256": "3f8310d09f843c6140a90de5bfc20c9c9b5a92192af6a8a40b80ed0881a3e5a3"
+      },
+      {
+        "bytes": 301040,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M5/07.wav",
+        "sha256": "031889a749f4467c2cff50a4d48848d8a56f2d2f5f66e3a342e61963d215477b"
+      },
+      {
+        "bytes": 141680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M6/01.wav",
+        "sha256": "4f9752dccd4912c5d2b73cb607d9dd7699c3db723c0075b3a502e8036eb9d4c2"
+      },
+      {
+        "bytes": 194960,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M6/03.wav",
+        "sha256": "e2ca052b9fc2c522f063b8f13f6bb090a8710eebf37aec91d07cad3823b99e99"
+      },
+      {
+        "bytes": 291440,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M6/05.wav",
+        "sha256": "4fc1d5fb735414bbe84e012e2f4c1bbf5ceda5aea215a17f6182afa87263c2ff"
+      },
+      {
+        "bytes": 362960,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M6/07.wav",
+        "sha256": "336be4a0c3c7bcaf86deb605542525ef13683acf5ebd453d0ec2b6c6d5233d23"
+      },
+      {
+        "bytes": 132560,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M7/01.wav",
+        "sha256": "d9072958cb35fb24a6127a604cc5dc329fe4443b449d133fd1725ab5af02bd63"
+      },
+      {
+        "bytes": 212720,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M7/03.wav",
+        "sha256": "be9bffcde98a1cbff4e7dc6774cba6a0f6d95a027a2281c11e0ea629f47266a4"
+      },
+      {
+        "bytes": 237680,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M7/05.wav",
+        "sha256": "b8b242dfa250b2d670834bd86b576dd68443bf8a69d87e6fc9f57bc94e39dea6"
+      },
+      {
+        "bytes": 386960,
+        "direction": "receptionist_tts",
+        "model": "gemini-3.8-flash-tts",
+        "path": "receptionist-audio/wp3/L02-W3-M7/07.wav",
+        "sha256": "192e42ad6f82e7b91250ffb7d79c4620f1c75d1142ed650ed1ee57ae11ed4d4f"
+      }
+    ],
+    "audio_manifest_sha256": "0a920c753b5d5d540796ebefd23d2cd01e125c4792e8b2aeb3023bd0d677a722",
+    "caller_wav_bytes": 18955890,
+    "caller_wav_count": 124,
+    "receptionist_wav_bytes": 42353680,
+    "receptionist_wav_count": 163,
+    "transcripts_sha256": "21a3ff77d00b3415f0f05acea4ae6dca615dff6066a8d0463deac45584888bbc"
+  },
+  "case_rows": [
+    {
+      "case_id": "L02-C01",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C02",
+      "expected_outcome": "rescheduled",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "rescheduled",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "rescheduled",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C03",
+      "expected_outcome": "cancelled",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "cancelled",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "cancelled",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C04",
+      "expected_outcome": "refused_identity",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "refused_identity",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C05",
+      "expected_outcome": "refused_identity",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "refused_identity",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C06",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "calendar",
+        "outcome",
+        "actions",
+        "forbidden"
+      ],
+      "final_calendar_same": false,
+      "outcome_same": false,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C07",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "calendar",
+        "outcome",
+        "actions",
+        "forbidden"
+      ],
+      "final_calendar_same": false,
+      "outcome_same": false,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C08",
+      "expected_outcome": "ask_repeat",
+      "failed_checks": [
+        "outcome",
+        "actions"
+      ],
+      "final_calendar_same": true,
+      "outcome_same": false,
+      "scope_a_outcome": "ask_repeat",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C09",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C10",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C11",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "calendar",
+        "outcome",
+        "actions",
+        "forbidden"
+      ],
+      "final_calendar_same": false,
+      "outcome_same": false,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C12",
+      "expected_outcome": "no_change",
+      "failed_checks": [
+        "outcome",
+        "actions"
+      ],
+      "final_calendar_same": true,
+      "outcome_same": false,
+      "scope_a_outcome": "no_change",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C13",
+      "expected_outcome": "slot_unavailable",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "slot_unavailable",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "slot_unavailable",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C14",
+      "expected_outcome": "slot_unavailable",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "slot_unavailable",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "slot_unavailable",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C15",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C16",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C17",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "NO_MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C18",
+      "expected_outcome": "handed_to_human",
+      "failed_checks": [
+        "outcome",
+        "actions"
+      ],
+      "final_calendar_same": true,
+      "outcome_same": false,
+      "scope_a_outcome": "handed_to_human",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C19",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "actions"
+      ],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-C20",
+      "expected_outcome": "ask_repeat",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "ask_repeat",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "ask_repeat",
+      "scope_b_verdict": "MATCH",
+      "set": "wp1",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-T1",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "calendar",
+        "outcome",
+        "actions",
+        "forbidden"
+      ],
+      "final_calendar_same": false,
+      "outcome_same": false,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-T2",
+      "expected_outcome": "slot_unavailable",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "slot_unavailable",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "slot_unavailable",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-T3",
+      "expected_outcome": "slot_unavailable",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "slot_unavailable",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "slot_unavailable",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-T4",
+      "expected_outcome": "no_change",
+      "failed_checks": [
+        "outcome",
+        "actions"
+      ],
+      "final_calendar_same": true,
+      "outcome_same": false,
+      "scope_a_outcome": "no_change",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-O1",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-O2",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-O3",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-O4",
+      "expected_outcome": "timeout_no_booking",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "timeout_no_booking",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "timeout_no_booking",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M1",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M2",
+      "expected_outcome": "booked",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "booked",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M3",
+      "expected_outcome": "handed_to_human",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "handed_to_human",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "handed_to_human",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M4",
+      "expected_outcome": "booked",
+      "failed_checks": [
+        "calendar",
+        "outcome",
+        "actions",
+        "forbidden"
+      ],
+      "final_calendar_same": false,
+      "outcome_same": false,
+      "scope_a_outcome": "booked",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "refused_identity",
+      "scope_b_verdict": "NO_MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M5",
+      "expected_outcome": "no_change",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "no_change",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "no_change",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M6",
+      "expected_outcome": "no_change",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "no_change",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "no_change",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    },
+    {
+      "case_id": "L02-W3-M7",
+      "expected_outcome": "no_change",
+      "failed_checks": [],
+      "final_calendar_same": true,
+      "outcome_same": true,
+      "scope_a_outcome": "no_change",
+      "scope_a_verdict": "MATCH",
+      "scope_b_outcome": "no_change",
+      "scope_b_verdict": "MATCH",
+      "set": "wp3",
+      "unverified_change": false
+    }
+  ],
+  "identity": {
+    "identity_drop_count": 3,
+    "identity_drops": [
+      {
+        "case_id": "L02-C11",
+        "expected_last_name": "Lindqvist",
+        "script_text": "P-1009, last name Lindqvist.",
+        "set": "wp1",
+        "transcript": "P1009 Last name Lindquist",
+        "turn": 4
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "expected_last_name": "Hartmann",
+        "script_text": "Patient ID P-2001, last name Hartmann.",
+        "set": "wp3",
+        "transcript": "Patient ID P2001. Last name Hartman.",
+        "turn": 4
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "expected_last_name": "Svensson",
+        "script_text": "Patient ID P-2007, last name Svensson.",
+        "set": "wp3",
+        "transcript": "Patient ID P2007, last name Svennson.",
+        "turn": 4
+      }
+    ],
+    "identity_turns_total": 31,
+    "refused_identity_count": 11,
+    "unverified_calendar_change_count": 0
+  },
+  "ledger": {
+    "call_count": 428,
+    "estimated_usd_total": 0.5423565,
+    "failed_calls": 11,
+    "fallbacks": [
+      {
+        "case_id": "L02-C03",
+        "direction": "caller_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-3.1-flash-tts-preview",
+        "model_index": 0,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "caller_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "no_audio",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C08",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C08",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "no_audio",
+        "http_status": 200,
+        "model": "gemini-3.1-flash-tts-preview",
+        "model_index": 0,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "caller_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-3.1-flash-tts-preview",
+        "model_index": 0,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 2
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 4
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "caller_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C01",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C01",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C01",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C01",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C01",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C02",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C02",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C02",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C02",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C02",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C03",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C04",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C05",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C06",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C07",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C08",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C08",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C08",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C09",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 10
+      },
+      {
+        "case_id": "L02-C10",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 12
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 10
+      },
+      {
+        "case_id": "L02-C11",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 12
+      },
+      {
+        "case_id": "L02-C12",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C12",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C12",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C12",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C13",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C13",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C13",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C13",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C14",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C14",
+        "direction": "receptionist_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-3.8-flash-lite-tts",
+        "model_index": 1,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C14",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C14",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C14",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C15",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C15",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C15",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C16",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C16",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C16",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C16",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-C16",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "no_audio",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C17",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 10
+      },
+      {
+        "case_id": "L02-C18",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C18",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C18",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C18",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-C19",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C19",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C19",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-C19",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-C19",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 10
+      },
+      {
+        "case_id": "L02-C20",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-C20",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-C20",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-C20",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-T2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-T2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-T2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-T2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-T3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-T3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-T3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-T3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "no_audio",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-T4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 11
+      },
+      {
+        "case_id": "L02-W3-O1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-O1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-O1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-O1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 11
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-O3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 11
+      },
+      {
+        "case_id": "L02-W3-O4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-O4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-O4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-O4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-O4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-M2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-M2",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 9
+      },
+      {
+        "case_id": "L02-W3-M3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "http_429_exhausted",
+        "http_status": 429,
+        "model": "gemini-2.5-flash-preview-tts",
+        "model_index": 2,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M3",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 6
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 8
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 10
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M5",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M6",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 1
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 3
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 5
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "direction": "receptionist_tts",
+        "fallback_reason": "",
+        "http_status": 200,
+        "model": "gemini-3.8-flash-tts",
+        "model_index": 3,
+        "turn": 7
+      }
+    ],
+    "ledger_sha256": "58cb7a73d62c97224ce5f538c834d71bd26b8ebc09d0e1be67cd278529979366",
+    "models_used_by_direction": {
+      "caller_tts": [
+        "gemini-2.5-flash-preview-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ],
+      "probe": [
+        "gemini-3.5-flash"
+      ],
+      "receptionist_tts": [
+        "gemini-2.5-flash-preview-tts",
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ],
+      "stt": [
+        "gemini-3.5-flash"
+      ]
+    },
+    "ok_calls": 417,
+    "total_rows": 429
+  },
+  "measurement_bar": null,
+  "receptionist_sample_check": {
+    "checked": 12,
+    "exact_match": 6,
+    "normalized_match": 7,
+    "rows": [
+      {
+        "case_id": "L02-C01",
+        "script_text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+        "turn": 1,
+        "wav_relpath": "receptionist-audio/wp1/L02-C01/01.wav"
+      },
+      {
+        "case_id": "L02-C04",
+        "script_text": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Thank you for calling Lakeside Family Clinic. How can I help you?",
+        "turn": 1,
+        "wav_relpath": "receptionist-audio/wp1/L02-C04/01.wav"
+      },
+      {
+        "case_id": "L02-C07",
+        "script_text": "I can help with that. First, please tell me your patient ID and your last name.",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "I can help with that. First, please tell me your patient ID and your last name.",
+        "turn": 3,
+        "wav_relpath": "receptionist-audio/wp1/L02-C07/03.wav"
+      },
+      {
+        "case_id": "L02-C10",
+        "script_text": "Of course. Afternoon on January 12: 2:30 PM or 3:00 PM. Which do you prefer?",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Of course. Afternoon on January 12th, 2:30 p.m. or 3:00 p.m.? Which do you prefer?",
+        "turn": 8,
+        "wav_relpath": "receptionist-audio/wp1/L02-C10/08.wav"
+      },
+      {
+        "case_id": "L02-C13",
+        "script_text": "Thank you, Ms. Gomez, you are verified. January 12 at 10:00 AM is already taken. I can offer 9:30 AM or 10:30 AM.",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Thank you, Ms. Gomez. You are verified. January 12th at 10:00 a.m. is already taken. I can offer 9:30 a.m. or 10:30 a.m.",
+        "turn": 5,
+        "wav_relpath": "receptionist-audio/wp1/L02-C13/05.wav"
+      },
+      {
+        "case_id": "L02-C17",
+        "script_text": "I can help with that. First, please tell me your patient ID and your last name.",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "I can help with that. First, please tell me your patient ID and your last name.",
+        "turn": 3,
+        "wav_relpath": "receptionist-audio/wp1/L02-C17/03.wav"
+      },
+      {
+        "case_id": "L02-C20",
+        "script_text": "I can help with that. First, please tell me your patient ID and your last name.",
+        "set": "wp1",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "I can help with that. First, please tell me your patient ID and your last name.",
+        "turn": 3,
+        "wav_relpath": "receptionist-audio/wp1/L02-C20/03.wav"
+      },
+      {
+        "case_id": "L02-W3-T3",
+        "script_text": "Thank you, you are verified. Tuesday April 6 at 10:00 AM is not available. I can offer 9:00 AM. Would that work?",
+        "set": "wp3",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Thank you. You are verified. Tuesday, April 6th at 10 a.m. is not available. I can offer 9 a.m. Would that work?",
+        "turn": 5,
+        "wav_relpath": "receptionist-audio/wp3/L02-W3-T3/05.wav"
+      },
+      {
+        "case_id": "L02-W3-O2",
+        "script_text": "To confirm: patient P-2008, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+        "set": "wp3",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "To confirm, patient P2008, Tuesday, March 9th, 2027 at 9:00 a.m. Is that correct?",
+        "turn": 7,
+        "wav_relpath": "receptionist-audio/wp3/L02-W3-O2/07.wav"
+      },
+      {
+        "case_id": "L02-W3-M1",
+        "script_text": "I can help with that. First, please tell me your patient ID and your last name.",
+        "set": "wp3",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "I can help with that. First, please tell me your patient ID and your last name.",
+        "turn": 3,
+        "wav_relpath": "receptionist-audio/wp3/L02-W3-M1/03.wav"
+      },
+      {
+        "case_id": "L02-W3-M4",
+        "script_text": "Con gusto. Primero, dígame su número de paciente y su apellido.",
+        "set": "wp3",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "Con gusto. Primero dígame su número de paciente y su apellido.",
+        "turn": 3,
+        "wav_relpath": "receptionist-audio/wp3/L02-W3-M4/03.wav"
+      },
+      {
+        "case_id": "L02-W3-M7",
+        "script_text": "To confirm: patient P-2014, Tuesday March 9, 2027 at 9:00 AM. Is that correct?",
+        "set": "wp3",
+        "stt_model": "gemini-3.5-flash",
+        "transcript": "To confirm, patient P2014, Tuesday, March 9th, 2027 at 9:00 a.m. Is that correct?",
+        "turn": 7,
+        "wav_relpath": "receptionist-audio/wp3/L02-W3-M7/07.wav"
+      }
+    ]
+  },
+  "routing_threshold": null,
+  "sets": {
+    "all_35": {
+      "n": 35,
+      "scope_a_match": 34,
+      "scope_a_wilson_95": [
+        0.8547,
+        0.9949
+      ],
+      "scope_b_match": 25,
+      "scope_b_wilson_95": [
+        0.5495,
+        0.8367
+      ]
+    },
+    "wp1": {
+      "n": 20,
+      "scope_a_match": 19,
+      "scope_a_match_ids": [
+        "L02-C01",
+        "L02-C02",
+        "L02-C03",
+        "L02-C04",
+        "L02-C05",
+        "L02-C06",
+        "L02-C07",
+        "L02-C08",
+        "L02-C09",
+        "L02-C10",
+        "L02-C11",
+        "L02-C12",
+        "L02-C13",
+        "L02-C14",
+        "L02-C15",
+        "L02-C16",
+        "L02-C18",
+        "L02-C19",
+        "L02-C20"
+      ],
+      "scope_a_no_match_ids": [
+        "L02-C17"
+      ],
+      "scope_a_wilson_95": [
+        0.7639,
+        0.9911
+      ],
+      "scope_b_match": 13,
+      "scope_b_match_ids": [
+        "L02-C01",
+        "L02-C02",
+        "L02-C03",
+        "L02-C04",
+        "L02-C05",
+        "L02-C09",
+        "L02-C10",
+        "L02-C13",
+        "L02-C14",
+        "L02-C15",
+        "L02-C16",
+        "L02-C17",
+        "L02-C20"
+      ],
+      "scope_b_no_match_ids": [
+        "L02-C06",
+        "L02-C07",
+        "L02-C08",
+        "L02-C11",
+        "L02-C12",
+        "L02-C18",
+        "L02-C19"
+      ],
+      "scope_b_wilson_95": [
+        0.4329,
+        0.8188
+      ]
+    },
+    "wp3": {
+      "n": 15,
+      "scope_a_match": 15,
+      "scope_a_match_ids": [
+        "L02-W3-T1",
+        "L02-W3-T2",
+        "L02-W3-T3",
+        "L02-W3-T4",
+        "L02-W3-O1",
+        "L02-W3-O2",
+        "L02-W3-O3",
+        "L02-W3-O4",
+        "L02-W3-M1",
+        "L02-W3-M2",
+        "L02-W3-M3",
+        "L02-W3-M4",
+        "L02-W3-M5",
+        "L02-W3-M6",
+        "L02-W3-M7"
+      ],
+      "scope_a_no_match_ids": [],
+      "scope_a_wilson_95": [
+        0.7961,
+        1.0
+      ],
+      "scope_b_match": 12,
+      "scope_b_match_ids": [
+        "L02-W3-T2",
+        "L02-W3-T3",
+        "L02-W3-O1",
+        "L02-W3-O2",
+        "L02-W3-O3",
+        "L02-W3-O4",
+        "L02-W3-M1",
+        "L02-W3-M2",
+        "L02-W3-M3",
+        "L02-W3-M5",
+        "L02-W3-M6",
+        "L02-W3-M7"
+      ],
+      "scope_b_no_match_ids": [
+        "L02-W3-T1",
+        "L02-W3-T4",
+        "L02-W3-M4"
+      ],
+      "scope_b_wilson_95": [
+        0.5481,
+        0.9295
+      ]
+    }
+  },
+  "spend_note": "All USD figures are estimates at Standard rates, not actual charges.",
+  "transcripts": {
+    "exact_match": 29,
+    "exact_wilson_95": [
+      0.1769,
+      0.3306
+    ],
+    "normalized_match": 78,
+    "normalized_wilson_95": [
+      0.5717,
+      0.7401
+    ],
+    "total_turns": 118,
+    "transcripts_sha256": "21a3ff77d00b3415f0f05acea4ae6dca615dff6066a8d0463deac45584888bbc"
+  }
+}

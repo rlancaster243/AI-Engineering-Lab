@@ -1,0 +1,35 @@
+Bounded real speech run ledger summary. Run folder /workspace/runs/lab02-scope-b-speech/ (outside the git tree).
+try 1: rows=42 ok=36 not_ok=6 est_usd=0.030992 start_utc=2026-12-22T19:29:34.538931+00:00 end_utc=2026-12-22T19:31:01.046163+00:00
+try 2 (rerun with --resume): rows=387 ok=381 not_ok=6 est_usd=0.511365 start_utc=2026-12-22T19:34:04.494819+00:00 end_utc=2026-12-22T20:19:16.464168+00:00
+all: rows=429 ok=417 not_ok=12 est_usd=0.542357 start_utc=2026-12-22T19:29:34.538931+00:00 end_utc=2026-12-22T20:19:16.464168+00:00
+rows by direction, model, ok, http_status, fallback_reason:
+   caller_tts | - | False | None | all_models_exhausted -> 1
+   caller_tts | gemini-2.5-flash-preview-tts | False | 200 | no_audio -> 1
+   caller_tts | gemini-2.5-flash-preview-tts | False | 429 | http_429_exhausted -> 1
+   caller_tts | gemini-2.5-flash-preview-tts | True | 200 | - -> 7
+   caller_tts | gemini-3.1-flash-tts-preview | False | 200 | no_audio -> 1
+   caller_tts | gemini-3.1-flash-tts-preview | False | 429 | http_429_exhausted -> 2
+   caller_tts | gemini-3.1-flash-tts-preview | True | 200 | - -> 85
+   caller_tts | gemini-3.8-flash-lite-tts | False | 429 | http_429_exhausted -> 1
+   caller_tts | gemini-3.8-flash-lite-tts | True | 200 | - -> 21
+   caller_tts | gemini-3.8-flash-tts | False | 429 | http_429_exhausted -> 1
+   caller_tts | gemini-3.8-flash-tts | True | 200 | - -> 11
+   probe | gemini-3.5-flash | True | 200 | - -> 12
+   receptionist_tts | gemini-2.5-flash-preview-tts | False | 200 | no_audio -> 2
+   receptionist_tts | gemini-2.5-flash-preview-tts | False | 429 | http_429_exhausted -> 1
+   receptionist_tts | gemini-2.5-flash-preview-tts | True | 200 | - -> 80
+   receptionist_tts | gemini-3.8-flash-lite-tts | False | 429 | http_429_exhausted -> 1
+   receptionist_tts | gemini-3.8-flash-lite-tts | True | 200 | - -> 62
+   receptionist_tts | gemini-3.8-flash-tts | True | 200 | - -> 21
+   stt | gemini-3.5-flash | True | 200 | - -> 118
+estimated USD by model: {'': 0.0, 'gemini-2.5-flash-preview-tts': 0.118661, 'gemini-3.1-flash-tts-preview': 0.144427, 'gemini-3.5-flash': 0.192052, 'gemini-3.8-flash-lite-tts': 0.05435, 'gemini-3.8-flash-tts': 0.032866}
+58cb7a73d62c97224ce5f538c834d71bd26b8ebc09d0e1be67cd278529979366  /workspace/runs/lab02-scope-b-speech/spend-ledger.jsonl
+0a920c753b5d5d540796ebefd23d2cd01e125c4792e8b2aeb3023bd0d677a722  /workspace/runs/lab02-scope-b-speech/audio-manifest.json
+27d9afb17ad15e3670374c297012c041c5d11e4d9dc9a7c7b2eeeabdd657a8f3  /workspace/runs/lab02-scope-b-speech/run-output.json
+177882 /workspace/runs/lab02-scope-b-speech/spend-ledger.jsonl
+ 91842 /workspace/runs/lab02-scope-b-speech/audio-manifest.json
+374089 /workspace/runs/lab02-scope-b-speech/run-output.json
+643813 total
+try 1 log:
+speech run stopped: all models exhausted
+try 2 log: (empty, exit observed as completion with run-output.json written)

@@ -1,0 +1,34 @@
+== lab-02-voice-receptionist/docs/engineering/returns/RT-L02-SCOPE-B-SPEECH-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (4 casual marker(s), contraction(s), emoji; 2 nuance marker(s) (0.1 per 100 words); 30% list lines; 59 structure or verdict marker(s))
+words=1595 hard_errors=0 (0.00/100w) warnings=31 (1.94/100w)
+  L4 warning 6.6: paragraph has 12 sentences (max 6) | 
+  L14 warning 2.1: possible noun cluster of 4 words (max 3) | Small real test report:  X§ , sha256  X§ .
+  L18 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 02 Scope B speech: packet plan  .
+  L19 warning 2.1: possible noun cluster of 7 words (max 3) | Lab 02 Scope B speech: multi-model Gemini STT/TTS client, adapters, runner, compare script
+  L20 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 02 Scope B speech: advisor fixes for adapter registration, fatal STT abort, and F2 red
+  L21 warning 2.1: possible noun cluster of 8 words (max 3) | Lab 02 Scope B speech: add optional TTS pacing flag and ledger model recovery on resume  .
+  L21 warning 3.5: possible -ing modifier 'pacing flag' | Lab 02 Scope B speech: add optional TTS pacing flag and ledger model recovery on resume  .
+  L22 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 02 Scope B speech: RT return and evidence  .
+  L36 warning 2.1: possible noun cluster of 4 words (max 3) | 8 of 8 protected sha256 values match the brief.
+  L36 warning 3.5: possible -ing modifier 'existing files' | 0 existing files changed or deleted.
+  L38 warning 3.5: possible -ing modifier 'leading §' | STT both response shapes, leading  X§  line removed  .
+  L43 warning 2.1: possible noun cluster of 4 words (max 3) | Damaged ledger cases refuse with 0 calls.
+  L52 warning 3.5: possible -ing modifier 'routing threshold' | No added line sets a bar, floor, threshold, or routing threshold  .
+  L77 warning 2.1: possible noun cluster of 5 words (max 3) | The compare script lists successful calls on a fallback model as fallback entries.
+  L79 warning 2.1: possible noun cluster of 4 words (max 3) | Identity drops stay findings.
+  L97 warning 3.6: possible passive voice 'was added' | Lab 02 has no  X§ , and none was added.
+  L99 warning 2.1: possible noun cluster of 4 words (max 3) | Bounded real speech run
+  L105 warning 2.1: possible noun cluster of 4 words (max 3) | Each of the 4 TTS models returned HTTP 429 within 87 s.
+  L105 warning 2.1: possible noun cluster of 4 words (max 3) | 36 caller WAV files made.
+  L108 warning 6.6: paragraph has 7 sentences (max 6) | 
+  L109 warning 2.1: possible noun cluster of 4 words (max 3) | Deviation: try 2 added client-side TTS pacing  X§  to avoid the per-minute 429 limit.
+  L109 warning 3.5: possible -ing modifier 'pacing §' | Deviation: try 2 added client-side TTS pacing  X§  to avoid the per-minute 429 limit.
+  L109 warning 3.5: possible -ing modifier 'pacing flag' | The pacing flag is new in  X§ .
+  L116 warning 3.6: possible passive voice 'was exhausted' | After a model was exhausted, later calls skipped it and used the next model in the list.
+  L132 warning 2.1: possible noun cluster of 4 words (max 3) | Unverified calendar change count: 0.
+  L133 warning 2.1: possible noun cluster of 4 words (max 3) | Receptionist TTS sample check: 12 files, 6 exact matches, 7 normalized matches.
+  L147 warning 6.6: paragraph has 13 sentences (max 6) | 
+  L148 warning 2.1: possible noun cluster of 4 words (max 3) | OBSERVED cause candidates follow.
+  L148 warning 2.1: possible noun cluster of 4 words (max 3) | INFERRED: the TTS audio caused part of the loss.
+  L151 warning 2.1: possible noun cluster of 4 words (max 3) | Limits: synthetic TTS audio, no mumble  X§ , scripted events, one completed run after one 
+  L170 warning 3.5: possible -ing modifier 'non-blocking notes' | Round 3 on  X§   X§ : CLEAN, with 2 non-blocking notes.
