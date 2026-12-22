@@ -356,6 +356,53 @@ class TestScopeBSearch(unittest.TestCase):
         )
         self.assertIn("ground_truth", bad_runner.read_text(encoding="utf-8"))
 
+    def test_17_thoughts_tokens_ledger_schema_and_empty_model(self) -> None:
+        resp = _grounded_resp("Thought answer", ["q1"], [("https://x.test/1", "T1")])
+        resp["usageMetadata"] = {
+            "promptTokenCount": 100,
+            "cachedContentTokenCount": 20,
+            "candidatesTokenCount": 50,
+            "thoughtsTokenCount": 30,
+        }
+        adapter, ledger, _ = self._adapter(lambda *_: (200, resp))
+        res = adapter.search("L04-Q99", "What?", try_num=2)
+        expected_cost = round(gsc.estimate_cost_usd(100, 20, 80), 8)
+        self.assertEqual(res["input_tokens"], 100)
+        self.assertEqual(res["cached_tokens"], 20)
+        self.assertEqual(res["output_tokens"], 80)
+        self.assertEqual(res["estimated_usd"], expected_cost)
+        self.assertIsInstance(res["latency_ms"], int)
+        self.assertGreaterEqual(res["latency_ms"], 0)
+        rows = _ledger_rows(ledger)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        for key in ("requested_model", "response_model", "question_id", "try_num", "ok", "http_status", "input_tokens", "cached_tokens", "output_tokens", "estimated_usd", "latency_ms"):
+            self.assertIn(key, row)
+        self.assertEqual(row["requested_model"], "gemini-4-helium")
+        self.assertEqual(row["response_model"], "gemini-helium")
+        self.assertEqual(row["question_id"], "L04-Q99")
+        self.assertEqual(row["try_num"], 2)
+        self.assertTrue(row["ok"])
+        self.assertEqual(row["http_status"], 200)
+        self.assertEqual(row["input_tokens"], 100)
+        self.assertEqual(row["cached_tokens"], 20)
+        self.assertEqual(row["output_tokens"], 80)
+        self.assertEqual(row["estimated_usd"], expected_cost)
+
+        # Missing / empty modelVersion on HTTP 200 triggers model_mismatch
+        for bad_raw in (
+            {"candidates": [{"content": {"parts": [{"text": "ans"}]}}]},
+            _grounded_resp("ans", model=""),
+        ):
+            bad_adapter, bad_ledger, _ = self._adapter(lambda *_, r=bad_raw: (200, r))
+            bad_res = bad_adapter.search("L04-Q98", "Q")
+            self.assertFalse(bad_res["ok"])
+            self.assertEqual(bad_res["stopped_reason"], "model_mismatch")
+            bad_row = _ledger_rows(bad_ledger)[-1]
+            self.assertEqual(bad_row["event"], "model_mismatch")
+            self.assertEqual(bad_row["response_model"], "")
+            self.assertEqual(bad_row["http_status"], 200)
+
 
 if __name__ == "__main__":
     unittest.main()

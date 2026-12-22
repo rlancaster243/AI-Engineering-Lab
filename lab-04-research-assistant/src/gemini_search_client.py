@@ -1,7 +1,7 @@
 """Stdlib Gemini Google Search grounding client with fail-closed spend ledger."""
 from __future__ import annotations
 
-import json, math, os, re, urllib.error, urllib.request
+import json, math, os, re, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -201,7 +201,10 @@ class GeminiSearchClient:
         self.transport = transport or default_transport
 
     def _base_res(self, qid: str, qtext: str, try_num: int, **kw: Any) -> dict[str, Any]:
-        return scrub_obj({"id": qid, "question": qtext, "try": try_num, "requested_model": MODEL, "response_model": "", "ok": False, "answer": "", "search_queries": [], "sources": [], "source_titles": [], "estimated_usd": 0.0, "status": None, "ledger_damaged": False, "stopped_reason": None, "error": None, **kw})
+        return scrub_obj({"id": qid, "question": qtext, "try": try_num, "requested_model": MODEL, "response_model": "", "ok": False, "answer": "", "search_queries": [], "sources": [], "source_titles": [], "input_tokens": 0, "cached_tokens": 0, "output_tokens": 0, "estimated_usd": 0.0, "latency_ms": 0, "status": None, "ledger_damaged": False, "stopped_reason": None, "error": None, **kw})
+
+    def _ledger_row(self, event: str, question_id: str, try_num: int, *, response_model: str = "", ok: bool = False, http_status: int | None = None, input_tokens: int = 0, cached_tokens: int = 0, output_tokens: int = 0, estimated_usd: float = 0.0, latency_ms: int = 0, error: str | None = None) -> dict[str, Any]:
+        return {"ts": self._ts(), "event": event, "requested_model": MODEL, "response_model": response_model, "question_id": question_id, "try_num": try_num, "ok": ok, "http_status": http_status, "input_tokens": input_tokens, "cached_tokens": cached_tokens, "output_tokens": output_tokens, "estimated_usd": estimated_usd, "latency_ms": latency_ms, "error": error}
 
     def _ts(self) -> str:
         return datetime.now(timezone.utc).isoformat()
@@ -212,33 +215,40 @@ class GeminiSearchClient:
             total_usd, live_calls = load_ledger_state(self.ledger_path)
         except LedgerCorruptedError as exc:
             if self.ledger_path.exists() and _is_jsonl_ledger(self.ledger_path):
-                _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "ledger_damaged", "id": question_id, "estimated_usd": 0.0, "error": scrub(exc)})
+                _append_ledger_row(self.ledger_path, self._ledger_row("ledger_damaged", question_id, try_num, error=scrub(exc)))
             return self._base_res(question_id, question_text, try_num, ledger_damaged=True, stopped_reason="ledger_damaged", error=scrub(exc))
         if total_usd + self.next_call_estimate_usd > self.cap_usd:
-            _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "spend_cap_stop", "id": question_id, "estimated_usd": 0.0})
+            _append_ledger_row(self.ledger_path, self._ledger_row("spend_cap_stop", question_id, try_num, error="spend cap reached"))
             return self._base_res(question_id, question_text, try_num, stopped_reason="spend_cap", error="spend cap reached")
         if live_calls >= self.request_cap:
-            _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "request_cap_stop", "id": question_id, "estimated_usd": 0.0})
+            _append_ledger_row(self.ledger_path, self._ledger_row("request_cap_stop", question_id, try_num, error="request cap reached"))
             return self._base_res(question_id, question_text, try_num, stopped_reason="request_cap", error="request cap reached")
         if self.transport is default_transport and not key_is_set():
             return self._base_res(question_id, question_text, try_num, stopped_reason="missing_key", error=f"{ENV_API_KEY} not set")
         body = {"contents": [{"parts": [{"text": PROMPT + question_text}]}], "tools": [{"google_search": {}}]}
+        t0 = time.monotonic()
         try:
             status, raw = self.transport(API_URL, body, os.environ.get(ENV_API_KEY, ""), self.timeout_s)
         except Exception as exc:
-            _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "call", "id": question_id, "status": None, "estimated_usd": 0.0, "error": scrub(exc)})
-            return self._base_res(question_id, question_text, try_num, error=scrub(exc))
+            latency_ms = int((time.monotonic() - t0) * 1000)
+            _append_ledger_row(self.ledger_path, self._ledger_row("call", question_id, try_num, latency_ms=latency_ms, error=scrub(exc)))
+            return self._base_res(question_id, question_text, try_num, latency_ms=latency_ms, error=scrub(exc))
+        latency_ms = int((time.monotonic() - t0) * 1000)
         raw = scrub_obj(raw if isinstance(raw, dict) else {"raw": str(raw)})
         usage = raw.get("usageMetadata") if isinstance(raw.get("usageMetadata"), dict) else {}
-        cost = estimate_cost_usd(int(usage.get("promptTokenCount", 0) or 0), int(usage.get("cachedContentTokenCount", 0) or 0), int(usage.get("candidatesTokenCount", 0) or 0))
+        in_tok = int(usage.get("promptTokenCount", 0) or 0)
+        cached_tok = int(usage.get("cachedContentTokenCount", 0) or 0)
+        out_tok = int(usage.get("candidatesTokenCount", 0) or 0) + int(usage.get("thoughtsTokenCount", 0) or 0)
+        cost = round(estimate_cost_usd(in_tok, cached_tok, out_tok), 8)
         resp_model = str(raw.get("modelVersion", ""))
         if status != 200:
             err = scrub(json.dumps(raw.get("error", raw)))
-            _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "call", "id": question_id, "status": status, "response_model": resp_model, "estimated_usd": cost, "error": err})
-            return self._base_res(question_id, question_text, try_num, status=status, response_model=resp_model, estimated_usd=cost, error=err)
-        if resp_model and resp_model not in ACCEPTED_RESPONSE_MODELS:
-            _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "model_mismatch", "id": question_id, "status": status, "response_model": resp_model, "estimated_usd": cost})
-            return self._base_res(question_id, question_text, try_num, status=status, response_model=resp_model, estimated_usd=cost, stopped_reason="model_mismatch", error=f"unexpected model: {resp_model}")
+            _append_ledger_row(self.ledger_path, self._ledger_row("call", question_id, try_num, response_model=resp_model, ok=False, http_status=status, input_tokens=in_tok, cached_tokens=cached_tok, output_tokens=out_tok, estimated_usd=cost, latency_ms=latency_ms, error=err))
+            return self._base_res(question_id, question_text, try_num, status=status, response_model=resp_model, input_tokens=in_tok, cached_tokens=cached_tok, output_tokens=out_tok, estimated_usd=cost, latency_ms=latency_ms, error=err)
+        if resp_model not in ACCEPTED_RESPONSE_MODELS:
+            err = f"unexpected model: {resp_model}"
+            _append_ledger_row(self.ledger_path, self._ledger_row("model_mismatch", question_id, try_num, response_model=resp_model, ok=False, http_status=status, input_tokens=in_tok, cached_tokens=cached_tok, output_tokens=out_tok, estimated_usd=cost, latency_ms=latency_ms, error=err))
+            return self._base_res(question_id, question_text, try_num, status=status, response_model=resp_model, input_tokens=in_tok, cached_tokens=cached_tok, output_tokens=out_tok, estimated_usd=cost, latency_ms=latency_ms, stopped_reason="model_mismatch", error=err)
         parsed = parse_grounded_response(raw, question_id, question_text)
-        _append_ledger_row(self.ledger_path, {"ts": self._ts(), "event": "call", "id": question_id, "status": status, "response_model": resp_model, "estimated_usd": cost, "ok": parsed["ok"]})
-        return scrub_obj({**parsed, "try": try_num, "status": status, "estimated_usd": cost, "ledger_damaged": False, "stopped_reason": None})
+        _append_ledger_row(self.ledger_path, self._ledger_row("call", question_id, try_num, response_model=resp_model, ok=parsed["ok"], http_status=status, input_tokens=in_tok, cached_tokens=cached_tok, output_tokens=out_tok, estimated_usd=cost, latency_ms=latency_ms, error=parsed["error"]))
+        return scrub_obj({**parsed, "try": try_num, "status": status, "input_tokens": in_tok, "cached_tokens": cached_tok, "output_tokens": out_tok, "estimated_usd": cost, "latency_ms": latency_ms, "ledger_damaged": False, "stopped_reason": None})

@@ -141,6 +141,7 @@ def run_live(
         for path in written_files:
             os.chmod(path, 0o444)
 
+    records.sort(key=lambda r: r["id"])
     doc = {
         "schema_version": "lab04-scope-b-search-records-v1",
         "model": MODEL,
