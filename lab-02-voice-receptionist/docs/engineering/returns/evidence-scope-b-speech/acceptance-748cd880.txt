@@ -1,0 +1,52 @@
+Pre-return offline acceptance on clean git archive export, unshare -rn, GEMINI_API_KEY unset. 2026-12-22 14:20:12 CST
+HEAD=748cd88058a2e013f68499ba70e1fb70b602b65e
+BASE=da5b28c116b22ef1180185dae58a376639a2537a
+PROTECTED .github/workflows/ci.yml: OK (b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83)
+PROTECTED README.md: OK (2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3)
+PROTECTED lab-02-voice-receptionist/audio/fixtures/manifest.json: OK (1fde4039841d102afb0ca7577ada33f223391bca21aa833d86c3f7d380562b07)
+PROTECTED lab-02-voice-receptionist/tests/caller-test-set.json: OK (7220c56e8a42ec0fbf72d9ffa5b2378f54af0e853e6ae839e1526da660f80089)
+PROTECTED lab-02-voice-receptionist/tests/golden-subset.lock.json: OK (4aac1734af50653c17f642508ef571b5a355120619ada4a381931895d75754d4)
+PROTECTED lab-02-voice-receptionist/tests/wp3-failure-cases.json: OK (25e3566419a16904ab1da45845957049ca23f03e311552a79a68ed57ed67ed6a)
+PROTECTED lab-02-voice-receptionist/src/patients.json: OK (22ef946173861acb21cc4390ca8924505c1fc407dd04ba1266b1e6c47bb19ea5)
+PROTECTED lab-02-voice-receptionist/src/patients-wp3.json: OK (6fcaae996df400527b2cb1b55f6fad8bd0e54ada7413c0ea4cbc382c665e095a)
+DIFF_NAME_STATUS:
+A	lab-02-voice-receptionist/docs/engineering/lab02-scope-b-speech-plan-2026-12-22.md
+A	lab-02-voice-receptionist/src/gemini_speech_adapters.py
+A	lab-02-voice-receptionist/src/gemini_speech_client.py
+A	lab-02-voice-receptionist/src/run_scope_b_speech.py
+A	lab-02-voice-receptionist/src/speech_models.py
+A	lab-02-voice-receptionist/src/tests/test_scope_b_speech.py
+A	lab-02-voice-receptionist/tests/compare_scope_b_speech.py
+STEP src_tests: rc=0 | Ran 248 tests in 11.389s //  // OK
+STEP tests_tests: rc=0 | Ran 122 tests in 0.607s //  // OK
+STEP check_caller: rc=0 | PASS golden_lock // NOTE case count 20 (pre-registered prediction 12..24): within // SUMMARY: 8/8 check groups passed, 0 failed
+STEP wp3: rc=0 | MATCH WP-3: L02-W3-T1 L02-W3-T2 L02-W3-T3 L02-W3-T4 L02-W3-O1 L02-W3-O2 L02-W3-O3 L02-W3-O4 L02-W3-M1 L02-W3-M2 L02-W3-M3 L02-W3-M4 L02-W3-M5 L02-W3-M6 L02-W3-M7 // NO_MATCH WP-3:  // OUT: /tmp/l02-verify-yzhvcmol/out/wp3
+STEP wp4_fake: rc=0 | NO_MATCH WP-3:  // AUDIO_MANIFEST: ok (checked=0) // OUT: /tmp/l02-verify-yzhvcmol/out/wp4-fake
+STEP wp4_file: rc=0 | NO_MATCH WP-3:  // AUDIO_MANIFEST: ok (checked=0) // OUT: /tmp/l02-verify-yzhvcmol/out/wp4-file
+STEP wp5: rc=0 | COMPARE wp3 file-fake: diff=0.0000 interval=[-0.2039, 0.2039] reading=can't tell // RECORD: /tmp/l02-verify-yzhvcmol/out/wp5-rec.json // OUT: /tmp/l02-verify-yzhvcmol/out/wp5
+SECRET_SCAN: aiza_hits=0 env_hits=0
+ALL_OFFLINE_CHECKS_PASSED
+--- existing tracked files byte-identical to base ---
+modified/deleted existing files: 0
+base tracked files: 1010
+--- first commit after base ---
+9368e590197676574c7863b01d2d7d4fd72b4fb7 2026-12-22 13:12:14 -0600 Lab 02 Scope B speech: packet plan
+
+A	lab-02-voice-receptionist/docs/engineering/lab02-scope-b-speech-plan-2026-12-22.md
+--- added lines ---
+68	0	lab-02-voice-receptionist/docs/engineering/lab02-scope-b-speech-plan-2026-12-22.md
+140	0	lab-02-voice-receptionist/src/gemini_speech_adapters.py
+334	0	lab-02-voice-receptionist/src/gemini_speech_client.py
+447	0	lab-02-voice-receptionist/src/run_scope_b_speech.py
+162	0	lab-02-voice-receptionist/src/speech_models.py
+422	0	lab-02-voice-receptionist/src/tests/test_scope_b_speech.py
+344	0	lab-02-voice-receptionist/tests/compare_scope_b_speech.py
+--- bar/floor/threshold in added lines ---
+11:+Measurement bar: none. Routing threshold: none.
+69:+- Identity drops are findings, not fix targets. Set no measurement bar, floor, threshold, or routing threshold.
+552:+optional receptionist STT sample check. Stdlib Python 3 only. No bar is set.
+1547:+    def test_compare_run_wilson_bar_none_and_mismatch(self):
+1566:+        self.assertIsNone(rep["measurement_bar"])
+1585:+Stdlib Python 3 only. No measurement bar or routing threshold is set.
+1884:+        "measurement_bar": None,
+1885:+        "routing_threshold": None,

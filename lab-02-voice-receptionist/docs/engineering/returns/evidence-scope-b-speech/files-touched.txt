@@ -1,0 +1,8 @@
+Files changed against da5b28c116b22ef1180185dae58a376639a2537a (before the return commit):
+A	lab-02-voice-receptionist/docs/engineering/lab02-scope-b-speech-plan-2026-12-22.md
+A	lab-02-voice-receptionist/src/gemini_speech_adapters.py
+A	lab-02-voice-receptionist/src/gemini_speech_client.py
+A	lab-02-voice-receptionist/src/run_scope_b_speech.py
+A	lab-02-voice-receptionist/src/speech_models.py
+A	lab-02-voice-receptionist/src/tests/test_scope_b_speech.py
+A	lab-02-voice-receptionist/tests/compare_scope_b_speech.py

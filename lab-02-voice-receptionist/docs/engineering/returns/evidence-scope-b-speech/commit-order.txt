@@ -1,0 +1,8 @@
+Commit order on gemini/lab02-scope-b-speech (local only):
+9368e590197676574c7863b01d2d7d4fd72b4fb7 2026-12-22 13:12:14 -0600 Lab 02 Scope B speech: packet plan
+9aea96326436f5fc36762c13b8bd2d4aa8d49b12 2026-12-22 13:21:50 -0600 Lab 02 Scope B speech: multi-model Gemini STT/TTS client, adapters, runner, compare script, and offline tests
+c71a7663189d7fa5f399587c21d69924b70f0aeb 2026-12-22 13:27:31 -0600 Lab 02 Scope B speech: advisor fixes for adapter registration, fatal STT abort, and F2 redaction
+748cd88058a2e013f68499ba70e1fb70b602b65e 2026-12-22 13:33:02 -0600 Lab 02 Scope B speech: add optional TTS pacing flag and ledger model recovery on resume
+
+First commit after base adds only:
+lab-02-voice-receptionist/docs/engineering/lab02-scope-b-speech-plan-2026-12-22.md
