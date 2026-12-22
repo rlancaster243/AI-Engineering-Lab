@@ -155,3 +155,21 @@ Compare the Scope B outputs against the corpus and `tests/ground-truth.json` (co
 ```bash
 python3 lab-03-invoice-processing/tests/compare_scope_b_ocr.py
 ```
+
+## Scope B Packet 2: LAY-7 degraded images and follow-ups (L03-LAY7-IMAGES)
+
+Packet 2 adds deterministic degraded LAY-7 invoice images (96 PNGs) and keeps
+the offline `fake_ocr` pipeline as the default with no network or API calls.
+
+- `src/render_lay7_images.py`: renders the 96 LAY-7 PNGs into
+  `fixtures/images/lay7/` using the manifest seed. Use `--check` to verify
+  re-rendered hashes against `fixtures/lay7-manifest.json`, and `--check-disk`
+  to verify existing on-disk PNGs without overwriting them.
+- `src/render_fixtures.py --check-disk`: verifies the 32 clean on-disk fixture
+  PNGs against `fixtures/manifest.json` without overwriting existing files.
+- `src/run_scope_b_ocr.py --image-set lay7`: opt-in runner (requires
+  `GEMINI_API_KEY`; default output `fixtures/images/lay7-run/`). Renders only
+  missing LAY-7 PNGs, hashes all 96 on-disk PNGs before any API call, stops on
+  cap, ledger, model, or billing errors, and writes `lay7-result.json`.
+- `src/compare_lay7_images.py`: compares LAY-7 OCR results against baseline
+  outputs for packet reporting.

@@ -1,0 +1,1606 @@
+{
+  "schema_version": "1",
+  "packet": "L03-LAY7-IMAGES",
+  "render_tool": "src/render_lay7_images.py (stdlib PNG)",
+  "seed": 20261222,
+  "variants": {
+    "rotated": {
+      "angle_deg_ranges": [
+        [
+          -3.0,
+          -1.5
+        ],
+        [
+          1.5,
+          3.0
+        ]
+      ],
+      "interpolation": "bilinear",
+      "canvas": "expanded_white_255"
+    },
+    "low_contrast": {
+      "foreground_byte": 110,
+      "background_byte": 215,
+      "span": 105
+    },
+    "light_noise": {
+      "noise_min": -28,
+      "noise_max": 28,
+      "speckle_prob": 0.008,
+      "speckle_values": [
+        0,
+        255
+      ]
+    }
+  },
+  "images": [
+    {
+      "image_id": "INV-001__light_noise",
+      "invoice_id": "INV-001",
+      "variant": "light_noise",
+      "file_name": "INV-001__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-001__light_noise.png",
+      "text_file": "corpus/invoices/INV-001.txt",
+      "text_sha256": "8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4",
+      "image_sha256": "b98cf244c9d7a8a0c1c8d5b21b1324deb6826032cc518685008f8fbe24b7bfe7",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-001__low_contrast",
+      "invoice_id": "INV-001",
+      "variant": "low_contrast",
+      "file_name": "INV-001__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-001__low_contrast.png",
+      "text_file": "corpus/invoices/INV-001.txt",
+      "text_sha256": "8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4",
+      "image_sha256": "b46ed7bfe77a0f30f3d237978eca0868bb5b7238106c90d5bb6da0c5b1389d13",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-001__rotated",
+      "invoice_id": "INV-001",
+      "variant": "rotated",
+      "file_name": "INV-001__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-001__rotated.png",
+      "text_file": "corpus/invoices/INV-001.txt",
+      "text_sha256": "8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4",
+      "image_sha256": "20fc6c18b99ccbfb352a9d00ba78787e4bebd6fbd3ac194115505893584100e4",
+      "width": 575,
+      "height": 274,
+      "params": {
+        "angle_deg": -1.73
+      }
+    },
+    {
+      "image_id": "INV-002__light_noise",
+      "invoice_id": "INV-002",
+      "variant": "light_noise",
+      "file_name": "INV-002__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-002__light_noise.png",
+      "text_file": "corpus/invoices/INV-002.txt",
+      "text_sha256": "5d8fc29e0a3983bd43af16061e3a85ec07a203ba2a992be4e0679a4c04f9b727",
+      "image_sha256": "7d8d079144741efec2ce50f0434c6210cb76aed83658be7a12fbec62f4e4d7bc",
+      "width": 523,
+      "height": 238,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-002__low_contrast",
+      "invoice_id": "INV-002",
+      "variant": "low_contrast",
+      "file_name": "INV-002__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-002__low_contrast.png",
+      "text_file": "corpus/invoices/INV-002.txt",
+      "text_sha256": "5d8fc29e0a3983bd43af16061e3a85ec07a203ba2a992be4e0679a4c04f9b727",
+      "image_sha256": "dcfc4df6aa81df050db3568eeba4b74a952cd30e6c50c742c1f45f3bbf90c34c",
+      "width": 523,
+      "height": 238,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-002__rotated",
+      "invoice_id": "INV-002",
+      "variant": "rotated",
+      "file_name": "INV-002__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-002__rotated.png",
+      "text_file": "corpus/invoices/INV-002.txt",
+      "text_sha256": "5d8fc29e0a3983bd43af16061e3a85ec07a203ba2a992be4e0679a4c04f9b727",
+      "image_sha256": "82c49461b78de66598683c4a02de935332decbea2aab733881fecbf904f1e1ca",
+      "width": 534,
+      "height": 263,
+      "params": {
+        "angle_deg": 2.77
+      }
+    },
+    {
+      "image_id": "INV-003__light_noise",
+      "invoice_id": "INV-003",
+      "variant": "light_noise",
+      "file_name": "INV-003__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-003__light_noise.png",
+      "text_file": "corpus/invoices/INV-003.txt",
+      "text_sha256": "a1fa98cfa8f93607a192a4619a719c9652ebf43abf5cedb14ec210b83cd0088c",
+      "image_sha256": "c65f97f5fc3d64b92fae53de7c9003e515d006ce29fb186950222d96d7b5e894",
+      "width": 611,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-003__low_contrast",
+      "invoice_id": "INV-003",
+      "variant": "low_contrast",
+      "file_name": "INV-003__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-003__low_contrast.png",
+      "text_file": "corpus/invoices/INV-003.txt",
+      "text_sha256": "a1fa98cfa8f93607a192a4619a719c9652ebf43abf5cedb14ec210b83cd0088c",
+      "image_sha256": "47a361a559f36c8f1df04ce77d428c275b93ef01ce964bbeb9c5ebdba7a40692",
+      "width": 611,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-003__rotated",
+      "invoice_id": "INV-003",
+      "variant": "rotated",
+      "file_name": "INV-003__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-003__rotated.png",
+      "text_file": "corpus/invoices/INV-003.txt",
+      "text_sha256": "a1fa98cfa8f93607a192a4619a719c9652ebf43abf5cedb14ec210b83cd0088c",
+      "image_sha256": "730b3af5dd71593d63d7da93bab82c65181a0541bf9efc288db12ee4a0a22964",
+      "width": 625,
+      "height": 305,
+      "params": {
+        "angle_deg": -2.92
+      }
+    },
+    {
+      "image_id": "INV-004__light_noise",
+      "invoice_id": "INV-004",
+      "variant": "light_noise",
+      "file_name": "INV-004__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-004__light_noise.png",
+      "text_file": "corpus/invoices/INV-004.txt",
+      "text_sha256": "04a11a243a66a808d1704e5aeb59b5f061dd49ae2566b1398c64b06fa270c77e",
+      "image_sha256": "b97227f0ea084b278ce1fdce39d78b8da7b2283c96e015c3adedc11a03bf4405",
+      "width": 534,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-004__low_contrast",
+      "invoice_id": "INV-004",
+      "variant": "low_contrast",
+      "file_name": "INV-004__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-004__low_contrast.png",
+      "text_file": "corpus/invoices/INV-004.txt",
+      "text_sha256": "04a11a243a66a808d1704e5aeb59b5f061dd49ae2566b1398c64b06fa270c77e",
+      "image_sha256": "74ed985f6fca84c7f4d664a7344b980e6011af480806da5b58a5547972e52223",
+      "width": 534,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-004__rotated",
+      "invoice_id": "INV-004",
+      "variant": "rotated",
+      "file_name": "INV-004__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-004__rotated.png",
+      "text_file": "corpus/invoices/INV-004.txt",
+      "text_sha256": "04a11a243a66a808d1704e5aeb59b5f061dd49ae2566b1398c64b06fa270c77e",
+      "image_sha256": "f7f6edede31034e4995dadaf060208301797bd6aa38f9c3505988162bc0a35c8",
+      "width": 542,
+      "height": 273,
+      "params": {
+        "angle_deg": -1.77
+      }
+    },
+    {
+      "image_id": "INV-005__light_noise",
+      "invoice_id": "INV-005",
+      "variant": "light_noise",
+      "file_name": "INV-005__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-005__light_noise.png",
+      "text_file": "corpus/invoices/INV-005.txt",
+      "text_sha256": "3c5e9ab2c4abf4ad8f80f28e7def74f7ab39f5bff0cdeeb4b316a8659c13db75",
+      "image_sha256": "a72e0d4be1288d8b58beb821187a2f13054515e0084b96e0c711aecadd03fa4f",
+      "width": 677,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-005__low_contrast",
+      "invoice_id": "INV-005",
+      "variant": "low_contrast",
+      "file_name": "INV-005__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-005__low_contrast.png",
+      "text_file": "corpus/invoices/INV-005.txt",
+      "text_sha256": "3c5e9ab2c4abf4ad8f80f28e7def74f7ab39f5bff0cdeeb4b316a8659c13db75",
+      "image_sha256": "1099b6c757dea7ad30484b94fc0e804dcaf560bef5806329c812e9751adf682b",
+      "width": 677,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-005__rotated",
+      "invoice_id": "INV-005",
+      "variant": "rotated",
+      "file_name": "INV-005__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-005__rotated.png",
+      "text_file": "corpus/invoices/INV-005.txt",
+      "text_sha256": "3c5e9ab2c4abf4ad8f80f28e7def74f7ab39f5bff0cdeeb4b316a8659c13db75",
+      "image_sha256": "424b1ac91b9b794d0a77643d4de481f2a885e7e762b1e13440e8d650178983de",
+      "width": 688,
+      "height": 302,
+      "params": {
+        "angle_deg": 2.32
+      }
+    },
+    {
+      "image_id": "INV-006__light_noise",
+      "invoice_id": "INV-006",
+      "variant": "light_noise",
+      "file_name": "INV-006__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-006__light_noise.png",
+      "text_file": "corpus/invoices/INV-006.txt",
+      "text_sha256": "1633de29ffa053af8c2080e1733b480ec8c9f92131b7d9239b33a64f2e3b2961",
+      "image_sha256": "82234fc2fb244ba5577167a690205b079d580da1b3e11ee70376a928712e6526",
+      "width": 534,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-006__low_contrast",
+      "invoice_id": "INV-006",
+      "variant": "low_contrast",
+      "file_name": "INV-006__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-006__low_contrast.png",
+      "text_file": "corpus/invoices/INV-006.txt",
+      "text_sha256": "1633de29ffa053af8c2080e1733b480ec8c9f92131b7d9239b33a64f2e3b2961",
+      "image_sha256": "fd7d4603c155aae2af53ee42463f67141c997b5b7553c00361a4d622888facbb",
+      "width": 534,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-006__rotated",
+      "invoice_id": "INV-006",
+      "variant": "rotated",
+      "file_name": "INV-006__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-006__rotated.png",
+      "text_file": "corpus/invoices/INV-006.txt",
+      "text_sha256": "1633de29ffa053af8c2080e1733b480ec8c9f92131b7d9239b33a64f2e3b2961",
+      "image_sha256": "2b205b7d959d8aa8f2be91cefb3f1985ce874654de6f81a58b37e3ffd9d0665f",
+      "width": 541,
+      "height": 271,
+      "params": {
+        "angle_deg": 1.58
+      }
+    },
+    {
+      "image_id": "INV-007__light_noise",
+      "invoice_id": "INV-007",
+      "variant": "light_noise",
+      "file_name": "INV-007__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-007__light_noise.png",
+      "text_file": "corpus/invoices/INV-007.txt",
+      "text_sha256": "cdeea42ad3e574ede79c2ef015f4896d006e35566ee8ae8f5ce3a4c31f942891",
+      "image_sha256": "26e6e132757a89ca74f95a2fc5f8a5c28c5b85b127a7236181f9c45b964940b1",
+      "width": 600,
+      "height": 292,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-007__low_contrast",
+      "invoice_id": "INV-007",
+      "variant": "low_contrast",
+      "file_name": "INV-007__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-007__low_contrast.png",
+      "text_file": "corpus/invoices/INV-007.txt",
+      "text_sha256": "cdeea42ad3e574ede79c2ef015f4896d006e35566ee8ae8f5ce3a4c31f942891",
+      "image_sha256": "2f4896af9e5215b64cfff4876c288666c88cf5f4fe14c6e7cbb0d029dd9d9f01",
+      "width": 600,
+      "height": 292,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-007__rotated",
+      "invoice_id": "INV-007",
+      "variant": "rotated",
+      "file_name": "INV-007__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-007__rotated.png",
+      "text_file": "corpus/invoices/INV-007.txt",
+      "text_sha256": "cdeea42ad3e574ede79c2ef015f4896d006e35566ee8ae8f5ce3a4c31f942891",
+      "image_sha256": "332eb0f303c672bc9a916de0b218769d2b2a820f9275ff476de7717e8efe8cea",
+      "width": 610,
+      "height": 312,
+      "params": {
+        "angle_deg": 1.91
+      }
+    },
+    {
+      "image_id": "INV-008__light_noise",
+      "invoice_id": "INV-008",
+      "variant": "light_noise",
+      "file_name": "INV-008__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-008__light_noise.png",
+      "text_file": "corpus/invoices/INV-008.txt",
+      "text_sha256": "329f7df18ac599bacb2e0210aa09489620eea6b5bb889ba771c437056d166ee3",
+      "image_sha256": "a956785180f4a0ea9841fb8486804c7840b8f4b49db932cdce37b21cfecf0ff4",
+      "width": 556,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-008__low_contrast",
+      "invoice_id": "INV-008",
+      "variant": "low_contrast",
+      "file_name": "INV-008__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-008__low_contrast.png",
+      "text_file": "corpus/invoices/INV-008.txt",
+      "text_sha256": "329f7df18ac599bacb2e0210aa09489620eea6b5bb889ba771c437056d166ee3",
+      "image_sha256": "c993b5a550d19168f997439a839d247f34ee30722e1fa926477517803728fba7",
+      "width": 556,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-008__rotated",
+      "invoice_id": "INV-008",
+      "variant": "rotated",
+      "file_name": "INV-008__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-008__rotated.png",
+      "text_file": "corpus/invoices/INV-008.txt",
+      "text_sha256": "329f7df18ac599bacb2e0210aa09489620eea6b5bb889ba771c437056d166ee3",
+      "image_sha256": "569a2e493414f4ec3725b8424426f8d1ddb6ba3f305511e753c648ec8beaf6d0",
+      "width": 565,
+      "height": 275,
+      "params": {
+        "angle_deg": -1.92
+      }
+    },
+    {
+      "image_id": "INV-009__light_noise",
+      "invoice_id": "INV-009",
+      "variant": "light_noise",
+      "file_name": "INV-009__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-009__light_noise.png",
+      "text_file": "corpus/invoices/INV-009.txt",
+      "text_sha256": "2b7cfde47410b96d3f5083432a9039a1e74c4f94e1d7076fed04a4962f42ac24",
+      "image_sha256": "9738429b7a28d67ccb32d7fe3cd6df2cd16d95c910a051738a015ba99a18c4ce",
+      "width": 567,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-009__low_contrast",
+      "invoice_id": "INV-009",
+      "variant": "low_contrast",
+      "file_name": "INV-009__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-009__low_contrast.png",
+      "text_file": "corpus/invoices/INV-009.txt",
+      "text_sha256": "2b7cfde47410b96d3f5083432a9039a1e74c4f94e1d7076fed04a4962f42ac24",
+      "image_sha256": "26cac5f7d577254351e14570ed21886031fd1cdb06405a15bb0ce4bf4af6a5f1",
+      "width": 567,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-009__rotated",
+      "invoice_id": "INV-009",
+      "variant": "rotated",
+      "file_name": "INV-009__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-009__rotated.png",
+      "text_file": "corpus/invoices/INV-009.txt",
+      "text_sha256": "2b7cfde47410b96d3f5083432a9039a1e74c4f94e1d7076fed04a4962f42ac24",
+      "image_sha256": "ae0fa07e234c41518ae4be7e14c72491c53dcb99018611dc4df9879aaad61ad3",
+      "width": 581,
+      "height": 303,
+      "params": {
+        "angle_deg": -2.92
+      }
+    },
+    {
+      "image_id": "INV-010__light_noise",
+      "invoice_id": "INV-010",
+      "variant": "light_noise",
+      "file_name": "INV-010__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-010__light_noise.png",
+      "text_file": "corpus/invoices/INV-010.txt",
+      "text_sha256": "b38cace2f836c089793615ef01b70e17e17269ad42b5c474e7a9fb93e47318a2",
+      "image_sha256": "f6cc5de02e164e433635f6cc54e552631a89e0ba8021b9ecfdb441391802d6dd",
+      "width": 534,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-010__low_contrast",
+      "invoice_id": "INV-010",
+      "variant": "low_contrast",
+      "file_name": "INV-010__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-010__low_contrast.png",
+      "text_file": "corpus/invoices/INV-010.txt",
+      "text_sha256": "b38cace2f836c089793615ef01b70e17e17269ad42b5c474e7a9fb93e47318a2",
+      "image_sha256": "ef4158221a3673648e79b1e8e8ba5c101989261ab62408ddfdf73f4cc2d5203c",
+      "width": 534,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-010__rotated",
+      "invoice_id": "INV-010",
+      "variant": "rotated",
+      "file_name": "INV-010__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-010__rotated.png",
+      "text_file": "corpus/invoices/INV-010.txt",
+      "text_sha256": "b38cace2f836c089793615ef01b70e17e17269ad42b5c474e7a9fb93e47318a2",
+      "image_sha256": "227d9c7191a097f0d3e7bdd91e68b990a7282538b88da6fab0a006fcde0fc3d9",
+      "width": 546,
+      "height": 297,
+      "params": {
+        "angle_deg": -2.44
+      }
+    },
+    {
+      "image_id": "INV-011__light_noise",
+      "invoice_id": "INV-011",
+      "variant": "light_noise",
+      "file_name": "INV-011__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-011__light_noise.png",
+      "text_file": "corpus/invoices/INV-011.txt",
+      "text_sha256": "853013566c3ab82f728e08758929150caeb093b55cd258ed3b615fba20b5b3f9",
+      "image_sha256": "fb06fec2b196204e433706014a02ca1bab28ff4f1fad5269fd9fb33c0b9fe56c",
+      "width": 589,
+      "height": 238,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-011__low_contrast",
+      "invoice_id": "INV-011",
+      "variant": "low_contrast",
+      "file_name": "INV-011__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-011__low_contrast.png",
+      "text_file": "corpus/invoices/INV-011.txt",
+      "text_sha256": "853013566c3ab82f728e08758929150caeb093b55cd258ed3b615fba20b5b3f9",
+      "image_sha256": "e1dd8a3109cd081a1b886a4b9a834e59259e2158763683f628c6842673272139",
+      "width": 589,
+      "height": 238,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-011__rotated",
+      "invoice_id": "INV-011",
+      "variant": "rotated",
+      "file_name": "INV-011__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-011__rotated.png",
+      "text_file": "corpus/invoices/INV-011.txt",
+      "text_sha256": "853013566c3ab82f728e08758929150caeb093b55cd258ed3b615fba20b5b3f9",
+      "image_sha256": "13b8a5792e02aa133390aab579fe511768a34d624c6d629ef0786a4416d2508b",
+      "width": 596,
+      "height": 256,
+      "params": {
+        "angle_deg": -1.67
+      }
+    },
+    {
+      "image_id": "INV-012__light_noise",
+      "invoice_id": "INV-012",
+      "variant": "light_noise",
+      "file_name": "INV-012__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-012__light_noise.png",
+      "text_file": "corpus/invoices/INV-012.txt",
+      "text_sha256": "918daabbd202fda3489398fc36d71c6bd04c70d5ec12eae9144a1144e06d9077",
+      "image_sha256": "26d5f1adc775595f9422626a19663706a5b7bcfba6e4446490b900b97f21e8bc",
+      "width": 578,
+      "height": 310,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-012__low_contrast",
+      "invoice_id": "INV-012",
+      "variant": "low_contrast",
+      "file_name": "INV-012__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-012__low_contrast.png",
+      "text_file": "corpus/invoices/INV-012.txt",
+      "text_sha256": "918daabbd202fda3489398fc36d71c6bd04c70d5ec12eae9144a1144e06d9077",
+      "image_sha256": "dd62dda7da4ce4915f4b144dc61f7c1812991a298081193391955ada2c24ee39",
+      "width": 578,
+      "height": 310,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-012__rotated",
+      "invoice_id": "INV-012",
+      "variant": "rotated",
+      "file_name": "INV-012__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-012__rotated.png",
+      "text_file": "corpus/invoices/INV-012.txt",
+      "text_sha256": "918daabbd202fda3489398fc36d71c6bd04c70d5ec12eae9144a1144e06d9077",
+      "image_sha256": "19cab257137475d4600204986975bcbf69c3f3696d4624d4e3509a24200d4895",
+      "width": 592,
+      "height": 336,
+      "params": {
+        "angle_deg": -2.55
+      }
+    },
+    {
+      "image_id": "INV-013__light_noise",
+      "invoice_id": "INV-013",
+      "variant": "light_noise",
+      "file_name": "INV-013__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-013__light_noise.png",
+      "text_file": "corpus/invoices/INV-013.txt",
+      "text_sha256": "fdca23e631ae59c91335f42fe423480f3cc234a651c8b64ecec957f50737192d",
+      "image_sha256": "6a48f9842f6fb973902052c9aba3f5f775860855fcb45a97228f9a093ad1cdf5",
+      "width": 677,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-013__low_contrast",
+      "invoice_id": "INV-013",
+      "variant": "low_contrast",
+      "file_name": "INV-013__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-013__low_contrast.png",
+      "text_file": "corpus/invoices/INV-013.txt",
+      "text_sha256": "fdca23e631ae59c91335f42fe423480f3cc234a651c8b64ecec957f50737192d",
+      "image_sha256": "976466790393003856dc30964d1e350d5351b9680798c752c7ff3362f1ac91f7",
+      "width": 677,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-013__rotated",
+      "invoice_id": "INV-013",
+      "variant": "rotated",
+      "file_name": "INV-013__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-013__rotated.png",
+      "text_file": "corpus/invoices/INV-013.txt",
+      "text_sha256": "fdca23e631ae59c91335f42fe423480f3cc234a651c8b64ecec957f50737192d",
+      "image_sha256": "cfae97da7ae1852bad17df0b41834d8a3dc1f12dfca2bcb0ea811285e46c4f16",
+      "width": 687,
+      "height": 283,
+      "params": {
+        "angle_deg": 2.25
+      }
+    },
+    {
+      "image_id": "INV-014__light_noise",
+      "invoice_id": "INV-014",
+      "variant": "light_noise",
+      "file_name": "INV-014__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-014__light_noise.png",
+      "text_file": "corpus/invoices/INV-014.txt",
+      "text_sha256": "8a816005a36c97dc7b10653cd91c8e44644ce7451064f2e278807c12a9f28a8f",
+      "image_sha256": "c66c99f297d1addb5b3bda96a2c594ca6b583e443a41db0f0047686f9659f4f4",
+      "width": 600,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-014__low_contrast",
+      "invoice_id": "INV-014",
+      "variant": "low_contrast",
+      "file_name": "INV-014__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-014__low_contrast.png",
+      "text_file": "corpus/invoices/INV-014.txt",
+      "text_sha256": "8a816005a36c97dc7b10653cd91c8e44644ce7451064f2e278807c12a9f28a8f",
+      "image_sha256": "e7c88edd02f23bb17120a055fccf64104e99a3f36ff0deb4ba47dc81688413e6",
+      "width": 600,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-014__rotated",
+      "invoice_id": "INV-014",
+      "variant": "rotated",
+      "file_name": "INV-014__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-014__rotated.png",
+      "text_file": "corpus/invoices/INV-014.txt",
+      "text_sha256": "8a816005a36c97dc7b10653cd91c8e44644ce7451064f2e278807c12a9f28a8f",
+      "image_sha256": "da076ac484d4fd1e195c990e10f7e4668146fba588dccefcf840a384769fa1fa",
+      "width": 612,
+      "height": 302,
+      "params": {
+        "angle_deg": 2.62
+      }
+    },
+    {
+      "image_id": "INV-015__light_noise",
+      "invoice_id": "INV-015",
+      "variant": "light_noise",
+      "file_name": "INV-015__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-015__light_noise.png",
+      "text_file": "corpus/invoices/INV-015.txt",
+      "text_sha256": "2647eb1e21abb5c710f28e320fe9bc7035b47d6c7b90f5d78c6ee758831bce55",
+      "image_sha256": "5895a1283da0d6da1b18a9c936f374035f5f2b1949ce31a83d4fa21d85b5c8d1",
+      "width": 589,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-015__low_contrast",
+      "invoice_id": "INV-015",
+      "variant": "low_contrast",
+      "file_name": "INV-015__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-015__low_contrast.png",
+      "text_file": "corpus/invoices/INV-015.txt",
+      "text_sha256": "2647eb1e21abb5c710f28e320fe9bc7035b47d6c7b90f5d78c6ee758831bce55",
+      "image_sha256": "3ea0dbba5e9fce3799844d7c8b001a8a1be5a6e36ea8a8c28f0ae5675b508f6e",
+      "width": 589,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-015__rotated",
+      "invoice_id": "INV-015",
+      "variant": "rotated",
+      "file_name": "INV-015__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-015__rotated.png",
+      "text_file": "corpus/invoices/INV-015.txt",
+      "text_sha256": "2647eb1e21abb5c710f28e320fe9bc7035b47d6c7b90f5d78c6ee758831bce55",
+      "image_sha256": "1da5fb7e3e097e5030cd545e4dc2f2ec8d330e68f698c2cd1ab22f5d59390c6a",
+      "width": 598,
+      "height": 293,
+      "params": {
+        "angle_deg": -1.81
+      }
+    },
+    {
+      "image_id": "INV-016__light_noise",
+      "invoice_id": "INV-016",
+      "variant": "light_noise",
+      "file_name": "INV-016__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-016__light_noise.png",
+      "text_file": "corpus/invoices/INV-016.txt",
+      "text_sha256": "3a082b7c73b2eca9fae278d7a1f6512f9302a2f044e56e19f6b26b3f65439c00",
+      "image_sha256": "6909ea11e957698e09d7c23875aa74e1c0bd818691fa4e5160af96a7af941c58",
+      "width": 556,
+      "height": 292,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-016__low_contrast",
+      "invoice_id": "INV-016",
+      "variant": "low_contrast",
+      "file_name": "INV-016__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-016__low_contrast.png",
+      "text_file": "corpus/invoices/INV-016.txt",
+      "text_sha256": "3a082b7c73b2eca9fae278d7a1f6512f9302a2f044e56e19f6b26b3f65439c00",
+      "image_sha256": "f07ede865e1a05bd3f6bb0eec9a1a5869160881075278d1ef2d569e0b29e43e9",
+      "width": 556,
+      "height": 292,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-016__rotated",
+      "invoice_id": "INV-016",
+      "variant": "rotated",
+      "file_name": "INV-016__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-016__rotated.png",
+      "text_file": "corpus/invoices/INV-016.txt",
+      "text_sha256": "3a082b7c73b2eca9fae278d7a1f6512f9302a2f044e56e19f6b26b3f65439c00",
+      "image_sha256": "37e3d474b91c71cf9c309842f003d8e484f75dd8bfd9b466842e477e56570bfe",
+      "width": 565,
+      "height": 309,
+      "params": {
+        "angle_deg": 1.75
+      }
+    },
+    {
+      "image_id": "INV-017__light_noise",
+      "invoice_id": "INV-017",
+      "variant": "light_noise",
+      "file_name": "INV-017__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-017__light_noise.png",
+      "text_file": "corpus/invoices/INV-017.txt",
+      "text_sha256": "9bde0d65ab0fbe62f4c16051be5407e029e878d30a09f1605a86ecf9db0e61e8",
+      "image_sha256": "b2fc80f2d4a83989cae175d3d667364ce6aad9144bf76b05e15aa31daa1046df",
+      "width": 578,
+      "height": 238,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-017__low_contrast",
+      "invoice_id": "INV-017",
+      "variant": "low_contrast",
+      "file_name": "INV-017__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-017__low_contrast.png",
+      "text_file": "corpus/invoices/INV-017.txt",
+      "text_sha256": "9bde0d65ab0fbe62f4c16051be5407e029e878d30a09f1605a86ecf9db0e61e8",
+      "image_sha256": "67fb9f2f5b6c755acee759c683de4e4aebd8a8f15f9dba2c61999486fa56111d",
+      "width": 578,
+      "height": 238,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-017__rotated",
+      "invoice_id": "INV-017",
+      "variant": "rotated",
+      "file_name": "INV-017__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-017__rotated.png",
+      "text_file": "corpus/invoices/INV-017.txt",
+      "text_sha256": "9bde0d65ab0fbe62f4c16051be5407e029e878d30a09f1605a86ecf9db0e61e8",
+      "image_sha256": "90f17ed9e35ebafee1650e860072b09569452ec5a7986748477056a2ff37a3f0",
+      "width": 588,
+      "height": 263,
+      "params": {
+        "angle_deg": 2.48
+      }
+    },
+    {
+      "image_id": "INV-018__light_noise",
+      "invoice_id": "INV-018",
+      "variant": "light_noise",
+      "file_name": "INV-018__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-018__light_noise.png",
+      "text_file": "corpus/invoices/INV-018.txt",
+      "text_sha256": "1ec76a552f77e2812dfb5b9bf8549297691c0332d4ca1d2c70ab432534c9a0ec",
+      "image_sha256": "c452ec793e3c84247284a0d4319a62c127e1a759f320c92007c926b06a1f389b",
+      "width": 556,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-018__low_contrast",
+      "invoice_id": "INV-018",
+      "variant": "low_contrast",
+      "file_name": "INV-018__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-018__low_contrast.png",
+      "text_file": "corpus/invoices/INV-018.txt",
+      "text_sha256": "1ec76a552f77e2812dfb5b9bf8549297691c0332d4ca1d2c70ab432534c9a0ec",
+      "image_sha256": "3e321aa260799c74bcace6fcbd7d25d1a71f06cd2ef888046352fbd147eea3e1",
+      "width": 556,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-018__rotated",
+      "invoice_id": "INV-018",
+      "variant": "rotated",
+      "file_name": "INV-018__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-018__rotated.png",
+      "text_file": "corpus/invoices/INV-018.txt",
+      "text_sha256": "1ec76a552f77e2812dfb5b9bf8549297691c0332d4ca1d2c70ab432534c9a0ec",
+      "image_sha256": "ee72077d216dcd52704362f4fb78319f859516c00a070e1d6f1547f5b6c2430f",
+      "width": 564,
+      "height": 290,
+      "params": {
+        "angle_deg": 1.61
+      }
+    },
+    {
+      "image_id": "INV-019__light_noise",
+      "invoice_id": "INV-019",
+      "variant": "light_noise",
+      "file_name": "INV-019__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-019__light_noise.png",
+      "text_file": "corpus/invoices/INV-019.txt",
+      "text_sha256": "7a3f0ca563ed49cd173ecd232c3d78b305e267d716164d7fb26405abff63e6e4",
+      "image_sha256": "736099330b10e0c10709752da524769bf803b3ea3c49112c0e2690e8d0164603",
+      "width": 600,
+      "height": 292,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-019__low_contrast",
+      "invoice_id": "INV-019",
+      "variant": "low_contrast",
+      "file_name": "INV-019__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-019__low_contrast.png",
+      "text_file": "corpus/invoices/INV-019.txt",
+      "text_sha256": "7a3f0ca563ed49cd173ecd232c3d78b305e267d716164d7fb26405abff63e6e4",
+      "image_sha256": "ecd82cb94879f9d6b74880c096bd45015acb187352ff4d95b3500874f27caab1",
+      "width": 600,
+      "height": 292,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-019__rotated",
+      "invoice_id": "INV-019",
+      "variant": "rotated",
+      "file_name": "INV-019__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-019__rotated.png",
+      "text_file": "corpus/invoices/INV-019.txt",
+      "text_sha256": "7a3f0ca563ed49cd173ecd232c3d78b305e267d716164d7fb26405abff63e6e4",
+      "image_sha256": "e8560a08313770087133c8a747d4c7e676c1149e901140e2f1bdaa79dc6c3791",
+      "width": 614,
+      "height": 322,
+      "params": {
+        "angle_deg": 2.81
+      }
+    },
+    {
+      "image_id": "INV-020__light_noise",
+      "invoice_id": "INV-020",
+      "variant": "light_noise",
+      "file_name": "INV-020__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-020__light_noise.png",
+      "text_file": "corpus/invoices/INV-020.txt",
+      "text_sha256": "90e35cdebefe82fcbbfd1344db9f89453e8e8a11f34b863528965415bac5df88",
+      "image_sha256": "0bda5eb7b5b339358b5ae18fce0eae12a14a038c20a8f53bef45bd6646c0780f",
+      "width": 523,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-020__low_contrast",
+      "invoice_id": "INV-020",
+      "variant": "low_contrast",
+      "file_name": "INV-020__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-020__low_contrast.png",
+      "text_file": "corpus/invoices/INV-020.txt",
+      "text_sha256": "90e35cdebefe82fcbbfd1344db9f89453e8e8a11f34b863528965415bac5df88",
+      "image_sha256": "53ea99f2a38f09a5fd34ea614fb73727c7eb1e1303d4a184d2108f8a77cd9ce0",
+      "width": 523,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-020__rotated",
+      "invoice_id": "INV-020",
+      "variant": "rotated",
+      "file_name": "INV-020__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-020__rotated.png",
+      "text_file": "corpus/invoices/INV-020.txt",
+      "text_sha256": "90e35cdebefe82fcbbfd1344db9f89453e8e8a11f34b863528965415bac5df88",
+      "image_sha256": "0d350574c9e0b8777643efcf6c277972d7a68567c2f736a6f22c6498f6ab609a",
+      "width": 534,
+      "height": 279,
+      "params": {
+        "angle_deg": 2.53
+      }
+    },
+    {
+      "image_id": "INV-021__light_noise",
+      "invoice_id": "INV-021",
+      "variant": "light_noise",
+      "file_name": "INV-021__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-021__light_noise.png",
+      "text_file": "corpus/invoices/INV-021.txt",
+      "text_sha256": "c3dd62432af65aed1cca3d088575b0ac66dd9f9179b250ea8da5355814430fac",
+      "image_sha256": "229f9168ef9f3c713a8f5fe731d47e3fa2458a303f89f50a3033e096d59cf983",
+      "width": 688,
+      "height": 328,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-021__low_contrast",
+      "invoice_id": "INV-021",
+      "variant": "low_contrast",
+      "file_name": "INV-021__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-021__low_contrast.png",
+      "text_file": "corpus/invoices/INV-021.txt",
+      "text_sha256": "c3dd62432af65aed1cca3d088575b0ac66dd9f9179b250ea8da5355814430fac",
+      "image_sha256": "9b2998b7ce34692b853101df93764d7f2c2e9beccf7ff844d7fee46e93b9ea06",
+      "width": 688,
+      "height": 328,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-021__rotated",
+      "invoice_id": "INV-021",
+      "variant": "rotated",
+      "file_name": "INV-021__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-021__rotated.png",
+      "text_file": "corpus/invoices/INV-021.txt",
+      "text_sha256": "c3dd62432af65aed1cca3d088575b0ac66dd9f9179b250ea8da5355814430fac",
+      "image_sha256": "32250377878b862fa0839c7f9296ef4eb911cfaa3201884644046c2a04bbce19",
+      "width": 697,
+      "height": 347,
+      "params": {
+        "angle_deg": -1.56
+      }
+    },
+    {
+      "image_id": "INV-022__light_noise",
+      "invoice_id": "INV-022",
+      "variant": "light_noise",
+      "file_name": "INV-022__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-022__light_noise.png",
+      "text_file": "corpus/invoices/INV-022.txt",
+      "text_sha256": "6aeb790970b4002c20c1420980128656fa1192abf30640171b744a64dc809573",
+      "image_sha256": "d18d3181edd1f6c9fbe304fe3f181e110948bd296eb22c7e4e0d08b922364188",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-022__low_contrast",
+      "invoice_id": "INV-022",
+      "variant": "low_contrast",
+      "file_name": "INV-022__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-022__low_contrast.png",
+      "text_file": "corpus/invoices/INV-022.txt",
+      "text_sha256": "6aeb790970b4002c20c1420980128656fa1192abf30640171b744a64dc809573",
+      "image_sha256": "981a26a8da8045d1e9b372ce58b0c1421bbd345e6b0e371ec5e577a252a6a57f",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-022__rotated",
+      "invoice_id": "INV-022",
+      "variant": "rotated",
+      "file_name": "INV-022__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-022__rotated.png",
+      "text_file": "corpus/invoices/INV-022.txt",
+      "text_sha256": "6aeb790970b4002c20c1420980128656fa1192abf30640171b744a64dc809573",
+      "image_sha256": "6c9bdfd4494ce32b136fb56299d2f701ea32783aae5ab7acce5ac7335c1b2266",
+      "width": 576,
+      "height": 276,
+      "params": {
+        "angle_deg": 1.96
+      }
+    },
+    {
+      "image_id": "INV-023__light_noise",
+      "invoice_id": "INV-023",
+      "variant": "light_noise",
+      "file_name": "INV-023__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-023__light_noise.png",
+      "text_file": "corpus/invoices/INV-023.txt",
+      "text_sha256": "f891b4d7711a1d54eb1e26609770f7f6bcbc59eb763f5d57da7207f68c0db50d",
+      "image_sha256": "e43ad0a5adaeba347b11b12f4e2531d3df1d0c661788a85ff253b09556400f13",
+      "width": 600,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-023__low_contrast",
+      "invoice_id": "INV-023",
+      "variant": "low_contrast",
+      "file_name": "INV-023__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-023__low_contrast.png",
+      "text_file": "corpus/invoices/INV-023.txt",
+      "text_sha256": "f891b4d7711a1d54eb1e26609770f7f6bcbc59eb763f5d57da7207f68c0db50d",
+      "image_sha256": "b92a5a494c6e1d2df00c6deb881c102c317aa6263986449bcf0587e29c01c4c9",
+      "width": 600,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-023__rotated",
+      "invoice_id": "INV-023",
+      "variant": "rotated",
+      "file_name": "INV-023__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-023__rotated.png",
+      "text_file": "corpus/invoices/INV-023.txt",
+      "text_sha256": "f891b4d7711a1d54eb1e26609770f7f6bcbc59eb763f5d57da7207f68c0db50d",
+      "image_sha256": "5e6655fe2584ff8c7e86aa01e340e5a410d12f5fc03a7ceac03a6bd6365b6afb",
+      "width": 613,
+      "height": 303,
+      "params": {
+        "angle_deg": -2.73
+      }
+    },
+    {
+      "image_id": "INV-024__light_noise",
+      "invoice_id": "INV-024",
+      "variant": "light_noise",
+      "file_name": "INV-024__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-024__light_noise.png",
+      "text_file": "corpus/invoices/INV-024.txt",
+      "text_sha256": "5f671b6a228c7e7b69c9ea3cee0c0f24b76d66784b9f131562697db4cd8a47b2",
+      "image_sha256": "d7b30bdf7750d150e5468dc867a30a895a24377275d11bc9761451427d729d6f",
+      "width": 567,
+      "height": 274,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-024__low_contrast",
+      "invoice_id": "INV-024",
+      "variant": "low_contrast",
+      "file_name": "INV-024__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-024__low_contrast.png",
+      "text_file": "corpus/invoices/INV-024.txt",
+      "text_sha256": "5f671b6a228c7e7b69c9ea3cee0c0f24b76d66784b9f131562697db4cd8a47b2",
+      "image_sha256": "e9215fbb04cfcb383f8b41fb5ef666d53d54f8bfc6d37d56977265a9a943990e",
+      "width": 567,
+      "height": 274,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-024__rotated",
+      "invoice_id": "INV-024",
+      "variant": "rotated",
+      "file_name": "INV-024__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-024__rotated.png",
+      "text_file": "corpus/invoices/INV-024.txt",
+      "text_sha256": "5f671b6a228c7e7b69c9ea3cee0c0f24b76d66784b9f131562697db4cd8a47b2",
+      "image_sha256": "8156dac0f3d5c028562a881ed84a9c7a8044fe3e797e2d0b737c1ea064289f2f",
+      "width": 575,
+      "height": 289,
+      "params": {
+        "angle_deg": -1.52
+      }
+    },
+    {
+      "image_id": "INV-025__light_noise",
+      "invoice_id": "INV-025",
+      "variant": "light_noise",
+      "file_name": "INV-025__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-025__light_noise.png",
+      "text_file": "corpus/invoices/INV-025.txt",
+      "text_sha256": "34b33f950c61385975608ed44fd65371749435f63bf085d79666cf31c2d68566",
+      "image_sha256": "29463e79830dfe7132d159e840948e6b0db047d09e5b62f45ce505ce77a4128f",
+      "width": 600,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-025__low_contrast",
+      "invoice_id": "INV-025",
+      "variant": "low_contrast",
+      "file_name": "INV-025__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-025__low_contrast.png",
+      "text_file": "corpus/invoices/INV-025.txt",
+      "text_sha256": "34b33f950c61385975608ed44fd65371749435f63bf085d79666cf31c2d68566",
+      "image_sha256": "40ae9fd83bfbf039f4b54bfaec5a6892cdbeaa18e2d240e321e597b491e5664c",
+      "width": 600,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-025__rotated",
+      "invoice_id": "INV-025",
+      "variant": "rotated",
+      "file_name": "INV-025__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-025__rotated.png",
+      "text_file": "corpus/invoices/INV-025.txt",
+      "text_sha256": "34b33f950c61385975608ed44fd65371749435f63bf085d79666cf31c2d68566",
+      "image_sha256": "d4703ce565f622eb8626b16962a54477e4b89125f29c5ecb32e7c4a311749c31",
+      "width": 608,
+      "height": 273,
+      "params": {
+        "angle_deg": 1.63
+      }
+    },
+    {
+      "image_id": "INV-026__light_noise",
+      "invoice_id": "INV-026",
+      "variant": "light_noise",
+      "file_name": "INV-026__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-026__light_noise.png",
+      "text_file": "corpus/invoices/INV-026.txt",
+      "text_sha256": "9af4f96eecca318e68d91f790de016e32c8bc1da5d8b5b9da3cdffa9877bb8f1",
+      "image_sha256": "5be7fc1f04575db18e34f40a780f7e6e079b1510aef2943a6f7361887b8572b2",
+      "width": 677,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-026__low_contrast",
+      "invoice_id": "INV-026",
+      "variant": "low_contrast",
+      "file_name": "INV-026__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-026__low_contrast.png",
+      "text_file": "corpus/invoices/INV-026.txt",
+      "text_sha256": "9af4f96eecca318e68d91f790de016e32c8bc1da5d8b5b9da3cdffa9877bb8f1",
+      "image_sha256": "09d558c72b050dfd3f876d8d0e6a31e92d8a421826bc5f89fc7dfc6d1e5b6fbb",
+      "width": 677,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-026__rotated",
+      "invoice_id": "INV-026",
+      "variant": "rotated",
+      "file_name": "INV-026__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-026__rotated.png",
+      "text_file": "corpus/invoices/INV-026.txt",
+      "text_sha256": "9af4f96eecca318e68d91f790de016e32c8bc1da5d8b5b9da3cdffa9877bb8f1",
+      "image_sha256": "1bd8a49522b3a8193e053b43d8e95a60f72f00b4696b94ac39a2d33a3a526d32",
+      "width": 688,
+      "height": 284,
+      "params": {
+        "angle_deg": -2.38
+      }
+    },
+    {
+      "image_id": "INV-027__light_noise",
+      "invoice_id": "INV-027",
+      "variant": "light_noise",
+      "file_name": "INV-027__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-027__light_noise.png",
+      "text_file": "corpus/invoices/INV-027.txt",
+      "text_sha256": "8365bffda7fb2d1248853c4bde21c6e92c31275ddf637840a53cf7ba32a3da5c",
+      "image_sha256": "291e703752436069e8f617bb965ad12cc0da59e4eefd65e310edc3496228c5be",
+      "width": 523,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-027__low_contrast",
+      "invoice_id": "INV-027",
+      "variant": "low_contrast",
+      "file_name": "INV-027__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-027__low_contrast.png",
+      "text_file": "corpus/invoices/INV-027.txt",
+      "text_sha256": "8365bffda7fb2d1248853c4bde21c6e92c31275ddf637840a53cf7ba32a3da5c",
+      "image_sha256": "71c8231b23827c37b2eb675612b9fdea8679732c6af6e460443d6be09c85ccd3",
+      "width": 523,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-027__rotated",
+      "invoice_id": "INV-027",
+      "variant": "rotated",
+      "file_name": "INV-027__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-027__rotated.png",
+      "text_file": "corpus/invoices/INV-027.txt",
+      "text_sha256": "8365bffda7fb2d1248853c4bde21c6e92c31275ddf637840a53cf7ba32a3da5c",
+      "image_sha256": "00fcce124e2f45e80b49115c879562a96d0504a0679ac009685e12a5a81e947f",
+      "width": 531,
+      "height": 272,
+      "params": {
+        "angle_deg": -1.66
+      }
+    },
+    {
+      "image_id": "INV-028__light_noise",
+      "invoice_id": "INV-028",
+      "variant": "light_noise",
+      "file_name": "INV-028__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-028__light_noise.png",
+      "text_file": "corpus/invoices/INV-028.txt",
+      "text_sha256": "eba0e7c833dcc1ea761c210a1454e98373f2cf5542dbc88dc9b8ff247fb77f8d",
+      "image_sha256": "43f4dede3213e4998a1cb82f80616cddbbb93ea410f2733443c1713d23a4ceb0",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-028__low_contrast",
+      "invoice_id": "INV-028",
+      "variant": "low_contrast",
+      "file_name": "INV-028__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-028__low_contrast.png",
+      "text_file": "corpus/invoices/INV-028.txt",
+      "text_sha256": "eba0e7c833dcc1ea761c210a1454e98373f2cf5542dbc88dc9b8ff247fb77f8d",
+      "image_sha256": "a5d2f8d456d3a2b5a3d50359079bba3a49ecf31f7a6f2b5ef153682a1660f936",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-028__rotated",
+      "invoice_id": "INV-028",
+      "variant": "rotated",
+      "file_name": "INV-028__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-028__rotated.png",
+      "text_file": "corpus/invoices/INV-028.txt",
+      "text_sha256": "eba0e7c833dcc1ea761c210a1454e98373f2cf5542dbc88dc9b8ff247fb77f8d",
+      "image_sha256": "c88b60afb4fd35d88154866fe2ba5657b95e38914c5c2d05d0b7233effab3ac6",
+      "width": 579,
+      "height": 282,
+      "params": {
+        "angle_deg": -2.63
+      }
+    },
+    {
+      "image_id": "INV-029__light_noise",
+      "invoice_id": "INV-029",
+      "variant": "light_noise",
+      "file_name": "INV-029__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-029__light_noise.png",
+      "text_file": "corpus/invoices/INV-029.txt",
+      "text_sha256": "87b41a62f7c048534f524c46bdbe6dd17745971c48d71788917da302c5080fbb",
+      "image_sha256": "9054f894fa632c614419169fbc40a7b6ff65fa304f856c06f87d1881e83f64b9",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-029__low_contrast",
+      "invoice_id": "INV-029",
+      "variant": "low_contrast",
+      "file_name": "INV-029__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-029__low_contrast.png",
+      "text_file": "corpus/invoices/INV-029.txt",
+      "text_sha256": "87b41a62f7c048534f524c46bdbe6dd17745971c48d71788917da302c5080fbb",
+      "image_sha256": "90008fcdba5e660c4b25d07545cd9bf63f0dec71edfd9cf4c488051b104c68a5",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-029__rotated",
+      "invoice_id": "INV-029",
+      "variant": "rotated",
+      "file_name": "INV-029__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-029__rotated.png",
+      "text_file": "corpus/invoices/INV-029.txt",
+      "text_sha256": "87b41a62f7c048534f524c46bdbe6dd17745971c48d71788917da302c5080fbb",
+      "image_sha256": "fb6a1c0d26265de482749828ed8af226ccd448a3d6f9c9d68b483b85aa023a2d",
+      "width": 578,
+      "height": 281,
+      "params": {
+        "angle_deg": -2.49
+      }
+    },
+    {
+      "image_id": "INV-030__light_noise",
+      "invoice_id": "INV-030",
+      "variant": "light_noise",
+      "file_name": "INV-030__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-030__light_noise.png",
+      "text_file": "corpus/invoices/INV-030.txt",
+      "text_sha256": "7eb3ad64327bec2a34953f871be5b1b67d45147d084010f1146f81a389e54fea",
+      "image_sha256": "bf7ae6682d1feb6654c4ededb1defd01890ec66c4d28e2b68769c402b88dbef9",
+      "width": 556,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-030__low_contrast",
+      "invoice_id": "INV-030",
+      "variant": "low_contrast",
+      "file_name": "INV-030__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-030__low_contrast.png",
+      "text_file": "corpus/invoices/INV-030.txt",
+      "text_sha256": "7eb3ad64327bec2a34953f871be5b1b67d45147d084010f1146f81a389e54fea",
+      "image_sha256": "86f4c7de7ad6d7ec7ab697a9ff38d715e91f3710bb177843516976c5d58f9ff0",
+      "width": 556,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-030__rotated",
+      "invoice_id": "INV-030",
+      "variant": "rotated",
+      "file_name": "INV-030__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-030__rotated.png",
+      "text_file": "corpus/invoices/INV-030.txt",
+      "text_sha256": "7eb3ad64327bec2a34953f871be5b1b67d45147d084010f1146f81a389e54fea",
+      "image_sha256": "2baaef5e7767ea8a493cc2ba19f45a6391166787d6744b014ce218f486d2c0be",
+      "width": 567,
+      "height": 280,
+      "params": {
+        "angle_deg": 2.48
+      }
+    },
+    {
+      "image_id": "INV-031__light_noise",
+      "invoice_id": "INV-031",
+      "variant": "light_noise",
+      "file_name": "INV-031__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-031__light_noise.png",
+      "text_file": "corpus/invoices/INV-031.txt",
+      "text_sha256": "9ca9ea80107e28bad7489490bec70f4a4a2bb3b1518bbc60fb13e7970d2337ba",
+      "image_sha256": "56e1747676248b9dd2dda8937c5a881cd83f358847bfd758df3941322d35f7e4",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-031__low_contrast",
+      "invoice_id": "INV-031",
+      "variant": "low_contrast",
+      "file_name": "INV-031__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-031__low_contrast.png",
+      "text_file": "corpus/invoices/INV-031.txt",
+      "text_sha256": "9ca9ea80107e28bad7489490bec70f4a4a2bb3b1518bbc60fb13e7970d2337ba",
+      "image_sha256": "a949803c52e9ab3f0bc305c10a7c5eddbb31a665c395171f21f178d77fe01d27",
+      "width": 567,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-031__rotated",
+      "invoice_id": "INV-031",
+      "variant": "rotated",
+      "file_name": "INV-031__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-031__rotated.png",
+      "text_file": "corpus/invoices/INV-031.txt",
+      "text_sha256": "9ca9ea80107e28bad7489490bec70f4a4a2bb3b1518bbc60fb13e7970d2337ba",
+      "image_sha256": "951ee4eb3f08e2385f6fcbeb6e005e75a5e79bcb67c2a3d733a7451fd1aad966",
+      "width": 580,
+      "height": 284,
+      "params": {
+        "angle_deg": -2.86
+      }
+    },
+    {
+      "image_id": "INV-032__light_noise",
+      "invoice_id": "INV-032",
+      "variant": "light_noise",
+      "file_name": "INV-032__light_noise.png",
+      "image_file": "fixtures/images/lay7/INV-032__light_noise.png",
+      "text_file": "corpus/invoices/INV-032.txt",
+      "text_sha256": "fddc01006299b63d2a0794385e3d3c71df63b314926b1b59abdef0db44f3504d",
+      "image_sha256": "6e39ffac101b76806fe6abbf41b00a232942ec5d43be13069294f7fe1c42a2b4",
+      "width": 589,
+      "height": 256,
+      "params": {
+        "noise_min": -28,
+        "noise_max": 28,
+        "speckle_prob": 0.008
+      }
+    },
+    {
+      "image_id": "INV-032__low_contrast",
+      "invoice_id": "INV-032",
+      "variant": "low_contrast",
+      "file_name": "INV-032__low_contrast.png",
+      "image_file": "fixtures/images/lay7/INV-032__low_contrast.png",
+      "text_file": "corpus/invoices/INV-032.txt",
+      "text_sha256": "fddc01006299b63d2a0794385e3d3c71df63b314926b1b59abdef0db44f3504d",
+      "image_sha256": "1f12adc301b55e62b2b1436454d060a238b6f3d9fac02ba4e90b189845d5973d",
+      "width": 589,
+      "height": 256,
+      "params": {
+        "foreground_byte": 110,
+        "background_byte": 215,
+        "span": 105
+      }
+    },
+    {
+      "image_id": "INV-032__rotated",
+      "invoice_id": "INV-032",
+      "variant": "rotated",
+      "file_name": "INV-032__rotated.png",
+      "image_file": "fixtures/images/lay7/INV-032__rotated.png",
+      "text_file": "corpus/invoices/INV-032.txt",
+      "text_sha256": "fddc01006299b63d2a0794385e3d3c71df63b314926b1b59abdef0db44f3504d",
+      "image_sha256": "17414e8914841f392c753f0de294129a868a5cb7cf431695e3865a6aa9134b07",
+      "width": 599,
+      "height": 280,
+      "params": {
+        "angle_deg": -2.29
+      }
+    }
+  ]
+}
