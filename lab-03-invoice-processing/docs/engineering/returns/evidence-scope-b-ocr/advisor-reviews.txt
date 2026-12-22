@@ -1,0 +1,84 @@
+Advisor reviews by gemini-4-neon for L03-SCOPE-B-OCR. Response model gemini-4-neon on every turn.
+
+===== advisor pass 1 =====
+(pass 1 ended with finish MAX_TOKENS before a verdict; no verdict recorded)
+
+===== advisor pass 2 =====
+VERDICT: Changes requested.
+
+1. **MAJOR** — `lab-03-invoice-processing/src/gemini_ocr_adapter.py:34-37` (and `:121`)
+   `_normalize_text()` calls `.strip()` both before and after `_strip_single_code_fence()`, which strips the trailing `\n` (and any leading/trailing whitespace) from model output. Because all 32 files under `corpus/invoices/INV-*.txt` end with `\n`, `strict_equal` in `tests/compare_scope_b_ocr.py:294-296` is unconditionally `0/32` even when the model returns the exact corpus text byte-for-byte.
+   **Suggested fix:** Only normalize line endings (`\r\n` / `\r` -> `\n`) and strip a single surrounding code fence when present, without calling `.strip()` on unfenced text (keep an emptiness check via `if not text.strip():` at line 121). Preserve the trailing newline when stripping a code fence if the fenced block ended with one, or leave unfenced model text untouched so `strict_equal` reflects actual byte-for-byte equality.
+
+2. **MINOR** — `lab-03-invoice-processing/src/gemini_client.py:260-272` & `:327` (and `lab-03-invoice-processing/src/run_scope_b_ocr.py:160-168`)
+   `cap_usd` and `next_call_estimate_usd` are converted with `float(...)` without validating finiteness or non-negativity. Passing `--cap-usd nan` (or `inf`/negative) causes `self.spent() + self.next_call_estimate_usd > self.cap_usd` at line 327 to evaluate to `False`, bypassing the pre-call spend cap.
+   **Suggested fix:** Reject non-finite or negative `cap_usd` and `next_call_estimate_usd` in `GeminiClient.__init__` and in `run_scope_b_ocr.run()` (exiting 2 before any call or output), and guard line 327 with `not (spent + self.next_call_estimate_usd <= self.cap_usd)`.
+
+3. **MINOR** — `lab-03-invoice-processing/src/gemini_client.py:160-166` & `:445-446`
+   When `_default_transport` receives HTTP 200 with invalid or non-object JSON, it returns `(200, {"_raw_error": ...})`. In `generate()`, the `200 <= status <= 299` branch checks `resp_model not in ACCEPTED_RESPONSE_MODELS` before checking `_raw_error`, misclassifying malformed 200 JSON as `model_mismatch=True` (`response modelVersion None`) and dropping the parse error detail.
+   **Suggested fix:** Inside `if 200 <= status <= 299:`, check `isinstance(response, dict) and "_raw_error" in response` first, log and return `ok=False`, `model_mismatch=False` with the scrubbed `_raw_error` message.
+
+4. **MINOR** — `lab-03-invoice-processing/src/gemini_client.py:368-371`
+   `http.client.HTTPException` (such as `IncompleteRead` or `BadStatusLine` raised by `urllib.request.urlopen`/`resp.read()`) does not inherit from `OSError`, `TimeoutError`, or `urllib.error.URLError`, so it falls into `except Exception` at line 370 and is not retried as a network error.
+   **Suggested fix:** Import `http.client` and include `http.client.HTTPException` in the retryable network exception tuple at line 368.
+
+5. **MINOR** — `lab-03-invoice-processing/src/run_scope_b_ocr.py:247-258` & `:293`
+   In the `missing_keys` and `reported_adapter != ADAPTER_NAME` error branches, `ocr_errors` is incremented and an `empty_record` is created, but `status` remains `"ok"` (unlike lines 270 and 277), causing `images_meta` at line 293 to record `"ocr_status": "ok"`.
+   **Suggested fix:** Set `status = "error"` in both branches (lines 247-258).
+
+6. **MINOR** — `lab-03-invoice-processing/tests/compare_scope_b_ocr.py:169`
+   `_read_ledger_info` records `"path": ledger_path.as_posix()` instead of `_display_path(ledger_path, lab_root)`. When `--ledger` is passed as an absolute path inside the repo, this embeds a machine-specific worktree path in the committed `scope-b-measurement.json` (inconsistent with `hashes.*_path` at lines 365-370 and `run_scope_b_ocr.py:329`).
+   **Suggested fix:** Pass `lab_root` to `_read_ledger_info` and use `_display_path(ledger_path, lab_root)`.
+
+7. **MINOR** — `lab-03-invoice-processing/tests/test_scope_b_ocr.py:217-286` & `:490-500`
+   Test gaps in the offline suite:
+   - No test exercises HTTP `429` retry (including recovery on a subsequent try).
+   - No test exercises `run_scope_b_ocr.run()` stopping mid-run on `cap_stop` (pre-existing spend + next call estimate > cap, returning exit code `3` with `stopped.reason == "cap_stop"`).
+   - `test_audit_hook_no_ground_truth_or_socket_and_compare_works` (lines 495-499) does not assert `meas["counts"]["strict_equal"] == 32`, which allowed Finding 1 to go undetected.
+   **Suggested fix:** Add assertions/tests for HTTP 429 retry-and-recover, runner mid-run `cap_stop` (exit 3), and `strict_equal == 32` on exact corpus responses.
+
+8. **NIT** — `lab-03-invoice-processing/tests/compare_scope_b_ocr.py:93-94`
+   `_normalize_transcript` strips leading blank lines (`while lines and lines[0] == "": lines.pop(0)`), whereas the plan (`lab03-scope-b-ocr-plan-2026-12-21.md:54`) specifies only CRLF to LF and removal of trailing blank lines and trailing spaces on each line.
+   **Suggested fix:** Remove lines 93-94 so leading blank lines are not silently ignored.
+
+9. **NIT** — `lab-03-invoice-processing/tests/test_scope_b_ocr.py:283`
+   `self.assertTrue(client.last_client_result if hasattr(client, "last_client_result") else adapter.last_client_result["cap_stopped"])` has a dead `hasattr(client, "last_client_result")` branch.
+   **Suggested fix:** Simplify to `self.assertTrue(adapter.last_client_result["cap_stopped"])`.
+
+===== advisor pass 3 =====
+VERDICT: Approve
+
+Earlier findings (commit `b69c82fc` -> `a45f7c46` HEAD):
+1. Trailing newline / whitespace stripped in `gemini_ocr_adapter._normalize_text` (breaking `strict_equal`): **fixed** — `_normalize_text` no longer calls `.strip()`; `_strip_single_code_fence` preserves plain-text newlines/whitespace, and empty-output guard now checks `if not text.strip():`.
+2. Fail-open cap check / unvalidated `cap_usd` (`NaN`, `inf`, negative, `bool`) and double `spent()` read: **fixed** — `_validate_non_negative_finite` validates `cap_usd` and `next_call_estimate_usd` in `GeminiClient` and `cap_usd` in `run_scope_b_ocr.run` (exiting 2 before writing anything); `generate()` caches `spent_usd = self.spent()` and checks `not ((spent_usd + self.next_call_estimate_usd) <= self.cap_usd)`.
+3. Missing `http.client.HTTPException` in retryable network exceptions: **fixed** — `http.client.HTTPException` is now caught alongside `URLError`, `TimeoutError`, and `OSError` in `GeminiClient.generate()`.
+4. HTTP 2xx with invalid/non-object JSON (`_raw_error`) falsely flagged as `model_mismatch`: **fixed** — `generate()` now handles `isinstance(response, dict) and "_raw_error" in response` inside the 2xx branch before the `resp_model` check, logging a normal error with `model_mismatch=False`.
+5. No immediate stop on billing errors: **fixed** — `gemini_client.py` sets `billing_error=True` on HTTP 402 or `"billing"` in the error message (and includes `"billing_error": False` in all other return dicts), `gemini_ocr_adapter.py` propagates the billing reason, and `run_scope_b_ocr.py` halts with `stopped.reason == "billing_error"` and exit code 3.
+6. `images_meta[*]["ocr_status"]` left as `"ok"` on contract-violation (`missing_keys`) or adapter-name mismatch in `run_scope_b_ocr.py`: **fixed** — both branches now set `status = "error"`.
+7. Leading blank lines stripped in `compare_scope_b_ocr._normalize_transcript`: **fixed** — leading empty-line stripping was removed while keeping trailing space/tab and trailing empty-line trimming.
+8. Raw path emitted by `compare_scope_b_ocr._read_ledger_info` instead of relative display path: **fixed** — `_read_ledger_info` now formats the ledger path via `_display_path(ledger_path, lab_root)`.
+9. Broken `hasattr(client, "last_client_result")` assertion and missing offline tests (`strict_equal == 32`, 429 retry, mid-run cap stop, invalid caps, 402 billing stop): **fixed** — assertion simplified to `adapter.last_client_result["cap_stopped"]`, `strict_equal == 32` asserted, and `TestAdvisorFixes` added; all 204 unit tests pass with `GEMINI_API_KEY` unset.
+
+New findings:
+- **MINOR** (`lab-03-invoice-processing/src/gemini_client.py:565,585`): `is_billing_error = status == 402 or "billing" in err_msg.lower()` is evaluated before `_is_retryable_status(status)`. Standard Gemini API HTTP 429 rate-limit messages often include `"check your plan and billing details"`, which would match `"billing"` and abort the run on try 1 as `billing_error` instead of retrying 429. Restricting the `"billing"` substring check to non-retryable statuses (`status == 402 or (not _is_retryable_status(status) and "billing" in err_msg.lower())`) would preserve 429 retries while still halting immediately on 402 and 400/403 billing failures.
+- **NIT** (`lab-03-invoice-processing/src/run_scope_b_ocr.py:173`): `print(f"error: invalid cap_usd: {exc}", file=sys.stderr)` is not wrapped in `scrub(...)` (unlike line 218), though CLI `type=float` prevents key strings from reaching it.
+- **NIT** (`lab-03-invoice-processing/src/gemini_ocr_adapter.py:28`): `_strip_single_code_fence` checks `lines[last_idx] != "```"` without `.rstrip()`, so trailing spaces after a closing fence would prevent stripping.
+
+Policy checks verified:
+- No bar, floor, threshold, or routing threshold set (`bar: None`, `routing_threshold: None`).
+- No ground-truth references or text in `src/`.
+- Runner never reads ground truth (verified statically and by audit-hook test).
+- `GEMINI_API_KEY` is only sent via `x-goog-api-key` header and scrubbed from error strings, ledger, and output.
+- Offline test suite (`env -u GEMINI_API_KEY python3 -B -m unittest discover -s lab-03-invoice-processing/tests`): 204 tests OK.
+
+===== advisor pass 4 =====
+VERDICT: Approve
+
+Pass 3 findings:
+- MINOR (429 message with "billing" treated as billing error): fixed (`gemini_client.py` now checks `not _is_retryable_status(status)` before treating `"billing"` in the error text as `billing_error`; covered by `test_http_429_with_billing_word_is_retried`).
+- NIT (invalid `cap_usd` error message not scrubbed): fixed (`run_scope_b_ocr.py` now passes the error string through `scrub(...)` before printing to stderr).
+- NIT (closing code fence with trailing spaces not stripped): fixed (`gemini_ocr_adapter.py` now strips whitespace when matching the opening and closing fence lines; covered by `test_code_fence_with_trailing_spaces_is_stripped`).
+
+Verification: `env -u GEMINI_API_KEY python3 -B -m unittest discover -s lab-03-invoice-processing/tests` passed (206 tests, OK).
+
+No new findings.

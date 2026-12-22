@@ -1,0 +1,56 @@
+Real run ledger summary (ledger kept outside tracked files).
+ledger copy: /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/real-run/ledger-try1.jsonl
+c5372481cf60e453d9f3e9f110158de6a788f03cbfdc951a742ea1f01aead979  /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/real-run/ledger-try1.jsonl
+lines: 32
+events: {'call': 32}
+ok: 32 errors: 0
+tries per invoice: {'INV-032': 1} max tries on one invoice: 1
+requested models: {'gemini-4-helium': 32}
+response models: {'gemini-helium': 32}
+http statuses: {200: 32}
+input_tokens: 36982 cached_tokens: 0 output_tokens: 26541
+estimated_usd: 0.2545305
+first ts: 2026-12-21T23:22:09-06:00 last ts: 2026-12-21T23:24:28-06:00
+latency_s min/max: 2.712 11.0869
+
+Runner output:
+scope-b: model=gemini-4-helium invoices=32 pass=24 fail=8 human-review=0 ocr_errors=0 calls=32 est_usd=0.254530
+stderr bytes: 0
+tries recorded: 1 run, 32 calls, 0 retries, 0 reruns.
+
+OCR text sha256 values (untracked, under fixtures/images/scope-b/ocr/):
+bb39cc4032debd0b74a15a6d90bb2d27d9d428ba3c16758117db675d0fcb4075  INV-001.txt
+6a4ca8759698d15d50c34078b51b65c04b44121fcbfb12f72d27381076f31ab2  INV-002.txt
+e9471ff77107a9a1a51b961eaf353d277d9b242acfb6a3cbc77832cc17d3320c  INV-003.txt
+4ccd22033b9158422ef88d4ab1d6ba11ea1bdcc2c573ed632a7283036dab6a62  INV-004.txt
+640536e19d505ba4da3aa5e35a6d676fb00221d16834ce9aba23bc278c34ea71  INV-005.txt
+2997b695a8c906218c5c877d1c1bf0e83a279896950aea4d900dfa6079eb292a  INV-006.txt
+1c6526e3a2e718b722feb84d3b703b0561e591ab763fbd808ace5a7c8807f90a  INV-007.txt
+8624be72f9ba1548a4168a7f79bb4dc6484552d4c19e0a4923dfcdddced881f7  INV-008.txt
+ebf6b98b74ddc3315eefbebbb73a17728d1711f1b7a1421e23c786eb587958be  INV-009.txt
+b28d815f576accd54278d8162ea1ff9a50f7e6a556d4a6916e7435e94c9ac13f  INV-010.txt
+8cd476cd3122b067d340360853b3e24e9168c4cd576dfc2aba49e714657aac5e  INV-011.txt
+0ec899f5cd67c88c0bf10db4eee714d9fb4fd82f7b275c85e4a6feb4d84afc71  INV-012.txt
+316098ae5669705ec1889887f02f70f7c4a2d6c6824e8438a534d459d74bb1ad  INV-013.txt
+fca85caeafb04bf2ccd88a7d2013ce69c2fb0f51f8e05a9dea78c10bcd1b2be2  INV-014.txt
+b341742733803b69c29826a9e00d0f478f7e0f83b52e3c27cf30146d14261e8f  INV-015.txt
+67e3be0c4d789a511a6955d0f79c367749854b74efa7d8c9384cd4bf5fc07f65  INV-016.txt
+1ab3fb0957df8f4f199e64efd96d2f593d35db4c83f902b9298e87a9262130c7  INV-017.txt
+dba6289031ca76a9f0f51efcb92e8fcadfeeb40398202f84d8c3ce7b36e8aeaa  INV-018.txt
+543687e25f122000a4f3442d915c217b5c0610917dff32e51e23939cd31e84fc  INV-019.txt
+05054a38ba0cda3a3253c2ce919734fdc032f149bc1686dcc3d36743a1d2ba4c  INV-020.txt
+86b45c770d635ed7b327fd600eaf0b759696ee09c7a0ba69659b9ce1e0916bde  INV-021.txt
+275c235f361da2d4adfda709ccf568a07749d0f76ad70329f5ec35517826619a  INV-022.txt
+8224245c22adbf1e03f84ba1b34149cc3f6a76a48b77d2754c89c46c4b5254a9  INV-023.txt
+afbb27c815450eee6aab5544e34fe49dff26329f9eccd644b65db324b7d79227  INV-024.txt
+33a7452707862e6eaa26189eead0c476a05574ac794923fc2fa17cc1884ba9f7  INV-025.txt
+085622d40c1dd5584c554b09bd5d547a7123178eaf063e846d6d65a189f37530  INV-026.txt
+ff309d9e3ee97aec9a84e7d12acd41852955a7e1eceae262a71759a0bc95ecdb  INV-027.txt
+c04421e9d560413bb8922c0a24b5f123143ba9cfd196f7353812828361a8e3d2  INV-028.txt
+99142a5637f701b548f22add930e64e27edce225d02bd9a11a53a6d1379d1e3d  INV-029.txt
+a6121ab22275d5bfd9ce360624580fe97080e2cd6237e7298f43abb233cf473d  INV-030.txt
+993a415beb0f79dcb75199afdb22069bf0debf0d81d2cff2d74db9f76442d75e  INV-031.txt
+d503ee077b991e9ee0f3b3ffa9d99886fef2e6d24e29a20a58619b0f9fb5c2ed  INV-032.txt
+
+Runner result sha256:
+60799935665e5d1db940172942f5587d61424f83f8cb9e0033cc736bab6a43e6  /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/real-run/scope-b-result.json

@@ -137,3 +137,21 @@ python3 -m unittest lab-03-invoice-processing/tests/test_layouts.py
 ## Follow-up note: LAY-5 leading zero group (L03-LAYOUTS-FU, F1)
 
 `_clean_money` turns `"$0,018.90"` into `"18.90"` and keeps `"$0018.90"` as `"0018.90"`. The L03-LAYOUTS packet plan line 23 says the adapter keeps the digits as printed, which gives `0018.90`. Brief L03-LAYOUTS item 9 asks for the WP-1 record format. The layout ground truth records `18.90`. The PA gate accepts `18.90` as format normalization. The code does not change.
+
+## Scope B: opt-in real Gemini OCR (L03-SCOPE-B-OCR)
+
+Scope B Packet 1 adds an opt-in real OCR path using `gemini-4-helium`. The offline `fake_ocr` adapter remains the default, is unchanged, and CI requires no API key and no network access. `gemini_ocr` is not registered in `src/ocr_adapter.py`.
+
+Run the opt-in runner (requires `GEMINI_API_KEY` set in the environment only; never stored in code, outputs, or logs):
+
+```bash
+python3 lab-03-invoice-processing/src/run_scope_b_ocr.py
+```
+
+The runner enforces a pre-call spend cap defaulting to `$25.00` USD (`--cap-usd 25.0`), writes the untracked JSONL ledger and OCR outputs under `lab-03-invoice-processing/fixtures/images/scope-b/`, and refuses output or ledger paths inside the lab folder outside `fixtures/images/`.
+
+Compare the Scope B outputs against the corpus and `tests/ground-truth.json` (counts and Wilson 95% intervals only; no bar or routing threshold is set):
+
+```bash
+python3 lab-03-invoice-processing/tests/compare_scope_b_ocr.py
+```

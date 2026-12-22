@@ -1,0 +1,426 @@
+clean export: git archive 22367bd21b75961da5f94e3dc651b5ee5e6e34c4 | tar -x -C /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/head ; head 22367bd21b75961da5f94e3dc651b5ee5e6e34c4
+base export: git archive 03de110dfcf384999ebe3354efaf06bb2004f3a2
+GEMINI_API_KEY is unset for every command below (env -u GEMINI_API_KEY). Network namespace: unshare -rn.
+
+== base discover ==
+Ran 186 tests in 6.576s
+OK
+
+== A1 WP-1 checker ==
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/check_corpus.py
+Summary: invoices=32 problems=0
+exit=0
+
+== A2 WP-2 and WP-3 ==
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/src/run_pipeline.py
+pipeline: invoices=32 records=32 missing_fields=0
+exit=0
+extracted.json byte-identical to base: yes
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/src/run_validation.py
+validation: invoices=32 pass=24 fail=8 human-review=0 cases=8
+exit=0
+routed.json byte-identical to base: yes
+133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa  lab-03-invoice-processing/outputs/extracted.json
+36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8  lab-03-invoice-processing/outputs/routed.json
+
+== A3 WP-4 ==
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/src/run_wp4.py
+wp4: adapter=fake_ocr invoices=32 pass=24 fail=8 human-review=0 ocr_errors=0
+exit=0
+wp4-result.json byte-identical to base: yes
+31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b  lab-03-invoice-processing/outputs/wp4-result.json
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/compare_wp4.py
+wp4 compare: adapter=fake_ocr invoices=32
+field invoice_id: match=32 of 32
+field vendor_id: match=32 of 32
+field vendor_name: match=32 of 32
+field invoice_date: match=32 of 32
+field currency: match=32 of 32
+field line_items: match=32 of 32
+field subtotal: match=32 of 32
+field tax: match=32 of 32
+field total: match=32 of 32
+all_fields_match=32 of 32
+validation_match=32 route_match=32 failure_list_match=32
+ocr_errors=0
+mismatch_invoice_ids: none
+exit=0
+
+== A4 WP-5, FU signals, layouts ==
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/measure_wp5.py
+wp5 measurement: adapter=fake_ocr invoices=32
+field invoice_id: 32/32
+field vendor_id: 32/32
+field vendor_name: 32/32
+field invoice_date: 32/32
+field currency: 32/32
+field line_items: 32/32
+field subtotal: 32/32
+field tax: 32/32
+field total: 32/32
+all_fields_match: 32/32
+routing_split: pass=24 fail=8 human-review=0
+wrong_route_invoices: 0
+failure_list_mismatch_invoices: 0
+human_queue_precision: value=undefined n=0
+human_queue_recall: value=undefined n=0
+exit=0
+wp5-measurement.json byte-identical to base: yes
+8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080  lab-03-invoice-processing/outputs/wp5-measurement.json
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/measure_fu_signals.py --out /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/fu-head.json
+{"status": "no per-invoice routing signal on this path"}
+exit=0
+base measure_fu_signals exit=0
+fu-signals regenerated head equals base: yes
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/fu-head.json
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/fu-base.json
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  lab-03-invoice-processing/outputs/fu-signals.json
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/run_layouts.py
+exit=0
+regenerated layouts-result.json equals committed: yes
+af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960  lab-03-invoice-processing/outputs/layouts-result.json
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/tests/compare_layouts.py
+Lab 03 L03-LAYOUTS comparison (counts only; no bar)
+[LAY-1] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=3 fail=1 human-review=0
+[LAY-2] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-3] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-4] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-5] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-6] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[UNK] n=2 layout=2 of 2
+  fields: invoice_id=0 of 2, vendor_id=0 of 2, vendor_name=0 of 2, invoice_date=0 of 2, currency=0 of 2, line_items=0 of 2, subtotal=0 of 2, tax=0 of 2, total=0 of 2
+  routes: pass=0 fail=0 human-review=2 (match=2 of 2)
+  baseline extractor: pass=0 fail=0 human-review=2
+[TOTAL] n=26 layout=26 of 26
+  fields: invoice_id=24 of 26, vendor_id=24 of 26, vendor_name=24 of 26, invoice_date=24 of 26, currency=24 of 26, line_items=24 of 26, subtotal=24 of 26, tax=24 of 26, total=24 of 26
+  routes: pass=18 fail=6 human-review=2 (match=26 of 26)
+  baseline extractor: pass=3 fail=1 human-review=22
+mismatches: 0
+wrong value routed to pass: 0
+exit=0
+
+== A5 render_fixtures --check ==
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B lab-03-invoice-processing/src/render_fixtures.py --check
+fixtures: images=32 match=32 mismatch_ids: none
+fixtures: two_renders_identical=yes
+exit=0
+
+== A6 tests ==
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_check_corpus.py
+Ran 20 tests in 1.057s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_wp2_pipeline.py
+Ran 44 tests in 0.018s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_wp3_validation.py
+Ran 24 tests in 0.010s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_wp4_ocr.py
+Ran 31 tests in 3.534s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_wp5_measurement.py
+Ran 10 tests in 0.221s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_wp6_hardening.py
+Ran 17 tests in 1.671s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_fu_signals.py
+Ran 8 tests in 0.056s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_layouts.py
+Ran 16 tests in 0.449s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_layouts_fu.py
+Ran 16 tests in 0.009s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest lab-03-invoice-processing/tests/test_scope_b_ocr.py
+Ran 20 tests in 1.936s
+OK
+exit=0
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest -v lab-03-invoice-processing/tests/test_scope_b_ocr.py
+test_code_fence_with_trailing_spaces_is_stripped (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_code_fence_with_trailing_spaces_is_stripped) ... ok
+test_http_402_billing_stops_runner (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_http_402_billing_stops_runner) ... ok
+test_http_429_then_success (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_http_429_then_success) ... ok
+test_http_429_with_billing_word_is_retried (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_http_429_with_billing_word_is_retried) ... ok
+test_invalid_cap_values_exit_2 (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_invalid_cap_values_exit_2) ... ok
+test_runner_mid_run_cap_stop (lab-03-invoice-processing.tests.test_scope_b_ocr.TestAdvisorFixes.test_runner_mid_run_cap_stop) ... ok
+test_cap_stops_with_zero_calls_and_ledger_entry (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiClientRetriesCapAndScrub.test_cap_stops_with_zero_calls_and_ledger_entry) ... ok
+test_http_400_no_retry_and_http_500_retries_twice (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiClientRetriesCapAndScrub.test_http_400_no_retry_and_http_500_retries_twice) ... ok
+test_key_scrubbing_in_error_body_and_exception (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiClientRetriesCapAndScrub.test_key_scrubbing_in_error_body_and_exception) ... ok
+test_model_mismatch_gives_error_and_no_retry (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiClientRetriesCapAndScrub.test_model_mismatch_gives_error_and_no_retry) ... ok
+test_contract_checks_image_mode (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiOcrAdapter.test_contract_checks_image_mode) ... ok
+test_empty_model_text_gives_error (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiOcrAdapter.test_empty_model_text_gives_error) ... ok
+test_missing_directory_and_unreadable_bytes_zero_calls (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiOcrAdapter.test_missing_directory_and_unreadable_bytes_zero_calls) ... ok
+test_not_registered_in_adapters (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiOcrAdapter.test_not_registered_in_adapters) ... ok
+test_valid_image_ok_and_fence_strip_and_thought_skip (lab-03-invoice-processing.tests.test_scope_b_ocr.TestGeminiOcrAdapter.test_valid_image_ok_and_fence_strip_and_thought_skip) ... ok
+test_audit_hook_no_ground_truth_or_socket_and_compare_works (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_audit_hook_no_ground_truth_or_socket_and_compare_works) ... ok
+test_missing_key_exits_2_and_writes_nothing_direct_and_subprocess (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_missing_key_exits_2_and_writes_nothing_direct_and_subprocess) ... ok
+test_new_src_files_do_not_mention_ground_truth (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_new_src_files_do_not_mention_ground_truth) ... ok
+test_refuses_outputs_dir_and_bad_model (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_refuses_outputs_dir_and_bad_model) ... ok
+test_runner_key_scrub_and_model_mismatch_stop (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_runner_key_scrub_and_model_mismatch_stop) ... ok
+Ran 20 tests in 1.952s
+OK
+
+$ env -u GEMINI_API_KEY unshare -rn python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+..............................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 206 tests in 8.898s
+
+OK
+exit=0
+from lab folder:
+Ran 206 tests in 8.895s
+OK
+unittest discover verbose, as lab-03-checks runs it, test_scope_b_ocr lines:
+test_scope_b_ocr lines: 20
+
+== A6b network audit: unittest discover with an audit hook that counts socket events ==
+$ PYTHONPATH=/workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/netaudit NETAUDIT_LOG=/workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/netaudit/log.txt env -u GEMINI_API_KEY python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+exit=0
+Ran 206 tests in 9.027s
+OK
+socket/network audit events during discover: 0
+control (socket created on purpose) events: 1
+
+== A6c runner with no key exits 2 and writes nothing ==
+$ env -u GEMINI_API_KEY python3 -B lab-03-invoice-processing/src/run_scope_b_ocr.py --out-dir /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/nokey-out
+error: GEMINI_API_KEY is not set
+exit=2
+nokey-out exists: no
+default scope-b dir exists: no
+
+== A8 first commit after base ==
+first commit: eedd8bb5412514269cea3fd02bdc74bef5a5c2c8 parent 03de110dfcf384999ebe3354efaf06bb2004f3a2
+A	lab-03-invoice-processing/docs/engineering/lab03-scope-b-ocr-plan-2026-12-21.md
+commit list:
+22367bd21b75961da5f94e3dc651b5ee5e6e34c4 2026-12-21 23:21:30 -0600 Lab 03 Scope B OCR: advisor round 2 fixes, retry 429 with billing wording, scrub cap error, fence edge
+a45f7c468c28f88dafba67a3396a9815b5db2cba 2026-12-21 23:18:13 -0600 Lab 03 Scope B OCR: advisor round 1 fixes, keep trailing newline, fail-closed cap, billing stop, and added tests
+b69c82fc7653b15f52bf54ffe577eb2f9cd5cad5 2026-12-21 23:06:28 -0600 Lab 03 Scope B OCR: helium build of client, adapter, opt-in runner, compare script, offline tests, and README note
+eedd8bb5412514269cea3fd02bdc74bef5a5c2c8 2026-12-21 23:02:33 -0600 Lab 03 Scope B OCR: packet plan for the opt-in real Gemini OCR adapter, client, runner, compare, tests, and real run
+
+== A9 protected files sha256 base vs head ==
+base files checked: 916; different: 0; edited allowed: 1
+lab-03-invoice-processing/README.md base=3e5cc8fc89a35a0bea57056df927955f8b4b6799de905b64053af66aff29eb7d head=0b82b088a13ef99d91b435c0f8bfbf6feec3b93000a31d2184c3fa67bdc39ac4 EDITED_ALLOWED
+key protected files:
+.github/workflows/ci.yml base=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83 head=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83 same
+README.md base=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3 head=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3 same
+lab-01-document-assistant/.gitignore base=862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793 head=862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793 same
+lab-01-document-assistant/docs/engineering/returns/RT-1-wp1-return.md base=b38ec58e2355859ba974ab9e0fdc61c07d7d78c5368103f530a36da6016bc466 head=b38ec58e2355859ba974ab9e0fdc61c07d7d78c5368103f530a36da6016bc466 same
+lab-01-document-assistant/docs/engineering/returns/RT-2-wp2-return.md base=55b9b09ae706c8f9b76cf991eeb48b1b82c7d5c2efc3813abf15ac63e351bd43 head=55b9b09ae706c8f9b76cf991eeb48b1b82c7d5c2efc3813abf15ac63e351bd43 same
+lab-01-document-assistant/docs/engineering/returns/RT-3-wp3-return.md base=50a1a5f18df96b67e66217721bd6c00a15ca1e020dc0f48f542c1b2454f83ca5 head=50a1a5f18df96b67e66217721bd6c00a15ca1e020dc0f48f542c1b2454f83ca5 same
+lab-01-document-assistant/docs/engineering/returns/RT-4-wp4-return.md base=c83600f9cefdc5aaa7a91a91970dc5cb0b39fd9c4e50e5b23ec4dde4e3982f4a head=c83600f9cefdc5aaa7a91a91970dc5cb0b39fd9c4e50e5b23ec4dde4e3982f4a same
+lab-01-document-assistant/docs/engineering/returns/RT-5-wp4b-return.md base=c9ee8dd50d8e5ff8c8d7324f0363337af2404b1fdfcd0c06a7711c7e50934dd4 head=c9ee8dd50d8e5ff8c8d7324f0363337af2404b1fdfcd0c06a7711c7e50934dd4 same
+lab-01-document-assistant/wp7/.gitignore base=94a1595c9cf4032ba070a52075af6ef2aaba1102a2b18186d7cbf619ddbdf182 head=94a1595c9cf4032ba070a52075af6ef2aaba1102a2b18186d7cbf619ddbdf182 same
+lab-01-document-assistant/wp8/.gitignore base=6df14286bc22e69c46b7dee0a8a05d4b128384db0dd25b62bb8cd0458a3c3be6 head=6df14286bc22e69c46b7dee0a8a05d4b128384db0dd25b62bb8cd0458a3c3be6 same
+lab-02-voice-receptionist/audio/fixtures/manifest.json base=1fde4039841d102afb0ca7577ada33f223391bca21aa833d86c3f7d380562b07 head=1fde4039841d102afb0ca7577ada33f223391bca21aa833d86c3f7d380562b07 same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-FU-return.md base=719fb7f3c64e5957984282f5e9fd53d2d3892d5c73e05d296dac8f856015db96 head=719fb7f3c64e5957984282f5e9fd53d2d3892d5c73e05d296dac8f856015db96 same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP1-return.md base=943258293ae44572d5b504e298af08e094dfe2f7ba83897caf5d1d612e2eb2ae head=943258293ae44572d5b504e298af08e094dfe2f7ba83897caf5d1d612e2eb2ae same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP2-return.md base=817768e122bf20937aaddd400695c52ae082a3603691b309bfe4f5bb6901ce2a head=817768e122bf20937aaddd400695c52ae082a3603691b309bfe4f5bb6901ce2a same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP3-return.md base=3834f940bf245c983c68c8599cee8221ee77a9b068dc1a2f5792decdeb9405dd head=3834f940bf245c983c68c8599cee8221ee77a9b068dc1a2f5792decdeb9405dd same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP4-return.md base=66ecab796ebe9385a3193bb835e8ba02a560066d97dcb5999e1f046a95aabd10 head=66ecab796ebe9385a3193bb835e8ba02a560066d97dcb5999e1f046a95aabd10 same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP5-return.md base=1240e9a7abf4c06fcf98486858c215c7d597a6d1630599af46e60b58fca939d3 head=1240e9a7abf4c06fcf98486858c215c7d597a6d1630599af46e60b58fca939d3 same
+lab-02-voice-receptionist/docs/engineering/returns/RT-L02-WP6-return.md base=1747020e45708cead0bc5fcf06e830f4cbb6998f3b7aa01be6dfeeacb0bccc06 head=1747020e45708cead0bc5fcf06e830f4cbb6998f3b7aa01be6dfeeacb0bccc06 same
+lab-03-invoice-processing/.gitignore base=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156 head=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156 same
+lab-03-invoice-processing/docs/engineering/returns/RT-1-lab03-wp1-return.md base=979ab1c1131badbc389766b2ad08c5d02fec76bb525ab0c75b3005b2f10cc00e head=979ab1c1131badbc389766b2ad08c5d02fec76bb525ab0c75b3005b2f10cc00e same
+lab-03-invoice-processing/docs/engineering/returns/RT-2-lab03-wp2-return.md base=19266d2fcb6933dd783b046688daaba035c9219259895fd5873ad73d7d1e2d93 head=19266d2fcb6933dd783b046688daaba035c9219259895fd5873ad73d7d1e2d93 same
+lab-03-invoice-processing/docs/engineering/returns/RT-3-lab03-wp3-return.md base=5482c61ce5843a925153f9e0592e80c59e2f56916bbf2b99c84515e3d6a53795 head=5482c61ce5843a925153f9e0592e80c59e2f56916bbf2b99c84515e3d6a53795 same
+lab-03-invoice-processing/docs/engineering/returns/RT-4-lab03-wp4-return.md base=78092aaeb5fb476f7174d966f3e1dc54fe754753be7d7ff0ee43d3b780f26ec3 head=78092aaeb5fb476f7174d966f3e1dc54fe754753be7d7ff0ee43d3b780f26ec3 same
+lab-03-invoice-processing/docs/engineering/returns/RT-5-lab03-wp5-return.md base=3090a2bceb5d89aca1296fb88e37f3adc1fb5faed6733b0b5ed4ad32d5fe1597 head=3090a2bceb5d89aca1296fb88e37f3adc1fb5faed6733b0b5ed4ad32d5fe1597 same
+lab-03-invoice-processing/docs/engineering/returns/RT-6-lab03-wp6-return.md base=cb3488ed10aa4cd5bda1022256dfdc3473f95c7047ea3098ce5ee8296f55aed9 head=cb3488ed10aa4cd5bda1022256dfdc3473f95c7047ea3098ce5ee8296f55aed9 same
+lab-03-invoice-processing/docs/engineering/returns/RT-7-lab03-fu-return.md base=243923f04de56f2763cb5953ce18116602170bb2d02373b1e11f1fe9abe58de3 head=243923f04de56f2763cb5953ce18116602170bb2d02373b1e11f1fe9abe58de3 same
+lab-03-invoice-processing/docs/engineering/returns/RT-8-lab03-layouts-return.md base=13783d94443b37ddd2313570c92f797d69d5eecc081a457db33e41706c119f05 head=13783d94443b37ddd2313570c92f797d69d5eecc081a457db33e41706c119f05 same
+lab-03-invoice-processing/docs/engineering/returns/RT-9-lab03-layouts-fu-return.md base=25c92499824f54cde564d642163a85b4ae9a34536d47d90ae3f2124300f3ebed head=25c92499824f54cde564d642163a85b4ae9a34536d47d90ae3f2124300f3ebed same
+lab-03-invoice-processing/fixtures/layouts/ground-truth.json base=177856c6a7273e4f219f1651a2d7b8cf43ba3b4f109ee9b7e6188af1024092d9 head=177856c6a7273e4f219f1651a2d7b8cf43ba3b4f109ee9b7e6188af1024092d9 same
+lab-03-invoice-processing/fixtures/manifest.json base=7c85d303cc07d7be3fdd4ab430fab50b42da19e2c949194718f8ecc80380afc1 head=7c85d303cc07d7be3fdd4ab430fab50b42da19e2c949194718f8ecc80380afc1 same
+lab-03-invoice-processing/outputs/extracted.json base=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa head=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa same
+lab-03-invoice-processing/outputs/fu-signals.json base=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 head=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 same
+lab-03-invoice-processing/outputs/layouts-result.json base=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 head=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 same
+lab-03-invoice-processing/outputs/routed.json base=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 head=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 same
+lab-03-invoice-processing/outputs/wp4-result.json base=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b head=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b same
+lab-03-invoice-processing/outputs/wp5-measurement.json base=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 head=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 same
+lab-03-invoice-processing/src/extractor.py base=ab7fd8460b973bc0aac64308e9743812f95e2052f619407c544d2857e2c64a66 head=ab7fd8460b973bc0aac64308e9743812f95e2052f619407c544d2857e2c64a66 same
+lab-03-invoice-processing/src/layout_adapter.py base=971ebff8eab1ab8c68d4f934f88e36c76778fd1c8e85fabcb0fc5f10b0bcb45d head=971ebff8eab1ab8c68d4f934f88e36c76778fd1c8e85fabcb0fc5f10b0bcb45d same
+lab-03-invoice-processing/src/ocr_adapter.py base=0d02c265d305aabb9626bfe1ac0db7e1c95de144bd23edb319d6c5095ae619e4 head=0d02c265d305aabb9626bfe1ac0db7e1c95de144bd23edb319d6c5095ae619e4 same
+lab-03-invoice-processing/src/run_wp4.py base=f49f0d6b4ff5cefc3192f0cafd30aac8b08f422ce9f7e823455ee4827e8702ef head=f49f0d6b4ff5cefc3192f0cafd30aac8b08f422ce9f7e823455ee4827e8702ef same
+lab-03-invoice-processing/tests/ocr_contract.py base=ed690662459fec3ced1d3ec42bb677b8a8ed808454adf731c56e120a3ae70b06 head=ed690662459fec3ced1d3ec42bb677b8a8ed808454adf731c56e120a3ae70b06 same
+lab-04-research-assistant/.gitignore base=862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793 head=862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-FU-return.md base=78e6c2a3873de3b0ffb69baa33e29168ec987af048e948db6a7f330144caacf1 head=78e6c2a3873de3b0ffb69baa33e29168ec987af048e948db6a7f330144caacf1 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP1-return.md base=efa1ff34a9a5ae766aba30b1a7b0fab4143a5514ab90dcfc9b27b6b3273719d4 head=efa1ff34a9a5ae766aba30b1a7b0fab4143a5514ab90dcfc9b27b6b3273719d4 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP2-return.md base=009dbf3915e7cb48ea3b2d5bdbb259f37656b986aefaf7c62f8dbfea3a69d15a head=009dbf3915e7cb48ea3b2d5bdbb259f37656b986aefaf7c62f8dbfea3a69d15a same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP3-return.md base=dcf0e99a2f2479f7bc02c104df839485b9a41b243cb976cf9c5f9a53caedbf33 head=dcf0e99a2f2479f7bc02c104df839485b9a41b243cb976cf9c5f9a53caedbf33 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP4-return.md base=0a4d0550f9a6c1e863d5fa4a7ddb8c835c4683729d7caa50437b37dba5560b35 head=0a4d0550f9a6c1e863d5fa4a7ddb8c835c4683729d7caa50437b37dba5560b35 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP5-return.md base=c544e19f54bc0c1a8e14865e4f418cca20ac734022da78a0e9970bd8aa741ba6 head=c544e19f54bc0c1a8e14865e4f418cca20ac734022da78a0e9970bd8aa741ba6 same
+lab-04-research-assistant/docs/engineering/returns/RT-L04-WP6-return.md base=74e6f4a65feb7ca5275ae5da89edba8ac6e30073aa688bbf0164f9b420944706 head=74e6f4a65feb7ca5275ae5da89edba8ac6e30073aa688bbf0164f9b420944706 same
+lab-04-research-assistant/outputs/wp2-drafts.json base=625f9bbaf23231562b6f32c81a985e72f9fab7b865dae250d32c8af134aec7f0 head=625f9bbaf23231562b6f32c81a985e72f9fab7b865dae250d32c8af134aec7f0 same
+lab-04-research-assistant/outputs/wp2-search-fetch-log.jsonl base=1908f9330629a893b1a0c18562084a6074993eb114433e29e6dd4d1362dc65b7 head=1908f9330629a893b1a0c18562084a6074993eb114433e29e6dd4d1362dc65b7 same
+lab-04-research-assistant/outputs/wp3-results.json base=915a1aa84bb798e644993fbaa3267febd8c7e50da796899e6b6315250d9c2a99 head=915a1aa84bb798e644993fbaa3267febd8c7e50da796899e6b6315250d9c2a99 same
+lab-04-research-assistant/outputs/wp3-verifier.json base=2d1e04ea8e42be0bb8d6931b255b6a4f8750abf1882e6a78f49caed936420ec0 head=2d1e04ea8e42be0bb8d6931b255b6a4f8750abf1882e6a78f49caed936420ec0 same
+lab-04-research-assistant/outputs/wp4-case-logs.jsonl base=6439d9eae4c67d7407ff4895fa33dc8c5fcca734777825f1757c5ad5a176a04a head=6439d9eae4c67d7407ff4895fa33dc8c5fcca734777825f1757c5ad5a176a04a same
+lab-04-research-assistant/outputs/wp4-drafts.json base=625f9bbaf23231562b6f32c81a985e72f9fab7b865dae250d32c8af134aec7f0 head=625f9bbaf23231562b6f32c81a985e72f9fab7b865dae250d32c8af134aec7f0 same
+lab-04-research-assistant/outputs/wp4-results.json base=dc81879ce5a0906b54d41cd8daf0467ab355c7b1db51a67fc17e1739d3ec8430 head=dc81879ce5a0906b54d41cd8daf0467ab355c7b1db51a67fc17e1739d3ec8430 same
+lab-04-research-assistant/outputs/wp4-search-fetch-log.jsonl base=ddce152ef2553c9ca502d0dde112f0db91211fb8e81706508d20551f21248fdf head=ddce152ef2553c9ca502d0dde112f0db91211fb8e81706508d20551f21248fdf same
+lab-04-research-assistant/outputs/wp4-verifier.json base=15c37113740e33588db634c7ffd2a11aa3cf2fe085521a2b86f6399ba2bb203f head=15c37113740e33588db634c7ffd2a11aa3cf2fe085521a2b86f6399ba2bb203f same
+lab-04-research-assistant/outputs/wp5-measurement.json base=ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586 head=ed5418b89af78cd1661581a56fd5f065338fff8d5b659cf3b016d4cf1a5d4586 same
+lab-04-research-assistant/outputs/wp6-measurement.json base=846683ba34af22863eb5a426e34d4ca068d0f8f39736ce892aa7bbe32ea7fa74 head=846683ba34af22863eb5a426e34d4ca068d0f8f39736ce892aa7bbe32ea7fa74 same
+lab-04-research-assistant/src/run_wp4.py base=d1a9e39be417bc45c1a038796fa18bfb31969cf4fbc8c6ed08cbbfe980fe87ac head=d1a9e39be417bc45c1a038796fa18bfb31969cf4fbc8c6ed08cbbfe980fe87ac same
+lab-05-evaluation-platform/.gitignore base=6b60217acd0fb088dfa86e3514947c2c77c93b27e895ec102c113c86bc1f11e1 head=6b60217acd0fb088dfa86e3514947c2c77c93b27e895ec102c113c86bc1f11e1 same
+lab-05-evaluation-platform/docs/engineering/returns/RT-1-wp1-return.md base=b7ca38ff0cdeb03dd6fd8c35cc9568a29c6023f78aa536a6d1f8ab82b4fbec89 head=b7ca38ff0cdeb03dd6fd8c35cc9568a29c6023f78aa536a6d1f8ab82b4fbec89 same
+lab-05-evaluation-platform/docs/engineering/returns/RT-2-wp2-return.md base=d330685ea75ecc5964c519bc3599ab91d9b45315fd850865b839c4e3d5876c48 head=d330685ea75ecc5964c519bc3599ab91d9b45315fd850865b839c4e3d5876c48 same
+lab-05-evaluation-platform/docs/engineering/returns/RT-3-wp3-return.md base=62c793bb30a8989497fb712c67355b408eed2032f2e6299904d5cb322cb4d294 head=62c793bb30a8989497fb712c67355b408eed2032f2e6299904d5cb322cb4d294 same
+lab-05-evaluation-platform/docs/engineering/returns/RT-4-wp4-return.md base=81eb3e26534f5a46dbe0416876a4148654cd1865f4d442603ca9aca755c0e51b head=81eb3e26534f5a46dbe0416876a4148654cd1865f4d442603ca9aca755c0e51b same
+lab-05-evaluation-platform/docs/engineering/returns/RT-5-wp5-return.md base=617dff35fda6f1e9240747eb5d076af18e7de3f374e18add71ea535d7696e4b1 head=617dff35fda6f1e9240747eb5d076af18e7de3f374e18add71ea535d7696e4b1 same
+lab-05-evaluation-platform/docs/engineering/returns/RT-6-wp6-return.md base=b3d32d7b2ccaf5973f53b45295f569be27f6f5db66104f920574f36f8bbed9ac head=b3d32d7b2ccaf5973f53b45295f569be27f6f5db66104f920574f36f8bbed9ac same
+lab-05-evaluation-platform/docs/engineering/returns/RT-7-fu-return.md base=95469162a742f3e2a625cd8daf4c9296e1acc0146921307ecee4a637d2a2cd13 head=95469162a742f3e2a625cd8daf4c9296e1acc0146921307ecee4a637d2a2cd13 same
+lab-05-evaluation-platform/frozen/lab-01/docs/engineering/returns/RT-1-wp1-return.md base=b38ec58e2355859ba974ab9e0fdc61c07d7d78c5368103f530a36da6016bc466 head=b38ec58e2355859ba974ab9e0fdc61c07d7d78c5368103f530a36da6016bc466 same
+lab-05-evaluation-platform/frozen/lab-01/docs/engineering/returns/RT-2-wp2-return.md base=55b9b09ae706c8f9b76cf991eeb48b1b82c7d5c2efc3813abf15ac63e351bd43 head=55b9b09ae706c8f9b76cf991eeb48b1b82c7d5c2efc3813abf15ac63e351bd43 same
+lab-05-evaluation-platform/frozen/lab-01/docs/engineering/returns/RT-3-wp3-return.md base=50a1a5f18df96b67e66217721bd6c00a15ca1e020dc0f48f542c1b2454f83ca5 head=50a1a5f18df96b67e66217721bd6c00a15ca1e020dc0f48f542c1b2454f83ca5 same
+lab-05-evaluation-platform/frozen/lab-01/docs/engineering/returns/RT-4-wp4-return.md base=c83600f9cefdc5aaa7a91a91970dc5cb0b39fd9c4e50e5b23ec4dde4e3982f4a head=c83600f9cefdc5aaa7a91a91970dc5cb0b39fd9c4e50e5b23ec4dde4e3982f4a same
+lab-05-evaluation-platform/frozen/lab-01/docs/engineering/returns/RT-5-wp4b-return.md base=c9ee8dd50d8e5ff8c8d7324f0363337af2404b1fdfcd0c06a7711c7e50934dd4 head=c9ee8dd50d8e5ff8c8d7324f0363337af2404b1fdfcd0c06a7711c7e50934dd4 same
+lab-05-evaluation-platform/frozen/lab-01/wp8/.gitignore base=6df14286bc22e69c46b7dee0a8a05d4b128384db0dd25b62bb8cd0458a3c3be6 head=6df14286bc22e69c46b7dee0a8a05d4b128384db0dd25b62bb8cd0458a3c3be6 same
+earlier returns RT-1 to RT-9:
+RT-1 unchanged
+RT-2 unchanged
+RT-3 unchanged
+RT-4 unchanged
+RT-5 unchanged
+RT-6 unchanged
+RT-7 unchanged
+RT-8 unchanged
+RT-9 unchanged
+layout fixtures count: 28
+git diff --name-status 03de110dfcf384999ebe3354efaf06bb2004f3a2 22367bd21b75961da5f94e3dc651b5ee5e6e34c4:
+M	lab-03-invoice-processing/README.md
+A	lab-03-invoice-processing/docs/engineering/lab03-scope-b-ocr-plan-2026-12-21.md
+A	lab-03-invoice-processing/src/gemini_client.py
+A	lab-03-invoice-processing/src/gemini_ocr_adapter.py
+A	lab-03-invoice-processing/src/run_scope_b_ocr.py
+A	lab-03-invoice-processing/tests/compare_scope_b_ocr.py
+A	lab-03-invoice-processing/tests/test_scope_b_ocr.py
+numstat:
+18	0	lab-03-invoice-processing/README.md
+70	0	lab-03-invoice-processing/docs/engineering/lab03-scope-b-ocr-plan-2026-12-21.md
+618	0	lab-03-invoice-processing/src/gemini_client.py
+138	0	lab-03-invoice-processing/src/gemini_ocr_adapter.py
+421	0	lab-03-invoice-processing/src/run_scope_b_ocr.py
+504	0	lab-03-invoice-processing/tests/compare_scope_b_ocr.py
+659	0	lab-03-invoice-processing/tests/test_scope_b_ocr.py
+
+== A10 README lines ==
+18	0	lab-03-invoice-processing/README.md
+README first 139 lines equal base: yes
+base README lines: 139 head README lines: 157
+appended lines:
+
+## Scope B: opt-in real Gemini OCR (L03-SCOPE-B-OCR)
+
+Scope B Packet 1 adds an opt-in real OCR path using `gemini-4-helium`. The offline `fake_ocr` adapter remains the default, is unchanged, and CI requires no API key and no network access. `gemini_ocr` is not registered in `src/ocr_adapter.py`.
+
+Run the opt-in runner (requires `GEMINI_API_KEY` set in the environment only; never stored in code, outputs, or logs):
+
+```bash
+python3 lab-03-invoice-processing/src/run_scope_b_ocr.py
+```
+
+The runner enforces a pre-call spend cap defaulting to `$25.00` USD (`--cap-usd 25.0`), writes the untracked JSONL ledger and OCR outputs under `lab-03-invoice-processing/fixtures/images/scope-b/`, and refuses output or ledger paths inside the lab folder outside `fixtures/images/`.
+
+Compare the Scope B outputs against the corpus and `tests/ground-truth.json` (counts and Wilson 95% intervals only; no bar or routing threshold is set):
+
+```bash
+python3 lab-03-invoice-processing/tests/compare_scope_b_ocr.py
+```
+removed lines: 0
+
+== A11 ground truth scan and runtime audit ==
+src/gemini_client.py ground-truth/ground_truth mentions: 0
+src/gemini_ocr_adapter.py ground-truth/ground_truth mentions: 0
+src/run_scope_b_ocr.py ground-truth/ground_truth mentions: 0
+WP-6 scan_src findings: []
+$ python3 -B /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/audit/audit_runner.py /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/acc-1/head
+mocked runner exit: 0 transport calls: 32
+open events during mocked runner: 167 distinct: 69
+ground truth files opened by runner: []
+socket audit events during mocked runner: []
+temp lab tests/ground-truth.json exists (so a read would be possible): True
+
+== A16 bar/threshold words in added lines ==
+14:+Compare the Scope B outputs against the corpus and `tests/ground-truth.json` (counts and Wilson 95% intervals only; no bar or routing threshold is set):
+25:+This plan sets no bar, floor, threshold, or routing threshold. It picks no threshold. 32/32 from the small real test is a comparison value, not a bar.
+1269:+Only this comparison script reads ``tests/ground-truth.json``. Sets no bar,
+1270:+floor, threshold, or routing threshold. Exits 0 when comparison runs (even if
+1301:+    "no bar, floor, threshold, or routing threshold is set",
+1630:+        "bar": None,
+2262:+            self.assertIsNone(meas["bar"])
+(end of list; lines that say none is set are not settings)
+
+== A18 workflow ==
+.github unchanged: yes
+b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83  .github/workflows/ci.yml
+27:          python3 -B -m unittest discover -s lab-01-document-assistant/tests/harness/tests -v
+28:          python3 -B -m unittest discover -s lab-01-document-assistant/tests/fresh/tests -v
+30:        run: python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests -v
+41:          python3 -B -m unittest discover -s lab-01-document-assistant/embedder/tests -v
+42:          python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -v
+53:        run: python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -p "test_pins.py" -v
+56:          python3 -B -m unittest discover -s lab-01-document-assistant/eval/tests -v
+57:          python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
+63:        run: python3 -B -m unittest discover -s lab-01-document-assistant/candidates/tests -v
+161:          python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -p "test_live_model.py" -v
+162:          python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
+171:        run: python3 -B -m unittest discover -s lab-01-document-assistant/generator/tests -v
+179:        run: python3 -B -m unittest discover -s lab-01-document-assistant/checker/tests -v
+188:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests -v
+190:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests -v
+207:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-03-invoice-processing/tests -v
+230:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests -v
+232:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2 -v
+234:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3 -v
+236:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4 -v
+238:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp5 -v
+240:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp6 -v
+242:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu -v
+282:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s src/tests -v
+jobs: 10
+
+== export integrity after all runs ==
+head export tracked files equal a fresh export after all runs: yes
+.
+..
+layouts
+manifest.json
