@@ -1,0 +1,132 @@
+scratch copies: git archive 9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa | tar -x ; head 9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa
+
+== (a) RED: base src/layout_adapter.py from decf057797390f1067b5d189bb0c8e7b81cbdd59 in a scratch copy of the head, with the head tests ==
+scratch adapter sha256: 8e639fd204b4dfa6b9d2e4e14c04214dfc17802b1399b278e0778811e6557995
+base adapter sha256:    8e639fd204b4dfa6b9d2e4e14c04214dfc17802b1399b278e0778811e6557995
+head test file sha256:  17728b1a6cac019f0544021af6b6c5f08465b4b7b60d919931f9534decd384f9
+$ python3 -B /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/probe/probes_fu.py lab-03-invoice-processing
+F2 LAY-3 base LAY-3-INV-003                      layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Total: 999.99'                       layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Vendor ID: V-999'                    layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + same 'Total:' value                   layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-5 base LAY-5-INV-005                      layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Total: 999.99'                       layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Vendor ID: V-999'                    layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + same 'Total:' value                   layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-1 base LAY-1-INV-001                      layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Total: 999.99'                       layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Vendor ID: V-999'                    layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + same 'Total:' value                   layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-2 base LAY-2-INV-002                      layout=LAY-2   route=pass         total=53.55    vendor_id=V-002  items=1 missing=[]
+F2 LAY-2 + 'Total: 999.99'                       layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-2 + 'Vendor ID: V-999'                    layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['vendor_id:duplicate label']
+F2 LAY-2 + same 'Total:' value                   layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-4 base LAY-4-INV-004                      layout=LAY-4   route=pass         total=71.16    vendor_id=V-004  items=2 missing=[]
+F2 LAY-4 + 'Total: 999.99'                       layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-4 + 'Vendor ID: V-999'                    layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['vendor_id:duplicate label']
+F2 LAY-4 + same 'Total:' value                   layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-6 base LAY-6-INV-006                      layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F2 LAY-6 + 'Total: 999.99'                       layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['total:conflicting repeated label']
+F2 LAY-6 + 'Vendor ID: V-999'                    layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['vendor_id:conflicting repeated header']
+F2 LAY-6 + same 'Total:' value                   layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F3 base                                          layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Currency: XXX' + extra item                  layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+$ python3 -B -m unittest -v lab-03-invoice-processing/tests/test_layouts_fu.py
+test_edge_crlf_f2_append_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_crlf_f2_append_lay3_and_lay5) ... FAIL
+test_edge_f3_crlf_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_crlf_lay3) ... FAIL
+test_edge_f3_label_with_no_item_after_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_label_with_no_item_after_lay3) ... FAIL
+test_edge_f3_no_subtotal_line_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_no_subtotal_line_lay3) ... ok
+test_edge_f3_two_extra_items_after_label_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_two_extra_items_after_label_lay3) ... FAIL
+test_edge_indented_duplicate_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_indented_duplicate_lay3_and_lay5) ... FAIL
+test_edge_lay6_unchanged (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_lay6_unchanged) ... ok
+test_edge_mid_text_duplicate_currency_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_mid_text_duplicate_currency_lay3_and_lay5) ... FAIL
+test_f1_clean_money_leading_zero_group (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f1_clean_money_leading_zero_group) ... ok
+test_f2_duplicate_conflicting_labels_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_conflicting_labels_lay3_and_lay5) ... FAIL
+test_f2_duplicate_same_value_total_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_same_value_total_lay3_and_lay5) ... FAIL
+test_f2_lay1_keeps_pass_and_layout (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_lay1_keeps_pass_and_layout) ... ok
+test_f3_lay3_control_extra_item_only (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_control_extra_item_only) ... ok
+test_f3_lay3_item_after_inserted_label_line (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_item_after_inserted_label_line) ... FAIL
+test_lay2_and_lay4_still_flag_duplicate_label (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_lay2_and_lay4_still_flag_duplicate_label) ... ok
+test_non_regression_all_26_fixtures_match_committed_result (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_non_regression_all_26_fixtures_match_committed_result) ... ok
+FAIL: test_edge_crlf_f2_append_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_crlf_f2_append_lay3_and_lay5)
+FAIL: test_edge_f3_crlf_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_crlf_lay3)
+FAIL: test_edge_f3_label_with_no_item_after_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_label_with_no_item_after_lay3)
+FAIL: test_edge_f3_two_extra_items_after_label_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_two_extra_items_after_label_lay3)
+FAIL: test_edge_indented_duplicate_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_indented_duplicate_lay3_and_lay5)
+FAIL: test_edge_mid_text_duplicate_currency_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_mid_text_duplicate_currency_lay3_and_lay5)
+FAIL: test_f2_duplicate_conflicting_labels_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_conflicting_labels_lay3_and_lay5)
+FAIL: test_f2_duplicate_same_value_total_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_same_value_total_lay3_and_lay5)
+FAIL: test_f3_lay3_item_after_inserted_label_line (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_item_after_inserted_label_line)
+Ran 16 tests in 0.013s
+FAILED (failures=9)
+exit=1
+$ python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+FAIL: test_edge_crlf_f2_append_lay3_and_lay5 (test_layouts_fu.TestLayoutsFollowUp.test_edge_crlf_f2_append_lay3_and_lay5)
+FAIL: test_edge_f3_crlf_lay3 (test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_crlf_lay3)
+FAIL: test_edge_f3_label_with_no_item_after_lay3 (test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_label_with_no_item_after_lay3)
+FAIL: test_edge_f3_two_extra_items_after_label_lay3 (test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_two_extra_items_after_label_lay3)
+FAIL: test_edge_indented_duplicate_lay3_and_lay5 (test_layouts_fu.TestLayoutsFollowUp.test_edge_indented_duplicate_lay3_and_lay5)
+FAIL: test_edge_mid_text_duplicate_currency_lay3_and_lay5 (test_layouts_fu.TestLayoutsFollowUp.test_edge_mid_text_duplicate_currency_lay3_and_lay5)
+FAIL: test_f2_duplicate_conflicting_labels_lay3_and_lay5 (test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_conflicting_labels_lay3_and_lay5)
+FAIL: test_f2_duplicate_same_value_total_lay3_and_lay5 (test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_same_value_total_lay3_and_lay5)
+FAIL: test_f3_lay3_item_after_inserted_label_line (test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_item_after_inserted_label_line)
+Ran 186 tests in 6.293s
+FAILED (failures=9)
+exit=1
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_layouts.py (earlier layout tests on the base adapter)
+Ran 16 tests in 0.406s
+OK
+
+== (b) GREEN: the head, unmodified ==
+adapter sha256: 971ebff8eab1ab8c68d4f934f88e36c76778fd1c8e85fabcb0fc5f10b0bcb45d
+$ python3 -B /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/probe/probes_fu.py lab-03-invoice-processing
+F2 LAY-3 base LAY-3-INV-003                      layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Total: 999.99'                       layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['total:duplicate label']
+F2 LAY-3 + 'Vendor ID: V-999'                    layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['vendor_id:duplicate label']
+F2 LAY-3 + same 'Total:' value                   layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['total:duplicate label']
+F2 LAY-5 base LAY-5-INV-005                      layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Total: 999.99'                       layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['total:duplicate label']
+F2 LAY-5 + 'Vendor ID: V-999'                    layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['vendor_id:duplicate label']
+F2 LAY-5 + same 'Total:' value                   layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['total:duplicate label']
+F2 LAY-1 base LAY-1-INV-001                      layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Total: 999.99'                       layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Vendor ID: V-999'                    layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + same 'Total:' value                   layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-2 base LAY-2-INV-002                      layout=LAY-2   route=pass         total=53.55    vendor_id=V-002  items=1 missing=[]
+F2 LAY-2 + 'Total: 999.99'                       layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-2 + 'Vendor ID: V-999'                    layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['vendor_id:duplicate label']
+F2 LAY-2 + same 'Total:' value                   layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-4 base LAY-4-INV-004                      layout=LAY-4   route=pass         total=71.16    vendor_id=V-004  items=2 missing=[]
+F2 LAY-4 + 'Total: 999.99'                       layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-4 + 'Vendor ID: V-999'                    layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['vendor_id:duplicate label']
+F2 LAY-4 + same 'Total:' value                   layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-6 base LAY-6-INV-006                      layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F2 LAY-6 + 'Total: 999.99'                       layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['total:conflicting repeated label']
+F2 LAY-6 + 'Vendor ID: V-999'                    layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['vendor_id:conflicting repeated header']
+F2 LAY-6 + same 'Total:' value                   layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F3 base                                          layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Currency: XXX' + extra item                  layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'currency:duplicate label']
+$ python3 -B -m unittest -v lab-03-invoice-processing/tests/test_layouts_fu.py
+test_edge_crlf_f2_append_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_crlf_f2_append_lay3_and_lay5) ... ok
+test_edge_f3_crlf_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_crlf_lay3) ... ok
+test_edge_f3_label_with_no_item_after_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_label_with_no_item_after_lay3) ... ok
+test_edge_f3_no_subtotal_line_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_no_subtotal_line_lay3) ... ok
+test_edge_f3_two_extra_items_after_label_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_two_extra_items_after_label_lay3) ... ok
+test_edge_indented_duplicate_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_indented_duplicate_lay3_and_lay5) ... ok
+test_edge_lay6_unchanged (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_lay6_unchanged) ... ok
+test_edge_mid_text_duplicate_currency_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_mid_text_duplicate_currency_lay3_and_lay5) ... ok
+test_f1_clean_money_leading_zero_group (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f1_clean_money_leading_zero_group) ... ok
+test_f2_duplicate_conflicting_labels_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_conflicting_labels_lay3_and_lay5) ... ok
+test_f2_duplicate_same_value_total_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_same_value_total_lay3_and_lay5) ... ok
+test_f2_lay1_keeps_pass_and_layout (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_lay1_keeps_pass_and_layout) ... ok
+test_f3_lay3_control_extra_item_only (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_control_extra_item_only) ... ok
+test_f3_lay3_item_after_inserted_label_line (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_item_after_inserted_label_line) ... ok
+test_lay2_and_lay4_still_flag_duplicate_label (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_lay2_and_lay4_still_flag_duplicate_label) ... ok
+test_non_regression_all_26_fixtures_match_committed_result (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_non_regression_all_26_fixtures_match_committed_result) ... ok
+Ran 16 tests in 0.009s
+OK
+exit=0
+$ python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+Ran 186 tests in 6.271s
+OK
+exit=0

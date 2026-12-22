@@ -1,0 +1,31 @@
+# advisor round 1 (gemini-4-neon) on ea3f3a54
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 12 =====
+**Verdict:** Approve
+
+All packet requirements (F1, F2, F3, tests, scope/constraints, and edge cases) are satisfied. Only 4 files changed relative to `decf057797390f1067b5d189bb0c8e7b81cbdd59`: `lab-03-invoice-processing/README.md` (lines 1–135 unchanged, F1 note appended after line 135), the packet plan, `lab-03-invoice-processing/src/layout_adapter.py` (F2 and F3 only; `_clean_money`, `LAY-1`, `LAY-2`, `LAY-4`, `LAY-6`, and `src/extractor.py` untouched; no file I/O, network, thresholds, or forbidden terms), and `lab-03-invoice-processing/tests/test_layouts_fu.py` (no files written; no earlier tests modified). All 24 tests in `test_layouts_fu.py` and `test_layouts.py` pass, `compare_layouts.py --strict-exit` reports 0 mismatches across all 26 fixtures, and all checked edge cases (indented duplicate labels, mid-text duplicates in LAY-3/LAY-5, inserted label in table with no item after it, inserted label after `Subtotal:`, table with no `Subtotal:`, and CRLF line endings) behave safely with no false `pass`.
+
+### Findings
+
+1. **NIT** — `lab-03-invoice-processing/tests/test_layouts_fu.py:56-60`
+   The `self.assertTrue(lid == expected_layout or route == "human-review", ...)` assertion on lines 56–59 is redundant because line 60 immediately asserts `self.assertEqual(route, "human-review", ...)`, and unlike `test_f2_duplicate_same_value_total_lay3_and_lay5` (line 76) it does not assert `lid == expected_layout` directly.
+   **Suggested fix:** Either assert `self.assertEqual(lid, expected_layout, ...)` (if preserving detected layout on these probes is intended) or drop the redundant `assertTrue` check since `route == "human-review"` already subsumes it.
+
+2. **LOW** — `lab-03-invoice-processing/tests/test_layouts_fu.py:41-112`
+   The unit tests cover the core F2/F3 probes and 26-fixture non-regression, but do not explicitly exercise edge cases such as indented duplicate labels, mid-text duplicate labels in `LAY-5`, an inserted label in a `LAY-3` table with no trailing item, an inserted label after `Subtotal:`, a `LAY-3` table missing `Subtotal:`, or CRLF line endings. All of these currently pass in `src/layout_adapter.py`, so this is non-blocking.
+   **Suggested fix:** Consider adding targeted unit test cases for those edge cases in `tests/test_layouts_fu.py` to lock in the current behavior against future refactors.
+
+# advisor round 2 (gemini-4-neon) on 9fc94001
+**Verdict:** Approve
+
+**Findings:** no findings
+
+### Verification Summary
+- **Round 1 findings resolved (`9fc9400`):**
+  - *NIT (redundant assertion):* Fixed in `lab-03-invoice-processing/tests/test_layouts_fu.py` (`test_f2_duplicate_conflicting_labels_lay3_and_lay5`), which now asserts `self.assertEqual(lid, expected_layout, ...)` directly before asserting `route == "human-review"`.
+  - *LOW (missing edge tests):* Fixed with 8 new edge tests covering indented duplicates, mid-text duplicate labels, CRLF line endings (F2 and F3), a table label with no item after it, multiple extra items after an inserted label, a table with no `Subtotal:` line, and unchanged `LAY-6` behavior.
+- **Requirement 1 (F2):** `_duplicate_label_entries` flags repeated canonical WP-1 labels (same or conflicting values) with `{"field": ..., "reason": "duplicate label"}` for `LAY-3` and `LAY-5`. Appended `Total: 999.99` and `Vendor ID: V-999` on `LAY-3-INV-003` and `LAY-5-INV-005` route `human-review`. `LAY-1`, `LAY-2`, `LAY-4`, `LAY-6`, and `src/extractor.py` are unchanged.
+- **Requirement 2 (F3):** `_normalize_lay3` checks non-empty non-WP-1 lines between an early stopping WP-1 label and `Subtotal:` and adds `{"field": "line_items", "reason": "line item after label line"}`. `Currency: XXX` followed by an extra item before `Subtotal:` on `LAY-3-INV-003` routes `human-review`. All committed `LAY-3` fixtures preserve their record and route.
+- **Requirement 3 (F1):** `lab-03-invoice-processing/README.md` lines 1–135 are unchanged; only lines 136–139 append the F1 note. `_clean_money` is unchanged.
+- **Requirement 4 (Tests & scope):** `git diff decf057797390f1067b5d189bb0c8e7b81cbdd59 HEAD --stat` confirms only the 4 expected files changed and no earlier test was edited. `test_layouts_fu.py` writes nothing to disk and covers F2, F3, `LAY-1`, `LAY-2`/`LAY-4`, `LAY-6`, F1 `_clean_money`, and all 26 fixtures. Full `unittest discover` (all Lab 03 tests) and `compare_layouts.py` (`mismatches: 0`, `wrong value routed to pass: 0`) pass.
+- **Requirement 5 (Boundaries):** No bar, floor, threshold, or routing threshold is set; no network or file I/O in `src/layout_adapter.py`; none of `ground-truth`, `ground_truth`, `vendor-registry`, or `date-range` appear in `src/layout_adapter.py`.
+- **Requirement 6 (Edge cases):** Verified via tests and in-memory probes for indented duplicates, mid-text duplicates, inserted table label with no following item, inserted label after `Subtotal:`, missing `Subtotal:` line, and CRLF line endings; none route `pass`.

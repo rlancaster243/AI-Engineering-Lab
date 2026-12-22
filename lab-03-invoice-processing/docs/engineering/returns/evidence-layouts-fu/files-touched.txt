@@ -1,0 +1,4 @@
+M	lab-03-invoice-processing/README.md
+A	lab-03-invoice-processing/docs/engineering/lab03-layouts-fu-plan-2026-12-21.md
+M	lab-03-invoice-processing/src/layout_adapter.py
+A	lab-03-invoice-processing/tests/test_layouts_fu.py

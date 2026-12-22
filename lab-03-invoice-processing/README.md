@@ -133,3 +133,7 @@ python3 lab-03-invoice-processing/tests/run_layouts.py
 python3 lab-03-invoice-processing/tests/compare_layouts.py
 python3 -m unittest lab-03-invoice-processing/tests/test_layouts.py
 ```
+
+## Follow-up note: LAY-5 leading zero group (L03-LAYOUTS-FU, F1)
+
+`_clean_money` turns `"$0,018.90"` into `"18.90"` and keeps `"$0018.90"` as `"0018.90"`. The L03-LAYOUTS packet plan line 23 says the adapter keeps the digits as printed, which gives `0018.90`. Brief L03-LAYOUTS item 9 asks for the WP-1 record format. The layout ground truth records `18.90`. The PA gate accepts `18.90` as format normalization. The code does not change.
