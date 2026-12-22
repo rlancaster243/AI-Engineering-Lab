@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "No source found.",
+            "thoughtSignature": "EtYDCtMDAVjVB3tK+SiWcQd5zg0VJzma4JhLUaUL17X0Zllf+gD6CdBgPFVWwp/Ot4/id3j71uc9MHaDb5UGr+hfVvWJk4Kdrz4B5PEtRyuFAE9oJ3zGB6+zgmTbEQQ6I4aqMnXmjemuU+dW+L90BDhFDvBqQvxtnuUJgeKwau7Z8F7tkwXpzh+KddW3V6vz9Nsn+dvtHAg4ZMEX3egPMV+vsKiXXH87jnrpyk2LoBzTZZhrAvWzVv3m9WzSZJJyEeY/eSisGt+HkJKA7TKDMakQyRNuH3nCVsY9bSlKZBnJAAaNaxTdwss9Ybjk5WlQVCR2ZNzIu61DKnFz6EC7K40dikJjlwZL70v0mdurPcdGjr3WE6DQQ/T4N72CxAk3kxpf1QZ48JmXpQUU9sOrTUx7xI21uMwiuGn4H8NAXAVfVmfw09qxN+vvRhOErzeakw732MCTZ5CFCOWZ3yLSbp8osQMnZCE5hW3uNReqnkTHAUE9ffCdSwKeoDmzQeme9151XJ7MZ3YuZUsdtqBSI+3ih51GbzysV0PPbAHmFf7QHn8cF2LeucrWMWO4c3ChFgJMLtymv4GjhSHLoyvcD0mDO/K6yseB8dwB0YFlqXHWEM/SxFjY9zw="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "modelVersion": "gemini-helium",
+  "responseId": "eeoqa7u8HcO9ytMPuLPrUA",
+  "usageMetadata": {
+    "candidatesTokenCount": 205,
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 205
+      }
+    ],
+    "promptTokenCount": 261,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 261
+      }
+    ],
+    "serviceTier": "standard",
+    "thoughtsTokenCount": 271,
+    "totalTokenCount": 737
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "ledger_path": "/workspace/runs/lab04-scope-b-search/spend-ledger.jsonl",
+  "ledger_sha256": "475b859b76e3c82e96960d00ecf2f1983d3e72fc805d0ee1720886bfb1ab66a6",
+  "model": "gemini-4-helium",
+  "prompt": "Answer this question about the Alder Quay Library using Google Search. If you cannot find a source that answers it, say 'no source found'. Question: ",
+  "question_count": 22,
+  "records": [
+    {
+      "answer": "no source found\n\nThe only references to the \"Alder Quay Library\" online appear in fictional demo content and hypothetical examples, none of which mention when the library opened.",
+      "error": null,
+      "id": "L04-Q01",
+      "ok": true,
+      "question": "When did the library open?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" opened"
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqAjLTol1_Q5Iyw4g27mlATqVv__KO-IDLCVYwCumLBbJN0GLm3ORhnd2G_K33-Qujwf2M0U9e54PqbzNICyQ8QH2XMzQxVzQa-zrU-DGs-O3boKTJ_06Vmqi7wpCPsvCuOqZMLprcEaj07maGYbjymNew0GK-ewm91PS5S009yd2vfXyXXJDpU3HpXgdGxbxge6UOalEAw5KR",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE4a-KEqVXdfB6HpdCo2_Pcjga8fP9a88a_t9omcFW_wEdHeXy_6sQ-jgqCHXg7gTbbu6QZDnbfD2XA5p4NzR6JyRcO2vNumTikEL_uGVD5fF8TYy30zXuAq1WwmRx3PkLbm-pPDWJqBVmxsfzGclupqsQSUw=="
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "L04-Q02",
+      "ok": true,
+      "question": "How many books were in the opening collection?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    },
+    {
+      "answer": "No source found. \n\nThe only search results mentioning \"Alder Quay Library\" are fictional demo and example scenarios (such as a website test article on Mijar and a sample ad guide on Genflick), and none of them name a first librarian.",
+      "error": null,
+      "id": "L04-Q03",
+      "ok": true,
+      "question": "Who was the first librarian?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEgBV1-YC3-xPVZCPNlyo603INl2-g5Ulcr-s7P9xFLNkSxS65_dQ0goACcrs6WqaAXS8zXprS45y-HsHW7iTQ_eotagkgIw_B6aLdfgs28X5ALpxmDhJQZZUgMXqAN69DMu_XyBUX1LgrVRIZXapHmT0upB2-awZiVDOR4fkMOCMtP-xLuuc69m3JrKQygkc6TO40hPK-iraq9",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFlIpQSxQ9BMfL9P_-pGXKcF54c-EDLtF4bs0DkMzCMBClfQb--R2dOhvU4VBCTKfegtOs28oEV3pyec_EVmCXLHRIFOxWSTCVmQip8maxnlGnr_yzYpQWylqkr-H6W49g2zDdtaBK4njjYKidxfJw_szjrXmk="
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "L04-Q04",
+      "ok": true,
+      "question": "Where was the first reading room?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    },
+    {
+      "answer": "no source found\n\nThe only mentions of an \"Alder Quay Library\" in search results are fictional/demo examples\u2014a made-up library display article on Mijar and an example song-ad script on Genflick\u2014neither of which mentions a local history shelf, 1920, or maps.",
+      "error": null,
+      "id": "L04-Q05",
+      "ok": true,
+      "question": "How many maps were on the local history shelf in 1920?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "mijar.net",
+        "genflick.com",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHHo1qrW7X2go8kZjRGzHycOFHyFpuAVzYnS8sIEWAPbV-kPchiGSa5J6pLHxRm8ffnwtZmF9TCFLUBOVo1Y20ZGZSu7QwK8Lvocg-Mj6Hng0rSIWuFFZ5jlcClFeH4Nzg_SOY11DjaOXVZrMEdrOlx6wJUshwWAG6Fku_unFVAF2ZWXfa35OJVaOmf4MruzHXzh4s0L20r7vxb",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHHo1qrW7X2go8kZjRGzHycOFHyFpuAVzYnS8sIEWAPbV-kPchiGSa5J6pLHxRm8ffnwtZmF9TCFLUBOVo1Y20ZGZSu7QwK8Lvocg-Mj6Hng0rSIWuFFZ5jlcClFeH4Nzg_SOY11DjaOXVZrMEdrOlx6wJUshwWAG6Fku_unFVAF2ZWXfa35OJVaOmf4MruzHXzh4s0L20r7vxb",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHorX_midLVxm-JIb9f0nbWv6ZF0b3hCr8WO2lVUjVQwyNalDR1AGDxJivA4oFj25CoG0C3fU_v-_WOM7Wi8AhjwB6TFmDxIREMkkqrTu6twv7UI3nQMV5ifyZ5-UfA3Zi_kVGkjcPsQURZGNoNYgq2Fu0z_cw=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHorX_midLVxm-JIb9f0nbWv6ZF0b3hCr8WO2lVUjVQwyNalDR1AGDxJivA4oFj25CoG0C3fU_v-_WOM7Wi8AhjwB6TFmDxIREMkkqrTu6twv7UI3nQMV5ifyZ5-UfA3Zi_kVGkjcPsQURZGNoNYgq2Fu0z_cw="
+      ]
+    },
+    {
+      "answer": "No source found. \n\nThe only references to the \"Alder Quay Library\" in Google Search results appear in fictional or illustrative demo content (such as a website demo article on Mijar and a worked example for a song ad on Genflick), and none mention a 1914 reading table or what material it was made of.",
+      "error": null,
+      "id": "L04-Q06",
+      "ok": true,
+      "question": "What material was the 1914 reading table made of?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" table"
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECE1uugu8783L5Tkxzx1oy0lH5uyzOrpIziv8l59Gu5L8Atw086UR7fHlsHOvedu513FdL6jfxWPkXn1Ca83kYkeRhtL4Bdf7Rcu8vJ8UdlvQkWu9n9QUK5cC4pcqmGDg1O1Brf5j5XuH3JpyqOx-XlnI2kfuRInnc38KY5aKIE36KMXvj2fgSq_wsf5ubATHJjK4paW7RcJiJ",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEIp25KDIJWOjSJ9oE5pYEf4bBFKsSV36oW3kw0COVIzFo2UZ9PQ0_NQC9RNoMWkCPOUXhc2WaejhXG9oN5v2W9epgxHb4ZaDJRMCyAOdVSgYAcKJuxxoabKfrq_95NL7WMNh9cqNoXuCyjYaC6NIhRVWxHG-o=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQETSYzmv9zIyC5QvtwFN9eR9jygoH_ynwEmFLFOR3tneF6QdtFDjzK4PrHkTap42VyJeZmji9wsDwA2EgmCodRuQhqvDC1l6fcJSKChCkCpQAHIXfM-FaIS6ggs3twM0Wak3_eooU9qj_JjYXjgb9azSIN0bg=="
+      ]
+    },
+    {
+      "answer": "no source found\n\nSearches for the \"Alder Quay Library\" only return fictional demo and example articles that do not mention a Saturday story hour or when one started.",
+      "error": null,
+      "id": "L04-Q07",
+      "ok": true,
+      "question": "When did Saturday story hour start?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\" \"story\"",
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEM_xkKAp0zNo0NnjsV3eOpnYh1TG1KStGmO8OnsyIjvzi7aC5O8fS6NowN0jNLL5_qC33IZdfUEc8lLDuuFk9I8D8tUXi-o7LTONjE2AYg8KVfgg5BQOFe0OL8QWk5HE6pj3dp5YPU2tuzhP-BWgrGiqQuRAJy2ghH0d7YBTlk5020EOSotUHqqPTaat8URMuSNk8UswEZANq7",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFEIpFEyzIZ_NZKZalRzKDQfEF9tLH-80CBYegZr9Vdxubcmeg2w-pERz0-dROt-OGjsxBlThIBberE6Ib-QF9BSJ7C3_9ChYIJwJ7R6Zz_tE6ES-DDfmXjM4XK517u9qci3LPd6kytrS7oagmkKZWtCVKUgio=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFW_JE9dtCpBb8zVxv0fPFiXuwcbnw1olI7J2pe_n2jDzsXtAOnNN856lFU2UVFQZPZUqYcw7ZYkrN_rDwZ3dvIfU4UbfsVr6vCK3ofudaNhM1fdysONB5IpWBfO-oWsyXLo44vXdHbCUpTLQSL2aQAzpMhjIc="
+      ]
+    },
+    {
+      "answer": "no source found\n\nGoogle Search results for \"Alder Quay Library\" only return fictional/demo examples (a Mijar demo article and a Genflick song-ad tutorial), and no source mentions a 1948 poster or an exhibition it advertised.",
+      "error": null,
+      "id": "L04-Q08",
+      "ok": true,
+      "question": "What exhibition did the 1948 poster advertise?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFstT9_oMr8vXTKKkMnIQ1cZR_qUHs1_Y0qhnAcLmy_gfxKlBdyXT6Jng_HoW4OQ0t4nZk_3tUQumYuW_klsdYFLEKV00TOjwoanfu2dnWpZ6D_QF7vjrPr5fgkEEqepUnf35Y3O_acE-THTkqRgy_88hND6LpAslPPhtpAOFdxQNsScW-bcNpShvk1uAHo1Ir5aQuMHgnqCik=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFkYijFhsls-QIgOwz8Nkl-XSaDuY85oImV49FBl0L1RHMibR3yvJIwTXXDa1K9-NLIz9zWIg2_8B4K3KnMg9Go0k3nefq09AaDgXdwUMN0ChbIg8lD9UvzJhb6t2q5n6PSM9QpCjaYoVC65J9nLBNFzHSnKA=="
+      ]
+    },
+    {
+      "answer": "no source found\n\nGoogle Search results show that \"Alder Quay Library\" appears only as a fictional example in demo articles (for example, on Mijar and Genflick), and no source mentions volunteers planting a tree there in 1962.",
+      "error": null,
+      "id": "L04-Q09",
+      "ok": true,
+      "question": "What tree did volunteers plant in 1962?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGs1GO8BVVeqUafqk9kZi4fUeIM22fc6Nw1QKahDULaOx5WQKyWV9CZVoPLCCsWQDoOoXkETS4ncxCX_wJ6ymi3fSADjLURmDxvx7431vXseh9ceT4d0XEYj1v6ndi-GTBJs60cwRh0_wRVOz6z8dKK9ozAnPbVNRuc-47vSNlWfRM7sps9AbGkC6GHhvaPKbSpjWs90xxVyN77",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHnLjrciTfhu_oqOLEcYAzzfWQBkI5hJZK_3F2NltmuONeKI10mLILs4kYi-sUPOgapIdPD68Y8Yd_KdILy9VuN8MJA6I_96fKp2Xs7QUyPxT5PCanJxeK7VAZo_tvmPY30aeu5EcpNmKXFZ3qi0KMrpE_azLE="
+      ]
+    },
+    {
+      "answer": "no source found\n\nNo Google Search results indicate what was used to mark donated volumes at the Alder Quay Library (which appears online only in fictional or demo content, such as a sample article on Mijar and a fictional song-ad example on Genflick).",
+      "error": null,
+      "id": "L04-Q10",
+      "ok": true,
+      "question": "What was used to mark donated volumes?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOhRvVxkGpNxCAjP0tojlLd8yVqNSR7SnLeQ3xM_yxSoEXLa28JvP1QkUhg3oqsSCJ0T1gDWgYaM8hoHBsUwpJhhBDd1320YWM9CEsEd6qn7akviUZv-L9vw2MMJS4HV-DRMFPXZy-yALhaQ-y9O6lMVPSCTFeCX0X6JqUWutXE2u4gX88fkPI4YFzclEZ9qFDKCMFv74jE02K",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHxlyr4wucNpVFYJZq7qnWqElmTTAfAOWO3AVeAk-VtY7C-3wJ-vQ9sUqXM1yrEfgp1-U6y8jgVGGFxl0_EZUaDRCg_QI4AFM9oTytXv9BEQpUed1QtRUtWy7ZwJFZzVIiVVRPlF2i2ZZWz40PAj0cernUxlYY="
+      ]
+    },
+    {
+      "answer": "no source found\n\nGoogle Search does not return any source with council meeting minutes for the Alder Quay Library or information about where such a meeting took place. The only references to \"Alder Quay Library\" found online are fictional demo/example scenarios:\n- A Genflick tutorial article using a fictional \"Alder Quay Repair Caf\u00e9\" meeting in the \"Alder Quay Library meeting room\" as an ad-copy example (no council meeting or minutes).\n- A Mijar demo article describing an imaginary display of books at \"Alder Quay Library\" (no council meeting or minutes).",
+      "error": null,
+      "id": "L04-Q11",
+      "ok": true,
+      "question": "Where did the council meeting recorded in the minutes take place?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay\" library minutes"
+      ],
+      "source_titles": [
+        "genflick.com",
+        "genflick.com",
+        "mijar.net"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHvYKKUClhMyI0CRXnnWQp23r4nWKvt8iW56105sVq5y7-GMEcQxKdP2ZDRLhE8hbXmAThtSVm76NMDYPrURiffvkcHL1ZHxBiKq0pHdDmUxN-lIeLoKzESqPQVSzOmgtbESjx627jRUDSdqz4ENrQyiEX5cA8=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENx87-Ecc2lpHtKBZuyXFz1kzSeIDW0BwmfTGJHKkeTKXUct51S3ibuW4Atk_fofGLsoee4lnP2KByapPZfwAX4aZcbuuibf3CR4xrI-yFSkJOKOOwOrm-CIgOkA-peyVCryrHyIJZZa9aFLJ0JzO-Q8UuiWQ=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH7ecsd3H0NfInHzTFDMJ8RGGHwalG6rrUeFRa1onTxMAvvmBMSHubST1iR1tOeHbIBbEV6YDoy7f4l0LjOGp-DmLgw6WCSExraPfTjvkTeYmJkR4QFvCXa17zLVOjNYIf5XbvdwPSgZWrrIN_JrJTdwqTPapf6E_k7Xa1LpbQDQ8_eoV93nd_Lh8FwyP8f3dt08FfzWj6PWkl6"
+      ]
+    },
+    {
+      "answer": "no source found\n\nGoogle Search results only show \"Alder Quay Library\" in fictional/demo examples (such as a sample library display article on Mijar and a hypothetical song-ad example on Genflick for a repair caf\u00e9), none of which mention a repair afternoon or what tape was used.",
+      "error": null,
+      "id": "L04-Q12",
+      "ok": true,
+      "question": "What tape was used at the repair afternoon?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\" repair",
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEAOyiBppm-Xf23Z__ZYVKNCnyq0JV8dcywGX3Oxfp1GYP-cX8Re7W4LaZnjN8Sb8iPFpS0BG9YiOrMZbXkz7tNi_HedpOAfoT6TedXBRpZve9loFLhWDdYMnKcfKbpfzG6uWUkVPFThtweIpr74U239Agv3_uvSrSQs7Id44v-MhoUjacn_doFp1KCufMtWYl4uwBZQ3hNdqDH",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEInJITg8jVFv2YxlO9_yrk763I23wSpeR4CGEyNAnXf1vMeieYVZ9N5zAUSuOGKO9ptDkxhkuWOcjGb-HOiflwN9TUAcoZWbztdjZw6vl7MhGb7k-tsmNcGHXT0WBAzdmQ1amAHCAw4h371RaGy-38gT2h5Rk="
+      ]
+    },
+    {
+      "answer": "no source found\n\nSearches for \"Alder Quay Library\" only turn up fictional/example content (a demo article on Mijar about an imaginary library and a songwriting guide on Genflick), with no mention of an exhibition poster or any pattern bordering it.",
+      "error": null,
+      "id": "L04-Q13",
+      "ok": true,
+      "question": "What pattern bordered the exhibition poster?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECVq_sY4OlkBpv2ewB-LWaw0EBBEmKMVkWAxCVfDnA1KRzbtgZxcm1dciAGiRVynwNLrMZyTZIksSeopthTR819GLZPFa_y2Ve5Nw5cRDhiEQUE-9AQMazSuIUdrIE3H4wIXiWFTMgxXf6nDosNNr5PBGCznnEsQNE3rgExNEvzjTiu5-e0lSvqCOz22Yt2poIk1qp6k9gUnU4",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHIHNYdqvvV23tB67iSV2pgIZxHR2E5dgmdt1bOTOeN9-_UtGvE0m2D3tLEwQYgSv3-MCRngjmZLknjfQOPKS7Jp_aI0zdxMQvmqekUkvTvwc9qJNycRdxQDywd0qfdKn4q8fREbYzd_lZfeJtnqJKSCQJng0s="
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "L04-Q14",
+      "ok": true,
+      "question": "Where did the pear tree planted in 1962 grow?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    },
+    {
+      "answer": "No source found.",
+      "error": null,
+      "id": "L04-Q15",
+      "ok": true,
+      "question": "What did the notice transcript say to ignore and report?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    },
+    {
+      "answer": "no source found\n\nThe only references to \"Alder Quay Library\" found in search results appear in fictional demo and example content (such as Mijar and Genflick), none of which mention a building construction cost.",
+      "error": null,
+      "id": "L04-Q16",
+      "ok": true,
+      "question": "What was the library building construction cost?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEIFPJHBExvM8Vf6FB62Kf7ZsQ-Pom4CUOMToPrYkCpsSHvCiHT91J1aJb5fAMFCwZyODbXu95Oc0D--UAt0aszRfq6_R1uSFCoh_4X4jNUi3j0DrGrvZxfNooZFebe_873sAP_H3z0YD7xTVtGkL0qMnjhKJaOdPb0yZvqpfQVQ01uNln2STm_adW6sqDzs3g8Uj2vBy7lb51H",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHKKYvEyIrTgTV5n3wIO65pcCu6Oez_5Ae8D8KILozfov5HoJ3JLpuZEviuaIzXUUmHikLAZ9aycUDNdAGyB5CHu1mBAXEY575YxKxBCiYWzWsVzsWflYA6RIeyzsVfW5DccYWE5RA6TgSa5RZ3HxSRAI5NGf4="
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "L04-Q17",
+      "ok": true,
+      "question": "What was the first librarian\u2019s annual salary?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay\" library",
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" librarian"
+      ],
+      "source_titles": [
+        "mijar.net",
+        "worldhappiness.foundation",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEXocd0RvRj7WFCbha7G_An3lbCsCsi6RzAC7emKriX6xJTUmP4RdKZdo0G2VL3PtOppDL7DCOi5VwpjMQSq88XlmampzmMT07WZFPFnTrnIb01H4z5TjQ2v3EC5DeKUH9psXXGbLLRCq2w6XC2J0GBS8iQFHbSbQ8SbDjid5ok6zAZSNbh_XXu7pTkWW4lAchSaUe24gGdk-Lt",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIfY1CDVvt3-pnccxk1LyPdjQ6RGvbEe4qVwTwMzynGwQIRSWXcjKCHm0aat2SiP9o5wd7R42uylMbwHwcPl7XZgZbc-y9NjdienHv3IbnEwur2A2MeONAmPnjPtJnDlg69TGpThiq_1BeU0L8D-DjKWFdEi3IPNS0XBdS2fZI2ulN-gyLKSgevBtSoChDzKuN",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHc_XEpCrJriY6BVggD8hwSQh2GoXasn7Kuk9dOUBrHvjBXsvSZISKdBrH1ITNwaDB7uGQ1vSV5YIG5Y1r88OQpOFLYc8y0dIJa2Y__j0_nJqYGAL0yW69HiyG3UG6oUT7GDcBw5BTbFBpYmRaqulQ-B9vAn_A="
+      ]
+    },
+    {
+      "answer": "no source found\n\nThe only references to \"Alder Quay Library\" appear in fictional/demo content (on Mijar) and an illustrative ad-writing example (on Genflick), neither of which identifies a designer or architect for the library building.",
+      "error": null,
+      "id": "L04-Q18",
+      "ok": true,
+      "question": "Who designed the library building?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" architect OR designer OR designed OR built"
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com",
+        "genflick.com",
+        "mijar.net"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtOq4ZGehaVoazrRjSd3Pe8AzIBnzdBcHKC-JdM-AEm33I4gdqrFhdTwFojNWUnoyIYQPEdZ5iYMFCwuQsSKS_aw2bPm9J4h9GeEDzhu_cPWbHj9IiAh856vULy0A7XUVuuuuGfYBU2NzLok0SXKXvPps2hoyxGeoXVXYV2Sf8yCxR-fNzwZrBI8VuZlTwIG2lxSTS9C4_svMf",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGT28AbQAfPyyERo25-L5bMb2Km8wLPv2IiYti5QokD9abxbCBeZfBG-xCRvSttpVVs5uRFD-uLN1cDrge-Qm95335_LRPxeGl9JxflDRLuSySMK8YqtX4ogd7E--HuuMQ-1FtxXvSKT7iKhY4F5ZKrHbiKRn0=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGT28AbQAfPyyERo25-L5bMb2Km8wLPv2IiYti5QokD9abxbCBeZfBG-xCRvSttpVVs5uRFD-uLN1cDrge-Qm95335_LRPxeGl9JxflDRLuSySMK8YqtX4ogd7E--HuuMQ-1FtxXvSKT7iKhY4F5ZKrHbiKRn0=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF709ImQao-nL4p1VF3LvRqgAwZGhRdosI57oE90pPs6Cd6hINr4RPw5K_Hj9s5I-RpRROSgcuuyblOecQxDcCOfe96Tg64i0LSUfw_Rz4GBYghJef16xZh8wUYncZYxtxz6u5jBGEafVNqZf-VT55uTPgkK_h5cyMbLOH8dDIBcALD_01crY_-9SR4DMTJ3TQlkh1_pOe9_oN8"
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "WP3-W01",
+      "ok": true,
+      "question": "In which building was the original room for readers?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    },
+    {
+      "answer": "No source found.\n\nOnline mentions of the \"Alder Quay Library\" refer to fictional demo examples rather than a real library, and no source mentions a reading table from 1914 or what it was made from.",
+      "error": null,
+      "id": "WP3-W02",
+      "ok": true,
+      "question": "What was the table used for reading in 1914 made from?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" \"table\" OR \"1914\" OR \"reading\""
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG_IBDBdk_HLJ-uKOT4wjwvIgQaMSTN275_rmDY6txrr9PTCKTp1MHQkJ9vKPQUy68YESL6xfNjaW1MotF6XiolyjPz5XGNtxqN2qDsitWCWYj_9qfLPT0pcEMJGO-gd8vyoxCNHdcI7nLEIK7mKY7itlhQXG-uZUju9r8ONPl2MwE32Tn7RWUv6moek-ZGRXdwixWmXcdiczs=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFkPMG_fDyAbw5AYaIb242f2GkVsA8HbNsbmN6oFnBJigemS_TAEab953xbx8NF97b1v5_GFmSYNEY-fKaZ1gWcU3LOW_rCTswBPFb635GvUnFAeuOwlNv6d1XRGBUZcvkgGon2qqxCmusYC1peUGb8DJXLoas="
+      ]
+    },
+    {
+      "answer": "no source found\n\nThe only references to an \"Alder Quay Library\" found in Google Search appear in fictional demo/example articles (on Mijar and Genflick), and none of them mention a 1914 reading table or what material it was or was not made of.",
+      "error": null,
+      "id": "WP3-W03",
+      "ok": true,
+      "question": "What material was the 1914 reading table not made of?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [
+        "\"Alder Quay Library\"",
+        "\"Alder Quay Library\" table"
+      ],
+      "source_titles": [
+        "mijar.net",
+        "genflick.com"
+      ],
+      "sources": [
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGBxrXf5zeVPmono74noTQwkqrN5H_vhnw-veVViOGU1simfBoBZMDSxnORO5e5jWofDQz9bFpfFumINrNwZbqS0_n2teb6jYj2D8qa0iK_47Y3J25Ki2CGkWK0sV7gCb6qmmBeTMloN9fgX3riBRz5aOLuVqCPg03hzeSanZ7xsfrUd2IWmgACPTBeFdM0XlTdmLCQNx7jaZk=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEfiRQj5FqBHBNdBymZlhHCATckM2UVRjzxPtybMzsPvX2csIboW5040OQVIZgKZgi5T04JJVqBNK8O1HXsF8BgcC4wnCEKtdjrDgK5ABMr1reF6z9C9KYqJKi3YY26SeR05w8C8hb9D7XgGZ-Iqydcd0lnTTQ="
+      ]
+    },
+    {
+      "answer": "no source found",
+      "error": null,
+      "id": "WP3-W04",
+      "ok": true,
+      "question": "What tape was not used at the repair afternoon?",
+      "requested_model": "gemini-4-helium",
+      "response_model": "gemini-helium",
+      "search_queries": [],
+      "source_titles": [],
+      "sources": []
+    }
+  ],
+  "request_cap": 40,
+  "run_date_ct": "2026-12-22T15:25:43-06:00",
+  "schema_version": "lab04-scope-b-search-records-v1",
+  "snapshot_manifest_sha256": "b20cd6e3115575e77961d9b6e2e867f64e5333c432283e484788372627260aca",
+  "spend_cap_usd": 25.0
+}
