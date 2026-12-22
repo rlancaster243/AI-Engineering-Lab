@@ -280,7 +280,7 @@ class TestGeminiClientRetriesCapAndScrub(unittest.TestCase):
 
             self.assertEqual(calls, 0)
             self.assertEqual(res["status"], "error")
-            self.assertTrue(client.last_client_result if hasattr(client, "last_client_result") else adapter.last_client_result["cap_stopped"])
+            self.assertTrue(adapter.last_client_result["cap_stopped"])
             summary = gemini_client.ledger_summary(ledger)
             self.assertEqual(summary["calls"], 0)
             self.assertEqual(summary["cap_stops"], 1)
@@ -494,6 +494,7 @@ class TestRunScopeBAndCompare(unittest.TestCase):
             self.assertIsNone(meas["routing_threshold"])
             self.assertEqual(meas["counts"]["image_sha256_match"], 32)
             self.assertEqual(meas["counts"]["transcript_exact"], 32)
+            self.assertEqual(meas["counts"]["strict_equal"], 32)
             self.assertEqual(meas["counts"]["all_fields_match"], 32)
             self.assertEqual(meas["routing"]["wrong_route_ids"], [])
             self.assertEqual(meas["ledger"]["summary"]["calls"], 32)
@@ -503,6 +504,111 @@ class TestRunScopeBAndCompare(unittest.TestCase):
             source = (SRC_DIR / name).read_text(encoding="utf-8")
             self.assertNotIn("ground-truth", source, f"found ground-truth in {name}")
             self.assertNotIn("ground_truth", source, f"found ground_truth in {name}")
+
+
+class TestAdvisorFixes(unittest.TestCase):
+    def test_http_429_then_success(self) -> None:
+        calls = 0
+
+        def transport(_url, _body_bytes, _headers):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return 429, {"error": {"message": "rate limited"}}
+            return 200, _canned_response(SAMPLE_TEXT)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ledger = tmp_dir / "ledger.jsonl"
+            img = _png_factory(tmp_dir)
+            body = gemini_client.build_ocr_body(img.read_bytes())
+            client = gemini_client.GeminiClient(ledger_path=ledger, transport=transport)
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                res = client.generate(body, "INV-001")
+
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["tries"], 2)
+            self.assertEqual(calls, 2)
+            lines = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+            call_lines = [entry for entry in lines if entry["event"] == "call"]
+            self.assertEqual(len(call_lines), 2)
+
+    def test_runner_mid_run_cap_stop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = _copy_lab_with_images(Path(tmp) / "lab")
+            out_dir = lab / "fixtures" / "images" / "scope-b-cap"
+
+            def transport(_url, _body_bytes, _headers):
+                return 200, _canned_response(
+                    SAMPLE_TEXT,
+                    prompt_tokens=20000,
+                    cached_tokens=0,
+                    cand_tokens=20000,
+                    thought_tokens=0,
+                )
+
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_scope_b_ocr.run(
+                        lab,
+                        out_dir=out_dir,
+                        cap_usd=0.2,
+                        transport=transport,
+                    )
+
+            self.assertEqual(code, 3)
+            data = json.loads((out_dir / "scope-b-result.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["stopped"]["reason"], "cap_stop")
+            self.assertLess(len(data["records"]), 32)
+
+    def test_invalid_cap_values_exit_2(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ledger = tmp_dir / "ledger.jsonl"
+            for bad_cap in (float("nan"), float("inf"), -1.0):
+                with self.subTest(cap=bad_cap):
+                    out_dir = tmp_dir / f"out_{bad_cap}"
+                    with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                        with contextlib.redirect_stderr(io.StringIO()):
+                            code = run_scope_b_ocr.run(
+                                LAB_ROOT,
+                                out_dir=out_dir,
+                                cap_usd=bad_cap,
+                            )
+                    self.assertEqual(code, 2)
+                    self.assertFalse(out_dir.exists())
+                    with self.assertRaises(ValueError):
+                        gemini_client.GeminiClient(ledger_path=ledger, cap_usd=bad_cap)
+
+    def test_http_402_billing_stops_runner(self) -> None:
+        calls = 0
+
+        def transport(_url, _body_bytes, _headers):
+            nonlocal calls
+            calls += 1
+            return 402, {"error": {"message": "payment required"}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            img = _png_factory(tmp_dir)
+            body = gemini_client.build_ocr_body(img.read_bytes())
+            client = gemini_client.GeminiClient(tmp_dir / "ledger.jsonl", transport=transport)
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                res = client.generate(body, "INV-001")
+
+            self.assertFalse(res["ok"])
+            self.assertTrue(res["billing_error"])
+            self.assertEqual(calls, 1)
+
+            lab = _copy_lab_with_images(tmp_dir / "lab")
+            out_dir = lab / "fixtures" / "images" / "scope-b-billing"
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run_scope_b_ocr.run(lab, out_dir=out_dir, transport=transport)
+
+            self.assertEqual(code, 3)
+            data = json.loads((out_dir / "scope-b-result.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["stopped"]["reason"], "billing_error")
 
 
 if __name__ == "__main__":

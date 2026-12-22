@@ -90,8 +90,6 @@ def _str_list(value) -> list[str] | None:
 def _normalize_transcript(text: str) -> str:
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     lines = [line.rstrip(" \t") for line in lines]
-    while lines and lines[0] == "":
-        lines.pop(0)
     while lines and lines[-1] == "":
         lines.pop()
     return "\n".join(lines)
@@ -113,7 +111,7 @@ def wilson_95(k: int, n: int) -> list[float] | None:
     return [round(max(0.0, center - half), 6), round(min(1.0, center + half), 6)]
 
 
-def _read_ledger_info(ledger_path: Path | None, result_obj: dict) -> dict:
+def _read_ledger_info(ledger_path: Path | None, result_obj: dict, lab_root: Path) -> dict:
     if ledger_path is not None:
         try:
             raw = ledger_path.read_bytes()
@@ -166,7 +164,7 @@ def _read_ledger_info(ledger_path: Path | None, result_obj: dict) -> dict:
                 estimated_usd += float(est)
         return {
             "source": "ledger_file",
-            "path": ledger_path.as_posix(),
+            "path": _display_path(ledger_path, lab_root),
             "sha256": _sha256_bytes(raw),
             "summary": {
                 "lines": lines,
@@ -240,7 +238,7 @@ def compare(
     manifest_by_id = _index(manifest_obj["images"], "invoice_id", "manifest images")
     gt_by_id = _index(gt_obj["invoices"], "invoice_id", "ground-truth invoices")
 
-    ledger_info = _read_ledger_info(ledger_path, result_obj)
+    ledger_info = _read_ledger_info(ledger_path, result_obj, lab_root)
 
     transcript_exact_count = 0
     strict_equal_count = 0

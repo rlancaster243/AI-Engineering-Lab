@@ -19,22 +19,20 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 def _strip_single_code_fence(text: str) -> str:
     """Remove one surrounding markdown code fence if present."""
-    if not text.startswith("```"):
-        return text
     lines = text.split("\n")
-    if len(lines) < 2:
+    if not lines or not lines[0].startswith("```"):
         return text
-    first = lines[0].strip()
-    last = lines[-1].strip()
-    if first.startswith("```") and last == "```":
-        return "\n".join(lines[1:-1])
-    return text
+    last_idx = len(lines) - 1
+    while last_idx >= 0 and lines[last_idx] == "":
+        last_idx -= 1
+    if last_idx <= 0 or lines[last_idx] != "```":
+        return text
+    return "\n".join(lines[1:last_idx])
 
 
 def _normalize_text(raw: str) -> str:
-    text = raw.replace("\r\n", "\n").replace("\r", "\n").strip()
-    text = _strip_single_code_fence(text)
-    return text.strip()
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    return _strip_single_code_fence(text)
 
 
 class GeminiOcrAdapter:
@@ -106,6 +104,8 @@ class GeminiOcrAdapter:
                 err = res.get("error")
                 if res.get("cap_stopped"):
                     reason = err if isinstance(err, str) and err.strip() else "cap stop"
+                elif res.get("billing_error"):
+                    reason = err if isinstance(err, str) and err.strip() else "billing error"
                 elif res.get("model_mismatch"):
                     reason = err if isinstance(err, str) and err.strip() else "model mismatch"
                 else:
@@ -118,7 +118,7 @@ class GeminiOcrAdapter:
                     ADAPTER_NAME, source, "empty model text"
                 )
             text = _normalize_text(raw_text)
-            if not text:
+            if not text.strip():
                 return ocr_adapter.error_result(
                     ADAPTER_NAME, source, "empty model text"
                 )

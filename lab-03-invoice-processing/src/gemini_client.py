@@ -9,7 +9,9 @@ recording them.
 
 import base64
 import datetime
+import http.client
 import json
+import math
 import os
 from pathlib import Path
 import time
@@ -52,6 +54,15 @@ def scrub(text: object) -> str:
     if key:
         s = s.replace(key, "[REDACTED]")
     return s
+
+
+def _validate_non_negative_finite(value: object, name: str) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a non-negative finite number, got {value!r}")
+    fval = float(value)
+    if not math.isfinite(fval) or fval < 0.0:
+        raise ValueError(f"{name} must be a non-negative finite number, got {value!r}")
+    return fval
 
 
 def _now_iso() -> str:
@@ -265,10 +276,12 @@ class GeminiClient:
         next_call_estimate_usd: float = DEFAULT_NEXT_CALL_ESTIMATE_USD,
     ) -> None:
         self.ledger_path = Path(ledger_path)
-        self.cap_usd = float(cap_usd)
+        self.cap_usd = _validate_non_negative_finite(cap_usd, "cap_usd")
         self.transport = transport if transport is not None else _default_transport
         self.model = model
-        self.next_call_estimate_usd = float(next_call_estimate_usd)
+        self.next_call_estimate_usd = _validate_non_negative_finite(
+            next_call_estimate_usd, "next_call_estimate_usd"
+        )
 
     def _endpoint_url(self) -> str:
         return (
@@ -307,6 +320,7 @@ class GeminiClient:
                 "tries": 0,
                 "cap_stopped": False,
                 "model_mismatch": False,
+                "billing_error": False,
                 "response_model": None,
             }
 
@@ -324,9 +338,10 @@ class GeminiClient:
         tries = 0
 
         for try_num in range(1, max_tries + 1):
-            if self.spent() + self.next_call_estimate_usd > self.cap_usd:
+            spent_usd = self.spent()
+            if not ((spent_usd + self.next_call_estimate_usd) <= self.cap_usd):
                 reason = (
-                    f"cap stop: spent {self.spent():.6f} + estimate "
+                    f"cap stop: spent {spent_usd:.6f} + estimate "
                     f"{self.next_call_estimate_usd:.6f} > cap {self.cap_usd:.6f}"
                 )
                 self._append_ledger(
@@ -354,6 +369,7 @@ class GeminiClient:
                     "tries": tries,
                     "cap_stopped": True,
                     "model_mismatch": False,
+                    "billing_error": False,
                     "response_model": last_response_model,
                 }
 
@@ -365,7 +381,12 @@ class GeminiClient:
 
             try:
                 http_status, response = self.transport(url, body_bytes, headers)
-            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            except (
+                urllib.error.URLError,
+                http.client.HTTPException,
+                TimeoutError,
+                OSError,
+            ) as exc:
                 network_error = scrub(f"network error ({type(exc).__name__}): {exc}")
             except Exception as exc:
                 err_msg = scrub(f"transport error ({type(exc).__name__}): {exc}")
@@ -395,6 +416,7 @@ class GeminiClient:
                     "tries": tries,
                     "cap_stopped": False,
                     "model_mismatch": False,
+                    "billing_error": False,
                     "response_model": None,
                 }
 
@@ -429,6 +451,7 @@ class GeminiClient:
                     "tries": tries,
                     "cap_stopped": False,
                     "model_mismatch": False,
+                    "billing_error": False,
                     "response_model": None,
                 }
 
@@ -443,6 +466,37 @@ class GeminiClient:
             last_response_model = resp_model
 
             if 200 <= status <= 299:
+                if isinstance(response, dict) and "_raw_error" in response:
+                    err_msg = scrub(_extract_error_message(response, status))
+                    self._append_ledger(
+                        {
+                            "ts": _now_iso(),
+                            "event": "call",
+                            "model": self.model,
+                            "response_model": None,
+                            "invoice_id": invoice_id,
+                            "try": try_num,
+                            "ok": False,
+                            "error": err_msg,
+                            "http_status": status,
+                            "input_tokens": 0,
+                            "cached_tokens": 0,
+                            "output_tokens": 0,
+                            "estimated_usd": 0.0,
+                            "latency_s": latency_s,
+                        }
+                    )
+                    return {
+                        "ok": False,
+                        "text": None,
+                        "error": err_msg,
+                        "tries": tries,
+                        "cap_stopped": False,
+                        "model_mismatch": False,
+                        "billing_error": False,
+                        "response_model": None,
+                    }
+
                 if resp_model not in ACCEPTED_RESPONSE_MODELS:
                     err_msg = scrub(
                         f"model mismatch: response modelVersion {resp_model!r} "
@@ -473,6 +527,7 @@ class GeminiClient:
                         "tries": tries,
                         "cap_stopped": False,
                         "model_mismatch": True,
+                        "billing_error": False,
                         "response_model": resp_model,
                     }
 
@@ -502,10 +557,12 @@ class GeminiClient:
                     "tries": tries,
                     "cap_stopped": False,
                     "model_mismatch": False,
+                    "billing_error": False,
                     "response_model": resp_model,
                 }
 
             err_msg = scrub(_extract_error_message(response, status))
+            is_billing_error = status == 402 or "billing" in err_msg.lower()
             last_error = err_msg
             self._append_ledger(
                 {
@@ -525,6 +582,17 @@ class GeminiClient:
                     "latency_s": latency_s,
                 }
             )
+            if is_billing_error:
+                return {
+                    "ok": False,
+                    "text": None,
+                    "error": last_error,
+                    "tries": tries,
+                    "cap_stopped": False,
+                    "model_mismatch": False,
+                    "billing_error": True,
+                    "response_model": resp_model,
+                }
             if _is_retryable_status(status) and try_num < max_tries:
                 continue
             return {
@@ -534,6 +602,7 @@ class GeminiClient:
                 "tries": tries,
                 "cap_stopped": False,
                 "model_mismatch": False,
+                "billing_error": False,
                 "response_model": resp_model,
             }
 
@@ -544,5 +613,6 @@ class GeminiClient:
             "tries": tries,
             "cap_stopped": False,
             "model_mismatch": False,
+            "billing_error": False,
             "response_model": last_response_model,
         }

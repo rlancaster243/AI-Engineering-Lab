@@ -22,6 +22,7 @@ from gemini_client import (
     DEFAULT_CAP_USD,
     GeminiClient,
     MODEL,
+    _validate_non_negative_finite,
     key_is_set,
     ledger_summary,
     scrub,
@@ -166,6 +167,12 @@ def run(
         print(f"error: unsupported model {model!r}; only {MODEL!r} is accepted", file=sys.stderr)
         return 2
 
+    try:
+        validated_cap = _validate_non_negative_finite(cap_usd, "cap_usd")
+    except (TypeError, ValueError) as exc:
+        print(f"error: invalid cap_usd: {exc}", file=sys.stderr)
+        return 2
+
     if not key_is_set():
         print("error: GEMINI_API_KEY is not set", file=sys.stderr)
         return 2
@@ -200,12 +207,16 @@ def run(
         return 2
 
     ocr_dir = target_out_dir / "ocr"
-    client = GeminiClient(
-        ledger_path=target_ledger,
-        cap_usd=cap_usd,
-        transport=transport,
-        model=model,
-    )
+    try:
+        client = GeminiClient(
+            ledger_path=target_ledger,
+            cap_usd=validated_cap,
+            transport=transport,
+            model=model,
+        )
+    except (TypeError, ValueError) as exc:
+        print(scrub(f"error: invalid client configuration: {exc}"), file=sys.stderr)
+        return 2
     adapter = make_adapter(client)
 
     records: list[dict] = []
@@ -246,12 +257,14 @@ def run(
             rec = empty_record(inv_id, f"ocr error: {reason}")
         elif missing_keys:
             ocr_errors += 1
+            status = "error"
             rec = empty_record(
                 inv_id,
                 f"ocr error: contract violation missing required keys: {', '.join(missing_keys)}",
             )
         elif reported_adapter != ADAPTER_NAME:
             ocr_errors += 1
+            status = "error"
             rec = empty_record(
                 inv_id,
                 f"ocr error: adapter name mismatch {reported_adapter!r} != {ADAPTER_NAME!r}",
@@ -301,6 +314,13 @@ def run(
                 "reason": "cap_stop",
                 "invoice_id": inv_id,
                 "detail": scrub(client_res.get("error") or "cap stop"),
+            }
+            break
+        if client_res.get("billing_error"):
+            stopped = {
+                "reason": "billing_error",
+                "invoice_id": inv_id,
+                "detail": scrub(client_res.get("error") or "billing error"),
             }
             break
         if client_res.get("model_mismatch"):
