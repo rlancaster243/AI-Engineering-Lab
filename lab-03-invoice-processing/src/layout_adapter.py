@@ -287,6 +287,33 @@ def _duplicate_label_entries(lines: list[str]) -> list[dict[str, str]]:
     return extra
 
 
+def _is_lay3_money(token: str) -> bool:
+    return bool(extractor.MONEY_RE.fullmatch(token) or _MONEY_FMT_RE.fullmatch(token))
+
+
+def _rewrite_lay3_post_subtotal(line: str) -> str:
+    fs = line.strip()
+    if not fs or "|" in fs or any(fs.startswith(p) for p in _WP1_PREFIXES):
+        return line
+    cols = [p.strip() for p in re.split(r"\s{2,}", fs) if p.strip()]
+    if len(cols) == 5 and extractor.INT_RE.fullmatch(cols[0]):
+        return line
+    if len(cols) >= 2 and extractor.INT_RE.fullmatch(cols[0]):
+        return " | ".join(cols)
+    if len(cols) == 5 and any(_is_lay3_money(c) for c in cols):
+        return " | ".join(cols)
+    if len(cols) == 1:
+        tokens = fs.split()
+        if (
+            len(tokens) >= 3
+            and extractor.INT_RE.fullmatch(tokens[0])
+            and _is_lay3_money(tokens[-1])
+            and _is_lay3_money(tokens[-2])
+        ):
+            return " | ".join(tokens)
+    return line
+
+
 def _normalize_lay3(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     hdr_idx = _find_space_header_idx(lines)
     if hdr_idx is None:
@@ -298,7 +325,15 @@ def _normalize_lay3(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
         if not s:
             continue
         if any(s.startswith(p) for p in _WP1_PREFIXES):
-            out.extend(lines[idx:])
+            seen_subtotal = False
+            for follow in lines[idx:]:
+                fs = follow.strip()
+                if seen_subtotal:
+                    out.append(_rewrite_lay3_post_subtotal(follow))
+                else:
+                    out.append(follow)
+                    if fs.startswith("Subtotal:"):
+                        seen_subtotal = True
             if not s.startswith("Subtotal:"):
                 for follow in lines[idx + 1 :]:
                     fs = follow.strip()
@@ -335,6 +370,7 @@ def _clean_money(token: str) -> str:
 def _normalize_lay5(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     out: list[str] = []
     in_items = False
+    after_trailer = False
     for line in lines:
         s = line.strip()
         if s == "Line Items:":
@@ -348,9 +384,10 @@ def _normalize_lay5(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
         matched = next((p for p in WP1_TRAILER_LABELS if s.startswith(p)), None)
         if matched is not None:
             in_items = False
+            after_trailer = True
             out.append(f"{matched} {_clean_money(s[len(matched):])}")
             continue
-        if in_items and _PIPE_ROW_RE.search(line):
+        if (in_items or after_trailer) and _PIPE_ROW_RE.search(line):
             parts = [p.strip() for p in line.split(" | ")]
             if len(parts) == 5:
                 parts[3], parts[4] = _clean_money(parts[3]), _clean_money(parts[4])
