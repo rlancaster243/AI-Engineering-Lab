@@ -562,7 +562,7 @@ class GeminiClient:
                 }
 
             err_msg = scrub(_extract_error_message(response, status))
-            is_billing_error = status == 402 or "billing" in err_msg.lower()
+            is_billing_error = status == 402 or (not _is_retryable_status(status) and "billing" in err_msg.lower())
             last_error = err_msg
             self._append_ledger(
                 {

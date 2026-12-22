@@ -170,7 +170,7 @@ def run(
     try:
         validated_cap = _validate_non_negative_finite(cap_usd, "cap_usd")
     except (TypeError, ValueError) as exc:
-        print(f"error: invalid cap_usd: {exc}", file=sys.stderr)
+        print(scrub(f"error: invalid cap_usd: {exc}"), file=sys.stderr)
         return 2
 
     if not key_is_set():

@@ -610,6 +610,50 @@ class TestAdvisorFixes(unittest.TestCase):
             data = json.loads((out_dir / "scope-b-result.json").read_text(encoding="utf-8"))
             self.assertEqual(data["stopped"]["reason"], "billing_error")
 
+    def test_http_429_with_billing_word_is_retried(self) -> None:
+        calls = 0
+
+        def transport(_url, _body_bytes, _headers):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return 429, {
+                    "error": {
+                        "message": "Resource exhausted. Please check your plan and billing details."
+                    }
+                }
+            return 200, _canned_response(SAMPLE_TEXT)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ledger = tmp_dir / "ledger.jsonl"
+            img = _png_factory(tmp_dir)
+            body = gemini_client.build_ocr_body(img.read_bytes())
+            client = gemini_client.GeminiClient(ledger_path=ledger, transport=transport)
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                res = client.generate(body, "INV-001")
+
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["tries"], 2)
+            self.assertFalse(res["billing_error"])
+            self.assertEqual(calls, 2)
+
+    def test_code_fence_with_trailing_spaces_is_stripped(self) -> None:
+        def transport(_url, _body_bytes, _headers):
+            fenced = "```\n" + SAMPLE_TEXT + "```   \n"
+            return 200, _canned_response(fenced)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            img = _png_factory(tmp_dir)
+            client = gemini_client.GeminiClient(tmp_dir / "ledger.jsonl", transport=transport)
+            adapter = gemini_ocr_adapter.make_adapter(client)
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}, clear=True):
+                res = adapter(img)
+
+            self.assertEqual(res["status"], "ok")
+            self.assertEqual(res["text"], SAMPLE_TEXT.strip())
+
 
 if __name__ == "__main__":
     unittest.main()

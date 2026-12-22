@@ -20,12 +20,12 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 def _strip_single_code_fence(text: str) -> str:
     """Remove one surrounding markdown code fence if present."""
     lines = text.split("\n")
-    if not lines or not lines[0].startswith("```"):
+    if not lines or not lines[0].strip().startswith("```"):
         return text
     last_idx = len(lines) - 1
     while last_idx >= 0 and lines[last_idx] == "":
         last_idx -= 1
-    if last_idx <= 0 or lines[last_idx] != "```":
+    if last_idx <= 0 or lines[last_idx].strip() != "```":
         return text
     return "\n".join(lines[1:last_idx])
 
