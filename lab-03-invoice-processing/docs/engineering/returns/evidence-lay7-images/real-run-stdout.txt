@@ -1,0 +1,1 @@
+lay7: model=gemini-4-helium images=96 pass=72 fail=24 human-review=0 ocr_errors=0 calls=96 est_usd=0.815562

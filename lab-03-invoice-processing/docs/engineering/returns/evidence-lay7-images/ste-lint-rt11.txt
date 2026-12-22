@@ -1,0 +1,41 @@
+== lab-03-invoice-processing/docs/engineering/returns/RT-11-lab03-lay7-images-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (3 casual marker(s), contraction(s), emoji; 48% list lines; 27 structure or verdict marker(s))
+words=2132 hard_errors=0 (0.00/100w) warnings=38 (1.78/100w)
+  L4 warning 6.6: paragraph has 9 sentences (max 6) | 
+  L5 warning 2.1: possible noun cluster of 4 words (max 3) | Solutions Architecture decides pass or rework.
+  L6 warning 2.1: possible noun cluster of 4 words (max 3) | This packet built the LAY-7 renderer, the LAY-7 manifest, and the opt-in LAY-7 runner mode
+  L10 warning 2.1: possible noun cluster of 7 words (max 3) | Labels: CONFIRMED / OBSERVED / HELD / INFERRED / OPEN / BLOCKED.
+  L40 warning 2.1: possible noun cluster of 4 words (max 3) | The plan names items G, R, K, F1, F2, F3, F4, T, L, and D.
+  L41 warning 2.1: possible noun cluster of 4 words (max 3) | It names the output paths, the ledger path, and the fake OCR arm input.
+  L54 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
+  L67 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L73 warning 3.5: possible -ing modifier 'existing §' | It covers every other existing  X§  file, and  X§  is byte-identical.
+  L86 warning 3.5: possible -ing modifier 'missing lay-' | R: it renders only missing LAY-7 PNGs and never overwrites an existing file.
+  L87 warning 2.1: possible noun cluster of 4 words (max 3) | R: it checks all 96 on-disk LAY-7 PNGs against  X§  before any call.
+  L92 warning 2.1: possible noun cluster of 4 words (max 3) | K: the fake OCR arm reads the WP-1 source text  X§  through the unchanged  X§ .
+  L93 warning 3.5: possible -ing modifier 'routing counts' | K: it records per-variant and overall counts, Wilson 95% intervals, routing counts, and wr
+  L94 warning 2.1: possible noun cluster of 4 words (max 3) | K: it records the 96 image sha256 values, the 96 OCR text sha256 values, the ledger sha256
+  L100 warning 3.5: possible -ing modifier 'missing non-numeric' | F1: a missing, non-numeric, boolean, negative,  X§ , infinite, or overflowing  X§  also ma
+  L102 warning 2.1: possible noun cluster of 4 words (max 3) | An absent ledger still means 0 spent.
+  L110 warning 3.5: possible -ing modifier 'missing file' | F4: it exits non-zero on a changed byte, a truncated file, or a missing file.
+  L113 warning 3.6: possible passive voice 'was needed' | No rerun was needed.
+  L113 warning 6.6: paragraph has 14 sentences (max 6) | 
+  L120 warning 2.1: possible noun cluster of 4 words (max 3) | The 96 image sha256 values match  X§ , 96 of 96  X§ .
+  L123 warning 2.1: possible noun cluster of 4 words (max 3) | Routing pass / fail / human-review  .
+  L132 warning 2.1: possible noun cluster of 4 words (max 3) | The cause is the missing final line feed in the Gemini text, the same as in Packet 1  X§ .
+  L132 warning 3.5: possible -ing modifier 'missing final' | The cause is the missing final line feed in the Gemini text, the same as in Packet 1  X§ .
+  L138 warning 3.5: possible -ing modifier 'routing threshold' | No bar and no routing threshold apply.
+  L144 warning 2.1: possible noun cluster of 7 words (max 3) | The fake OCR arm reads clean WP-1 text, so it cannot show image degradation.
+  L150 warning 2.1: possible noun cluster of 5 words (max 3) | Validation gives pass=24 fail=8 human-review=0  X§ .
+  L159 warning 2.1: possible noun cluster of 4 words (max 3) | The default renderer write and the default runner no-key path also match the base  X§ .
+  L161 warning 2.1: possible noun cluster of 4 words (max 3) | The audit hook test passes, with 0 ground truth opens and 0 sockets  X§ .
+  L167 warning 2.1: possible noun cluster of 4 words (max 3) | 14 X§ : a planted wrong OCR text for  X§  gives 95/96 exact, and the compare script lists 
+  L169 warning 2.1: possible noun cluster of 4 words (max 3) | 14 X§ : a planted ground truth read in the LAY-7 renderer makes the audit hook test fail w
+  L173 warning 3.5: possible -ing modifier 'missing string' | 15  X§ : the cases are malformed JSON, invalid UTF-8, non-dict, missing, string, bool, neg
+  L173 warning 3.6: possible passive voice 'are malformed' | 15  X§ : the cases are malformed JSON, invalid UTF-8, non-dict, missing, string, bool, neg
+  L175 warning 2.1: possible noun cluster of 4 words (max 3) | With the runner sha256 guard removed, both fail with exit 1  X§ .
+  L176 warning 3.5: possible -ing modifier 'missing png' | 18  X§ : a changed byte, a truncated PNG, and a missing PNG each make  X§  exit 1.
+  L179 warning 2.1: possible noun cluster of 4 words (max 3) | The rerun uses the real method names and confirms the unmodified tests pass first  X§ .
+  L198 warning 2.1: possible noun cluster of 4 words (max 3) | Test for the runner image sha256 guard  .
+  L210 warning 2.1: possible noun cluster of 4 words (max 3) | Builder lane total: USD 3.139398.
+  L212 warning 2.1: possible noun cluster of 4 words (max 3) | Packet total estimate: USD 3.954960 of the $25 cap.

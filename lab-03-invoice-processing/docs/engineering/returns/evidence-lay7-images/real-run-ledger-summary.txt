@@ -1,0 +1,9 @@
+real-run ledger: /workspace/swarm/wt/gemini/lab03-lay7-images-seat/real-run-ledger.jsonl (outside the worktree, not committed)
+sha256: d22168e461c2c24bc493a61a2ac4b4fdffd5d4664a4c785b5bb2426c2005860b
+lines: 96
+events: {'call': 96}
+response_models: {'gemini-helium': 96}
+try numbers: {1: 96}
+calls by variant: {'light_noise': 32, 'low_contrast': 32, 'rotated': 32}
+tokens/cost: {"input_tokens": 110913, "cached_tokens": 0, "output_tokens": 86559, "estimated_usd": 0.815562}
+estimated Standard cost, not an actual charge

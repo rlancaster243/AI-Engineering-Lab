@@ -1,0 +1,7 @@
+lay7 compare: model=gemini-4-helium seed=20261222 verified_sha256=96
+  fake_ocr (n=32): exact=32/32 fields=32/32 routes={'pass': 24, 'fail': 8, 'human-review': 0} wrong_route=0
+  rotated (n=32): exact=32/32 strict=0/32 fields=32/32 routes={'pass': 24, 'fail': 8, 'human-review': 0} wrong_route=0
+  low_contrast (n=32): exact=32/32 strict=0/32 fields=32/32 routes={'pass': 24, 'fail': 8, 'human-review': 0} wrong_route=0
+  light_noise (n=32): exact=32/32 strict=0/32 fields=32/32 routes={'pass': 24, 'fail': 8, 'human-review': 0} wrong_route=0
+  overall (n=96): exact=96/96 strict=0/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0
+  ledger: calls=96 est_usd=0.815562 sha256=d22168e461c2c24bc493a61a2ac4b4fdffd5d4664a4c785b5bb2426c2005860b

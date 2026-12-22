@@ -1,0 +1,50 @@
+base=26fec83fd9d0965ac42d8043325a7f9a960dce12 head=a6d84ae91793303c84127629259fb833d02669e6 (clean git archive exports, unshare -rn, GEMINI_API_KEY unset)
+=== A1 WP-1 check_corpus ===
+rc=0 Summary: invoices=32 problems=0
+=== A2 WP-2 / WP-3 ===
+extractor rc=0 run_validation rc=0 validation: invoices=32 pass=24 fail=8 human-review=0 cases=8
+  outputs/extracted.json base=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa head=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa identical=True
+  outputs/routed.json base=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 head=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 identical=True
+=== A3 WP-4 ===
+run_wp4 rc=0 compare_wp4 rc=0 wp4-result.json base=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b head=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b
+=== A4 WP-5 / fu-signals / layouts ===
+tests/measure_wp5.py rc=0
+tests/measure_fu_signals.py rc=0
+tests/run_layouts.py rc=0
+tests/compare_layouts.py rc=0
+  outputs/wp5-measurement.json base=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 head=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 identical=True
+  outputs/fu-signals.json base=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 head=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 identical=True
+  outputs/layouts-result.json base=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 head=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 identical=True
+=== A5 render_fixtures --check base vs head, and clean image render ===
+base rc=0 'fixtures: images=32 match=32 mismatch_ids: none\nfixtures: two_renders_identical=yes'
+head rc=0 'fixtures: images=32 match=32 mismatch_ids: none\nfixtures: two_renders_identical=yes'
+default write base rc=0 stdout='fixtures: rendered=32 manifest=/tmp/l03_lay7_final_h5djvvmh/base/lab-03-invoice-processing/fixtures/manifest.json'
+default write head rc=0 stdout='fixtures: rendered=32 manifest=/tmp/l03_lay7_final_h5djvvmh/head/lab-03-invoice-processing/fixtures/manifest.json'
+clean images identical to base and to fixtures/manifest.json: 32/32
+default write stdout identical after export-path normalization: True; manifest head=7c85d303cc07d7be3fdd4ab430fab50b42da19e2c949194718f8ecc80380afc1
+=== A6 LAY-7 --check and --check-disk ===
+--check rc=0 'lay7 fixtures: images=96 match=96 mismatch_ids: none\nlay7 fixtures: seed_match=yes two_renders_identical=yes'
+default write rc=0; --check-disk rc=0 'lay7 disk: images=96 match=96 mismatch_ids: none'
+=== A7 unittest discover ===
+base rc=0 ['Ran 206 tests in 8.846s', '', 'OK']
+head rc=0 ['Ran 227 tests in 77.467s', '', 'OK']
+head test_lay7_images lines=21 ok=21
+ci.yml contains lab-03-checks: True; contains 'unittest discover': True
+=== A8 runner no key ===
+mode=clean rc=2 out_dir_exists=False stderr='error: GEMINI_API_KEY is not set'
+mode=lay7 rc=2 out_dir_exists=False stderr='error: GEMINI_API_KEY is not set'
+=== A9 first commit ===
+first=b46e825f3816448d3505597dea49caf01ef2f6d5 parent=26fec83fd9d0965ac42d8043325a7f9a960dce12 files:
+A	lab-03-invoice-processing/docs/engineering/lab03-lay7-images-plan-2026-12-22.md
+=== A10 protected files ===
+protected files checked=931 changed=0 []
+=== A11 default behavior of edited src files ===
+gemini_client valid-ledger probe base rc=0 head rc=0 identical=True
+  head probe: {"cap_stopped": true, "ledger_after": [{"cached_tokens": 0, "estimated_usd": 0.01, "event": "call", "input_tokens": 5, "ok": true, "output_tokens": 7}, {"estimated_usd": 0.0, "event": "cap_stop"}, {"cached_tokens": 0, "error": null, "estimated_usd": 0.0, "event": "call", "http_status": 200, "input_tokens": 0, "invoice_id": "INV-001", "model": "gemini-4-helium", "ok": true, "output_tokens": 0, "response_model": "gemini-helium", "try": 1}, {"cached_tokens": 0, "error": "cap stop: spent 0.010000 + estimate 0.050000 > cap 0.011000", "estimated_usd": 0.0, "event": "cap_stop", "http_status": null, "
+runner default no key base rc=2 stderr='error: GEMINI_API_KEY is not set'; head rc=2 stderr='error: GEMINI_API_KEY is not set'
+render_fixtures default rerun base rc=0
+=== A12 README ===
+base lines=157 head lines=175 first157_identical=True removed_lines=0
+=== A13 ground truth scan and audit hook ===
+src/*.py ground-truth hits=0
+audit hook test rc=0 OK
