@@ -118,7 +118,7 @@ log(f"  first commit {first} parent {par}\n  {names}")
 check(par == BASE and names == f"A\t{LAB}/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md", "A14 first commit plan only")
 ns = git("diff", "--name-status", BASE, HEAD).strip()
 log("  git diff --name-status base head:\n" + "\n".join("    " + x for x in ns.splitlines()))
-allow = {f"{LAB}/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md", f"{LAB}/src/gemini_client.py", f"{LAB}/src/run_scope_b_ocr.py", f"{LAB}/src/render_lay7_images.py", f"{LAB}/tests/compare_lay7_images.py", f"{LAB}/src/layout_adapter.py", f"{LAB}/src/extractor.py", f"{LAB}/tests/test_minors_cleanup.py", f"{LAB}/tests/test_n1_fu.py", f"{LAB}/docs/engineering/returns/RT-13-lab03-minors-cleanup-return.md"}
+allow = {f"{LAB}/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md", f"{LAB}/src/gemini_client.py", f"{LAB}/src/run_scope_b_ocr.py", f"{LAB}/src/render_lay7_images.py", f"{LAB}/tests/compare_lay7_images.py", f"{LAB}/src/layout_adapter.py", f"{LAB}/src/extractor.py", f"{LAB}/tests/test_minors_cleanup.py", f"{LAB}/tests/test_n1_fu.py", f"{LAB}/tests/test_lay7_images.py", f"{LAB}/docs/engineering/returns/RT-13-lab03-minors-cleanup-return.md"}
 bad = []
 for x in ns.splitlines():
     p = x.split("\t")[-1]
@@ -129,6 +129,12 @@ d13 = git("diff", "-U0", BASE, HEAD, "--", f"{LAB}/tests/test_n1_fu.py")
 chg = [l for l in d13.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
 log("  test_n1_fu.py changed lines:\n" + "\n".join("    " + l for l in chg))
 check(len(chg) == 4 and all("test_13" in l or "human-review" in l or '"fail"' in l for l in chg), "test_n1_fu.py: only test_13 changed")
+
+# test_lay7_images diff limited to the two C3 subtests
+d7 = git("diff", "-U0", BASE, HEAD, "--", f"{LAB}/tests/test_lay7_images.py")
+chg7 = [l for l in d7.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+log("  test_lay7_images.py changed lines:" + chr(10) + chr(10).join("    " + l for l in chg7))
+check(chg7 == ["+                    if name in ('invalid_utf8', 'non_dict_json'):", "+                        self.assertEqual(raw_after, payload, name)", "+                        continue"], "test_lay7_images.py: only the two C3(a) subtest lines added")
 tracked = git("ls-tree", "-r", "--name-only", BASE).split()
 prot = []; changed = []
 for rel in tracked:

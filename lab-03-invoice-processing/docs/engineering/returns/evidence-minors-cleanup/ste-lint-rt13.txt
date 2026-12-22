@@ -1,29 +1,32 @@
 == lab-03-invoice-processing/docs/engineering/returns/RT-13-lab03-minors-cleanup-return.md
-register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (3 casual marker(s), contraction(s), emoji; 1 nuance marker(s) (0.1 per 100 words); 27 structure or verdict marker(s))
-words=1481 hard_errors=0 (0.00/100w) warnings=26 (1.76/100w)
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (4 casual marker(s), contraction(s), emoji; 32 structure or verdict marker(s))
+words=1611 hard_errors=0 (0.00/100w) warnings=29 (1.80/100w)
   L2 warning 2.1: possible noun cluster of 4 words (max 3) | RT-13: Lab 03 MINOR cleanup return bundle  X§
-  L4 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L4 warning 6.6: paragraph has 9 sentences (max 6) | 
   L5 warning 2.1: possible noun cluster of 4 words (max 3) | Solutions Architecture decides pass or rework.
   L8 warning 2.1: possible noun cluster of 7 words (max 3) | Labels: CONFIRMED / OBSERVED / HELD / INFERRED / OPEN / BLOCKED.
-  L14 warning 2.1: possible noun cluster of 5 words (max 3) | The six finding source hashes matched  X§ .
-  L14 warning 3.5: possible -ing modifier 'finding source' | The six finding source hashes matched  X§ .
-  L35 warning 2.1: possible noun cluster of 5 words (max 3) | Advisor fixes: CB-1 content rule and O2c malformed rewrite.
-  L39 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
-  L48 warning 2.1: possible noun cluster of 5 words (max 3) | The other LAY-7 run folders still run.
-  L52 warning 2.1: possible noun cluster of 4 words (max 3) | It refuses the four protected targets inside the lab folder with exit 2, 0 calls, and no f
-  L54 warning 2.1: possible noun cluster of 4 words (max 3) | Item row rule: see the plan.
-  L55 warning 2.1: possible noun cluster of 4 words (max 3) | LAY-3 item row rule: a later row is an item row in three cases.
-  L55 warning 2.1: possible noun cluster of 4 words (max 3) | First, it has 2 or more columns, split on 2 or more spaces, and a positive integer first c
-  L62 warning 2.1: possible noun cluster of 4 words (max 3) | A valid ledger still runs 1 call.
-  L63 warning 2.1: possible noun cluster of 4 words (max 3) | PNG bytes: file grows 520 to 969.
-  L63 warning 2.1: possible noun cluster of 4 words (max 3) | Plain text: file grows 25 to 450.
-  L63 warning 3.6: possible passive voice 'is appended' | Malformed JSON and truncated row: the  X§  row is appended.
-  L66 warning 2.1: possible noun cluster of 5 words (max 3) | Edited, removed OCR text, or changed recorded hash: compare exit 0.
-  L66 warning 2.1: possible noun cluster of 5 words (max 3) | Edited OCR text, removed OCR text, changed recorded hash, and edited stored extraction: co
-  L77 warning 6.6: paragraph has 10 sentences (max 6) | 
-  L80 warning 3.6: possible passive voice 'is needed' | A Mesh decision is needed.
-  L97 warning 2.1: possible noun cluster of 4 words (max 3) | 969 protected base files unchanged.
-  L100 warning 3.6: possible passive voice 'is pushed' | The branch is not pushed, so no CI ran.
-  L127 warning 2.1: possible noun cluster of 4 words (max 3) | The packet code and tests made 0 live Gemini API calls.
-  L128 warning 2.1: possible noun cluster of 4 words (max 3) | The O2 item row rule is a seat choice.
-  L131 warning 2.1: possible noun cluster of 4 words (max 3) | Builder lane estimate: see the cost-ledger row and the handoff manifest.
+  L15 warning 2.1: possible noun cluster of 5 words (max 3) | The six finding source hashes matched  X§ .
+  L15 warning 3.5: possible -ing modifier 'finding source' | The six finding source hashes matched  X§ .
+  L37 warning 2.1: possible noun cluster of 5 words (max 3) | Advisor fixes: CB-1 content rule and O2c malformed rewrite.
+  L39 warning 2.1: possible noun cluster of 4 words (max 3) | C3 option  X§ : two CB-1 subtests in  X§  assert unchanged ledger bytes.
+  L41 warning 2.1: possible noun cluster of 4 words (max 3) | This RT-13 update commit comes after  X§ .
+  L43 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
+  L44 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L45 warning 3.6: possible passive voice 'were added' | In  X§ , only 3 lines were added, inside  X§ .
+  L53 warning 2.1: possible noun cluster of 5 words (max 3) | The other LAY-7 run folders still run.
+  L54 warning 2.1: possible noun cluster of 4 words (max 3) | These two subtests assert unchanged bytes,  X§  True, and 0 calls.
+  L58 warning 2.1: possible noun cluster of 4 words (max 3) | It refuses the four protected targets inside the lab folder with exit 2, 0 calls, and no f
+  L60 warning 2.1: possible noun cluster of 4 words (max 3) | Item row rule: see the plan.
+  L61 warning 2.1: possible noun cluster of 4 words (max 3) | LAY-3 item row rule: a later row is an item row in three cases.
+  L61 warning 2.1: possible noun cluster of 4 words (max 3) | First, it has 2 or more columns, split on 2 or more spaces, and a positive integer first c
+  L68 warning 2.1: possible noun cluster of 4 words (max 3) | A valid ledger still runs 1 call.
+  L69 warning 2.1: possible noun cluster of 4 words (max 3) | PNG bytes: file grows 520 to 969.
+  L69 warning 2.1: possible noun cluster of 4 words (max 3) | Plain text: file grows 25 to 450.
+  L69 warning 3.6: possible passive voice 'is appended' | Malformed JSON and truncated row: the  X§  row is appended.
+  L72 warning 2.1: possible noun cluster of 5 words (max 3) | Edited, removed OCR text, or changed recorded hash: compare exit 0.
+  L72 warning 2.1: possible noun cluster of 5 words (max 3) | Edited OCR text, removed OCR text, changed recorded hash, and edited stored extraction: co
+  L83 warning 6.6: paragraph has 9 sentences (max 6) | 
+  L100 warning 2.1: possible noun cluster of 4 words (max 3) | 968 protected base files unchanged.
+  L103 warning 3.6: possible passive voice 'is pushed' | The branch is not pushed, so no CI ran.
+  L130 warning 2.1: possible noun cluster of 4 words (max 3) | The packet code and tests made 0 live Gemini API calls.
+  L131 warning 2.1: possible noun cluster of 4 words (max 3) | The O2 item row rule is a seat choice.

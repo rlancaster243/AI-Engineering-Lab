@@ -3,7 +3,7 @@ R-A fixtures/images/lay7 exit 0 calls 96 new files 99
 R-A fixtures/images/scope-b exit 0 calls 96 new files 100 
 R-A fixtures/images/lay7-run exit 0 calls 96 new files 100 
 R-A fixtures/images/lay7-safe exit 0 calls 96 new files 100 
-R-A outputs/x exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpq06sgsa6/ra_outputs_x/outputs/x: path inside lab folder must be un
+R-A outputs/x exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmp4vdgjwbm/ra_outputs_x/outputs/x: path inside lab folder must be un
 G-A variant --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
 G-A params --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
 G-A dup_file_name --check exit 0 | --check-disk exit 1 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes

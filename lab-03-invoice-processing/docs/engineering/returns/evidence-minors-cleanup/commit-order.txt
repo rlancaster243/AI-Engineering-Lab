@@ -1,3 +1,5 @@
+82223229b4ec2c23b39fe1ed0c4ee0280d248947 2026-12-22 11:26:47 -0600 Lab 03 minors cleanup: C3 option (a), two CB-1 subtests assert unchanged ledger bytes
+31946d2edf06d8396b5438d37615a691c59a264c 2026-12-22 11:07:09 -0600 Lab 03 minors cleanup: RT-13 return and evidence
 758c94eccd51f51abf198a541948ac16aa220260 2026-12-22 10:47:12 -0600 Lab 03 minors cleanup: advisor fixes, CB-1 content rule and O2c malformed rewrite
 60c579ff992fb9cd9e931082ad02bf66cb6100e8 2026-12-22 10:34:10 -0600 Lab 03 minors cleanup: helium build for the 10 MINOR follow-ups and new tests
 f334036d00b530641fcfa4cba0cd7764771f1aed 2026-12-22 10:08:04 -0600 Lab 03 minors cleanup: packet plan for 10 logged MINOR follow-ups

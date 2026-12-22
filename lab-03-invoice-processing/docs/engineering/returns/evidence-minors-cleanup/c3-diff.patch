@@ -1,0 +1,14 @@
+diff --git a/lab-03-invoice-processing/tests/test_lay7_images.py b/lab-03-invoice-processing/tests/test_lay7_images.py
+index 4a21532..8e14673 100644
+--- a/lab-03-invoice-processing/tests/test_lay7_images.py
++++ b/lab-03-invoice-processing/tests/test_lay7_images.py
+@@ -299,6 +299,9 @@ class TestF1FailClosedLedger(unittest.TestCase):
+                     self.assertFalse(res['cap_stopped'])
+                     self.assertNotIn(TEST_PLANTED_KEY, res['error'])
+                     raw_after = ledger.read_bytes()
++                    if name in ('invalid_utf8', 'non_dict_json'):
++                        self.assertEqual(raw_after, payload, name)
++                        continue
+                     self.assertTrue(raw_after.endswith(b'\n'), name)
+                     lines_after = raw_after.decode('utf-8', errors='replace').splitlines()
+                     if name == 'truncated_no_lf':

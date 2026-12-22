@@ -1,4 +1,4 @@
-error: refusing symlinked lay7 directory /tmp/tmp4wo8trs_/lab/fixtures/images/lay7
+error: refusing symlinked lay7 directory /tmp/tmpsamepqra/lab/fixtures/images/lay7
 lay7 fixtures: images=96 match=96 mismatch_ids: none
 lay7 fixtures: seed_match=yes two_renders_identical=yes
 lay7 fixtures: images=96 match=96 mismatch_ids: none
@@ -9,18 +9,18 @@ lay7 fixtures: seed_match=yes two_renders_identical=yes
 lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast
 lay7 fixtures: seed_match=yes two_renders_identical=yes
 lay7 fixtures: duplicate_file_names: INV-001__light_noise.png
-lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmpbkymn45x/lab/fixtures/lay7-manifest.json
+lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmpsiq7d0rp/lab/fixtures/lay7-manifest.json
 lay7 disk: images=96 match=96 mismatch_ids: none
 lay7 disk: images=96 match=96 mismatch_ids: none
 lay7 disk: top_level_mismatch: render_tool
-..error: refusing symlinked lay7 directory /tmp/tmp4wo8trs_/lab/fixtures/images/lay7
-......error: refusing --out-dir /tmp/tmpzo7zbxt1/lab/fixtures/images in lay7 mode: must not resolve to /tmp/tmpzo7zbxt1/lab/fixtures/images, /tmp/tmpzo7zbxt1/lab/fixtures/images/scope-b, or inside /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7
-error: refusing --out-dir /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7 in lay7 mode: must not resolve to /tmp/tmpzo7zbxt1/lab/fixtures/images, /tmp/tmpzo7zbxt1/lab/fixtures/images/scope-b, or inside /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7
-error: refusing --out-dir /tmp/tmpzo7zbxt1/lab/fixtures/images/scope-b in lay7 mode: must not resolve to /tmp/tmpzo7zbxt1/lab/fixtures/images, /tmp/tmpzo7zbxt1/lab/fixtures/images/scope-b, or inside /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7
-error: refusing --out-dir /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7/sub in lay7 mode: must not resolve to /tmp/tmpzo7zbxt1/lab/fixtures/images, /tmp/tmpzo7zbxt1/lab/fixtures/images/scope-b, or inside /tmp/tmpzo7zbxt1/lab/fixtures/images/lay7
+..error: refusing symlinked lay7 directory /tmp/tmpsamepqra/lab/fixtures/images/lay7
+......error: refusing --out-dir /tmp/tmp12hrifi7/lab/fixtures/images in lay7 mode: must not resolve to /tmp/tmp12hrifi7/lab/fixtures/images, /tmp/tmp12hrifi7/lab/fixtures/images/scope-b, or inside /tmp/tmp12hrifi7/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp12hrifi7/lab/fixtures/images/lay7 in lay7 mode: must not resolve to /tmp/tmp12hrifi7/lab/fixtures/images, /tmp/tmp12hrifi7/lab/fixtures/images/scope-b, or inside /tmp/tmp12hrifi7/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp12hrifi7/lab/fixtures/images/scope-b in lay7 mode: must not resolve to /tmp/tmp12hrifi7/lab/fixtures/images, /tmp/tmp12hrifi7/lab/fixtures/images/scope-b, or inside /tmp/tmp12hrifi7/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp12hrifi7/lab/fixtures/images/lay7/sub in lay7 mode: must not resolve to /tmp/tmp12hrifi7/lab/fixtures/images, /tmp/tmp12hrifi7/lab/fixtures/images/scope-b, or inside /tmp/tmp12hrifi7/lab/fixtures/images/lay7
 error: stop-here
 .
 ----------------------------------------------------------------------
-Ran 9 tests in 8.446s
+Ran 9 tests in 8.315s
 
 OK
