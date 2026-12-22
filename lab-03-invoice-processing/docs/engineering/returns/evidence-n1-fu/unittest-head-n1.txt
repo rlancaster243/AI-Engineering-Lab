@@ -1,0 +1,20 @@
+test_01_item_after_subtotal_all_six_layouts (test_n1_fu.TestN1FollowUp.test_01_item_after_subtotal_all_six_layouts) ... ok
+test_02_item_after_subtotal_wp1_inv_001 (test_n1_fu.TestN1FollowUp.test_02_item_after_subtotal_wp1_inv_001) ... ok
+test_03_item_after_tax_and_total_and_lay4_trailer (test_n1_fu.TestN1FollowUp.test_03_item_after_tax_and_total_and_lay4_trailer) ... ok
+test_04_crlf_endings_lay1_and_lay3 (test_n1_fu.TestN1FollowUp.test_04_crlf_endings_lay1_and_lay3) ... ok
+test_05_two_items_after_subtotal (test_n1_fu.TestN1FollowUp.test_05_two_items_after_subtotal) ... ok
+test_06_malformed_row_after_subtotal (test_n1_fu.TestN1FollowUp.test_06_malformed_row_after_subtotal) ... ok
+test_07_control_item_before_subtotal (test_n1_fu.TestN1FollowUp.test_07_control_item_before_subtotal) ... ok
+test_08_trailing_note_after_total (test_n1_fu.TestN1FollowUp.test_08_trailing_note_after_total) ... ok
+test_09_currency_duplicate_after_subtotal_lay3 (test_n1_fu.TestN1FollowUp.test_09_currency_duplicate_after_subtotal_lay3) ... ok
+test_10_f3_label_then_item_before_subtotal_lay3 (test_n1_fu.TestN1FollowUp.test_10_f3_label_then_item_before_subtotal_lay3) ... ok
+test_11_non_regression_layouts_and_wp1 (test_n1_fu.TestN1FollowUp.test_11_non_regression_layouts_and_wp1) ... ok
+test_12_extractor_source_excludes_disallowed_phrase (test_n1_fu.TestN1FollowUp.test_12_extractor_source_excludes_disallowed_phrase) ... ok
+test_13_lay5_item_after_subtotal_routes_human_review (test_n1_fu.TestN1FollowUp.test_13_lay5_item_after_subtotal_routes_human_review) ... ok
+test_14_duplicate_currency_after_subtotal_lay5 (test_n1_fu.TestN1FollowUp.test_14_duplicate_currency_after_subtotal_lay5) ... ok
+test_15_malformed_row_after_subtotal_recorded_as_malformed_item (test_n1_fu.TestN1FollowUp.test_15_malformed_row_after_subtotal_recorded_as_malformed_item) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.016s
+
+OK

@@ -1,0 +1,40 @@
+== /workspace/swarm/wt/gemini/lab03-n1-fu/lab-03-invoice-processing/docs/engineering/returns/RT-12-lab03-n1-fu-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (3 casual marker(s), contraction(s), emoji; 3 nuance marker(s) (0.1 per 100 words); 45 structure or verdict marker(s))
+words=2115 hard_errors=0 (0.00/100w) warnings=37 (1.75/100w)
+  L2 warning 2.1: possible noun cluster of 4 words (max 3) | RT-12: Lab 03 N1 follow-up return bundle  X§
+  L4 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L5 warning 2.1: possible noun cluster of 4 words (max 3) | Solutions Architecture decides pass or rework.
+  L6 warning 3.6: possible passive voice 'was dropped' | This packet fixes  X§ : a line item printed after the  X§  line was dropped, and the recor
+  L9 warning 2.1: possible noun cluster of 7 words (max 3) | Labels: CONFIRMED / OBSERVED / HELD / INFERRED / OPEN / BLOCKED.
+  L51 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
+  L58 warning 6.6: paragraph has 9 sentences (max 6) | 
+  L63 warning 3.5: possible -ing modifier 'existing §' | It covers every other existing  X§  file.
+  L72 warning 2.1: possible noun cluster of 4 words (max 3) | The unchanged row parser parses all rows.
+  L77 warning 2.1: possible noun cluster of 4 words (max 3) | This is the WP-1 pipe row form.
+  L78 warning 2.1: possible noun cluster of 4 words (max 3) | This is the LAY-3 space row form.
+  L79 warning 3.5: possible -ing modifier 'trailing note' | The trailing note  X§  stays ignored.
+  L81 warning 2.1: possible noun cluster of 5 words (max 3) | Why the LAY-3 form is needed: the LAY-3 normalizer turns space rows into pipe rows only be
+  L81 warning 3.6: possible passive voice 'is needed' | Why the LAY-3 form is needed: the LAY-3 normalizer turns space rows into pipe rows only be
+  L93 warning 2.1: possible noun cluster of 4 words (max 3) | The base probe and control outputs equal the Mesh base outputs byte for byte  X§ .
+  L108 warning 3.6: possible passive voice 'are observed' | All results in this table are OBSERVED.
+  L109 warning 2.1: possible noun cluster of 4 words (max 3) | On the head, 0 of the 96 layout probe lines route  X§   X§ .
+  L114 warning 2.1: possible noun cluster of 5 words (max 3) | The same item right before  X§  keeps its base result on all 24 layout fixtures: item coun
+  L115 warning 3.5: possible -ing modifier 'trailing note' | The trailing note  X§  after  X§  keeps its base result on LAY-1, LAY-3, LAY-6, and WP-1  
+  L119 warning 3.6: possible passive voice 'is kept' | On LAY-5, a valid item after  X§  is kept, and the item count grows by 1.
+  L119 warning 6.6: paragraph has 10 sentences (max 6) | 
+  L127 warning 3.5: possible -ing modifier 'passing fixture' | X§ : item right after  X§  on LAY-1 to LAY-6, on one passing fixture each.
+  L129 warning 2.1: possible noun cluster of 4 words (max 3) | X§ : item after  X§  and after  X§ , and after the combined LAY-4 trailer line.
+  L133 warning 3.5: possible -ing modifier 'trailing note' | X§ : trailing note keeps its base result.
+  L138 warning 2.1: possible noun cluster of 4 words (max 3) | Each N1 probe test asserts the item count and that the route is not  X§ .
+  L157 warning 3.5: possible -ing modifier 'trailing note' | Control and trailing note  .
+  L161 warning 3.6: possible passive voice 'is pushed' | The branch is not pushed.
+  L162 warning 3.6: possible passive voice 'is needed' | No workflow edit is needed  .
+  L172 warning 3.6: possible passive voice 'is dropped' | The item is dropped and the route is  X§   .
+  L173 warning 2.1: possible noun cluster of 4 words (max 3) | 0 of 96 layout probe lines route  X§   .
+  L175 warning 2.1: possible noun cluster of 4 words (max 3) | Drop the LAY-3 space form rule  .
+  L178 warning 2.1: possible noun cluster of 4 words (max 3) | Keep only 5-field later pipe rows  .
+  L198 warning 3.6: possible passive voice 'is closed' | Only the test gap for an item after  X§  is closed, by the new tests.
+  L198 warning 3.6: possible passive voice 'are carried' | The other N4 gaps are carried.
+  L202 warning 2.1: possible noun cluster of 4 words (max 3) | The probes use scratch text.
+  L205 warning 3.6: possible passive voice 'is run' | CI on the PR head is not run, because the branch is not pushed.
+  L207 warning 2.1: possible noun cluster of 4 words (max 3) | The packet code and tests made 0 live Gemini API calls.

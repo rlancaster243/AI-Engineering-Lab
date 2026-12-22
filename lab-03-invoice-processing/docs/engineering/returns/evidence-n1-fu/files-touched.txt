@@ -1,0 +1,9 @@
+git diff --name-status b7b09e1b HEAD (before the RT-12 commit)
+A	lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md
+M	lab-03-invoice-processing/src/extractor.py
+A	lab-03-invoice-processing/tests/test_n1_fu.py
+
+git diff --numstat b7b09e1b HEAD
+80	0	lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md
+31	1	lab-03-invoice-processing/src/extractor.py
+357	0	lab-03-invoice-processing/tests/test_n1_fu.py

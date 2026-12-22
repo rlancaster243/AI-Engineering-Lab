@@ -1,0 +1,108 @@
+L03-N1-FU offline verification. base=b7b09e1b03453040bc97611fbe5e8e5ea3dcbcb5 head=df1fa8cd4016e27061e602b0b7b5b11ad3d09c58
+Each command: env -u GEMINI_API_KEY PYTHONDONTWRITEBYTECODE=1 unshare -rn -- <cmd>, on clean git archive exports.
+Network inside unshare -rn: NET_BLOCKED OSError
+  [PASS] network namespace has no network
+
+=== A1: WP-1 checker ===
+  base: rc=0 Summary: invoices=32 problems=0
+  head: rc=0 Summary: invoices=32 problems=0
+  [PASS] A1 WP-1 checker head
+
+=== A2: WP-2 run_pipeline and WP-3 run_validation ===
+  base rc=[0, 0] head rc=[0, 0]
+  head run_validation stdout: 'validation: invoices=32 pass=24 fail=8 human-review=0 cases=8'
+  [PASS] A2 WP-2/WP-3 exit 0
+  head routed.json route counts: {'pass': 24, 'fail': 12, 'human-review': 4}
+  [PASS] A2 run_validation pass=24 fail=8 human-review=0
+
+=== A3: WP-4 ===
+  run_wp4 rc=0 compare_wp4 rc=0
+  [PASS] A3 WP-4 exit 0
+
+=== A4: WP-5, fu-signals, layouts runner and compare ===
+  tests/measure_wp5.py: base rc=0 head rc=0
+  [PASS] A4 tests/measure_wp5.py exit 0
+  tests/measure_fu_signals.py: base rc=0 head rc=0
+  [PASS] A4 tests/measure_fu_signals.py exit 0
+  tests/run_layouts.py: base rc=0 head rc=0
+  [PASS] A4 tests/run_layouts.py exit 0
+  tests/compare_layouts.py: base rc=0 head rc=0
+  [PASS] A4 tests/compare_layouts.py exit 0
+  tests/wp6_signals.py: base rc=0 head rc=0
+  [PASS] A4 tests/wp6_signals.py exit 0
+
+=== Outputs byte-identical to base ===
+  outputs/extracted.json: base=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa head=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa identical=True
+  [PASS] outputs/extracted.json byte-identical
+  outputs/routed.json: base=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 head=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 identical=True
+  [PASS] outputs/routed.json byte-identical
+  outputs/wp4-result.json: base=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b head=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b identical=True
+  [PASS] outputs/wp4-result.json byte-identical
+  outputs/wp5-measurement.json: base=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 head=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 identical=True
+  [PASS] outputs/wp5-measurement.json byte-identical
+  outputs/fu-signals.json: base=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 head=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 identical=True
+  [PASS] outputs/fu-signals.json byte-identical
+  outputs/layouts-result.json: base=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 head=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 identical=True
+  [PASS] outputs/layouts-result.json byte-identical
+  outputs/: 6 base files, changed_or_missing=[], new_on_head=[]
+  [PASS] outputs/ all files byte-identical
+  fixtures/: 30 base files, changed_or_missing=[], new_on_head=[]
+  [PASS] fixtures/ all files byte-identical
+
+=== A5: fixture renders ===
+  src/render_fixtures.py --check: base rc=0 out='fixtures: images=32 match=32 mismatch_ids: none\nfixtures: two_renders_identical=yes'
+  src/render_fixtures.py --check: head rc=0 out='fixtures: images=32 match=32 mismatch_ids: none\nfixtures: two_renders_identical=yes'
+  [PASS] A5 src/render_fixtures.py --check same output as base
+  src/render_lay7_images.py --check: base rc=0 out='lay7 fixtures: images=96 match=96 mismatch_ids: none\nlay7 fixtures: seed_match=yes two_renders_identical=yes'
+  src/render_lay7_images.py --check: head rc=0 out='lay7 fixtures: images=96 match=96 mismatch_ids: none\nlay7 fixtures: seed_match=yes two_renders_identical=yes'
+  [PASS] A5 src/render_lay7_images.py --check same output as base
+
+=== A6: unittest discover ===
+  base: rc=0 Ran 227 tests in 89.693s OK
+  head: rc=0 Ran 242 tests in 78.577s OK
+  [PASS] A6 base 227 OK
+  [PASS] A6 head OK
+  head test_n1_fu.py: rc=0 ok_tests=15
+  [PASS] A6 new N1 tests GREEN on head
+
+=== A7: first commit after base adds only the packet plan ===
+  first commit fc919a49155db6b4f2fc2fd1b0c2b3981895ae7b parent b7b09e1b03453040bc97611fbe5e8e5ea3dcbcb5
+  A	lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md
+  [PASS] A7 first commit plan only
+
+=== A8: changed paths and protected files ===
+  git diff --name-status base head:
+    A	lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md
+    M	lab-03-invoice-processing/src/extractor.py
+    A	lab-03-invoice-processing/tests/test_n1_fu.py
+  protected tracked base files checked: 953, changed: 0 []
+  [PASS] A8 protected files unchanged
+  lab-03-invoice-processing/src/layout_adapter.py: base=971ebff8eab1ab8c68d4f934f88e36c76778fd1c8e85fabcb0fc5f10b0bcb45d head=971ebff8eab1ab8c68d4f934f88e36c76778fd1c8e85fabcb0fc5f10b0bcb45d
+  .github/workflows/ci.yml: base=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83 head=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83
+  README.md: base=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3 head=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3
+  lab-03-invoice-processing/.gitignore: base=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156 head=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156
+  new paths on head: ['lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md', 'lab-03-invoice-processing/tests/test_n1_fu.py']
+  [PASS] A8 all changes under lab-03-invoice-processing/
+
+=== A9: README ===
+  base lines=175 head lines=175 first 175 identical=True
+  [PASS] A9 README lines 1-175 unchanged, additions only
+  README numstat (added removed): no change
+
+=== A10/A11: N1 probes, controls, trailing note, malformed row (base vs head) ===
+  base: probe rc=0 control rc=0
+  head: probe rc=0 control rc=0
+  [PASS] base probe output equals Mesh base-probe.txt
+  [PASS] base control output equals Mesh base-control.txt
+
+=== A13: extractor reads no ground truth, opens no network ===
+  src/extractor.py imports: ['datetime', 're']
+  contains ground-truth or ground_truth: False
+  contains open(: False; socket/urllib/http: False
+  [PASS] A13 no ground truth read, no network
+  src/*.py ground truth text hits: []
+
+=== A14: no added line sets a bar, floor, threshold ===
+  added lines: 468; candidate hits: 0
+
+RESULT: ALL PASS

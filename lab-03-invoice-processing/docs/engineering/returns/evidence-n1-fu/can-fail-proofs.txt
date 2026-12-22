@@ -1,0 +1,68 @@
+L03-N1-FU can-fail proofs. base=b7b09e1b03453040bc97611fbe5e8e5ea3dcbcb5 head=df1fa8cd4016e27061e602b0b7b5b11ad3d09c58
+Each command: env -u GEMINI_API_KEY PYTHONDONTWRITEBYTECODE=1 unshare -rn -- <cmd>, in scratch copies.
+
+=== (a) scratch copy of head with base src/extractor.py from b7b09e1b ===
+  scratch src/extractor.py sha256=ab7fd8460b973bc0aac64308e9743812f95e2052f619407c544d2857e2c64a66 (base blob)
+  head src/extractor.py sha256=2d3361ee6fc1f57679cc98f097d3e948c401b50270e59b48d2686f2c01e635a5
+  command: python3 -B -m unittest discover -s tests -p test_n1_fu.py -v
+  result: rc=1 Ran 15 tests in 0.015s FAILED (failures=8)
+    FAIL: test_01_item_after_subtotal_all_six_layouts (test_n1_fu.TestN1FollowUp.test_01_item_after_subtotal_all_six_layouts)
+    FAIL: test_02_item_after_subtotal_wp1_inv_001 (test_n1_fu.TestN1FollowUp.test_02_item_after_subtotal_wp1_inv_001)
+    FAIL: test_03_item_after_tax_and_total_and_lay4_trailer (test_n1_fu.TestN1FollowUp.test_03_item_after_tax_and_total_and_lay4_trailer)
+    FAIL: test_04_crlf_endings_lay1_and_lay3 (test_n1_fu.TestN1FollowUp.test_04_crlf_endings_lay1_and_lay3)
+    FAIL: test_05_two_items_after_subtotal (test_n1_fu.TestN1FollowUp.test_05_two_items_after_subtotal)
+    FAIL: test_06_malformed_row_after_subtotal (test_n1_fu.TestN1FollowUp.test_06_malformed_row_after_subtotal)
+    FAIL: test_13_lay5_item_after_subtotal_routes_human_review (test_n1_fu.TestN1FollowUp.test_13_lay5_item_after_subtotal_routes_human_review)
+    FAIL: test_15_malformed_row_after_subtotal_recorded_as_malformed_item (test_n1_fu.TestN1FollowUp.test_15_malformed_row_after_subtotal_recorded_as_malformed_item)
+  [PASS] (a) test_n1_fu RED with base extractor
+  RED tests: ['test_01_item_after_subtotal_all_six_layouts', 'test_02_item_after_subtotal_wp1_inv_001', 'test_03_item_after_tax_and_total_and_lay4_trailer', 'test_04_crlf_endings_lay1_and_lay3', 'test_05_two_items_after_subtotal', 'test_06_malformed_row_after_subtotal', 'test_13_lay5_item_after_subtotal_routes_human_review', 'test_15_malformed_row_after_subtotal_recorded_as_malformed_item']
+  [PASS] (a) N1 probe tests 01-06 RED
+  full discover in (a): rc=1 Ran 242 tests in 77.387s FAILED (failures=8)
+    FAIL: test_01_item_after_subtotal_all_six_layouts (test_n1_fu.TestN1FollowUp.test_01_item_after_subtotal_all_six_layouts)
+    FAIL: test_02_item_after_subtotal_wp1_inv_001 (test_n1_fu.TestN1FollowUp.test_02_item_after_subtotal_wp1_inv_001)
+    FAIL: test_03_item_after_tax_and_total_and_lay4_trailer (test_n1_fu.TestN1FollowUp.test_03_item_after_tax_and_total_and_lay4_trailer)
+    FAIL: test_04_crlf_endings_lay1_and_lay3 (test_n1_fu.TestN1FollowUp.test_04_crlf_endings_lay1_and_lay3)
+    FAIL: test_05_two_items_after_subtotal (test_n1_fu.TestN1FollowUp.test_05_two_items_after_subtotal)
+    FAIL: test_06_malformed_row_after_subtotal (test_n1_fu.TestN1FollowUp.test_06_malformed_row_after_subtotal)
+    FAIL: test_13_lay5_item_after_subtotal_routes_human_review (test_n1_fu.TestN1FollowUp.test_13_lay5_item_after_subtotal_routes_human_review)
+    FAIL: test_15_malformed_row_after_subtotal_recorded_as_malformed_item (test_n1_fu.TestN1FollowUp.test_15_malformed_row_after_subtotal_recorded_as_malformed_item)
+  Mesh probe.py in (a): output equals Mesh base-probe.txt = True
+  [PASS] (a) N1 probes drop the item and route pass, as on the base
+
+=== (b) clean export of the head ===
+  command: python3 -B -m unittest discover -s tests -p test_n1_fu.py -v
+  result: rc=0 Ran 15 tests in 0.016s OK
+  [PASS] (b) test_n1_fu GREEN on head
+  Mesh probe.py on head: 96 layout probe lines, probe lines with route pass: 0
+  [PASS] (b) no N1 layout probe routes pass on head
+
+=== (c) mutation proofs on scratch copies of the head ===
+  head extractor later-scan block present: True
+  c1 disable the later scan (if subtotal_idx is not None -> if False): rc=1 Ran 15 tests in 0.014s FAILED (failures=8)
+    FAIL: test_01_item_after_subtotal_all_six_layouts (test_n1_fu.TestN1FollowUp.test_01_item_after_subtotal_all_six_layouts)
+    FAIL: test_02_item_after_subtotal_wp1_inv_001 (test_n1_fu.TestN1FollowUp.test_02_item_after_subtotal_wp1_inv_001)
+    FAIL: test_03_item_after_tax_and_total_and_lay4_trailer (test_n1_fu.TestN1FollowUp.test_03_item_after_tax_and_total_and_lay4_trailer)
+    FAIL: test_04_crlf_endings_lay1_and_lay3 (test_n1_fu.TestN1FollowUp.test_04_crlf_endings_lay1_and_lay3)
+    FAIL: test_05_two_items_after_subtotal (test_n1_fu.TestN1FollowUp.test_05_two_items_after_subtotal)
+    FAIL: test_06_malformed_row_after_subtotal (test_n1_fu.TestN1FollowUp.test_06_malformed_row_after_subtotal)
+    FAIL: test_13_lay5_item_after_subtotal_routes_human_review (test_n1_fu.TestN1FollowUp.test_13_lay5_item_after_subtotal_routes_human_review)
+    FAIL: test_15_malformed_row_after_subtotal_recorded_as_malformed_item (test_n1_fu.TestN1FollowUp.test_15_malformed_row_after_subtotal_recorded_as_malformed_item)
+  [PASS] c1 RED
+  c2 drop the LAY-3 space-form rule: rc=1 Ran 15 tests in 0.015s FAILED (failures=4)
+    FAIL: test_01_item_after_subtotal_all_six_layouts (test_n1_fu.TestN1FollowUp.test_01_item_after_subtotal_all_six_layouts)
+    FAIL: test_03_item_after_tax_and_total_and_lay4_trailer (test_n1_fu.TestN1FollowUp.test_03_item_after_tax_and_total_and_lay4_trailer)
+    FAIL: test_04_crlf_endings_lay1_and_lay3 (test_n1_fu.TestN1FollowUp.test_04_crlf_endings_lay1_and_lay3)
+    FAIL: test_05_two_items_after_subtotal (test_n1_fu.TestN1FollowUp.test_05_two_items_after_subtotal)
+  [PASS] c2 RED
+  c3 turn every other later line into an item (trailing note becomes an item): rc=1 Ran 15 tests in 0.015s FAILED (failures=1)
+    FAIL: test_08_trailing_note_after_total (test_n1_fu.TestN1FollowUp.test_08_trailing_note_after_total)
+  [PASS] c3 RED
+  c4 scan from the stop label instead of from Subtotal: (breaks F3), full discover: rc=1 Ran 242 tests in 77.335s FAILED (failures=1)
+    FAIL: test_10_f3_label_then_item_before_subtotal_lay3 (test_n1_fu.TestN1FollowUp.test_10_f3_label_then_item_before_subtotal_lay3)
+  [PASS] c4 RED
+  c5 keep only 5-field later pipe rows (drops the malformed row in silence): rc=1 Ran 15 tests in 0.017s FAILED (failures=2)
+    FAIL: test_06_malformed_row_after_subtotal (test_n1_fu.TestN1FollowUp.test_06_malformed_row_after_subtotal)
+    FAIL: test_15_malformed_row_after_subtotal_recorded_as_malformed_item (test_n1_fu.TestN1FollowUp.test_15_malformed_row_after_subtotal_recorded_as_malformed_item)
+  [PASS] c5 RED
+
+RESULT: ALL CAN-FAIL PROOFS PASS
