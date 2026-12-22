@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit tests for Lab 03 L03-MINORS-CLEANUP."""
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -128,7 +130,7 @@ def _build_intact_lay7_run(lab_dir: Path, run_dir: Path, ledger_path: Path) -> N
     )
 
 
-def _mock_transport(url, headers, body, timeout):
+def _mock_transport(url, body_bytes, headers):
     raise AssertionError("transport should not be called")
 
 
@@ -143,59 +145,101 @@ class TestMinorsCleanup(unittest.TestCase):
 
     # F1-A
     def test_f1a_duplicate_json_key_in_ledger_rejected(self) -> None:
+        bad_lines = [
+            '{"estimated_usd": 0.01, "estimated_usd": 999.0, "ok": true}\n',
+            '{"ok": true, "ok": false, "estimated_usd": 0.01}\n',
+            '{"ok": true, "estimated_usd": 0.01, "meta": {"a": 1, "a": 2}}\n',
+        ]
         with tempfile.TemporaryDirectory() as tmp:
-            ledger = Path(tmp) / "ledger.jsonl"
-            ledger.write_text(
-                '{"estimated_usd": 0.01, "estimated_usd": 999.0, "ok": true}\n',
+            tmp_path = Path(tmp)
+            for idx, line in enumerate(bad_lines):
+                ledger = tmp_path / f"bad-{idx}.jsonl"
+                ledger.write_text(line, encoding="utf-8")
+                calls = []
+
+                def spy_transport(url, body_bytes, headers, _calls=calls):
+                    _calls.append((url, body_bytes, headers))
+                    raise AssertionError("transport should not be called")
+
+                client = gemini_client.GeminiClient(
+                    ledger_path=ledger, cap_usd=1.0, transport=spy_transport
+                )
+                with self.assertRaises(gemini_client.LedgerCorruptedError):
+                    client.spent()
+                with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
+                    res = client.generate("hello", invoice_id="INV-001")
+                self.assertFalse(res["ok"])
+                self.assertTrue(res["ledger_damaged"])
+                self.assertEqual(len(calls), 0)
+
+            good = tmp_path / "valid.jsonl"
+            good.write_text(
+                '{"ok": true, "estimated_usd": 0.01}\n'
+                '{"ok": true, "estimated_usd": 0.025, "meta": {"a": 1, "b": 2}}\n',
                 encoding="utf-8",
             )
-            client = gemini_client.GeminiClient(
-                ledger_path=ledger, cap_usd=1.0, transport=_mock_transport
+            good_client = gemini_client.GeminiClient(
+                ledger_path=good, cap_usd=1.0, transport=_mock_transport
             )
-            with self.assertRaises(gemini_client.LedgerCorruptedError):
-                client.spent()
+            self.assertAlmostEqual(good_client.spent(), 0.035)
 
     # CB-1
     def test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
-            plain = tmp_path / "notes.txt"
-            plain_bytes = b"not a ledger file\nsecond line\n"
-            plain.write_bytes(plain_bytes)
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
-                client_plain = gemini_client.GeminiClient(
-                    ledger_path=plain, cap_usd=1.0, transport=_mock_transport
-                )
-                res_plain = client_plain.generate("hello", invoice_id="INV-001")
-            self.assertFalse(res_plain["ok"])
-            self.assertTrue(res_plain["ledger_damaged"])
-            self.assertEqual(plain.read_bytes(), plain_bytes)
+            refuse_cases = [
+                ("notes.txt", b"not a ledger file\nsecond line\n"),
+                ("blob.png", b"\x89PNG\r\n\x1a\n\x00\x00\xff"),
+                ("x.jsonl", b"\xff\xfe\x00invalid-utf8"),
+                ("y.jsonl", b"plain text inside jsonl suffix\n"),
+                ("z.jsonl", b"[1, 2, 3]\n"),
+            ]
+            for name, raw in refuse_cases:
+                target = tmp_path / name
+                target.write_bytes(raw)
+                calls = []
 
-            binary = tmp_path / "blob.png"
-            bin_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\xff"
-            binary.write_bytes(bin_bytes)
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
-                client_bin = gemini_client.GeminiClient(
-                    ledger_path=binary, cap_usd=1.0, transport=_mock_transport
-                )
-                res_bin = client_bin.generate("hello", invoice_id="INV-001")
-            self.assertFalse(res_bin["ok"])
-            self.assertTrue(res_bin["ledger_damaged"])
-            self.assertEqual(binary.read_bytes(), bin_bytes)
+                def spy_transport(url, body_bytes, headers, _calls=calls):
+                    _calls.append((url, body_bytes, headers))
+                    raise AssertionError("transport should not be called")
 
-            damaged = tmp_path / "damaged.jsonl"
-            damaged.write_text('{"ok": true, "estimated_usd": 0.01}\n{bad json\n', encoding="utf-8")
-            before_lines = damaged.read_text(encoding="utf-8").splitlines()
-            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
-                client_dmg = gemini_client.GeminiClient(
-                    ledger_path=damaged, cap_usd=1.0, transport=_mock_transport
-                )
-                res_dmg = client_dmg.generate("hello", invoice_id="INV-001")
-            self.assertFalse(res_dmg["ok"])
-            self.assertTrue(res_dmg["ledger_damaged"])
-            after_lines = damaged.read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(after_lines), len(before_lines) + 1)
-            self.assertEqual(json.loads(after_lines[-1])["event"], "ledger_damaged")
+                with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
+                    client = gemini_client.GeminiClient(
+                        ledger_path=target, cap_usd=1.0, transport=spy_transport
+                    )
+                    res = client.generate("hello", invoice_id="INV-001")
+                self.assertFalse(res["ok"], name)
+                self.assertTrue(res["ledger_damaged"], name)
+                self.assertEqual(len(calls), 0, name)
+                self.assertEqual(target.read_bytes(), raw, name)
+
+            append_cases = [
+                ("damaged.jsonl", '{"ok": true, "estimated_usd": 0.01}\n{bad json\n'),
+                ("damaged.log", '{"ok": true, "estimated_usd": 0.01}\n{bad json\n'),
+                ("malformed.jsonl", "{bad json\n"),
+                ("truncated.jsonl", '{"ok": true, "estimated_usd": 0.'),
+            ]
+            for name, content in append_cases:
+                target = tmp_path / name
+                target.write_text(content, encoding="utf-8")
+                before_lines = target.read_text(encoding="utf-8").splitlines()
+                calls = []
+
+                def spy_transport(url, body_bytes, headers, _calls=calls):
+                    _calls.append((url, body_bytes, headers))
+                    raise AssertionError("transport should not be called")
+
+                with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
+                    client = gemini_client.GeminiClient(
+                        ledger_path=target, cap_usd=1.0, transport=spy_transport
+                    )
+                    res = client.generate("hello", invoice_id="INV-001")
+                self.assertFalse(res["ok"], name)
+                self.assertTrue(res["ledger_damaged"], name)
+                self.assertEqual(len(calls), 0, name)
+                after_lines = target.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(len(after_lines), len(before_lines) + 1, name)
+                self.assertEqual(json.loads(after_lines[-1])["event"], "ledger_damaged", name)
 
     # R-A
     def test_ra_lay7_refuses_fixture_dirs_and_allows_controls(self) -> None:
@@ -228,23 +272,41 @@ class TestMinorsCleanup(unittest.TestCase):
                     self.assertEqual(len(calls), 0)
                     self.assertFalse((bad_dir / "lay7-result.json").exists())
 
-            # Controls: helper accepts default lay7-run, earlier test dir, outside dir, and clean mode
-            self.assertIsNone(
-                run_scope_b_ocr._validate_lay7_out_dir(
-                    lab_dir / "fixtures" / "images" / "lay7-run", lab_dir
+            # Controls: allowed LAY-7 out dirs pass guard and run without R-A refusal
+            for allowed_name in ("lay7-run", "lay7-safe", "lay7-extra"):
+                allowed_dir = lab_dir / "fixtures" / "images" / allowed_name
+                self.assertIsNone(
+                    run_scope_b_ocr._validate_lay7_out_dir(allowed_dir, lab_dir),
+                    allowed_name,
                 )
-            )
+                err_buf = io.StringIO()
+                with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
+                    with mock.patch.object(
+                        run_scope_b_ocr, "_run_lay7", return_value=0
+                    ) as mock_run_lay7:
+                        with contextlib.redirect_stderr(err_buf):
+                            rc_ok = run_scope_b_ocr.run(
+                                lab_root=lab_dir,
+                                out_dir=allowed_dir,
+                                ledger=outside_dir / f"{allowed_name}-ledger.jsonl",
+                                transport=spy_transport,
+                                image_set="lay7",
+                            )
+                self.assertEqual(rc_ok, 0, allowed_name)
+                mock_run_lay7.assert_called_once()
+                self.assertNotIn("refusing --out-dir", err_buf.getvalue(), allowed_name)
+
             self.assertIsNone(
                 run_scope_b_ocr._validate_lay7_out_dir(
                     lab_dir / "fixtures" / "images" / "lay7-test", lab_dir
                 )
             )
             self.assertIsNone(run_scope_b_ocr._validate_lay7_out_dir(outside_dir, lab_dir))
-            # Clean mode still runs past R-A validation (will stop at manifest/image verify or mocked _run)
+            # Clean mode still runs past R-A validation (reaches patched manifest loader)
             with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}):
                 with mock.patch.object(
                     run_scope_b_ocr, "_load_manifest", return_value=(None, "stop-here")
-                ):
+                ) as mock_load_manifest:
                     rc_clean = run_scope_b_ocr.run(
                         lab_root=lab_dir,
                         out_dir=lab_dir / "fixtures" / "images" / "scope-b",
@@ -253,6 +315,7 @@ class TestMinorsCleanup(unittest.TestCase):
                         image_set="clean",
                     )
             self.assertEqual(rc_clean, 2)
+            mock_load_manifest.assert_called_once()
             self.assertEqual(len(calls), 0)
 
     # G-A
@@ -384,6 +447,8 @@ class TestMinorsCleanup(unittest.TestCase):
             ("O2a", "4   Extra short row"),
             ("O2b", "X   Bad item   1   30.00   30.00"),
             ("O2c", "4 Widget 10.00 10.00"),
+            ("O2c-zero", "4 Widget 1 0.00 0.00"),
+            ("O2c-mixed", "4 Widget 1  10.00 10.00"),
         ]
         for label, row in cases:
             tampered = _insert_after(base_text, "Subtotal:", [row])
@@ -434,6 +499,20 @@ class TestMinorsCleanup(unittest.TestCase):
         self.assertTrue(
             any("malformed line item" in m["reason"] for m in rec["missing"])
         )
+        self.assertNotEqual(self._route(rec), "pass")
+
+        # Same compact pipe row on LAY-1-INV-001 and LAY-3-INV-003 via layout_adapter
+        compact_row = "3|Extra item|1|30.00|30.00"
+        for fname in ("LAY-1-INV-001.txt", "LAY-3-INV-003.txt"):
+            ltext = fake_ocr.fake_ocr(LAYOUTS_DIR / fname)
+            _, lbase = layout_adapter.adapt(ltext)
+            _, lafter = layout_adapter.adapt(_insert_after(ltext, "Subtotal:", [compact_row]))
+            self.assertNotEqual(self._route(lafter), "pass", fname)
+            # Control: same row before Subtotal: keeps its base result
+            _, lbefore = layout_adapter.adapt(_insert_before(ltext, "Subtotal:", [compact_row]))
+            self.assertEqual(len(lbefore["line_items"]), len(lbase["line_items"]) + 1, fname)
+            self.assertNotEqual(self._route(lbefore), "pass", fname)
+            self.assertEqual(lbefore["line_items"][-1], lafter["line_items"][-1], fname)
 
         # Control: trailing note without pipe unchanged
         note_rec = extractor.extract(

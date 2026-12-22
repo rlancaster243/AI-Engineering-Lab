@@ -302,15 +302,14 @@ def _rewrite_lay3_post_subtotal(line: str) -> str:
         return " | ".join(cols)
     if len(cols) == 5 and any(_is_lay3_money(c) for c in cols):
         return " | ".join(cols)
-    if len(cols) == 1:
-        tokens = fs.split()
-        if (
-            len(tokens) >= 3
-            and extractor.INT_RE.fullmatch(tokens[0])
-            and _is_lay3_money(tokens[-1])
-            and _is_lay3_money(tokens[-2])
-        ):
-            return " | ".join(tokens)
+    tokens = fs.split()
+    if (
+        len(tokens) >= 3
+        and extractor.INT_RE.fullmatch(tokens[0])
+        and _is_lay3_money(tokens[-1])
+        and _is_lay3_money(tokens[-2])
+    ):
+        return f"{tokens[0]} | {' '.join(tokens[1:])}"
     return line
 
 

@@ -57,8 +57,28 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
 
 
 def _is_jsonl_ledger(path: Path) -> bool:
-    """Return True when path is a non-symlink .jsonl ledger file (CB-1 rule)."""
-    return path.suffix.lower() == ".jsonl" and not path.is_symlink()
+    """Return True when path looks like a JSONL ledger file by content (CB-1)."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return True
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("{"):
+            return True
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            return True
+    return False
 
 
 def key_is_set() -> bool:
