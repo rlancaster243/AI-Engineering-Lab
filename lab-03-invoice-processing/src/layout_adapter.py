@@ -272,20 +272,46 @@ def _normalize_lay2(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     return out, extra
 
 
+def _duplicate_label_entries(lines: list[str]) -> list[dict[str, str]]:
+    extra: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for line in lines:
+        s = line.strip()
+        for label in WP1_ALL_LABELS:
+            if s.startswith(label):
+                if label in seen:
+                    extra.append({"field": LABEL_TO_FIELD[label], "reason": "duplicate label"})
+                else:
+                    seen.add(label)
+                break
+    return extra
+
+
 def _normalize_lay3(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
     hdr_idx = _find_space_header_idx(lines)
     if hdr_idx is None:
-        return lines, []
+        return lines, _duplicate_label_entries(lines)
     out = list(lines[:hdr_idx]) + ["Line Items:"]
+    extra: list[dict[str, str]] = []
     for idx in range(hdr_idx + 1, len(lines)):
         s = lines[idx].strip()
         if not s:
             continue
         if any(s.startswith(p) for p in _WP1_PREFIXES):
             out.extend(lines[idx:])
+            if not s.startswith("Subtotal:"):
+                for follow in lines[idx + 1 :]:
+                    fs = follow.strip()
+                    if not fs:
+                        continue
+                    if fs.startswith("Subtotal:"):
+                        break
+                    if not any(fs.startswith(p) for p in _WP1_PREFIXES):
+                        extra.append({"field": "line_items", "reason": "line item after label line"})
             break
         out.append(" | ".join(p.strip() for p in re.split(r"\s{2,}", s) if p.strip()))
-    return out, []
+    extra.extend(_duplicate_label_entries(out))
+    return out, extra
 
 
 def _clean_money(token: str) -> str:
@@ -331,7 +357,7 @@ def _normalize_lay5(lines: list[str]) -> tuple[list[str], list[dict[str, str]]]:
                 out.append(" | ".join(parts))
                 continue
         out.append(line)
-    return out, []
+    return out, _duplicate_label_entries(out)
 
 
 _NORMALIZERS = {
