@@ -1,0 +1,12 @@
+INVOICE
+Invoice ID: INV-022
+Vendor ID: V-006
+Vendor: Fernvale Industrial Supply
+Invoice Date: 11/16/2026
+Currency: USD
+Line Items:
+1 | Steel shelving bracket | 8 | $7.95 | $63.60
+2 | Pallet wrap stretch film | 2 | $29.80 | $59.60
+Subtotal: $123.20
+Tax: $10.78
+Total: $133.98

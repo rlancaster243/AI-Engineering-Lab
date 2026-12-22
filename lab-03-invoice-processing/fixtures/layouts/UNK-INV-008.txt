@@ -1,0 +1,7 @@
+BILL
+Ref = INV-008
+From = V-008 Hawthorn Cloud Utilities
+Issued = 2026-04-22
+* Desktop cable organizer x3 @ 22.30 = 66.90
+* Ergonomic wrist rest x2 @ 18.90 = 37.80
+Sum 104.70 / Levy 7.85 / Due 112.55 USD

@@ -1,0 +1,14 @@
+INVOICE
+Invoice ID: INV-016
+Vendor ID: V-008
+Vendor: Hawthorn Cloud Utilities
+Invoice Date: 2026-08-29
+Currency: USD
+#   Description               Qty   Unit Price   Amount
+1   Desktop cable organizer     4        22.30    89.20
+2   Ergonomic wrist rest        4        18.90    75.60
+3   Blue gel pens box of 12     5         9.40    47.00
+4   Drafting notepad pack       3         8.75    26.25
+Subtotal: 238.05
+Tax: 17.85
+Total: 255.90

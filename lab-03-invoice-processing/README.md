@@ -110,3 +110,26 @@ python3 lab-03-invoice-processing/src/run_wp4.py
 python3 lab-03-invoice-processing/tests/compare_wp4.py
 python3 -m unittest lab-03-invoice-processing/tests/test_wp4_ocr.py
 ```
+
+## Other invoice layouts (L03-LAYOUTS)
+
+Adds layout detection and normalization for 6 non-WP-1 plain-text invoice layouts (`LAY-1` to `LAY-6`) plus unknown-layout routing to `human-review` (`UNK`), without modifying earlier `src/` modules or setting any bar or threshold.
+
+### L03-LAYOUTS Files
+
+- `fixtures/layouts/LAY-1-*.txt` .. `LAY-6-*.txt`, `UNK-*.txt` — 26 synthetic fixtures reusing WP-1 printed values.
+- `fixtures/layouts/ground-truth.json` — Layout fixture metadata, printed-as-printed values, WP-1 record values, and expected routes.
+- `fixtures/layouts/manifest.json` — SHA-256 manifest for the 26 layout fixtures and `fixtures/layouts/ground-truth.json`.
+- `src/layout_adapter.py` — Detects printed layout (`WP-1`, `LAY-1`..`LAY-6`, or `unknown`) and normalizes to the WP-1 template before calling `extractor.extract()`.
+- `tests/run_layouts.py` — Runs `fake_ocr`, `layout_adapter`, `validator`, and `router` on the layout fixtures and writes `outputs/layouts-result.json` (or `--out`).
+- `tests/compare_layouts.py` — Verifies the manifest and compares records and routes with `fixtures/layouts/ground-truth.json` (counts only; no bar). Also reports unchanged `src/extractor.py` baseline route counts.
+- `tests/test_layouts.py` — Unit tests and temporary-copy can-fail tests for the layout adapter, manifest, runner, and compare script.
+- `outputs/layouts-result.json` — Result written by `tests/run_layouts.py`.
+
+### L03-LAYOUTS Usage
+
+```bash
+python3 lab-03-invoice-processing/tests/run_layouts.py
+python3 lab-03-invoice-processing/tests/compare_layouts.py
+python3 -m unittest lab-03-invoice-processing/tests/test_layouts.py
+```

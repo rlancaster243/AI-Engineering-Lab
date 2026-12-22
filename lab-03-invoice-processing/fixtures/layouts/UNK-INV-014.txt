@@ -1,0 +1,8 @@
+PAYMENT REQUEST
+Order #INV-014 dated 2026-07-27
+Payee -> Fernvale Industrial Supply [V-006]
+Unit details (USD):
+- Steel shelving bracket; count=12; each=7.95; ext=95.40
+- Heavy-duty packing tape roll; count=4; each=4.25; ext=17.00
+- Pallet wrap stretch film; count=1; each=29.80; ext=29.80
+Before tax = 142.20; Added tax = 12.44; Grand = 154.64
