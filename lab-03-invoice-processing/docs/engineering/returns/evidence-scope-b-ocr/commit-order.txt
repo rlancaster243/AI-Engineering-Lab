@@ -1,0 +1,4 @@
+eedd8bb5412514269cea3fd02bdc74bef5a5c2c8 2026-12-21 23:02:33 -0600 Lab 03 Scope B OCR: packet plan for the opt-in real Gemini OCR adapter, client, runner, compare, tests, and real run
+b69c82fc7653b15f52bf54ffe577eb2f9cd5cad5 2026-12-21 23:06:28 -0600 Lab 03 Scope B OCR: helium build of client, adapter, opt-in runner, compare script, offline tests, and README note
+a45f7c468c28f88dafba67a3396a9815b5db2cba 2026-12-21 23:18:13 -0600 Lab 03 Scope B OCR: advisor round 1 fixes, keep trailing newline, fail-closed cap, billing stop, and added tests
+22367bd21b75961da5f94e3dc651b5ee5e6e34c4 2026-12-21 23:21:30 -0600 Lab 03 Scope B OCR: advisor round 2 fixes, retry 429 with billing wording, scrub cap error, fence edge

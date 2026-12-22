@@ -1,0 +1,61 @@
+== RT-10-lab03-scope-b-ocr-return.md
+register: effective=ste-core explicit=ste-core detected=ste-core confidence=0.99 drift=False (5 casual marker(s), contraction(s), emoji; 6 nuance marker(s) (0.3 per 100 words); 36% list lines; 25 structure or verdict marker(s))
+words=2375 hard_errors=0 (0.00/100w) warnings=58 (2.44/100w)
+  L2 warning 2.1: possible noun cluster of 5 words (max 3) | RT-10: Lab 03 Scope B Packet 1 real Gemini OCR return bundle  X§
+  L4 warning 2.1: possible noun cluster of 4 words (max 3) | Solutions Architecture decides pass or rework.
+  L4 warning 6.6: paragraph has 8 sentences (max 6) | 
+  L5 warning 2.1: possible noun cluster of 4 words (max 3) | The seat built the opt-in real OCR adapter, the client with ledger and cap, and the opt-in
+  L5 warning 2.1: possible noun cluster of 7 words (max 3) | Labels: CONFIRMED / OBSERVED / HELD / INFERRED / OPEN / BLOCKED.
+  L9 warning 2.1: possible noun cluster of 4 words (max 3) | Brief sha256 64396049eda2174748ac0a39845fafac21192b2b7a7979fba8010c969d283579 matched befo
+  L9 warning 2.1: possible noun cluster of 4 words (max 3) | Plan sha256 806a47f6b05df02f471dd1f6e098c12005c5b9932d8260eae6d0440ab48d8aba matched  X§ .
+  L24 warning 3.5: possible -ing modifier 'lab--invoice-processing except' | All paths in the table are relative to lab-03-invoice-processing/, except the manifest pat
+  L28 warning 2.1: possible noun cluster of 5 words (max 3) | The first build commit b69c82fc came after the plan commit  X§ .
+  L34 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 03 Scope B OCR: packet plan for the opt-in real Gemini OCR adapter, client, runner, co
+  L35 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 03 Scope B OCR: helium build of client, adapter, opt-in runner, compare script, offlin
+  L36 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 03 Scope B OCR: advisor round 1 fixes, keep trailing newline, fail-closed cap, billing
+  L36 warning 3.5: possible -ing modifier 'trailing newline' | Lab 03 Scope B OCR: advisor round 1 fixes, keep trailing newline, fail-closed cap, billing
+  L37 warning 2.1: possible noun cluster of 5 words (max 3) | Lab 03 Scope B OCR: advisor round 2 fixes, retry 429 with billing wording, scrub cap error
+  L37 warning 3.5: possible -ing modifier 'billing wording' | Lab 03 Scope B OCR: advisor round 2 fixes, retry 429 with billing wording, scrub cap error
+  L41 warning 2.1: possible noun cluster of 4 words (max 3) | Scope self-check: files touched
+  L42 warning 2.1: possible noun cluster of 5 words (max 3) | git diff --name-status 03de110d 22367bd2  X§ :
+  L52 warning 3.5: possible -ing modifier 'existing src' | No existing src/ file changed.
+  L52 warning 3.5: possible -ing modifier 'existing src' | It covers fixtures/manifest.json, fixtures/layouts/, outputs/, .gitignore, and every exist
+  L52 warning 6.6: paragraph has 7 sentences (max 6) | 
+  L55 warning 2.1: possible noun cluster of 4 words (max 3) | Client src/gemini_client.py: stdlib urllib.
+  L55 warning 2.1: possible noun cluster of 4 words (max 3) | The cap check fails closed.
+  L55 warning 3.5: possible -ing modifier 'billing error' | HTTP 402 or a billing error stops the run.
+  L56 warning 2.1: possible noun cluster of 4 words (max 3) | Adapter src/gemini_ocr_adapter.py: contract version 1, image input, kind  X§ .
+  L56 warning 2.1: possible noun cluster of 5 words (max 3) | A missing file, a directory, or bytes without the PNG signature give status error.
+  L56 warning 3.5: possible -ing modifier 'missing file' | A missing file, a directory, or bytes without the PNG signature give status error.
+  L57 warning 2.1: possible noun cluster of 5 words (max 3) | It renders missing images and checks all 32 image sha256 values against fixtures/manifest.
+  L57 warning 3.5: possible -ing modifier 'missing images' | It renders missing images and checks all 32 image sha256 values against fixtures/manifest.
+  L57 warning 3.6: possible passive voice 'is set' | Runner src/run_scope_b_ocr.py: exits 2 if GEMINI_API_KEY is not set, before any call or ou
+  L59 warning 3.5: possible -ing modifier 'routing counts' | It records transcript exact, strict equal, all-fields match, Wilson 95% intervals, routing
+  L67 warning 2.1: possible noun cluster of 4 words (max 3) | Output tokens including thinking 26,541.
+  L67 warning 3.5: possible -ing modifier 'including thinking' | Output tokens including thinking 26,541.
+  L68 warning 2.1: possible noun cluster of 5 words (max 3) | Image sha256 match against fixtures/manifest.json: 32 of 32  X§ .
+  L78 warning 2.1: possible noun cluster of 5 words (max 3) | The 32 OCR texts are also byte-equal to the small real test OCR texts in /workspace/scope-
+  L78 warning 2.1: possible noun cluster of 7 words (max 3) | The transcript exact count ignores trailing blank lines and trailing spaces, as the packet
+  L78 warning 3.5: possible -ing modifier 'trailing blank' | The transcript exact count ignores trailing blank lines and trailing spaces, as the packet
+  L85 warning 2.1: possible noun cluster of 4 words (max 3) | Routing pass / fail / human-review  .
+  L93 warning 2.1: possible noun cluster of 6 words (max 3) | Command: python3 -B tests/compare_scope_b_ocr.py --ledger fixtures/images/scope-b/ledger.j
+  L96 warning 2.1: possible noun cluster of 5 words (max 3) | The audit hook test test_audit_hook_no_ground_truth_or_socket_and_compare_works FAILED.
+  L97 warning 2.1: possible noun cluster of 4 words (max 3) | But src/render_fixtures.py --check still printed  X§ , because --check renders the images 
+  L98 warning 2.1: possible noun cluster of 6 words (max 3) | GREEN control: unmodified head test_scope_b_ocr Ran 20 OK.
+  L105 warning 2.1: possible noun cluster of 4 words (max 3) | run_validation pass=24 fail=8 human-review=0  X§   .
+  L110 warning 2.1: possible noun cluster of 4 words (max 3) | An audit hook counted 0 socket or network events during discover.
+  L121 warning 3.6: possible passive voice 'is set' | The added lines that name bar, floor, or threshold say that none is set.
+  L122 warning 2.1: possible noun cluster of 4 words (max 3) | Delivery Engineer records CI after the git hop  .
+  L122 warning 3.6: possible passive voice 'is pushed' | The branch is not pushed.
+  L123 warning 2.1: possible noun cluster of 4 words (max 3) | lab-03-checks runs unittest discover, which runs test_scope_b_ocr with no workflow edit  X
+  L134 warning 3.6: possible passive voice 'is committed' | The check runs again on the final head, after this return is committed.
+  L137 warning 2.1: possible noun cluster of 10 words (max 3) | lab-03-checks runs python3 -B -m unittest discover -s lab-03-invoice-processing/tests -v.
+  L137 warning 2.1: possible noun cluster of 4 words (max 3) | The new file tests/test_scope_b_ocr.py matches the discovery pattern, and the local verbos
+  L137 warning 3.6: possible passive voice 'is needed' | No workflow edit is needed  X§ .
+  L148 warning 3.5: possible -ing modifier 'billing stop' | The seat added a billing stop  X§  that the brief names as a stop rule.
+  L149 warning 3.6: possible passive voice 'was needed' | No hand edit of the model output was needed.
+  L161 warning 2.1: possible noun cluster of 4 words (max 3) | OPEN Packet 2 fake OCR arm input  .
+  L166 warning 3.5: possible -ing modifier 'billing stop' | Helium fixed them in a45f7c46 and added the billing stop.
+  L174 warning 2.1: possible noun cluster of 4 words (max 3) | Acceptance 17: Delivery Engineer pushes gemini/lab03-scope-b-ocr, opens the PR, and record
+  L180 warning 2.1: possible noun cluster of 4 words (max 3) | Real OCR run: gemini-4-helium 32 calls, input 36,982, cached 0, output 26,541, USD 0.25453
+  L181 warning 2.1: possible noun cluster of 4 words (max 3) | Packet total estimate: USD 2.8379355 of the $25 cap.

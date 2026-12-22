@@ -1,0 +1,87 @@
+scratch copies: git archive 22367bd21b75961da5f94e3dc651b5ee5e6e34c4 | tar -x ; head 22367bd21b75961da5f94e3dc651b5ee5e6e34c4
+real run outputs copied from /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/real-run (ledger, result, OCR texts). No key is set for any command (env -u GEMINI_API_KEY).
+
+== (a) plant a wrong OCR text for one invoice: compare reports the mismatch (RED) ==
+$ env -u GEMINI_API_KEY python3 -B tests/compare_scope_b_ocr.py --ledger fixtures/images/scope-b/ledger.jsonl   (unmodified real run copy, control)
+scope-b compare: model=gemini-4-helium invoices=32
+image_sha256_match=32 of 32
+transcript_exact=32 of 32 wilson_95=[0.892821, 1.0] strict_equal=0 of 32
+all_fields_match=32 of 32 wilson_95=[0.892821, 1.0]
+routing: pass=24 fail=8 human-review=0 ocr_errors=0
+wrong_route_ids: none
+mismatch_ids: none
+ledger: calls=32 est_usd=0.2545305 sha256=c5372481cf60e453d9f3e9f110158de6a788f03cbfdc951a742ea1f01aead979
+exit=0
+plant: change 'Total: 97.20' to 'Total: 97.21' in fixtures/images/scope-b/ocr/INV-001.txt
+12:Total: 97.21
+$ env -u GEMINI_API_KEY python3 -B tests/compare_scope_b_ocr.py --ledger fixtures/images/scope-b/ledger.jsonl
+scope-b compare: model=gemini-4-helium invoices=32
+image_sha256_match=32 of 32
+transcript_exact=31 of 32 wilson_95=[0.842557, 0.994462] strict_equal=0 of 32
+all_fields_match=32 of 32 wilson_95=[0.892821, 1.0]
+routing: pass=24 fail=8 human-review=0 ocr_errors=0
+wrong_route_ids: none
+mismatch_ids: INV-001
+ledger: calls=32 est_usd=0.2545305 sha256=c5372481cf60e453d9f3e9f110158de6a788f03cbfdc951a742ea1f01aead979
+exit=0
+
+== (b) cap below one call: run stops with 0 calls ==
+$ python3 -B /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/cf-1/b/cap_probe.py /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/cf-1/b/lab-03-invoice-processing   (cap_usd=0.001, below the 0.05 next-call estimate, mocked transport, fake key)
+runner exit: 3
+summary: scope-b: model=gemini-4-helium invoices=1 pass=0 fail=0 human-review=1 ocr_errors=1 calls=0 est_usd=0.000000 stopped=cap_stop
+transport calls: 0
+ledger lines: 1 events: ['cap_stop']
+stopped: {'reason': 'cap_stop', 'invoice_id': 'INV-001', 'detail': 'cap stop: spent 0.000000 + estimate 0.050000 > cap 0.001000'}
+
+== (c) add a ground truth read to the new runner: scan or audit test fails (RED) ==
+planted line: _PLANTED = "tests/ground-truth.json" appended to src/run_scope_b_ocr.py
+$ env -u GEMINI_API_KEY python3 -B -m unittest lab-03-invoice-processing/tests/test_scope_b_ocr.py  (from repo root)
+FAIL: test_new_src_files_do_not_mention_ground_truth (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_new_src_files_do_not_mention_ground_truth)
+Ran 20 tests in 2.044s
+FAILED (failures=1)
+exit=1
+$ env -u GEMINI_API_KEY python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+FAIL: test_new_src_files_do_not_mention_ground_truth (test_scope_b_ocr.TestRunScopeBAndCompare.test_new_src_files_do_not_mention_ground_truth)
+FAIL: test_all_src_files_do_not_read_reference_files (test_wp2_pipeline.TestReviewFixes.test_all_src_files_do_not_read_reference_files)
+FAIL: test_no_ground_truth_reference_in_wp3_src (test_wp3_validation.TestRunnerAndCompare.test_no_ground_truth_reference_in_wp3_src)
+FAIL: test_src_does_not_reference_ground_truth (test_wp5_measurement.TestWP5Measurement.test_src_does_not_reference_ground_truth)
+FAIL: test_allow_list_rules (test_wp6_hardening.TestWP6Scan.test_allow_list_rules)
+FAIL: test_can_fail_non_recursive (test_wp6_hardening.TestWP6Scan.test_can_fail_non_recursive) (plant='P4')
+FAIL: test_can_fail_non_recursive (test_wp6_hardening.TestWP6Scan.test_can_fail_non_recursive) (plant='P5')
+FAIL: test_can_fail_without_built_names (test_wp6_hardening.TestWP6Scan.test_can_fail_without_built_names) (plant='P1')
+FAIL: test_can_fail_without_built_names (test_wp6_hardening.TestWP6Scan.test_can_fail_without_built_names) (plant='P2')
+FAIL: test_can_fail_without_built_names (test_wp6_hardening.TestWP6Scan.test_can_fail_without_built_names) (plant='P3')
+FAIL: test_can_fail_without_built_names (test_wp6_hardening.TestWP6Scan.test_can_fail_without_built_names) (plant='P5')
+FAIL: test_clean_helper_passes (test_wp6_hardening.TestWP6Scan.test_clean_helper_passes)
+FAIL: test_committed_src_is_clean (test_wp6_hardening.TestWP6Scan.test_committed_src_is_clean)
+FAIL: test_fstring_unresolved_variable_does_not_join_across (test_wp6_hardening.TestWP6Scan.test_fstring_unresolved_variable_does_not_join_across)
+Ran 206 tests in 8.377s
+FAILED (failures=14)
+exit=1
+WP-6 scan_src findings:
+['run_scope_b_ocr.py: literal ground-truth', 'run_scope_b_ocr.py: built ground-truth']
+
+== (c2) runtime read of the ground truth file added to the runner: audit hook test fails (RED) ==
+planted: a runtime read of tests/<ground-truth file> inside run(), built from two strings so the text scan does not see it
+210:    (lab_path / "tests" / ("ground" + "-truth.json")).read_bytes()
+FAIL: test_audit_hook_no_ground_truth_or_socket_and_compare_works (lab-03-invoice-processing.tests.test_scope_b_ocr.TestRunScopeBAndCompare.test_audit_hook_no_ground_truth_or_socket_and_compare_works)
+Ran 20 tests in 1.927s
+FAILED (failures=1)
+exit=1
+
+== (d) change one byte of a fixture image: manifest check fails (RED) ==
+$ python3 -B src/render_fixtures.py --check   (control)
+fixtures: images=32 match=32 mismatch_ids: none
+fixtures: two_renders_identical=yes
+plant: flipped the last bit of the last byte of fixtures/images/INV-005.png
+$ python3 -B src/render_fixtures.py --check
+fixtures: images=32 match=32 mismatch_ids: none
+fixtures: two_renders_identical=yes
+exit=0
+$ python3 -B /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/cf-1/g/runner_probe.py /workspace/swarm/wt/gemini/lab03-scope-b-ocr-seat/cf-1/g/lab-03-invoice-processing   (runner must refuse before any call)
+runner exit: 2 stderr: error: image sha256 mismatch for: INV-005
+transport calls: 0 output dir exists: False
+
+== GREEN control: unmodified head tests ==
+Ran 20 tests in 1.951s
+OK

@@ -1,0 +1,7 @@
+M	lab-03-invoice-processing/README.md
+A	lab-03-invoice-processing/docs/engineering/lab03-scope-b-ocr-plan-2026-12-21.md
+A	lab-03-invoice-processing/src/gemini_client.py
+A	lab-03-invoice-processing/src/gemini_ocr_adapter.py
+A	lab-03-invoice-processing/src/run_scope_b_ocr.py
+A	lab-03-invoice-processing/tests/compare_scope_b_ocr.py
+A	lab-03-invoice-processing/tests/test_scope_b_ocr.py
