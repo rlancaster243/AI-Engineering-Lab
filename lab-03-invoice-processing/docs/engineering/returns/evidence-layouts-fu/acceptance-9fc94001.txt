@@ -1,0 +1,508 @@
+clean export: git archive 9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa | tar -x -C /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head ; head 9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa
+base export: decf057797390f1067b5d189bb0c8e7b81cbdd59
+
+== base discover ==
+Ran 170 tests in 6.316s
+OK
+
+== A1 WP-1 checker ==
+
+$ python3 -B lab-03-invoice-processing/tests/check_corpus.py
+Summary: invoices=32 problems=0
+exit=0
+
+== A2 WP-2 and WP-3 ==
+
+$ python3 -B lab-03-invoice-processing/src/run_pipeline.py
+pipeline: invoices=32 records=32 missing_fields=0
+exit=0
+extracted.json byte-identical to base: yes
+
+$ python3 -B lab-03-invoice-processing/src/run_validation.py
+validation: invoices=32 pass=24 fail=8 human-review=0 cases=8
+exit=0
+routed.json byte-identical to base: yes
+133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa  lab-03-invoice-processing/outputs/extracted.json
+36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8  lab-03-invoice-processing/outputs/routed.json
+
+== A3 WP-4 ==
+
+$ python3 -B lab-03-invoice-processing/src/run_wp4.py
+wp4: adapter=fake_ocr invoices=32 pass=24 fail=8 human-review=0 ocr_errors=0
+exit=0
+wp4-result.json byte-identical to base: yes
+31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b  lab-03-invoice-processing/outputs/wp4-result.json
+
+$ python3 -B lab-03-invoice-processing/tests/compare_wp4.py
+wp4 compare: adapter=fake_ocr invoices=32
+field invoice_id: match=32 of 32
+field vendor_id: match=32 of 32
+field vendor_name: match=32 of 32
+field invoice_date: match=32 of 32
+field currency: match=32 of 32
+field line_items: match=32 of 32
+field subtotal: match=32 of 32
+field tax: match=32 of 32
+field total: match=32 of 32
+all_fields_match=32 of 32
+validation_match=32 route_match=32 failure_list_match=32
+ocr_errors=0
+mismatch_invoice_ids: none
+exit=0
+
+== A4 WP-5 and FU signals ==
+
+$ python3 -B lab-03-invoice-processing/tests/measure_wp5.py
+wp5 measurement: adapter=fake_ocr invoices=32
+field invoice_id: 32/32
+field vendor_id: 32/32
+field vendor_name: 32/32
+field invoice_date: 32/32
+field currency: 32/32
+field line_items: 32/32
+field subtotal: 32/32
+field tax: 32/32
+field total: 32/32
+all_fields_match: 32/32
+routing_split: pass=24 fail=8 human-review=0
+wrong_route_invoices: 0
+failure_list_mismatch_invoices: 0
+human_queue_precision: value=undefined n=0
+human_queue_recall: value=undefined n=0
+exit=0
+wp5-measurement.json byte-identical to base: yes
+8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080  lab-03-invoice-processing/outputs/wp5-measurement.json
+(measure_fu_signals.py writes to --out; the committed outputs/fu-signals.json is compared by hash)
+
+$ python3 -B lab-03-invoice-processing/tests/measure_fu_signals.py --out /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/fu-head.json
+{"status": "no per-invoice routing signal on this path"}
+exit=0
+base measure_fu_signals exit=0
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/fu-head.json
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/fu-base.json
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  lab-03-invoice-processing/outputs/fu-signals.json
+5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712  /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/base/lab-03-invoice-processing/outputs/fu-signals.json
+fu-signals regenerated head equals base: yes
+committed fu-signals.json equal: yes
+
+== A5 tests ==
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_check_corpus.py
+Ran 20 tests in 0.931s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_wp2_pipeline.py
+Ran 44 tests in 0.016s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_wp3_validation.py
+Ran 24 tests in 0.010s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_wp4_ocr.py
+Ran 31 tests in 3.496s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_wp5_measurement.py
+Ran 10 tests in 0.207s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_wp6_hardening.py
+Ran 17 tests in 1.116s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_fu_signals.py
+Ran 8 tests in 0.054s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_layouts.py
+Ran 16 tests in 0.398s
+OK
+exit=0
+$ python3 -B -m unittest lab-03-invoice-processing/tests/test_layouts_fu.py
+Ran 16 tests in 0.009s
+OK
+exit=0
+test_edge_crlf_f2_append_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_crlf_f2_append_lay3_and_lay5) ... ok
+test_edge_f3_crlf_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_crlf_lay3) ... ok
+test_edge_f3_label_with_no_item_after_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_label_with_no_item_after_lay3) ... ok
+test_edge_f3_no_subtotal_line_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_no_subtotal_line_lay3) ... ok
+test_edge_f3_two_extra_items_after_label_lay3 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_f3_two_extra_items_after_label_lay3) ... ok
+test_edge_indented_duplicate_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_indented_duplicate_lay3_and_lay5) ... ok
+test_edge_lay6_unchanged (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_lay6_unchanged) ... ok
+test_edge_mid_text_duplicate_currency_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_edge_mid_text_duplicate_currency_lay3_and_lay5) ... ok
+test_f1_clean_money_leading_zero_group (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f1_clean_money_leading_zero_group) ... ok
+test_f2_duplicate_conflicting_labels_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_conflicting_labels_lay3_and_lay5) ... ok
+test_f2_duplicate_same_value_total_lay3_and_lay5 (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_duplicate_same_value_total_lay3_and_lay5) ... ok
+test_f2_lay1_keeps_pass_and_layout (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f2_lay1_keeps_pass_and_layout) ... ok
+test_f3_lay3_control_extra_item_only (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_control_extra_item_only) ... ok
+test_f3_lay3_item_after_inserted_label_line (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_f3_lay3_item_after_inserted_label_line) ... ok
+test_lay2_and_lay4_still_flag_duplicate_label (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_lay2_and_lay4_still_flag_duplicate_label) ... ok
+test_non_regression_all_26_fixtures_match_committed_result (lab-03-invoice-processing.tests.test_layouts_fu.TestLayoutsFollowUp.test_non_regression_all_26_fixtures_match_committed_result) ... ok
+
+$ python3 -B -m unittest discover -s lab-03-invoice-processing/tests
+..........................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 186 tests in 6.212s
+
+OK
+exit=0
+from lab folder:
+Ran 186 tests in 6.203s
+OK
+unittest discover from the root, verbose, test_layouts_fu lines (as lab-03-checks runs it):
+test_layouts_fu lines: 16
+files changed by the test run:
+
+== A5b committed files unchanged after tests (hash of export before vs after) ==
+(see separate check in evidence)
+
+== A6 protected files sha256 base vs head ==
+protected files checked: 899; different: 0
+earlier returns RT-1 to RT-8:
+RT-1 unchanged
+RT-2 unchanged
+RT-3 unchanged
+RT-4 unchanged
+RT-5 unchanged
+RT-6 unchanged
+RT-7 unchanged
+RT-8 unchanged
+git diff --name-status decf057797390f1067b5d189bb0c8e7b81cbdd59 9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa:
+M	lab-03-invoice-processing/README.md
+A	lab-03-invoice-processing/docs/engineering/lab03-layouts-fu-plan-2026-12-21.md
+M	lab-03-invoice-processing/src/layout_adapter.py
+A	lab-03-invoice-processing/tests/test_layouts_fu.py
+numstat:
+4	0	lab-03-invoice-processing/README.md
+67	0	lab-03-invoice-processing/docs/engineering/lab03-layouts-fu-plan-2026-12-21.md
+29	3	lab-03-invoice-processing/src/layout_adapter.py
+239	0	lab-03-invoice-processing/tests/test_layouts_fu.py
+
+== A7 first commit after base ==
+first commit: 7a27459fccc97e340c79cfbce476fda94cbdbdfd parent decf057797390f1067b5d189bb0c8e7b81cbdd59
+A	lab-03-invoice-processing/docs/engineering/lab03-layouts-fu-plan-2026-12-21.md
+commit list:
+9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa 2026-12-21 21:43:36 -0600 Lab 03 layouts follow-up: advisor round 1 fixes, direct layout assertion and edge tests
+ea3f3a547901ec1025480b9bcbc10405857ab0ef 2026-12-21 21:39:38 -0600 Lab 03 layouts follow-up: helium build of F2 duplicate labels, F3 item after label line, F1 README note, and tests
+7a27459fccc97e340c79cfbce476fda94cbdbdfd 2026-12-21 21:37:58 -0600 Lab 03 layouts follow-up: packet plan for F1 note, F2 duplicate labels, F3 item after label line, and tests
+
+== A8 runner and compare ==
+
+$ python3 -B lab-03-invoice-processing/tests/run_layouts.py
+exit=0
+regenerated layouts-result.json equals committed: yes
+af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960  lab-03-invoice-processing/outputs/layouts-result.json
+
+$ python3 -B lab-03-invoice-processing/tests/compare_layouts.py
+Lab 03 L03-LAYOUTS comparison (counts only; no bar)
+[LAY-1] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=3 fail=1 human-review=0
+[LAY-2] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-3] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-4] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-5] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[LAY-6] n=4 layout=4 of 4
+  fields: invoice_id=4 of 4, vendor_id=4 of 4, vendor_name=4 of 4, invoice_date=4 of 4, currency=4 of 4, line_items=4 of 4, subtotal=4 of 4, tax=4 of 4, total=4 of 4
+  routes: pass=3 fail=1 human-review=0 (match=4 of 4)
+  baseline extractor: pass=0 fail=0 human-review=4
+[UNK] n=2 layout=2 of 2
+  fields: invoice_id=0 of 2, vendor_id=0 of 2, vendor_name=0 of 2, invoice_date=0 of 2, currency=0 of 2, line_items=0 of 2, subtotal=0 of 2, tax=0 of 2, total=0 of 2
+  routes: pass=0 fail=0 human-review=2 (match=2 of 2)
+  baseline extractor: pass=0 fail=0 human-review=2
+[TOTAL] n=26 layout=26 of 26
+  fields: invoice_id=24 of 26, vendor_id=24 of 26, vendor_name=24 of 26, invoice_date=24 of 26, currency=24 of 26, line_items=24 of 26, subtotal=24 of 26, tax=24 of 26, total=24 of 26
+  routes: pass=18 fail=6 human-review=2 (match=26 of 26)
+  baseline extractor: pass=3 fail=1 human-review=22
+mismatches: 0
+wrong value routed to pass: 0
+exit=0
+$ python3 -B lab-03-invoice-processing/tests/compare_layouts.py --strict-exit
+exit=0
+
+== A9 README lines ==
+4	0	lab-03-invoice-processing/README.md
+c0883d17e94db02c54cbc051a95b7652d08754a4538d6cfec089284c988b9456  -
+c0883d17e94db02c54cbc051a95b7652d08754a4538d6cfec089284c988b9456  -
+README first 135 lines equal base: yes
+base README lines: 135 head README lines: 139
+appended lines:
+
+## Follow-up note: LAY-5 leading zero group (L03-LAYOUTS-FU, F1)
+
+`_clean_money` turns `"$0,018.90"` into `"18.90"` and keeps `"$0018.90"` as `"0018.90"`. The L03-LAYOUTS packet plan line 23 says the adapter keeps the digits as printed, which gives `0018.90`. Brief L03-LAYOUTS item 9 asks for the WP-1 record format. The layout ground truth records `18.90`. The PA gate accepts `18.90` as format normalization. The code does not change.
+removed lines: 0
+
+== A10 _clean_money ==
+_clean_money source lines base 16 head 16 equal: True
+base [('$0,018.90', '18.90'), ('$0,112.00', '112.00'), ('$0018.90', '0018.90')]
+head [('$0,018.90', '18.90'), ('$0,112.00', '112.00'), ('$0018.90', '0018.90')]
+money format regex lines:
+7,9c7,9
+< 293:    m_plain = _PLAIN_MONEY_RE.fullmatch(val)
+< 296:    m_zero = _LEADING_ZERO_THOUSANDS_RE.fullmatch(val)
+< 302:    m_thou = _THOUSANDS_MONEY_RE.fullmatch(val)
+---
+> 319:    m_plain = _PLAIN_MONEY_RE.fullmatch(val)
+> 322:    m_zero = _LEADING_ZERO_THOUSANDS_RE.fullmatch(val)
+> 328:    m_thou = _THOUSANDS_MONEY_RE.fullmatch(val)
+
+== A11 F2 probes ==
+--- base ---
+# F2 probes
+F2 LAY-3 base LAY-3-INV-003                      layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Total: 999.99'                       layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Vendor ID: V-999'                    layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + same 'Total:' value                   layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-5 base LAY-5-INV-005                      layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Total: 999.99'                       layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Vendor ID: V-999'                    layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + same 'Total:' value                   layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-1 base LAY-1-INV-001                      layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Total: 999.99'                       layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Vendor ID: V-999'                    layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + same 'Total:' value                   layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-2 base LAY-2-INV-002                      layout=LAY-2   route=pass         total=53.55    vendor_id=V-002  items=1 missing=[]
+F2 LAY-2 + 'Total: 999.99'                       layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-2 + 'Vendor ID: V-999'                    layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['vendor_id:duplicate label']
+F2 LAY-2 + same 'Total:' value                   layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-4 base LAY-4-INV-004                      layout=LAY-4   route=pass         total=71.16    vendor_id=V-004  items=2 missing=[]
+F2 LAY-4 + 'Total: 999.99'                       layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-4 + 'Vendor ID: V-999'                    layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['vendor_id:duplicate label']
+F2 LAY-4 + same 'Total:' value                   layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-6 base LAY-6-INV-006                      layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F2 LAY-6 + 'Total: 999.99'                       layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['total:conflicting repeated label']
+F2 LAY-6 + 'Vendor ID: V-999'                    layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['vendor_id:conflicting repeated header']
+F2 LAY-6 + same 'Total:' value                   layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+# F3 probes on LAY-3-INV-003
+F3 base                                          layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 extra item only                               layout=LAY-3   route=fail         total=145.88   vendor_id=V-003  items=4 missing=[]
+F3 'Currency: XXX' + extra item                  layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Currency: USD' + extra item                  layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Vendor: Other Co.' + extra item              layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Invoice ID: INV-999' + extra item            layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Vendor ID: V-999' + extra item               layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Invoice Date: 2030-01-01' + extra item       layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Total: 999.99' + extra item                  layout=LAY-3   route=fail         total=999.99   vendor_id=V-003  items=3 missing=[]
+F3 'Tax: 1.00' + extra item                      layout=LAY-3   route=fail         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 'Line Items:' + extra item                    layout=unknown route=human-review total=145.88   vendor_id=V-003  items=1 missing=["line_items[1].line_no:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].description:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].quantity:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].unit_price:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].amount:malformed line item: expected 5 ' | '-separated fields, got 1", 'layout:unknown layout']
+F3 'currency: XXX' + extra item                  layout=unknown route=human-review total=145.88   vendor_id=V-003  items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+F3 'Sub-total: 1.00' + extra item                layout=unknown route=human-review total=145.88   vendor_id=V-003  items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+F3 blank line + extra item                       layout=LAY-3   route=fail         total=145.88   vendor_id=V-003  items=4 missing=[]
+F3 'Note: see back' + extra item                 layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=5 missing=["line_items[4].line_no:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].description:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].quantity:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].unit_price:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].amount:malformed line item: expected 5 ' | '-separated fields, got 1"]
+# F1 _clean_money
+"$0,018.90" -> '18.90'
+"$0,112.00" -> '112.00'
+"$0018.90" -> '0018.90'
+--- head ---
+# F2 probes
+F2 LAY-3 base LAY-3-INV-003                      layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F2 LAY-3 + 'Total: 999.99'                       layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['total:duplicate label']
+F2 LAY-3 + 'Vendor ID: V-999'                    layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['vendor_id:duplicate label']
+F2 LAY-3 + same 'Total:' value                   layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['total:duplicate label']
+F2 LAY-5 base LAY-5-INV-005                      layout=LAY-5   route=pass         total=186.24   vendor_id=V-005  items=3 missing=[]
+F2 LAY-5 + 'Total: 999.99'                       layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['total:duplicate label']
+F2 LAY-5 + 'Vendor ID: V-999'                    layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['vendor_id:duplicate label']
+F2 LAY-5 + same 'Total:' value                   layout=LAY-5   route=human-review total=186.24   vendor_id=V-005  items=3 missing=['total:duplicate label']
+F2 LAY-1 base LAY-1-INV-001                      layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Total: 999.99'                       layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + 'Vendor ID: V-999'                    layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-1 + same 'Total:' value                   layout=LAY-1   route=pass         total=97.20    vendor_id=V-001  items=2 missing=[]
+F2 LAY-2 base LAY-2-INV-002                      layout=LAY-2   route=pass         total=53.55    vendor_id=V-002  items=1 missing=[]
+F2 LAY-2 + 'Total: 999.99'                       layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-2 + 'Vendor ID: V-999'                    layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['vendor_id:duplicate label']
+F2 LAY-2 + same 'Total:' value                   layout=LAY-2   route=human-review total=53.55    vendor_id=V-002  items=1 missing=['total:duplicate label']
+F2 LAY-4 base LAY-4-INV-004                      layout=LAY-4   route=pass         total=71.16    vendor_id=V-004  items=2 missing=[]
+F2 LAY-4 + 'Total: 999.99'                       layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-4 + 'Vendor ID: V-999'                    layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['vendor_id:duplicate label']
+F2 LAY-4 + same 'Total:' value                   layout=LAY-4   route=human-review total=71.16    vendor_id=V-004  items=2 missing=['total:duplicate label']
+F2 LAY-6 base LAY-6-INV-006                      layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+F2 LAY-6 + 'Total: 999.99'                       layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['total:conflicting repeated label']
+F2 LAY-6 + 'Vendor ID: V-999'                    layout=LAY-6   route=human-review total=84.50    vendor_id=V-006  items=2 missing=['vendor_id:conflicting repeated header']
+F2 LAY-6 + same 'Total:' value                   layout=LAY-6   route=pass         total=84.50    vendor_id=V-006  items=2 missing=[]
+# F3 probes on LAY-3-INV-003
+F3 base                                          layout=LAY-3   route=pass         total=145.88   vendor_id=V-003  items=3 missing=[]
+F3 extra item only                               layout=LAY-3   route=fail         total=145.88   vendor_id=V-003  items=4 missing=[]
+F3 'Currency: XXX' + extra item                  layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'currency:duplicate label']
+F3 'Currency: USD' + extra item                  layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'currency:duplicate label']
+F3 'Vendor: Other Co.' + extra item              layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'vendor_name:duplicate label']
+F3 'Invoice ID: INV-999' + extra item            layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'invoice_id:duplicate label']
+F3 'Vendor ID: V-999' + extra item               layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'vendor_id:duplicate label']
+F3 'Invoice Date: 2030-01-01' + extra item       layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'invoice_date:duplicate label']
+F3 'Total: 999.99' + extra item                  layout=LAY-3   route=human-review total=999.99   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'total:duplicate label']
+F3 'Tax: 1.00' + extra item                      layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=3 missing=['line_items:line item after label line', 'tax:duplicate label']
+F3 'Line Items:' + extra item                    layout=unknown route=human-review total=145.88   vendor_id=V-003  items=1 missing=["line_items[1].line_no:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].description:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].quantity:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].unit_price:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[1].amount:malformed line item: expected 5 ' | '-separated fields, got 1", 'layout:unknown layout']
+F3 'currency: XXX' + extra item                  layout=unknown route=human-review total=145.88   vendor_id=V-003  items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+F3 'Sub-total: 1.00' + extra item                layout=unknown route=human-review total=145.88   vendor_id=V-003  items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+F3 blank line + extra item                       layout=LAY-3   route=fail         total=145.88   vendor_id=V-003  items=4 missing=[]
+F3 'Note: see back' + extra item                 layout=LAY-3   route=human-review total=145.88   vendor_id=V-003  items=5 missing=["line_items[4].line_no:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].description:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].quantity:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].unit_price:malformed line item: expected 5 ' | '-separated fields, got 1", "line_items[4].amount:malformed line item: expected 5 ' | '-separated fields, got 1"]
+# F1 _clean_money
+"$0,018.90" -> '18.90'
+"$0,112.00" -> '112.00'
+"$0018.90" -> '0018.90'
+
+== edge probes ==
+--- base ---
+LAY-3 indented '  Total: 999.99' appended                  layout=LAY-3   route=pass         items=3 missing=[]
+LAY-3 mid-text duplicate 'Currency: XXX' after header      layout=LAY-3   route=pass         items=3 missing=[]
+LAY-3 duplicate 'Vendor:' before Vendor ID line            layout=LAY-3   route=fail         items=3 missing=[]
+LAY-3 CRLF + 'Total: 999.99'                               layout=LAY-3   route=pass         items=3 missing=[]
+LAY-3 synonym 'Amount Due: 999.99' appended                layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+LAY-3 lowercase 'total: 999.99' appended                   layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+LAY-5 indented '  Total: 999.99' appended                  layout=LAY-5   route=pass         items=3 missing=[]
+LAY-5 mid-text duplicate 'Currency: XXX' after header      layout=LAY-5   route=pass         items=3 missing=[]
+LAY-5 duplicate 'Vendor:' before Vendor ID line            layout=LAY-5   route=fail         items=3 missing=[]
+LAY-5 CRLF + 'Total: 999.99'                               layout=LAY-5   route=pass         items=3 missing=[]
+LAY-5 synonym 'Amount Due: 999.99' appended                layout=LAY-2   route=human-review items=3 missing=["invoice_date:malformed date value: '03/03/2026'", "line_items[1].unit_price:malformed money value: '$41.15'", "line_items[1].amount:malformed money value: '$41.15'", "line_items[2].unit_price:malformed money value: '$56.00'", "line_items[2].amount:malformed money value: '$0,112.00'", "line_items[3].unit_price:malformed money value: '$18.90'", "line_items[3].amount:malformed money value: '$18.90'", "subtotal:malformed money value: '$0,172.05'", "tax:malformed money value: '$14.19'", "total:malformed money value: '$0,186.24'", 'total:duplicate label']
+LAY-5 lowercase 'total: 999.99' appended                   layout=LAY-2   route=human-review items=3 missing=["invoice_date:malformed date value: '03/03/2026'", "line_items[1].unit_price:malformed money value: '$41.15'", "line_items[1].amount:malformed money value: '$41.15'", "line_items[2].unit_price:malformed money value: '$56.00'", "line_items[2].amount:malformed money value: '$0,112.00'", "line_items[3].unit_price:malformed money value: '$18.90'", "line_items[3].amount:malformed money value: '$18.90'", "subtotal:malformed money value: '$0,172.05'", "tax:malformed money value: '$14.19'", "total:malformed money value: '$0,186.24'", 'total:duplicate label']
+F3 'Currency: XXX' in table, no item after                 layout=LAY-3   route=pass         items=3 missing=[]
+F3 'Currency: XXX' inserted after last item, item? no      layout=LAY-3   route=pass         items=3 missing=[]
+F3 extra item then 'Currency: XXX' before Subtotal         layout=LAY-3   route=fail         items=4 missing=[]
+F3 'Currency: XXX' + extra item after Subtotal/Tax         layout=LAY-3   route=pass         items=3 missing=[]
+F3 'Currency: XXX' + extra item, CRLF                      layout=LAY-3   route=pass         items=3 missing=[]
+F3 'Currency: XXX' + two extra items                       layout=LAY-3   route=pass         items=3 missing=[]
+F3 'Currency: XXX' + indented extra item                   layout=LAY-3   route=pass         items=3 missing=[]
+F3 no Subtotal line, base                                  layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", "subtotal:label 'Subtotal:' not found", 'layout:unknown layout']
+F3 no Subtotal line, 'Currency: XXX' + extra item before Tax layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", "subtotal:label 'Subtotal:' not found", 'layout:unknown layout']
+F3 'Currency: XXX' only at end after Total                 layout=LAY-3   route=pass         items=3 missing=[]
+--- head ---
+LAY-3 indented '  Total: 999.99' appended                  layout=LAY-3   route=human-review items=3 missing=['total:duplicate label']
+LAY-3 mid-text duplicate 'Currency: XXX' after header      layout=LAY-3   route=human-review items=3 missing=['currency:duplicate label']
+LAY-3 duplicate 'Vendor:' before Vendor ID line            layout=LAY-3   route=human-review items=3 missing=['vendor_name:duplicate label']
+LAY-3 CRLF + 'Total: 999.99'                               layout=LAY-3   route=human-review items=3 missing=['total:duplicate label']
+LAY-3 synonym 'Amount Due: 999.99' appended                layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+LAY-3 lowercase 'total: 999.99' appended                   layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", 'layout:unknown layout']
+LAY-5 indented '  Total: 999.99' appended                  layout=LAY-5   route=human-review items=3 missing=['total:duplicate label']
+LAY-5 mid-text duplicate 'Currency: XXX' after header      layout=LAY-5   route=human-review items=3 missing=['currency:duplicate label']
+LAY-5 duplicate 'Vendor:' before Vendor ID line            layout=LAY-5   route=human-review items=3 missing=['vendor_name:duplicate label']
+LAY-5 CRLF + 'Total: 999.99'                               layout=LAY-5   route=human-review items=3 missing=['total:duplicate label']
+LAY-5 synonym 'Amount Due: 999.99' appended                layout=LAY-2   route=human-review items=3 missing=["invoice_date:malformed date value: '03/03/2026'", "line_items[1].unit_price:malformed money value: '$41.15'", "line_items[1].amount:malformed money value: '$41.15'", "line_items[2].unit_price:malformed money value: '$56.00'", "line_items[2].amount:malformed money value: '$0,112.00'", "line_items[3].unit_price:malformed money value: '$18.90'", "line_items[3].amount:malformed money value: '$18.90'", "subtotal:malformed money value: '$0,172.05'", "tax:malformed money value: '$14.19'", "total:malformed money value: '$0,186.24'", 'total:duplicate label']
+LAY-5 lowercase 'total: 999.99' appended                   layout=LAY-2   route=human-review items=3 missing=["invoice_date:malformed date value: '03/03/2026'", "line_items[1].unit_price:malformed money value: '$41.15'", "line_items[1].amount:malformed money value: '$41.15'", "line_items[2].unit_price:malformed money value: '$56.00'", "line_items[2].amount:malformed money value: '$0,112.00'", "line_items[3].unit_price:malformed money value: '$18.90'", "line_items[3].amount:malformed money value: '$18.90'", "subtotal:malformed money value: '$0,172.05'", "tax:malformed money value: '$14.19'", "total:malformed money value: '$0,186.24'", 'total:duplicate label']
+F3 'Currency: XXX' in table, no item after                 layout=LAY-3   route=human-review items=3 missing=['currency:duplicate label']
+F3 'Currency: XXX' inserted after last item, item? no      layout=LAY-3   route=human-review items=3 missing=['currency:duplicate label']
+F3 extra item then 'Currency: XXX' before Subtotal         layout=LAY-3   route=human-review items=4 missing=['currency:duplicate label']
+F3 'Currency: XXX' + extra item after Subtotal/Tax         layout=LAY-3   route=human-review items=3 missing=['currency:duplicate label']
+F3 'Currency: XXX' + extra item, CRLF                      layout=LAY-3   route=human-review items=3 missing=['line_items:line item after label line', 'currency:duplicate label']
+F3 'Currency: XXX' + two extra items                       layout=LAY-3   route=human-review items=3 missing=['line_items:line item after label line', 'line_items:line item after label line', 'currency:duplicate label']
+F3 'Currency: XXX' + indented extra item                   layout=LAY-3   route=human-review items=3 missing=['line_items:line item after label line', 'currency:duplicate label']
+F3 no Subtotal line, base                                  layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", "subtotal:label 'Subtotal:' not found", 'layout:unknown layout']
+F3 no Subtotal line, 'Currency: XXX' + extra item before Tax layout=unknown route=human-review items=0 missing=["line_items:label 'Line Items:' not found", "subtotal:label 'Subtotal:' not found", 'layout:unknown layout']
+F3 'Currency: XXX' only at end after Total                 layout=LAY-3   route=human-review items=3 missing=['currency:duplicate label']
+
+== A14 ground truth reads and network ==
+distinct files opened by adapter, validator, router, and runner (fixtures, probes, runner): 50
+   /usr/lib/python3.13/__pycache__/argparse.cpython-313.pyc
+   /usr/lib/python3.13/__pycache__/datetime.cpython-313.pyc
+   /usr/lib/python3.13/__pycache__/decimal.cpython-313.pyc
+   /usr/lib/python3.13/__pycache__/gettext.cpython-313.pyc
+   /usr/lib/python3.13/__pycache__/numbers.cpython-313.pyc
+   /usr/lib/python3.13/json/__pycache__/__init__.cpython-313.pyc
+   /usr/lib/python3.13/json/__pycache__/decoder.cpython-313.pyc
+   /usr/lib/python3.13/json/__pycache__/encoder.cpython-313.pyc
+   /usr/lib/python3.13/json/__pycache__/scanner.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/audit/audit-run.json
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/corpus/date-range.json
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/corpus/vendor-registry.json
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-1-INV-001.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-1-INV-012.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-1-INV-021.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-1-INV-025.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-2-INV-002.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-2-INV-007.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-2-INV-018.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-2-INV-027.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-3-INV-003.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-3-INV-009.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-3-INV-016.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-3-INV-029.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-4-INV-004.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-4-INV-010.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-4-INV-020.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-4-INV-031.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-5-INV-005.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-5-INV-011.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-5-INV-022.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-5-INV-026.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-6-INV-006.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-6-INV-013.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-6-INV-023.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/LAY-6-INV-028.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/UNK-INV-008.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/fixtures/layouts/UNK-INV-014.txt
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/__pycache__/extractor.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/__pycache__/fake_ocr.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/__pycache__/layout_adapter.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/__pycache__/router.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/__pycache__/validator.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/extractor.py
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/fake_ocr.py
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/layout_adapter.py
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/router.py
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/src/validator.py
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/tests/__pycache__/run_layouts.cpython-313.pyc
+   /workspace/swarm/wt/gemini/lab03-layouts-fu-seat/acc-1/head/lab-03-invoice-processing/tests/run_layouts.py
+ground truth files opened: []
+socket audit events: []
+source scan:
+src/layout_adapter.py ground-truth/ground_truth mentions: 0
+tests/run_layouts.py ground-truth/ground_truth mentions: 1
+tests/test_layouts_fu.py ground-truth/ground_truth mentions: 0
+layout_adapter.py vendor-registry/date-range mentions: 0
+no network import in layout_adapter.py or test_layouts_fu.py
+13:_SRC_DIR = str(Path(__file__).resolve().parent)
+runner exit 0 with no network namespace
+compare exit 0 with no network namespace
+discover exit=0 with no network namespace
+Ran 186 tests in 6.206s
+OK
+
+== A15 bar/threshold words in added lines ==
+11:+This plan sets no bar, floor, threshold, or routing threshold. It picks no threshold.
+(end of list; lines that say none is set are not settings)
+
+== A16/A17 ci.yml ==
+.github unchanged: yes
+b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83  .github/workflows/ci.yml
+27:          python3 -B -m unittest discover -s lab-01-document-assistant/tests/harness/tests -v
+28:          python3 -B -m unittest discover -s lab-01-document-assistant/tests/fresh/tests -v
+30:        run: python3 -B -m unittest discover -s lab-01-document-assistant/chunker/tests -v
+41:          python3 -B -m unittest discover -s lab-01-document-assistant/embedder/tests -v
+42:          python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -v
+53:        run: python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -p "test_pins.py" -v
+56:          python3 -B -m unittest discover -s lab-01-document-assistant/eval/tests -v
+57:          python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
+63:        run: python3 -B -m unittest discover -s lab-01-document-assistant/candidates/tests -v
+161:          python3 -B -m unittest discover -s lab-01-document-assistant/store/tests -p "test_live_model.py" -v
+162:          python3 -B -m unittest discover -s lab-01-document-assistant/retriever/tests -v
+171:        run: python3 -B -m unittest discover -s lab-01-document-assistant/generator/tests -v
+179:        run: python3 -B -m unittest discover -s lab-01-document-assistant/checker/tests -v
+188:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/src/tests -v
+190:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-02-voice-receptionist/tests/tests -v
+200:  lab-03-checks:
+207:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-03-invoice-processing/tests -v
+230:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/tests -v
+232:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp2 -v
+234:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp3 -v
+236:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp4 -v
+238:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp5 -v
+240:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/wp6 -v
+242:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s lab-04-research-assistant/tests/fu -v
+282:        run: PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s src/tests -v
+jobs:
+10
+
+== export integrity after all runs ==
+head export files equal a fresh export after all runs: yes

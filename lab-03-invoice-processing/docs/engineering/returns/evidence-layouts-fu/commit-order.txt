@@ -1,0 +1,3 @@
+9fc94001e4a2fdf78cb85e6e43e92fb7b706f9fa 2026-12-21 21:43:36 -0600 Lab 03 layouts follow-up: advisor round 1 fixes, direct layout assertion and edge tests
+ea3f3a547901ec1025480b9bcbc10405857ab0ef 2026-12-21 21:39:38 -0600 Lab 03 layouts follow-up: helium build of F2 duplicate labels, F3 item after label line, F1 README note, and tests
+7a27459fccc97e340c79cfbce476fda94cbdbdfd 2026-12-21 21:37:58 -0600 Lab 03 layouts follow-up: packet plan for F1 note, F2 duplicate labels, F3 item after label line, and tests
