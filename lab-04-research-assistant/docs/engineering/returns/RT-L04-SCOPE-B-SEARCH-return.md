@@ -64,7 +64,9 @@ Strict Tier 2 applies. No measurement bar and no routing threshold apply. CONFIR
 
 ## 5. Advisor review and hardening verification
 
-- `gemini-4-neon` advisor review: Round 1 fixes applied in commit `d9a335d` (added `thoughtsTokenCount` to output tokens and cost estimation, uniform full ledger row schema, empty `modelVersion` guard, deterministic record sorting). Round 2 (`advisor-2`) returned `VERDICT: CLEAN (0 findings)`. CONFIRMED.
+- `gemini-4-neon` advisor review: Round 1 fixes applied in commit `d9a335d` and WP-2 Rule 18 fixture fix applied in commit `d4f4520`. Both `advisor-2` and `advisor-3` returned `VERDICT: CLEAN (0 findings)`. CONFIRMED.
+- Clean-export offline tests under `unshare -rn` with keys unset: all 7 folders pass (198 tests: 181 existing + 17 new). `check_question_set.py`, `run_wp2/3/4.py`, and `check_fu_opposing.py` pass. CONFIRMED.
+- Clean-export integrity: all 4 can-fail proofs pass, 14 protected files stay byte-identical to `174d4f38`, and 0 secret leaks exist. CONFIRMED.
 - Ledger hardening verified: `F1` fail-closed, `F1-A` duplicate-key rejection with `object_pairs_hook`, and `CB-1` keeping non-UTF-8 and non-JSONL files untouched (0 bytes written). CONFIRMED.
 - Path and key hardening verified: `F2` scrubs `GEMINI_API_KEY` and `FIRECRAWL_API_KEY` everywhere, `R-A` refuses protected paths, and `G-A` refuses symlinks. CONFIRMED.
 - Replay and Rule 18 verified: `K-A` exits 2 on snapshot mismatch, missing `GEMINI_API_KEY` exits 2 with 0 output, and runtime `sys.addaudithook` enforces Rule 18. CONFIRMED.
@@ -76,12 +78,12 @@ All dollar figures below are estimates at Standard rates with cached tokens at t
 
 | Component | Model | Calls | Input tokens | Cached tokens | Output tokens (incl. thinking) | Estimated USD |
 |---|---|---|---|---|---|---|
-| Builder primary | `gemini-4-helium` | 42 | 537,499 | 350,199 | 74,990 | $0.869640 |
-| Builder advisor | `gemini-4-neon` | 18 | 219,203 | 105,157 | 52,125 | $1.139787 |
+| Builder primary | `gemini-4-helium` | 47 | 571,925 | 370,779 | 77,999 | $0.914520 |
+| Builder advisor | `gemini-4-neon` | 22 | 239,773 | 112,319 | 52,980 | $1.193910 |
 | Live search run | `gemini-4-helium` (`gemini-helium`) | 22 | 5,725 | 0 | 15,032 | $0.121328 |
-| **Total** | | **82** | **762,427** | **455,356** | **142,147** | **$2.130755** |
+| **Total** | | **91** | **817,423** | **483,098** | **146,011** | **$2.229758** |
 
-Total estimated spend is $2.130755 of the $25.00 carried cap (8.5%). CONFIRMED.
+Total estimated spend is $2.229758 of the $25.00 carried cap (8.9%). CONFIRMED.
 
 ## 7. Limits and out-of-scope follow-ups
 
