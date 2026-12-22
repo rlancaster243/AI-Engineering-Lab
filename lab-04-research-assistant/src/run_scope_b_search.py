@@ -14,6 +14,7 @@ _SRC_DIR = Path(__file__).resolve().parent
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
+from compare_wp2 import default_fixture
 from gemini_search_client import (
     DEFAULT_CAP_USD,
     DEFAULT_NEXT_CALL_ESTIMATE_USD,
@@ -29,6 +30,7 @@ from gemini_search_client import (
     validate_safe_path,
 )
 from gemini_web_search_adapter import GeminiWebSearchAdapter
+from wp2_loop import read_questions
 
 DEFAULT_LEDGER_PATH = Path("/workspace/runs/lab04-scope-b-search/spend-ledger.jsonl")
 _STOP_REASONS = frozenset({"spend_cap", "request_cap", "ledger_damaged", "missing_key", "model_mismatch"})
@@ -55,8 +57,7 @@ def _sha256_file(path: Path) -> str | None:
 def load_probe_questions(lab_root: Path | str | None = None) -> list[dict[str, str]]:
     """Load the 22 probe questions (18 L04-Q + 4 WP3-W), projecting only id and text."""
     root = Path(lab_root) if lab_root is not None else _default_lab_root()
-    q_data = json.loads((root / "tests" / "question-set.json").read_bytes().decode("utf-8"))
-    questions = [{"id": q["id"], "text": q["text"]} for q in q_data["questions"]]
+    questions = [{"id": qid, "text": qtext} for qid, qtext in read_questions(default_fixture(root))]
     w_data = json.loads((root / "tests" / "wp3-cases.json").read_bytes().decode("utf-8"))
     wp3_web = [{"id": c["id"], "text": c["text"]} for c in w_data["cases"] if str(c["id"]).startswith("WP3-W")]
     return questions + wp3_web
