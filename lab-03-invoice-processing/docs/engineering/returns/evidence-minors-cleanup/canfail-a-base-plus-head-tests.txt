@@ -1,0 +1,91 @@
+lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmpfvbjkl5n/lab/fixtures/lay7-manifest.json
+lay7: model=gemini-4-helium images=96 pass=0 fail=0 human-review=96 ocr_errors=96 calls=96 est_usd=0.000000
+test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended (test_minors_cleanup.TestMinorsCleanup.test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended) ... FAIL
+test_f1a_duplicate_json_key_in_ledger_rejected (test_minors_cleanup.TestMinorsCleanup.test_f1a_duplicate_json_key_in_ledger_rejected) ... FAIL
+test_ga_symlink_refused_and_full_manifest_schema_checked (test_minors_cleanup.TestMinorsCleanup.test_ga_symlink_refused_and_full_manifest_schema_checked) ... FAIL
+test_ka_ocr_sha_and_reextract_verification (test_minors_cleanup.TestMinorsCleanup.test_ka_ocr_sha_and_reextract_verification) ... ERROR
+test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control (test_minors_cleanup.TestMinorsCleanup.test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control) ... FAIL
+test_n1_fu_09_pipe_without_spaces_after_subtotal (test_minors_cleanup.TestMinorsCleanup.test_n1_fu_09_pipe_without_spaces_after_subtotal) ... FAIL
+test_non_regression_26_layouts_and_32_wp1 (test_minors_cleanup.TestMinorsCleanup.test_non_regression_26_layouts_and_32_wp1) ... ok
+test_o2_lay3_malformed_post_subtotal_rows_and_controls (test_minors_cleanup.TestMinorsCleanup.test_o2_lay3_malformed_post_subtotal_rows_and_controls) ... FAIL
+test_ra_lay7_refuses_fixture_dirs_and_allows_controls (test_minors_cleanup.TestMinorsCleanup.test_ra_lay7_refuses_fixture_dirs_and_allows_controls) ... FAIL
+
+======================================================================
+ERROR: test_ka_ocr_sha_and_reextract_verification (test_minors_cleanup.TestMinorsCleanup.test_ka_ocr_sha_and_reextract_verification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 395, in test_ka_ocr_sha_and_reextract_verification
+    self.assertEqual(out["ocr_text_sha256_verified"], 96)
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'ocr_text_sha256_verified'
+
+======================================================================
+FAIL: test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended (test_minors_cleanup.TestMinorsCleanup.test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 214, in test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended
+    self.assertEqual(target.read_bytes(), raw, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'not[24 chars]ine\n{"ts": "2026-12-22T11:26:49-06:00", "even[381 chars]0}\n' != b'not[24 chars]ine\n' : notes.txt
+
+======================================================================
+FAIL: test_f1a_duplicate_json_key_in_ledger_rejected (test_minors_cleanup.TestMinorsCleanup.test_f1a_duplicate_json_key_in_ledger_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 167, in test_f1a_duplicate_json_key_in_ledger_rejected
+    with self.assertRaises(gemini_client.LedgerCorruptedError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: LedgerCorruptedError not raised
+
+======================================================================
+FAIL: test_ga_symlink_refused_and_full_manifest_schema_checked (test_minors_cleanup.TestMinorsCleanup.test_ga_symlink_refused_and_full_manifest_schema_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 332, in test_ga_symlink_refused_and_full_manifest_schema_checked
+    self.assertNotEqual(render_lay7_images.write_lay7_fixtures(lab_dir), 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control (test_minors_cleanup.TestMinorsCleanup.test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 432, in test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control
+    self.assertEqual(self._route(rec), "fail")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'human-review' != 'fail'
+- human-review
++ fail
+
+
+======================================================================
+FAIL: test_n1_fu_09_pipe_without_spaces_after_subtotal (test_minors_cleanup.TestMinorsCleanup.test_n1_fu_09_pipe_without_spaces_after_subtotal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 488, in test_n1_fu_09_pipe_without_spaces_after_subtotal
+    self.assertEqual(len(rec["line_items"]), base_count + 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 3
+
+======================================================================
+FAIL: test_o2_lay3_malformed_post_subtotal_rows_and_controls (test_minors_cleanup.TestMinorsCleanup.test_o2_lay3_malformed_post_subtotal_rows_and_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 457, in test_o2_lay3_malformed_post_subtotal_rows_and_controls
+    self.assertEqual(len(rec["line_items"]), base_count + 1, label)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 4 : O2a
+
+======================================================================
+FAIL: test_ra_lay7_refuses_fixture_dirs_and_allows_controls (test_minors_cleanup.TestMinorsCleanup.test_ra_lay7_refuses_fixture_dirs_and_allows_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/a-base-plus-head-tests/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 271, in test_ra_lay7_refuses_fixture_dirs_and_allows_controls
+    self.assertEqual(rc, 2, str(bad_dir))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : /tmp/tmpaa2t21_h/lab/fixtures/images
+
+----------------------------------------------------------------------
+Ran 9 tests in 16.644s
+
+FAILED (failures=7, errors=1)

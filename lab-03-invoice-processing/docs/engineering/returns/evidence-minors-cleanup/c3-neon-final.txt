@@ -1,0 +1,10 @@
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 3 =====
+Review of L03-MINORS-CLEANUP follow-up C3:
+
+- **Scope (`git status --short`, `git diff`)**: Only `lab-03-invoice-processing/tests/test_lay7_images.py` is modified (+3 lines inside `TestF1FailClosedLedger.test_damaged_ledgers_fail_closed_and_record_refusal`). No staged changes; `src/gemini_client.py` (including `_is_jsonl_ledger` CB-1 content rule) is untouched.
+- **Assertions**: For all 11 subtests, the loop still asserts `calls == 0`, `res['ok']` is `False`, `res['ledger_damaged']` is `True`, `res['cap_stopped']` is `False`, and secret scrubbing. For `invalid_utf8` and `non_dict_json`, it asserts `raw_after == payload` and continues; the other 9 subtests continue unchanged to assert the appended `ledger_damaged` row.
+- **Tests**: `python3 -B -m unittest discover -s lab-03-invoice-processing/tests` -> `Ran 251 tests` -> `OK`.
+
+Findings: None.
+
+VERDICT: CLEAN

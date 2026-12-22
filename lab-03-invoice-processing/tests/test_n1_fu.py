@@ -299,7 +299,7 @@ class TestN1FollowUp(unittest.TestCase):
         forbidden = "ground" + "-truth"
         self.assertNotIn(forbidden, source)
 
-    def test_13_lay5_item_after_subtotal_routes_human_review(self) -> None:
+    def test_13_lay5_item_after_subtotal_routes_fail(self) -> None:
         base_text = fake_ocr.fake_ocr(LAYOUTS_DIR / PASSING_FIXTURES["LAY-5"])
         _, base_rec = layout_adapter.adapt(base_text)
         base_count = len(base_rec["line_items"])
@@ -310,7 +310,7 @@ class TestN1FollowUp(unittest.TestCase):
         lid, rec = layout_adapter.adapt(tampered)
         self.assertEqual(lid, "LAY-5")
         self.assertEqual(len(rec["line_items"]), base_count + 1)
-        self.assertEqual(self._route(rec), "human-review")
+        self.assertEqual(self._route(rec), "fail")
 
     def test_14_duplicate_currency_after_subtotal_lay5(self) -> None:
         base_text = fake_ocr.fake_ocr(LAYOUTS_DIR / PASSING_FIXTURES["LAY-5"])

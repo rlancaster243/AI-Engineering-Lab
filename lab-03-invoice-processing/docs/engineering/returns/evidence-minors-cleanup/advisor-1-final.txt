@@ -1,0 +1,60 @@
+===== HTTP 200 requested=gemini-4-neon model=gemini-4-neon finish=STOP turn 21 =====
+### Review Findings (L03-MINORS-CLEANUP, `f334036..HEAD`)
+
+1. **[BLOCKER] CB-1 uses filename suffix (`.jsonl`) instead of the required content rule**
+   - **File & line:** `lab-03-invoice-processing/src/gemini_client.py:59-61`, `396`; `lab-03-invoice-processing/tests/test_minors_cleanup.py:159-203`
+   - **Issue:** `_is_jsonl_ledger(path)` checks `path.suffix.lower() == ".jsonl" and not path.is_symlink()` rather than inspecting file contents. This fails the brief (Items 3–6) and contradicts the packet's own plan (`lab03-minors-cleanup-plan-2026-12-22.md:66-76`) in both directions (verified by probe):
+     - A non-UTF-8 binary file named `bin.jsonl` (`b"\x89PNG\r\n\x1a\n\x00\xff"`) grows from 10 to 459 bytes (`ledger_damaged` appended).
+     - A plain-text UTF-8 file named `plain.jsonl` (`b"hello world\nsecond line\n"`) grows from 24 to 449 bytes (`ledger_damaged` appended).
+     - A damaged JSONL file without `.jsonl` suffix (e.g., `damaged.log` with `{"estimated_usd": 0.01}\n{bad\n`) receives **no** `ledger_damaged` append (stays 29 bytes).
+   - **Interaction with `test_damaged_ledgers_fail_closed_and_record_refusal` (`tests/test_lay7_images.py:259-310`):** That earlier test writes all 11 subtest payloads to `Path(tmp) / 'ledger.jsonl'` and asserts for every subtest that `client.generate(...)` appends a `ledger_damaged` JSON line. Under the content-based CB-1 rule:
+     - 9 of 11 subtests pass (`malformed_json` starting with `{not valid json`, `truncated_no_lf` starting with `{"event": ...`, and the 7 JSON-object schema/value failures).
+     - 2 of 11 subtests fail: `invalid_utf8` (non-UTF-8 bytes; must not append) and `non_dict_json` (`[1, 2, 3]\n`; valid UTF-8 with no JSON object line and no `{`-prefixed line; must not append).
+     Because Rule 18 forbids editing `tests/test_lay7_images.py`, the suffix heuristic silently bypasses this conflict while failing the brief.
+   - **Fix:** Obtain an explicit Mesh decision (analogous to C1 for `test_13`) resolving the Rule 3/4 vs. Rule 18 conflict with those 2 subtests in `tests/test_lay7_images.py`, then replace `_is_jsonl_ledger` with the content-based check from the plan:
+     1. Missing or whitespace-only/empty file -> base behavior (not reached on `LedgerCorruptedError`).
+     2. Read raw bytes; if `decode("utf-8")` fails -> return `False` (no append).
+     3. Scan non-empty stripped lines: return `True` if at least one line parses as a JSON `dict` (without needing duplicate-key validity) OR starts with `"{"`; otherwise return `False` (no append).
+     Update `test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended` to cover `.jsonl`-named binary/plain-text/JSON-array files (no append), non-`.jsonl`-named damaged JSONL (appended), and empty-file control.
+
+2. **[MAJOR] O2c rewrite in `_rewrite_lay3_post_subtotal` turns 5-token single-space rows into valid items (routing `pass` on zero-amount) and drops mixed single/double-space rows**
+   - **File & line:** `lab-03-invoice-processing/src/layout_adapter.py:305-313`
+   - **Issue:** Two defects in the O2c branch (verified by probe on `LAY-3-INV-003.txt`):
+     - `return " | ".join(tokens)` emits a 5-field `" | "` row whenever `len(tokens) == 5`. On `"4 Widget 1 10.00 10.00"` it creates a *valid* item (`missing=0`, `route=fail`) rather than a malformed item, and on `"4 Widget 1 0.00 0.00"` it creates a valid zero-amount item and **routes `pass`** (`items=4, missing=0, route=pass`).
+     - Gating O2c on `if len(cols) == 1:` skips any single-space O2c row that happens to contain one run of 2+ spaces (e.g., `"4 Widget 1  10.00 10.00"` -> `cols = ["4 Widget 1", "10.00 10.00"]`, `len(cols) == 2`), causing the row to be dropped and **route `pass`** (`items=3, missing=0, route=pass`).
+   - **Fix:** Remove the `if len(cols) == 1:` guard (so O2c runs whenever earlier branches did not match) and rewrite matched O2c lines into a non-5-field pipe row, e.g., `return f"{tokens[0]} | {' '.join(tokens[1:])}"` (2 fields). Every O2c row will then always parse as a malformed item in `extractor.py` and never route `pass`, while all 9 `LAY3_NOTES` remain unmatched (none start with a positive integer). Add tests for both `"4 Widget 1 0.00 0.00"` and `"4 Widget 1  10.00 10.00"` in `test_o2_lay3_malformed_post_subtotal_rows_and_controls`.
+
+3. **[MINOR] F1-A test omits duplicate non-`estimated_usd` key, `generate()` refusal check, and valid-ledger control**
+   - **File & line:** `lab-03-invoice-processing/tests/test_minors_cleanup.py:145-156`
+   - **Issue:** `test_f1a_duplicate_json_key_in_ledger_rejected` only asserts `client.spent()` raises `LedgerCorruptedError` for a duplicate `estimated_usd` key. Although the implementation (`_reject_duplicate_keys`) correctly rejects duplicate non-`estimated_usd` keys, nested duplicate keys, and causes `generate()` to return `ledger_damaged=True` with 0 calls, `tests/test_minors_cleanup.py` does not test those cases or a valid-ledger base-spend control.
+   - **Fix:** Extend `test_f1a_duplicate_json_key_in_ledger_rejected` to assert: (a) duplicate other key (and nested key) raises `LedgerCorruptedError`, (b) `client.generate(...)` returns `ok=False`, `ledger_damaged=True`, 0 transport calls, and (c) a valid ledger keeps its exact base `spent()` total.
+
+4. **[MINOR] R-A control test for `clean` mode does not prove `_load_manifest` was reached, and allowed LAY-7 folders only test the private helper**
+   - **File & line:** `lab-03-invoice-processing/tests/test_minors_cleanup.py:232-256`
+   - **Issue:** In `test_ra_lay7_refuses_fixture_dirs_and_allows_controls`, the `clean` mode check patches `_load_manifest` to return `(None, "stop-here")` and only asserts `rc_clean == 2`, which is identical to the exit code of an R-A refusal. If R-A mistakenly blocked `clean` mode before `_load_manifest`, the test would still pass. Allowed LAY-7 folders (`lay7-run`, `lay7-test`, `outside_dir`) are only tested via `_validate_lay7_out_dir`, not `run_scope_b_ocr.run`.
+   - **Fix:** Capture the mock (`with mock.patch.object(..., return_value=(None, "stop-here")) as mock_load:`) and assert `mock_load.assert_called_once()`, and similarly verify via `run_scope_b_ocr.run(..., image_set="lay7")` (mocking `_load_lay7_manifest` or running past R-A) that `lay7-run` and an earlier run folder pass validation.
+
+5. **[MINOR] N1-FU-09 test covers only WP-1 and omits LAY-1, LAY-3, route check, and before-`Subtotal:` control**
+   - **File & line:** `lab-03-invoice-processing/tests/test_minors_cleanup.py:416-444`
+   - **Issue:** `test_n1_fu_09_pipe_without_spaces_after_subtotal` only exercises `extractor.extract` on WP-1 (`INV-001.txt`) and does not assert `self._route(rec) != "pass"`, nor does it test LAY-1, LAY-3, or a before-`Subtotal:` row control as specified in Items 20–21.
+   - **Fix:** Add assertions for `self._route(rec) != "pass"` on WP-1, plus `layout_adapter.adapt` checks for `3|Extra item|1|30.00|30.00` after `Subtotal:` on LAY-1 (`LAY-1-INV-001.txt`) and LAY-3 (`LAY-3-INV-003.txt`), and a control verifying a before-`Subtotal:` row is unchanged.
+
+6. **[NIT] `_mock_transport` has 4-parameter signature instead of 3 and `test_cb1` does not assert 0 calls via a counter**
+   - **File & line:** `lab-03-invoice-processing/tests/test_minors_cleanup.py:131-132`, `160-203`
+   - **Issue:** `GeminiClient.generate` invokes `self.transport(url, body_bytes, headers)` (3 arguments) inside a broad `except Exception` block (`gemini_client.py:456`). If `_mock_transport` were unexpectedly called, it would raise `TypeError` (swallowed into an error dict) rather than failing via a spy call counter.
+   - **Fix:** Change `_mock_transport` to accept `(url, body_bytes, headers)` and use a call-counter spy asserted equal to `0` in F1-A and CB-1 tests.
+
+---
+
+### Additional Checks & Assessments
+
+- **N1-FU-09 bare `"|"` assessment (`src/extractor.py:122`):** Using `if "|" in line:` is **acceptable**. It matches the plan (`lab03-minors-cleanup-plan-2026-12-22.md:86`), is consistent with pre-`Subtotal:` behavior (which already treats any stray non-label line including `"|"` as a malformed item), fails closed to `human-review` rather than silent `pass`, and causes zero regressions across all 26 layout fixtures and 32 WP-1 corpus invoices.
+- **Verified clean items:**
+  - **F1-A implementation (`src/gemini_client.py:49-56`, `235`):** Rejects duplicate keys in top-level and nested JSON objects, raises `LedgerCorruptedError`, and causes `generate()` to refuse with `ledger_damaged=True` and 0 calls.
+  - **R-A implementation (`src/run_scope_b_ocr.py:74-87`, `492-496`):** Satisfies C2(a); refuses `fixtures/images`, `fixtures/images/lay7`, `fixtures/images/scope-b`, and paths inside `fixtures/images/lay7` with exit 2, 0 calls, and no files written, while allowing `lay7-run`, other run dirs, outside dirs, and `clean` mode.
+  - **G-A implementation (`src/render_lay7_images.py:344-594`):** Refuses symlinked `fixtures/images/lay7` in default write and `--check-disk` (0 PNGs written); verifies all 5 top-level keys and all 11 entry keys with `_exact_equal` in both `--check` and `--check-disk`; refuses duplicate `file_name` in `--check` (and `--check-disk`); committed manifest passes both.
+  - **K-A implementation (`tests/compare_lay7_images.py:235-275`, `325-326`):** Verifies OCR text sha256 against `ocr_text_sha256`, exits 2 on absent file for `ocr_status == "ok"`, re-extracts with `extract(ocr_text, img_id)` and deep-compares against stored `extracted` (exiting 2 on mismatch), and preserves intact output apart from `ocr_text_sha256_verified` and `reextract_verified`.
+  - **LAY-5 & C1(a) (`src/layout_adapter.py:373-394`, `tests/test_n1_fu.py:302-313`):** Cleans currency on 5-field pipe rows after first trailer label, keeps `Currency: XXX` at `human-review`, keeps `extractor.py` free of currency cleanup, and updates only `test_13` in `tests/test_n1_fu.py` to assert `fail`.
+- **Rules & test suite:** Rules 17, 18, 21, 22, 23 (zero `ground-truth`/`ground_truth` matches in `src/`), 25, 26, and 27 all hold; no added line sets a bar, floor, or threshold; full `unittest discover` passes on HEAD; all 8 item tests in `tests/test_minors_cleanup.py` fail on base `3f6a391e` and pass on HEAD (with non-regression passing on both).
+
+VERDICT: FINDINGS

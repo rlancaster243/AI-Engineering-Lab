@@ -1,0 +1,44 @@
+error: refusing symlinked lay7 directory /tmp/tmpet7bkt7t/lab/fixtures/images/lay7
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: top_level_mismatch: packet
+lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: duplicate_file_names: INV-001__light_noise.png
+lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmpnztmw1vf/lab/fixtures/lay7-manifest.json
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: top_level_mismatch: render_tool
+FFerror: refusing symlinked lay7 directory /tmp/tmpet7bkt7t/lab/fixtures/images/lay7
+......error: refusing --out-dir /tmp/tmp1pcublu6/lab/fixtures/images in lay7 mode: must not resolve to /tmp/tmp1pcublu6/lab/fixtures/images, /tmp/tmp1pcublu6/lab/fixtures/images/scope-b, or inside /tmp/tmp1pcublu6/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp1pcublu6/lab/fixtures/images/lay7 in lay7 mode: must not resolve to /tmp/tmp1pcublu6/lab/fixtures/images, /tmp/tmp1pcublu6/lab/fixtures/images/scope-b, or inside /tmp/tmp1pcublu6/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp1pcublu6/lab/fixtures/images/scope-b in lay7 mode: must not resolve to /tmp/tmp1pcublu6/lab/fixtures/images, /tmp/tmp1pcublu6/lab/fixtures/images/scope-b, or inside /tmp/tmp1pcublu6/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmp1pcublu6/lab/fixtures/images/lay7/sub in lay7 mode: must not resolve to /tmp/tmp1pcublu6/lab/fixtures/images, /tmp/tmp1pcublu6/lab/fixtures/images/scope-b, or inside /tmp/tmp1pcublu6/lab/fixtures/images/lay7
+error: stop-here
+.
+======================================================================
+FAIL: test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended (test_minors_cleanup.TestMinorsCleanup.test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/c-F1-A-CB-1/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 214, in test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended
+    self.assertEqual(target.read_bytes(), raw, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'not[24 chars]ine\n{"ts": "2026-12-22T11:27:15-06:00", "even[381 chars]0}\n' != b'not[24 chars]ine\n' : notes.txt
+
+======================================================================
+FAIL: test_f1a_duplicate_json_key_in_ledger_rejected (test_minors_cleanup.TestMinorsCleanup.test_f1a_duplicate_json_key_in_ledger_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/c-F1-A-CB-1/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 167, in test_f1a_duplicate_json_key_in_ledger_rejected
+    with self.assertRaises(gemini_client.LedgerCorruptedError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: LedgerCorruptedError not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 8.445s
+
+FAILED (failures=2)

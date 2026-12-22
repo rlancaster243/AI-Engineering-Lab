@@ -1,0 +1,31 @@
+error: refusing symlinked lay7 directory /tmp/tmpka3sc0tp/lab/fixtures/images/lay7
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: top_level_mismatch: packet
+lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: duplicate_file_names: INV-001__light_noise.png
+lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmpnel_b83q/lab/fixtures/lay7-manifest.json
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: top_level_mismatch: render_tool
+lay7: model=gemini-4-helium images=96 pass=0 fail=0 human-review=96 ocr_errors=96 calls=96 est_usd=0.000000
+..error: refusing symlinked lay7 directory /tmp/tmpka3sc0tp/lab/fixtures/images/lay7
+......F
+======================================================================
+FAIL: test_ra_lay7_refuses_fixture_dirs_and_allows_controls (test_minors_cleanup.TestMinorsCleanup.test_ra_lay7_refuses_fixture_dirs_and_allows_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/cf/82223229/c-R-A/lab-03-invoice-processing/tests/test_minors_cleanup.py", line 271, in test_ra_lay7_refuses_fixture_dirs_and_allows_controls
+    self.assertEqual(rc, 2, str(bad_dir))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : /tmp/tmpm_2yj693/lab/fixtures/images
+
+----------------------------------------------------------------------
+Ran 9 tests in 18.347s
+
+FAILED (failures=1)

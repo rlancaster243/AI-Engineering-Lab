@@ -341,6 +341,77 @@ def render_all(
     return manifest, sha_map
 
 
+_TOP_LEVEL_KEYS = ("schema_version", "packet", "render_tool", "seed", "variants")
+_ENTRY_KEYS = (
+    "image_id",
+    "invoice_id",
+    "variant",
+    "file_name",
+    "image_file",
+    "text_file",
+    "text_sha256",
+    "image_sha256",
+    "width",
+    "height",
+    "params",
+)
+
+
+def _exact_equal(a, b) -> bool:
+    if type(a) is bool or type(b) is bool:
+        return type(a) is type(b) and a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_exact_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_exact_equal(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
+def _compare_manifest_schema(
+    manifest: dict, fresh: dict
+) -> tuple[list[str], list[str], list[str], int, list[str]]:
+    """Compare manifest top-level and entry fields against a fresh render."""
+    top_mismatches = [
+        k for k in _TOP_LEVEL_KEYS
+        if k not in manifest or not _exact_equal(manifest[k], fresh[k])
+    ]
+    expected_by_id: dict[str, dict] = {}
+    duplicate_ids: list[str] = []
+    seen_files: set[str] = set()
+    duplicate_files: list[str] = []
+    for entry in manifest["images"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("image_id"), str):
+            return top_mismatches, ["<invalid>"], [], 0, ["<invalid>"]
+        img_id = entry["image_id"]
+        if img_id in expected_by_id:
+            duplicate_ids.append(img_id)
+        expected_by_id[img_id] = entry
+        fname = entry.get("file_name")
+        if isinstance(fname, str):
+            if fname in seen_files:
+                duplicate_files.append(fname)
+            seen_files.add(fname)
+
+    fresh_by_id = {e["image_id"]: e for e in fresh["images"]}
+    all_ids = sorted(set(expected_by_id) | set(fresh_by_id))
+    match_count = 0
+    mismatches: list[str] = []
+    for img_id in all_ids:
+        exp = expected_by_id.get(img_id)
+        got = fresh_by_id.get(img_id)
+        if (
+            exp is not None
+            and got is not None
+            and img_id not in duplicate_ids
+            and exp.get("file_name") not in duplicate_files
+            and all(k in exp and _exact_equal(exp[k], got[k]) for k in _ENTRY_KEYS)
+        ):
+            match_count += 1
+        else:
+            mismatches.append(img_id)
+    return top_mismatches, duplicate_ids, duplicate_files, match_count, mismatches
+
+
 def check_lay7_fixtures(lab_root: Path, seed: int = DEFAULT_SEED) -> int:
     """Render all 96 images twice to temp dirs and compare against lay7-manifest.json."""
     manifest_path = lab_root / "fixtures" / "lay7-manifest.json"
@@ -353,7 +424,6 @@ def check_lay7_fixtures(lab_root: Path, seed: int = DEFAULT_SEED) -> int:
         print(f"error: invalid manifest structure in {manifest_path}")
         return 1
 
-    seed_match = manifest.get("seed") == seed
     try:
         with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
             fresh1, sha1 = render_all(lab_root, Path(tmp1), seed=seed)
@@ -363,52 +433,36 @@ def check_lay7_fixtures(lab_root: Path, seed: int = DEFAULT_SEED) -> int:
         return 1
 
     two_identical = sha1 == sha2
-    expected_by_id: dict[str, dict] = {}
-    duplicate_ids: list[str] = []
-    for entry in manifest["images"]:
-        if not isinstance(entry, dict) or not isinstance(entry.get("image_id"), str):
-            print("error: manifest contains invalid image entry")
-            return 1
-        img_id = entry["image_id"]
-        if img_id in expected_by_id:
-            duplicate_ids.append(img_id)
-        expected_by_id[img_id] = entry
-
-    fresh_by_id = {e["image_id"]: e for e in fresh1["images"]}
-    all_ids = sorted(set(expected_by_id) | set(fresh_by_id))
-    match_count = 0
-    mismatches: list[str] = []
-    for img_id in all_ids:
-        exp = expected_by_id.get(img_id)
-        got = fresh_by_id.get(img_id)
-        if (
-            exp is not None
-            and got is not None
-            and img_id not in duplicate_ids
-            and exp.get("text_sha256") == got["text_sha256"]
-            and exp.get("image_sha256") == got["image_sha256"]
-            and exp.get("width") == got["width"]
-            and exp.get("height") == got["height"]
-        ):
-            match_count += 1
-        else:
-            mismatches.append(img_id)
+    top_mismatches, duplicate_ids, duplicate_files, match_count, mismatches = (
+        _compare_manifest_schema(manifest, fresh1)
+    )
+    seed_match = "seed" not in top_mismatches
 
     mm_text = ", ".join(mismatches) if mismatches else "none"
-    print(f"lay7 fixtures: images={len(fresh_by_id)} match={match_count} mismatch_ids: {mm_text}")
+    print(f"lay7 fixtures: images={len(fresh1['images'])} match={match_count} mismatch_ids: {mm_text}")
     print(f"lay7 fixtures: seed_match={'yes' if seed_match else 'no'} two_renders_identical={'yes' if two_identical else 'no'}")
+    if top_mismatches:
+        print(f"lay7 fixtures: top_level_mismatch: {', '.join(top_mismatches)}")
+    if duplicate_files:
+        print(f"lay7 fixtures: duplicate_file_names: {', '.join(duplicate_files)}")
     ok = (
-        seed_match
+        not top_mismatches
         and not duplicate_ids
+        and not duplicate_files
         and not mismatches
         and two_identical
-        and len(expected_by_id) == len(fresh_by_id) == 96
+        and len(manifest["images"]) == len(fresh1["images"]) == 96
     )
     return 0 if ok else 1
 
 
-def check_disk_lay7_fixtures(lab_root: Path) -> int:
+def check_disk_lay7_fixtures(lab_root: Path, seed: int = DEFAULT_SEED) -> int:
     """Verify all 96 on-disk LAY-7 PNGs against lay7-manifest.json without writing."""
+    images_dir = lab_root / "fixtures" / "images" / "lay7"
+    if images_dir.is_symlink():
+        print(f"error: refusing symlinked lay7 directory {images_dir}")
+        return 1
+
     manifest_path = lab_root / "fixtures" / "lay7-manifest.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -419,9 +473,7 @@ def check_disk_lay7_fixtures(lab_root: Path) -> int:
         print(f"error: invalid manifest structure in {manifest_path}")
         return 1
 
-    images_dir = lab_root / "fixtures" / "images" / "lay7"
     seen_ids: set[str] = set()
-    duplicate_ids: list[str] = []
     match_count = 0
     mismatches: list[str] = []
 
@@ -431,7 +483,6 @@ def check_disk_lay7_fixtures(lab_root: Path) -> int:
             return 1
         img_id = entry["image_id"]
         if img_id in seen_ids:
-            duplicate_ids.append(img_id)
             mismatches.append(img_id)
             continue
         seen_ids.add(img_id)
@@ -460,12 +511,41 @@ def check_disk_lay7_fixtures(lab_root: Path) -> int:
     total = len(manifest["images"])
     mm_text = ", ".join(mismatches) if mismatches else "none"
     print(f"lay7 disk: images={total} match={match_count} mismatch_ids: {mm_text}")
-    ok = not duplicate_ids and not mismatches and len(seen_ids) == 96
+    if mismatches or len(seen_ids) != 96:
+        return 1
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh, _ = render_all(lab_root, Path(tmp), seed=seed)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        print(f"error: cannot render LAY-7 images under {lab_root}: {exc}")
+        return 1
+
+    top_mismatches, duplicate_ids, duplicate_files, _, schema_mismatches = (
+        _compare_manifest_schema(manifest, fresh)
+    )
+    if top_mismatches:
+        print(f"lay7 disk: top_level_mismatch: {', '.join(top_mismatches)}")
+    if duplicate_files:
+        print(f"lay7 disk: duplicate_file_names: {', '.join(duplicate_files)}")
+    if schema_mismatches:
+        print(f"lay7 disk: schema_mismatch_ids: {', '.join(schema_mismatches)}")
+    ok = (
+        not top_mismatches
+        and not duplicate_ids
+        and not duplicate_files
+        and not schema_mismatches
+        and not mismatches
+        and len(seen_ids) == 96
+    )
     return 0 if ok else 1
 
 
 def write_lay7_fixtures(lab_root: Path, seed: int = DEFAULT_SEED) -> int:
     images_dir = lab_root / "fixtures" / "images" / "lay7"
+    if images_dir.is_symlink():
+        print(f"error: refusing symlinked lay7 directory {images_dir}", file=sys.stderr)
+        return 1
     manifest_path = lab_root / "fixtures" / "lay7-manifest.json"
     try:
         manifest, _ = render_all(lab_root, images_dir, seed=seed)
@@ -505,12 +585,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.check and args.check_disk:
         c1 = check_lay7_fixtures(args.lab_root, seed=args.seed)
-        c2 = check_disk_lay7_fixtures(args.lab_root)
+        c2 = check_disk_lay7_fixtures(args.lab_root, seed=args.seed)
         return 0 if (c1 == 0 and c2 == 0) else 1
     if args.check:
         return check_lay7_fixtures(args.lab_root, seed=args.seed)
     if args.check_disk:
-        return check_disk_lay7_fixtures(args.lab_root)
+        return check_disk_lay7_fixtures(args.lab_root, seed=args.seed)
     return write_lay7_fixtures(args.lab_root, seed=args.seed)
 
 

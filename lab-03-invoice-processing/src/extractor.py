@@ -119,7 +119,7 @@ def _extract_line_items(
                     for prefix in ALL_LABEL_PREFIXES
                 ):
                     continue
-                if " | " in line:
+                if "|" in line:
                     raw_rows.append(line)
                 else:
                     parts = [

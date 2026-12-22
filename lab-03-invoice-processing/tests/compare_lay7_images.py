@@ -232,6 +232,8 @@ def compare(lab_root: Path, run_dir: Path, ledger_path: Path) -> dict:
 
     image_sha_map: dict[str, str] = {}
     ocr_sha_map: dict[str, str | None] = {}
+    ocr_sha_verified = 0
+    reextract_verified = 0
     rows: list[dict] = []
     for img_id in sorted(man_by_id):
         m = man_by_id[img_id]
@@ -247,13 +249,29 @@ def compare(lab_root: Path, run_dir: Path, ledger_path: Path) -> dict:
         ocr_path = _resolve_ocr_path(lab_root, run_dir, item, img_id)
         ocr_raw: bytes | None = None
         ocr_text: str | None = None
+        ocr_status = item.get("ocr_status")
         if ocr_path.is_file():
             ocr_raw = _read_bytes(ocr_path, f"OCR text {img_id}")
             try:
                 ocr_text = ocr_raw.decode("utf-8")
             except UnicodeDecodeError as exc:
                 raise InputError(f"invalid UTF-8 in OCR text {ocr_path}: {exc}") from exc
-            ocr_sha_map[img_id] = _sha256_bytes(ocr_raw)
+            actual_ocr_sha = _sha256_bytes(ocr_raw)
+            ocr_sha_map[img_id] = actual_ocr_sha
+            if ocr_status == "ok":
+                recorded_ocr_sha = item.get("ocr_text_sha256")
+                if not isinstance(recorded_ocr_sha, str) or actual_ocr_sha != recorded_ocr_sha:
+                    raise InputError(
+                        f"ocr_text_sha256 mismatch for {img_id}: "
+                        f"expected {recorded_ocr_sha!r}, got {actual_ocr_sha!r}"
+                    )
+                ocr_sha_verified += 1
+            fresh_rec = extract(ocr_text, img_id)
+            if not _deep_equal(fresh_rec, item.get("extracted")):
+                raise InputError(f"re-extracted record mismatch for {img_id}")
+            reextract_verified += 1
+        elif ocr_status == "ok":
+            raise InputError(f"missing OCR text file for ok item {img_id}: {ocr_path}")
         else:
             ocr_sha_map[img_id] = item.get("ocr_text_sha256")
 
@@ -304,6 +322,8 @@ def compare(lab_root: Path, run_dir: Path, ledger_path: Path) -> dict:
         "ledger_sha256": ledger_sha,
         "ledger_summary": ledger_sum,
         "image_sha256_verified": len(image_sha_map),
+        "ocr_text_sha256_verified": ocr_sha_verified,
+        "reextract_verified": reextract_verified,
         "image_sha256": image_sha_map,
         "ocr_text_sha256": ocr_sha_map,
         "fake_ocr": fake_arm,

@@ -71,6 +71,22 @@ def _validate_safe_path(target: Path, lab_root: Path, label: str) -> str | None:
     return None
 
 
+def _validate_lay7_out_dir(target: Path, lab_root: Path) -> str | None:
+    """In LAY-7 mode, refuse --out-dir colliding with fixture image dirs."""
+    if not _is_under(target, lab_root):
+        return None
+    resolved = target.resolve()
+    images_dir = (lab_root / "fixtures" / "images").resolve()
+    lay7_dir = (images_dir / "lay7").resolve()
+    scope_b_dir = (images_dir / "scope-b").resolve()
+    if resolved == images_dir or resolved == scope_b_dir or _is_under(resolved, lay7_dir):
+        return (
+            f"refusing --out-dir {target} in lay7 mode: must not resolve to "
+            f"{images_dir}, {scope_b_dir}, or inside {lay7_dir}"
+        )
+    return None
+
+
 def _display_path(path: Path, lab_root: Path) -> str:
     try:
         return path.resolve().relative_to(lab_root.resolve()).as_posix()
@@ -473,6 +489,11 @@ def run(
     if err is not None:
         print(f"error: {scrub(err)}", file=sys.stderr)
         return 2
+    if image_set == "lay7":
+        err = _validate_lay7_out_dir(target_out_dir, lab_path)
+        if err is not None:
+            print(f"error: {scrub(err)}", file=sys.stderr)
+            return 2
     err = _validate_safe_path(target_ledger, lab_path, "--ledger")
     if err is not None:
         print(f"error: {scrub(err)}", file=sys.stderr)

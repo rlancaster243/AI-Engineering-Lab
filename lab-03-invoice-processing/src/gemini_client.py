@@ -46,6 +46,41 @@ class LedgerCorruptedError(ValueError):
     """Raised when a JSONL spend ledger cannot be decoded or validated safely."""
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    """json object_pairs_hook that rejects duplicate keys in any JSON object."""
+    obj: dict = {}
+    for key, val in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        obj[key] = val
+    return obj
+
+
+def _is_jsonl_ledger(path: Path) -> bool:
+    """Return True when path looks like a JSONL ledger file by content (CB-1)."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return True
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("{"):
+            return True
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            return True
+    return False
+
+
 def key_is_set() -> bool:
     """Return True when GEMINI_API_KEY is set and non-empty."""
     return bool(os.environ.get(ENV_API_KEY))
@@ -217,7 +252,7 @@ def _read_ledger_lines(path: Path) -> list[dict]:
         if not s:
             continue
         try:
-            obj = json.loads(s)
+            obj = json.loads(s, object_pairs_hook=_reject_duplicate_keys)
         except ValueError as exc:
             raise LedgerCorruptedError(
                 f"ledger {path} line {line_no} is invalid JSON: {exc}"
@@ -378,27 +413,28 @@ class GeminiClient:
                 spent_usd = self.spent()
             except (LedgerCorruptedError, OSError) as exc:
                 err_msg = scrub(f"ledger damaged or unreadable: {exc}")
-                try:
-                    self._append_ledger(
-                        {
-                            "ts": _now_iso(),
-                            "event": "ledger_damaged",
-                            "model": self.model,
-                            "response_model": None,
-                            "invoice_id": invoice_id,
-                            "try": try_num,
-                            "ok": False,
-                            "error": err_msg,
-                            "http_status": None,
-                            "input_tokens": 0,
-                            "cached_tokens": 0,
-                            "output_tokens": 0,
-                            "estimated_usd": 0.0,
-                            "latency_s": 0.0,
-                        }
-                    )
-                except OSError:
-                    pass
+                if _is_jsonl_ledger(self.ledger_path):
+                    try:
+                        self._append_ledger(
+                            {
+                                "ts": _now_iso(),
+                                "event": "ledger_damaged",
+                                "model": self.model,
+                                "response_model": None,
+                                "invoice_id": invoice_id,
+                                "try": try_num,
+                                "ok": False,
+                                "error": err_msg,
+                                "http_status": None,
+                                "input_tokens": 0,
+                                "cached_tokens": 0,
+                                "output_tokens": 0,
+                                "estimated_usd": 0.0,
+                                "latency_s": 0.0,
+                            }
+                        )
+                    except OSError:
+                        pass
                 return {
                     "ok": False,
                     "text": None,
