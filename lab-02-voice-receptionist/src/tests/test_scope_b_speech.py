@@ -137,6 +137,59 @@ class TestScopeBSpeech(unittest.TestCase):
                     self.assertEqual(rc, 2)
         self.assertEqual(calls, [])
 
+    def test_tts_min_interval_validation_and_resume_model_recovery(self):
+        calls = []
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}):
+            for bad in ("-1", "-0.01", "nan", "inf"):
+                with self.subTest(val=bad):
+                    rc = runner.main(
+                        ["--run-dir", str(self.tmp / "run"), "--tts-min-interval-s", bad],
+                        client_factory=lambda **kw: calls.append(kw),
+                    )
+                    self.assertEqual(rc, 2)
+        self.assertEqual(calls, [])
+
+        rows = [
+            {"direction": "caller_tts", "case_id": "c1", "turn": 1, "model": TTS_MODELS[0], "ok": False},
+            {"direction": "caller_tts", "case_id": "c1", "turn": 1, "model": TTS_MODELS[1], "ok": True},
+            {"direction": "receptionist_tts", "case_id": "c2", "turn": 3, "model": TTS_MODELS[0], "ok": True},
+        ]
+        self.ledger.write_text(
+            "\n".join([json.dumps(r) for r in rows] + ["{malformed-line"]) + "\n",
+            encoding="utf-8",
+        )
+        resumed = runner._load_resumed_models(self.ledger)
+        self.assertEqual(
+            resumed,
+            {
+                ("caller_tts", "c1", 1): TTS_MODELS[1],
+                ("receptionist_tts", "c2", 3): TTS_MODELS[0],
+            },
+        )
+
+        run_dir = self.tmp / "resume-run"
+        rel_hit = "caller-audio/wp1/c1/01.wav"
+        rel_miss = "caller-audio/wp1/c9/02.wav"
+        for rel in (rel_hit, rel_miss):
+            p = run_dir / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(_make_wav())
+
+        class _NoCallClient:
+            def synthesize_wav(self, *args, **kwargs):
+                raise AssertionError("synthesize_wav should not be called on resume")
+
+        e_hit = runner._synth_turn(
+            _NoCallClient(), TTS_MODELS, "hi", "Kore", "caller_tts",
+            run_dir, rel_hit, "wp1", "c1", 1, resume=True, resumed_models=resumed,
+        )
+        e_miss = runner._synth_turn(
+            _NoCallClient(), TTS_MODELS, "hi", "Kore", "caller_tts",
+            run_dir, rel_miss, "wp1", "c9", 2, resume=True, resumed_models=resumed,
+        )
+        self.assertEqual(e_hit["model"], TTS_MODELS[1])
+        self.assertEqual(e_miss["model"], "resumed")
+
     def test_429_exhausts_model_and_all_exhausted_records_row(self):
         seen = []
 

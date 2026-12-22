@@ -9,10 +9,12 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
 import sys
+import time
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -100,6 +102,41 @@ def _is_valid_wav(path: Path) -> bool:
     return len(raw) >= 44 and raw[:4] == b"RIFF" and raw[8:12] == b"WAVE"
 
 
+def _load_resumed_models(ledger_path: Path) -> dict[tuple[str, str, int], str]:
+    """Map (direction, case_id, turn) -> model from ok=True rows in ledger_path."""
+    models: dict[tuple[str, str, int], str] = {}
+    if not ledger_path.is_file():
+        return models
+    try:
+        text = ledger_path.read_bytes().decode("utf-8", errors="replace")
+    except OSError:
+        return models
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            row = json.loads(s)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(row, dict) or row.get("ok") is not True:
+            continue
+        direction = row.get("direction")
+        case_id = row.get("case_id")
+        turn = row.get("turn")
+        model = row.get("model")
+        if (
+            isinstance(direction, str)
+            and isinstance(case_id, str)
+            and isinstance(turn, int)
+            and not isinstance(turn, bool)
+            and isinstance(model, str)
+            and model
+        ):
+            models[(direction, case_id, turn)] = model
+    return models
+
+
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -163,15 +200,24 @@ def _select_evenly(items: list, count: int) -> list:
 
 def _synth_turn(client, tts_models, text: str, voice: str, direction: str,
                 run_dir: Path, relpath: str, set_name: str, case_id: str,
-                turn_num: int, resume: bool) -> dict:
+                turn_num: int, resume: bool, tts_min_interval_s: float = 0.0,
+                last_tts_time: list | None = None,
+                resumed_models: dict[tuple[str, str, int], str] | None = None) -> dict:
     out_path = run_dir / relpath
     if resume and _is_valid_wav(out_path):
         wav_bytes = out_path.read_bytes()
-        return _manifest_entry(relpath, wav_bytes, "resumed", direction, set_name, case_id, turn_num)
+        model = (resumed_models or {}).get((direction, case_id, turn_num)) or "resumed"
+        return _manifest_entry(relpath, wav_bytes, model, direction, set_name, case_id, turn_num)
+    if tts_min_interval_s > 0 and last_tts_time is not None and last_tts_time[0] is not None:
+        delay = max(0.0, tts_min_interval_s - (time.monotonic() - last_tts_time[0]))
+        if delay > 0:
+            time.sleep(delay)
     res = client.synthesize_wav(
         spoken_text(text), tts_models, voice=voice,
         case_id=case_id, turn=turn_num, direction=direction,
     )
+    if last_tts_time is not None:
+        last_tts_time[0] = time.monotonic()
     wav_bytes = res["wav_bytes"]
     _atomic_write_bytes(out_path, wav_bytes)
     return _manifest_entry(relpath, wav_bytes, res.get("model", ""), direction, set_name, case_id, turn_num)
@@ -247,6 +293,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--tts-fallback", default=",".join(DEFAULT_TTS_FALLBACKS))
     ap.add_argument("--cap-usd", type=float, default=DEFAULT_CAP_USD)
     ap.add_argument("--next-call-estimate-usd", type=float, default=DEFAULT_NEXT_CALL_ESTIMATE_USD)
+    ap.add_argument("--tts-min-interval-s", type=float, default=0.0)
     ap.add_argument("--run-dir", default=DEFAULT_RUN_DIR)
     ap.add_argument("--ledger", default=None)
     ap.add_argument("--sample-recep-check", type=int, default=12)
@@ -256,6 +303,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None, client_factory=None) -> int:
     args = _build_parser().parse_args(argv)
+    if not math.isfinite(args.tts_min_interval_s) or args.tts_min_interval_s < 0:
+        print(scrub("error: --tts-min-interval-s must be a non-negative finite number"), file=sys.stderr)
+        return 2
     try:
         stt_fallbacks = _parse_csv(args.stt_fallback)
         tts_fallbacks = _parse_csv(args.tts_fallback)
@@ -290,6 +340,8 @@ def main(argv=None, client_factory=None) -> int:
         next_call_estimate_usd=args.next_call_estimate_usd,
     )
 
+    last_tts_time = [None]
+    resumed_models = _load_resumed_models(ledger_path) if args.resume else {}
     manifest_files: list[dict] = []
     caller_wav_map: dict[tuple[str, str], dict[int, str]] = {}
     recep_items: list[dict] = []
@@ -310,6 +362,9 @@ def main(argv=None, client_factory=None) -> int:
                         entry = _synth_turn(
                             client, tts_chain, item.get("text", ""), CALLER_VOICE,
                             "caller_tts", run_dir, rel, set_name, cid, tnum, args.resume,
+                            tts_min_interval_s=args.tts_min_interval_s,
+                            last_tts_time=last_tts_time,
+                            resumed_models=resumed_models,
                         )
                         manifest_files.append(entry)
                         cmap[tnum] = rel
@@ -337,6 +392,9 @@ def main(argv=None, client_factory=None) -> int:
                         entry = _synth_turn(
                             client, tts_chain, item.get("text", ""), RECEP_VOICE,
                             "receptionist_tts", run_dir, rel, set_name, cid, tnum, args.resume,
+                            tts_min_interval_s=args.tts_min_interval_s,
+                            last_tts_time=last_tts_time,
+                            resumed_models=resumed_models,
                         )
                         manifest_files.append(entry)
                         recep_items.append({
