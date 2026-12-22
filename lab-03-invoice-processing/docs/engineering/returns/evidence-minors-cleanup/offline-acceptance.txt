@@ -1,0 +1,337 @@
+L03-MINORS-CLEANUP offline verification. base=3f6a391e979acf62541d1c48e1ca61a1f541724d head=758c94eccd51f51abf198a541948ac16aa220260
+Each command: env -u GEMINI_API_KEY PYTHONDONTWRITEBYTECODE=1 unshare -rn -- <cmd>, on clean git archive exports.
+Network inside unshare -rn: NET_BLOCKED OSError
+  [PASS] network namespace has no network
+
+=== A1: unittest discover ===
+  base: rc=0 Ran 242 tests in 77.086s OK
+  head: rc=1 Ran 251 tests in 102.523s FAILED (errors=2)
+    ERROR: test_damaged_ledgers_fail_closed_and_record_refusal (test_lay7_images.TestF1FailClosedLedger.test_damaged_ledgers_fail_closed_and_record_refusal) (case='invalid_utf8')
+    ERROR: test_damaged_ledgers_fail_closed_and_record_refusal (test_lay7_images.TestF1FailClosedLedger.test_damaged_ledgers_fail_closed_and_record_refusal) (case='non_dict_json')
+  [PASS] A1 base 242 OK
+  [FAIL] A1 head all OK
+  head test_minors_cleanup.py: rc=0 ok_tests=7
+    test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended (test_minors_cleanup.TestMinorsCleanup.test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended) ... ok
+    test_f1a_duplicate_json_key_in_ledger_rejected (test_minors_cleanup.TestMinorsCleanup.test_f1a_duplicate_json_key_in_ledger_rejected) ... ok
+    test_ga_symlink_refused_and_full_manifest_schema_checked (test_minors_cleanup.TestMinorsCleanup.test_ga_symlink_refused_and_full_manifest_schema_checked) ... error: refusing symlinked lay7 directory /tmp/tmpxieqrte0/lab/fixtures/images/lay7
+    test_ka_ocr_sha_and_reextract_verification (test_minors_cleanup.TestMinorsCleanup.test_ka_ocr_sha_and_reextract_verification) ... ok
+    test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control (test_minors_cleanup.TestMinorsCleanup.test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control) ... ok
+    test_n1_fu_09_pipe_without_spaces_after_subtotal (test_minors_cleanup.TestMinorsCleanup.test_n1_fu_09_pipe_without_spaces_after_subtotal) ... ok
+    test_non_regression_26_layouts_and_32_wp1 (test_minors_cleanup.TestMinorsCleanup.test_non_regression_26_layouts_and_32_wp1) ... ok
+    test_o2_lay3_malformed_post_subtotal_rows_and_controls (test_minors_cleanup.TestMinorsCleanup.test_o2_lay3_malformed_post_subtotal_rows_and_controls) ... ok
+    test_ra_lay7_refuses_fixture_dirs_and_allows_controls (test_minors_cleanup.TestMinorsCleanup.test_ra_lay7_refuses_fixture_dirs_and_allows_controls) ... error: refusing --out-dir /tmp/tmp6_9bvtph/lab/fixtures/images in lay7 mode: must not resolve to /tmp/tmp6_9bvtph/lab/fixtures/images, /tmp/tmp6_9bvtph/lab/fixtures/images/scope-b, or inside /tmp/tmp6_9bvtph/lab/fixtures/images/lay7
+  [PASS] A1 new tests GREEN on head
+
+=== A2: WP-1 checker ===
+  base: rc=0 Summary: invoices=32 problems=0
+  head: rc=0 Summary: invoices=32 problems=0
+  [PASS] A2 WP-1 checker head
+
+=== WP-2 to WP-5, fu-signals, layouts ===
+  src/run_pipeline.py: base rc=0 head rc=0
+  [PASS] src/run_pipeline.py exit 0
+  src/run_validation.py: base rc=0 head rc=0
+  [PASS] src/run_validation.py exit 0
+  src/run_wp4.py: base rc=0 head rc=0
+  [PASS] src/run_wp4.py exit 0
+  tests/compare_wp4.py: base rc=0 head rc=0
+  [PASS] tests/compare_wp4.py exit 0
+  tests/measure_wp5.py: base rc=0 head rc=0
+  [PASS] tests/measure_wp5.py exit 0
+  tests/measure_fu_signals.py: base rc=0 head rc=0
+  [PASS] tests/measure_fu_signals.py exit 0
+  tests/run_layouts.py: base rc=0 head rc=0
+  [PASS] tests/run_layouts.py exit 0
+  tests/compare_layouts.py: base rc=0 head rc=0
+  [PASS] tests/compare_layouts.py exit 0
+  tests/wp6_signals.py: base rc=0 head rc=0
+  [PASS] tests/wp6_signals.py exit 0
+  head run_validation tail: validation: invoices=32 pass=24 fail=8 human-review=0 cases=8
+
+=== A3: outputs and fixtures byte-identical ===
+  outputs/extracted.json: base=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa head=133d4dba839c4994715791a7dd676f51e0e96e9a6700f282933e1bd5b91c17fa identical=True
+  [PASS] outputs/extracted.json byte-identical
+  outputs/routed.json: base=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 head=36f55069d76896c69a86ed7236ac3dd44ee8fdd834ed143084ff04937d1079c8 identical=True
+  [PASS] outputs/routed.json byte-identical
+  outputs/wp4-result.json: base=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b head=31274e945919dd5ef85234c6a7407cf06defc3308a5a4b4e2c71206708f5ab2b identical=True
+  [PASS] outputs/wp4-result.json byte-identical
+  outputs/wp5-measurement.json: base=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 head=8f4adc138d0d023a872ee293743144488b02652588a47e3844b3b1993049a080 identical=True
+  [PASS] outputs/wp5-measurement.json byte-identical
+  outputs/fu-signals.json: base=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 head=5a28e722efc4726a341b8f629e2af28b360bd085b0658530f327545be7e6b712 identical=True
+  [PASS] outputs/fu-signals.json byte-identical
+  outputs/layouts-result.json: base=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 head=af0a0ca2fa25cc2118188d8f206c53bbe1300febd932990f3ddce5701fa3f960 identical=True
+  [PASS] outputs/layouts-result.json byte-identical
+  outputs/: 6 base files, changed_or_missing=[], new_on_head=[]
+  [PASS] outputs/ all files byte-identical
+  fixtures/: 30 base files, changed_or_missing=[], new_on_head=[]
+  [PASS] fixtures/ all files byte-identical
+
+=== A4: fixture renders ===
+  render_fixtures.py --check: rc=0 out='fixtures: images=32 match=32 mismatch_ids: none\nfixtures: two_renders_identical=yes'
+  [PASS] render_fixtures --check
+  base render_lay7_images.py --check: rc=0 out='lay7 fixtures: images=96 match=96 mismatch_ids: none\nlay7 fixtures: seed_match=yes two_renders_identical=yes'
+  head render_lay7_images.py --check: rc=0 out='lay7 fixtures: images=96 match=96 mismatch_ids: none\nlay7 fixtures: seed_match=yes two_renders_identical=yes'
+  [PASS] A4 --check 96/96
+  base scratch render rc=0; --check-disk: rc=0 out='lay7 disk: images=96 match=96 mismatch_ids: none'
+  head scratch render rc=0; --check-disk: rc=0 out='lay7 disk: images=96 match=96 mismatch_ids: none'
+  [PASS] A4 --check-disk 96/96
+
+=== A14/A15: commits and changed paths ===
+  first commit f334036d00b530641fcfa4cba0cd7764771f1aed parent 3f6a391e979acf62541d1c48e1ca61a1f541724d
+  A	lab-03-invoice-processing/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md
+  [PASS] A14 first commit plan only
+  git diff --name-status base head:
+    A	lab-03-invoice-processing/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md
+    M	lab-03-invoice-processing/src/extractor.py
+    M	lab-03-invoice-processing/src/gemini_client.py
+    M	lab-03-invoice-processing/src/layout_adapter.py
+    M	lab-03-invoice-processing/src/render_lay7_images.py
+    M	lab-03-invoice-processing/src/run_scope_b_ocr.py
+    M	lab-03-invoice-processing/tests/compare_lay7_images.py
+    A	lab-03-invoice-processing/tests/test_minors_cleanup.py
+    M	lab-03-invoice-processing/tests/test_n1_fu.py
+  [PASS] A15 only allowlisted paths changed (outside: [])
+  test_n1_fu.py changed lines:
+    -    def test_13_lay5_item_after_subtotal_routes_human_review(self) -> None:
+    +    def test_13_lay5_item_after_subtotal_routes_fail(self) -> None:
+    -        self.assertEqual(self._route(rec), "human-review")
+    +        self.assertEqual(self._route(rec), "fail")
+  [PASS] test_n1_fu.py: only test_13 changed
+  protected tracked base files checked: 969, changed: 0 []
+  [PASS] A15 protected files unchanged
+  .github/workflows/ci.yml: base=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83 head=b270aba220c433ff85255db1b14680e40f363492d5ba6319bd4aa12084fe8b83
+  README.md: base=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3 head=2df70b48b4cdcee3557f475324a8767b1afe267bf3ec9ba592a3f8f268093bc3
+  lab-03-invoice-processing/README.md: base=c8652b237448fa902c18a92a9a8d7938f38d87fe3e68b919a35d84e20cb8eec8 head=c8652b237448fa902c18a92a9a8d7938f38d87fe3e68b919a35d84e20cb8eec8
+  lab-03-invoice-processing/.gitignore: base=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156 head=2fb4403e78173897a8894fd72ef6e379a3c9ba7e1292986586e0bd8d21790156
+  lab-03-invoice-processing/src/ocr_adapter.py: base=0d02c265d305aabb9626bfe1ac0db7e1c95de144bd23edb319d6c5095ae619e4 head=0d02c265d305aabb9626bfe1ac0db7e1c95de144bd23edb319d6c5095ae619e4
+  lab-03-invoice-processing/src/validator.py: base=99a434e9cd1009a5449c2f5b5c65a5e555f61151525d1213e62f9f4ea8dec886 head=99a434e9cd1009a5449c2f5b5c65a5e555f61151525d1213e62f9f4ea8dec886
+  lab-03-invoice-processing/src/router.py: base=7853aebfb9f500ee6ffd1945423179cc89eb06d69cc00c700f300a0e49ca81dd head=7853aebfb9f500ee6ffd1945423179cc89eb06d69cc00c700f300a0e49ca81dd
+  lab-03-invoice-processing/fixtures/manifest.json: base=7c85d303cc07d7be3fdd4ab430fab50b42da19e2c949194718f8ecc80380afc1 head=7c85d303cc07d7be3fdd4ab430fab50b42da19e2c949194718f8ecc80380afc1
+  lab-03-invoice-processing/fixtures/lay7-manifest.json: base=dcf4b12bcc5ed5a5faa988ea3b49b480fa7ca8be745e2304a741ad1c0f19afe7 head=dcf4b12bcc5ed5a5faa988ea3b49b480fa7ca8be745e2304a741ad1c0f19afe7
+  new src files: []
+  [PASS] no new src file
+
+=== A16: Rule 23 and secret scan ===
+  src/*.py with ground-truth or ground_truth: []
+  [PASS] Rule 23: 0 hits in src
+  key in env for scan: yes; committed files scanned: 978; exact key matches: 0; AIza pattern matches: 0; diff exact: False; diff pattern: False
+  [PASS] A16 secret scan 0 matches
+
+=== A17: no added line sets a bar, floor, threshold ===
+  added lines: 898; lines mentioning threshold/floor/bar: 1
+    +This plan is the first commit after the base. It sets no bar, no floor, and no routing threshold.
+
+=== Item probes (Mesh probe scripts), base vs head ===
+  probe_layouts base: rc=0
+  probe_layouts head: rc=0
+  --- probe_layouts base ---
+    == LAY-3 base items=3 route=pass
+      valid_lay3             after: lid=LAY-3 items=4 route=fail  | before: items=4 route=fail
+      O2a_3col               after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+      O2b_nonint5            after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+      O2c_single_space       after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+      bare_pipe              after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+      pipe_note              after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      note                   after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+    == LAY-1 base items=2 route=pass
+      valid_lay3             after: lid=LAY-1 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-1 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-1 items=3 route=fail  | before: items=3 route=fail
+    == LAY-5 base items=3 route=pass
+      valid_lay3             after: lid=LAY-5 items=4 route=fail  | before: items=4 route=human-review
+      O2a_3col               after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      O2b_nonint5            after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      O2c_single_space       after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      bare_pipe              after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      pipe_note              after: lid=LAY-5 items=4 route=human-review  | before: items=4 route=human-review
+      note                   after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      valid_lay5_dollar      after: lid=LAY-5 items=4 route=human-review  | before: items=4 route=fail
+      valid_lay5_plain       after: lid=LAY-5 items=4 route=fail  | before: items=4 route=fail
+      valid_pipe             after: lid=LAY-5 items=4 route=fail  | before: items=4 route=fail
+    == LAY-2 base items=1 route=pass
+      valid_lay3             after: lid=LAY-2 items=2 route=fail  | before: items=2 route=human-review
+      O2a_3col               after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      O2b_nonint5            after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      O2c_single_space       after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      bare_pipe              after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      pipe_note              after: lid=LAY-2 items=2 route=human-review  | before: items=2 route=human-review
+      note                   after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      valid_pipe             after: lid=LAY-2 items=2 route=fail  | before: items=2 route=fail
+    == LAY-4 base items=2 route=pass
+      valid_lay3             after: lid=LAY-4 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-4 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-4 items=3 route=fail  | before: items=3 route=fail
+    == LAY-6 base items=2 route=pass
+      valid_lay3             after: lid=LAY-6 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-6 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-6 items=3 route=fail  | before: items=3 route=fail
+    F3 LAY-3: 3 human-review
+    WP-1 N1FU09_nospace_pipe after 2 pass | before 3 human-review
+    WP-1 bare_pipe after 2 pass | before 3 human-review
+    WP-1 pipe_note after 3 human-review | before 3 human-review
+  --- probe_layouts head ---
+    == LAY-3 base items=3 route=pass
+      valid_lay3             after: lid=LAY-3 items=4 route=fail  | before: items=4 route=fail
+      O2a_3col               after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      O2b_nonint5            after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      O2c_single_space       after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      bare_pipe              after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      pipe_note              after: lid=LAY-3 items=4 route=human-review  | before: items=4 route=human-review
+      note                   after: lid=LAY-3 items=3 route=pass  | before: items=4 route=human-review
+    == LAY-1 base items=2 route=pass
+      valid_lay3             after: lid=LAY-1 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-1 items=3 route=human-review  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-1 items=3 route=human-review  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-1 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-1 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-1 items=3 route=fail  | before: items=3 route=fail
+    == LAY-5 base items=3 route=pass
+      valid_lay3             after: lid=LAY-5 items=4 route=fail  | before: items=4 route=human-review
+      O2a_3col               after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      O2b_nonint5            after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      O2c_single_space       after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-5 items=4 route=human-review  | before: items=4 route=human-review
+      bare_pipe              after: lid=LAY-5 items=4 route=human-review  | before: items=4 route=human-review
+      pipe_note              after: lid=LAY-5 items=4 route=human-review  | before: items=4 route=human-review
+      note                   after: lid=LAY-5 items=3 route=pass  | before: items=4 route=human-review
+      valid_lay5_dollar      after: lid=LAY-5 items=4 route=fail  | before: items=4 route=fail
+      valid_lay5_plain       after: lid=LAY-5 items=4 route=fail  | before: items=4 route=fail
+      valid_pipe             after: lid=LAY-5 items=4 route=fail  | before: items=4 route=fail
+    == LAY-2 base items=1 route=pass
+      valid_lay3             after: lid=LAY-2 items=2 route=fail  | before: items=2 route=human-review
+      O2a_3col               after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      O2b_nonint5            after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      O2c_single_space       after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-2 items=2 route=human-review  | before: items=2 route=human-review
+      bare_pipe              after: lid=LAY-2 items=2 route=human-review  | before: items=2 route=human-review
+      pipe_note              after: lid=LAY-2 items=2 route=human-review  | before: items=2 route=human-review
+      note                   after: lid=LAY-2 items=1 route=pass  | before: items=2 route=human-review
+      valid_pipe             after: lid=LAY-2 items=2 route=fail  | before: items=2 route=fail
+    == LAY-4 base items=2 route=pass
+      valid_lay3             after: lid=LAY-4 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-4 items=3 route=human-review  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-4 items=3 route=human-review  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-4 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-4 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-4 items=3 route=fail  | before: items=3 route=fail
+    == LAY-6 base items=2 route=pass
+      valid_lay3             after: lid=LAY-6 items=3 route=fail  | before: items=3 route=human-review
+      O2a_3col               after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      O2b_nonint5            after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      O2c_single_space       after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      N1FU09_nospace_pipe    after: lid=LAY-6 items=3 route=human-review  | before: items=3 route=human-review
+      bare_pipe              after: lid=LAY-6 items=3 route=human-review  | before: items=3 route=human-review
+      pipe_note              after: lid=LAY-6 items=3 route=human-review  | before: items=3 route=human-review
+      note                   after: lid=LAY-6 items=2 route=pass  | before: items=3 route=human-review
+      valid_pipe             after: lid=LAY-6 items=3 route=fail  | before: items=3 route=fail
+    F3 LAY-3: 3 human-review
+    WP-1 N1FU09_nospace_pipe after 3 human-review | before 3 human-review
+    WP-1 bare_pipe after 3 human-review | before 3 human-review
+    WP-1 pipe_note after 3 human-review | before 3 human-review
+  probe_runtime base: rc=0
+  probe_runtime head: rc=0
+  --- probe_runtime base ---
+    dup.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=58 bytes_after=357 appended=True err='None'
+    dup_other_key.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=52 bytes_after=351 appended=True err='None'
+    good.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=38 bytes_after=337 appended=True err='None'
+    png.txt: ok=False ledger_damaged=True calls=0 bytes_before=520 bytes_after=969 appended=True err="ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/png.txt is not valid UTF-8: 'utf-8' "
+    plain.txt: ok=False ledger_damaged=True calls=0 bytes_before=25 bytes_after=450 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/plain.txt line 1 is invalid JSON: Ex'
+    array.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=6 bytes_after=395 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/array.jsonl line 1 is not a JSON obj'
+    badjson.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=10 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/badjson.jsonl line 1 is invalid JSON'
+    truncated.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=35 bytes_after=469 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/truncated.jsonl line 1 is invalid JS'
+    empty.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=0 bytes_after=299 appended=True err='None'
+    R-A fixtures/images exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/lay7 exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/scope-b exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/lay7-run exit 2 error: GEMINI_API_KEY is not set
+    R-A outputs/x exit 2 error: GEMINI_API_KEY is not set
+    G-A symlink write exit 0 files in target 96 | check-disk exit 0 lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmphn6viqi2/lab/fixtures/lay7-manifest.json || lay7 disk: images=96 match=96 mismatch_ids: none
+  --- probe_runtime head ---
+    dup.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=58 bytes_after=477 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/dup.jsonl line 1 is invalid JSON: du'
+    dup_other_key.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=52 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/dup_other_key.jsonl line 1 is invali'
+    good.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=38 bytes_after=337 appended=True err='None'
+    png.txt: ok=False ledger_damaged=True calls=0 bytes_before=520 bytes_after=520 appended=False err="ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/png.txt is not valid UTF-8: 'utf-8' "
+    plain.txt: ok=False ledger_damaged=True calls=0 bytes_before=25 bytes_after=25 appended=False err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/plain.txt line 1 is invalid JSON: Ex'
+    array.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=6 bytes_after=6 appended=False err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/array.jsonl line 1 is not a JSON obj'
+    badjson.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=10 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/badjson.jsonl line 1 is invalid JSON'
+    truncated.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=35 bytes_after=469 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/truncated.jsonl line 1 is invalid JS'
+    empty.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=0 bytes_after=299 appended=True err='None'
+    R-A fixtures/images exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/lay7 exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/scope-b exit 2 error: GEMINI_API_KEY is not set
+    R-A fixtures/images/lay7-run exit 2 error: GEMINI_API_KEY is not set
+    R-A outputs/x exit 2 error: GEMINI_API_KEY is not set
+    G-A symlink write exit 1 files in target 0 | check-disk exit 1 error: refusing symlinked lay7 directory /tmp/tmphyf5j98o/lab/fixtures/images/lay7
+    error: refusing symlinked lay7 directory /tmp/tmphyf5j98o/lab/fixtures/images/lay7
+  probe_runtime2 base: rc=0
+  probe_runtime2 head: rc=0
+  --- probe_runtime2 base ---
+    R-A fixtures/images exit 0 calls 96 new files 99 
+    R-A fixtures/images/lay7 exit 0 calls 96 new files 99 
+    R-A fixtures/images/scope-b exit 0 calls 96 new files 100 
+    R-A fixtures/images/lay7-run exit 0 calls 96 new files 100 
+    R-A fixtures/images/lay7-safe exit 0 calls 96 new files 100 
+    R-A outputs/x exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpq06sgsa6/ra_outputs_x/outputs/x: path inside lab folder must be un
+    G-A variant --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A params --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A dup_file_name --check exit 0 | --check-disk exit 1 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A top_packet --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A image_file --check exit 0 | --check-disk exit 0 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes
+  --- probe_runtime2 head ---
+    R-A fixtures/images exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images/fixtures/images in lay7 mode: must not
+    R-A fixtures/images/lay7 exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images_lay7/fixtures/images/lay7 in lay7 mode
+    R-A fixtures/images/scope-b exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images_scope-b/fixtures/images/scope-b in lay
+    R-A fixtures/images/lay7-run exit 0 calls 96 new files 100 
+    R-A fixtures/images/lay7-safe exit 0 calls 96 new files 100 
+    R-A outputs/x exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_outputs_x/outputs/x: path inside lab folder must be un
+    G-A variant --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A params --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes
+    G-A dup_file_name --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast || lay7 fixtures: seed_match=yes two_renders_identical=yes || lay7 f
+    G-A top_packet --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes || lay7 fixtures: top_level_mismatch: packet
+    G-A image_file --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes
+  probe_compare base: rc=0
+  probe_compare head: rc=0
+  --- probe_compare base ---
+    item keys ['client_result', 'extracted', 'image_file', 'image_id', 'image_sha256', 'invoice_id', 'ocr_status', 'ocr_text_file', 'ocr_text_sha256', 'route', 'validation', 'variant'] ocr_text_file fixtures/images/lay7-run/ocr/INV-001__light_noise.txt 8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4
+    intact exit 0 exact=96 fields=96 strict=96/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=306e8ebdf7fcdff1789ccaa9e8aa81840a8408479bf665c4f45069aac787a680
+    edited_ocr_text exit 0 exact=95 fields=96 strict=95/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=306e8ebdf7fcdff1789ccaa9e8aa81840a8408479bf665c4f45069aac787a680
+    removed_ocr_text exit 0 exact=95 fields=96 strict=95/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=306e8ebdf7fcdff1789ccaa9e8aa81840a8408479bf665c4f45069aac787a680
+    edited_stored_extraction exit 0 exact=96 fields=95 strict=96/96 fields=95/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=306e8ebdf7fcdff1789ccaa9e8aa81840a8408479bf665c4f45069aac787a680
+    tampered_ocr_text_sha256 exit 0 exact=96 fields=96 strict=96/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=306e8ebdf7fcdff1789ccaa9e8aa81840a8408479bf665c4f45069aac787a680
+  --- probe_compare head ---
+    item keys ['client_result', 'extracted', 'image_file', 'image_id', 'image_sha256', 'invoice_id', 'ocr_status', 'ocr_text_file', 'ocr_text_sha256', 'route', 'validation', 'variant'] ocr_text_file fixtures/images/lay7-run/ocr/INV-001__light_noise.txt 8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4
+    intact exit 0 exact=96 fields=96 strict=96/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=c6fda58ce76245b524590aa1e657ae4bd5e7a61aa00f2686a823beaa4f90710d
+    edited_ocr_text exit 2  rror: ocr_text_sha256 mismatch for INV-001__rotated: expected '8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4', got 'd8202dc94a063d560c6614e5b433ce40c280d0808c52eec4ada3c1d68775678a'
+    removed_ocr_text exit 2  error: missing OCR text file for ok item INV-001__rotated: /tmp/tmpc9qkaax6/lab/fixtures/images/lay7-run/ocr/INV-001__rotated.txt
+    edited_stored_extraction exit 2  error: re-extracted record mismatch for INV-001__light_noise
+    tampered_ocr_text_sha256 exit 2  : ocr_text_sha256 mismatch for INV-001__light_noise: expected '0000000000000000000000000000000000000000000000000000000000000000', got '8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4'
+
+RESULT: FAILURES: A1 head all OK

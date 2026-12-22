@@ -1,0 +1,51 @@
+error: refusing symlinked lay7 directory /tmp/tmparjzqbo7/lab/fixtures/images/lay7
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=96 mismatch_ids: none
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: top_level_mismatch: packet
+lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast
+lay7 fixtures: seed_match=yes two_renders_identical=yes
+lay7 fixtures: duplicate_file_names: INV-001__light_noise.png
+lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmp8t38ufwh/lab/fixtures/lay7-manifest.json
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: images=96 match=96 mismatch_ids: none
+lay7 disk: top_level_mismatch: render_tool
+.............................EE.....................................................error: refusing symlinked lay7 directory /tmp/tmparjzqbo7/lab/fixtures/images/lay7
+......error: refusing --out-dir /tmp/tmpt9sg6uu2/lab/fixtures/images in lay7 mode: must not resolve to /tmp/tmpt9sg6uu2/lab/fixtures/images, /tmp/tmpt9sg6uu2/lab/fixtures/images/scope-b, or inside /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7 in lay7 mode: must not resolve to /tmp/tmpt9sg6uu2/lab/fixtures/images, /tmp/tmpt9sg6uu2/lab/fixtures/images/scope-b, or inside /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmpt9sg6uu2/lab/fixtures/images/scope-b in lay7 mode: must not resolve to /tmp/tmpt9sg6uu2/lab/fixtures/images, /tmp/tmpt9sg6uu2/lab/fixtures/images/scope-b, or inside /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7
+error: refusing --out-dir /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7/sub in lay7 mode: must not resolve to /tmp/tmpt9sg6uu2/lab/fixtures/images, /tmp/tmpt9sg6uu2/lab/fixtures/images/scope-b, or inside /tmp/tmpt9sg6uu2/lab/fixtures/images/lay7
+error: stop-here
+..................................................................................................................................................................
+======================================================================
+ERROR: test_damaged_ledgers_fail_closed_and_record_refusal (test_lay7_images.TestF1FailClosedLedger.test_damaged_ledgers_fail_closed_and_record_refusal) (case='invalid_utf8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/exports/head-758c94ec/lab-03-invoice-processing/tests/test_lay7_images.py", line 307, in test_damaged_ledgers_fail_closed_and_record_refusal
+    rec = json.loads(last_line)
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_damaged_ledgers_fail_closed_and_record_refusal (test_lay7_images.TestF1FailClosedLedger.test_damaged_ledgers_fail_closed_and_record_refusal) (case='non_dict_json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/swarm/wt/gemini/lab03-minors-cleanup-seat/exports/head-758c94ec/lab-03-invoice-processing/tests/test_lay7_images.py", line 308, in test_damaged_ledgers_fail_closed_and_record_refusal
+    self.assertEqual(rec['event'], 'ledger_damaged')
+                     ~~~^^^^^^^^^
+TypeError: list indices must be integers or slices, not str
+
+----------------------------------------------------------------------
+Ran 251 tests in 102.523s
+
+FAILED (errors=2)

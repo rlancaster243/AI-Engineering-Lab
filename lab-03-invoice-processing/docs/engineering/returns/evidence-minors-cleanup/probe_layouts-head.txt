@@ -1,0 +1,65 @@
+== LAY-3 base items=3 route=pass
+  valid_lay3             after: lid=LAY-3 items=4 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=fail
+  O2a_3col               after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  O2b_nonint5            after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': 'Broken item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=human-review
+  O2c_single_space       after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  bare_pipe              after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  pipe_note              after: lid=LAY-3 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  note                   after: lid=LAY-3 items=3 route=pass last={'line_no': 3, 'description': 'Pallet wrap stretch film', 'quantity': 1, 'unit_price': '29.80', 'amount': '29.80'} | before: items=4 route=human-review
+== LAY-1 base items=2 route=pass
+  valid_lay3             after: lid=LAY-1 items=3 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=human-review
+  O2a_3col               after: lid=LAY-1 items=2 route=pass last={'line_no': 2, 'description': 'Blue gel pens box of 12', 'quantity': 3, 'unit_price': '9.40', 'amount': '28.20'} | before: items=3 route=human-review
+  O2b_nonint5            after: lid=LAY-1 items=2 route=pass last={'line_no': 2, 'description': 'Blue gel pens box of 12', 'quantity': 3, 'unit_price': '9.40', 'amount': '28.20'} | before: items=3 route=human-review
+  O2c_single_space       after: lid=LAY-1 items=2 route=pass last={'line_no': 2, 'description': 'Blue gel pens box of 12', 'quantity': 3, 'unit_price': '9.40', 'amount': '28.20'} | before: items=3 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-1 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  bare_pipe              after: lid=LAY-1 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  pipe_note              after: lid=LAY-1 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  note                   after: lid=LAY-1 items=2 route=pass last={'line_no': 2, 'description': 'Blue gel pens box of 12', 'quantity': 3, 'unit_price': '9.40', 'amount': '28.20'} | before: items=3 route=human-review
+  valid_pipe             after: lid=LAY-1 items=3 route=fail last={'line_no': 3, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=fail
+== LAY-5 base items=3 route=pass
+  valid_lay3             after: lid=LAY-5 items=4 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=human-review
+  O2a_3col               after: lid=LAY-5 items=3 route=pass last={'line_no': 3, 'description': 'Ergonomic wrist rest', 'quantity': 1, 'unit_price': '18.90', 'amount': '18.90'} | before: items=4 route=human-review
+  O2b_nonint5            after: lid=LAY-5 items=3 route=pass last={'line_no': 3, 'description': 'Ergonomic wrist rest', 'quantity': 1, 'unit_price': '18.90', 'amount': '18.90'} | before: items=4 route=human-review
+  O2c_single_space       after: lid=LAY-5 items=3 route=pass last={'line_no': 3, 'description': 'Ergonomic wrist rest', 'quantity': 1, 'unit_price': '18.90', 'amount': '18.90'} | before: items=4 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-5 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  bare_pipe              after: lid=LAY-5 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  pipe_note              after: lid=LAY-5 items=4 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=4 route=human-review
+  note                   after: lid=LAY-5 items=3 route=pass last={'line_no': 3, 'description': 'Ergonomic wrist rest', 'quantity': 1, 'unit_price': '18.90', 'amount': '18.90'} | before: items=4 route=human-review
+  valid_lay5_dollar      after: lid=LAY-5 items=4 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=fail
+  valid_lay5_plain       after: lid=LAY-5 items=4 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=fail
+  valid_pipe             after: lid=LAY-5 items=4 route=fail last={'line_no': 3, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=4 route=fail
+== LAY-2 base items=1 route=pass
+  valid_lay3             after: lid=LAY-2 items=2 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=2 route=human-review
+  O2a_3col               after: lid=LAY-2 items=1 route=pass last={'line_no': 1, 'description': 'Archival storage box', 'quantity': 4, 'unit_price': '12.75', 'amount': '51.00'} | before: items=2 route=human-review
+  O2b_nonint5            after: lid=LAY-2 items=1 route=pass last={'line_no': 1, 'description': 'Archival storage box', 'quantity': 4, 'unit_price': '12.75', 'amount': '51.00'} | before: items=2 route=human-review
+  O2c_single_space       after: lid=LAY-2 items=1 route=pass last={'line_no': 1, 'description': 'Archival storage box', 'quantity': 4, 'unit_price': '12.75', 'amount': '51.00'} | before: items=2 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-2 items=2 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=2 route=human-review
+  bare_pipe              after: lid=LAY-2 items=2 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=2 route=human-review
+  pipe_note              after: lid=LAY-2 items=2 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=2 route=human-review
+  note                   after: lid=LAY-2 items=1 route=pass last={'line_no': 1, 'description': 'Archival storage box', 'quantity': 4, 'unit_price': '12.75', 'amount': '51.00'} | before: items=2 route=human-review
+  valid_pipe             after: lid=LAY-2 items=2 route=fail last={'line_no': 3, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=2 route=fail
+== LAY-4 base items=2 route=pass
+  valid_lay3             after: lid=LAY-4 items=3 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=human-review
+  O2a_3col               after: lid=LAY-4 items=2 route=pass last={'line_no': 2, 'description': 'Whiteboard marker set', 'quantity': 3, 'unit_price': '11.20', 'amount': '33.60'} | before: items=3 route=human-review
+  O2b_nonint5            after: lid=LAY-4 items=2 route=pass last={'line_no': 2, 'description': 'Whiteboard marker set', 'quantity': 3, 'unit_price': '11.20', 'amount': '33.60'} | before: items=3 route=human-review
+  O2c_single_space       after: lid=LAY-4 items=2 route=pass last={'line_no': 2, 'description': 'Whiteboard marker set', 'quantity': 3, 'unit_price': '11.20', 'amount': '33.60'} | before: items=3 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-4 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  bare_pipe              after: lid=LAY-4 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  pipe_note              after: lid=LAY-4 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  note                   after: lid=LAY-4 items=2 route=pass last={'line_no': 2, 'description': 'Whiteboard marker set', 'quantity': 3, 'unit_price': '11.20', 'amount': '33.60'} | before: items=3 route=human-review
+  valid_pipe             after: lid=LAY-4 items=3 route=fail last={'line_no': 3, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=fail
+== LAY-6 base items=2 route=pass
+  valid_lay3             after: lid=LAY-6 items=3 route=fail last={'line_no': 4, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=human-review
+  O2a_3col               after: lid=LAY-6 items=2 route=pass last={'line_no': 2, 'description': 'Thermal label roll', 'quantity': 2, 'unit_price': '15.00', 'amount': '30.00'} | before: items=3 route=human-review
+  O2b_nonint5            after: lid=LAY-6 items=2 route=pass last={'line_no': 2, 'description': 'Thermal label roll', 'quantity': 2, 'unit_price': '15.00', 'amount': '30.00'} | before: items=3 route=human-review
+  O2c_single_space       after: lid=LAY-6 items=2 route=pass last={'line_no': 2, 'description': 'Thermal label roll', 'quantity': 2, 'unit_price': '15.00', 'amount': '30.00'} | before: items=3 route=human-review
+  N1FU09_nospace_pipe    after: lid=LAY-6 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  bare_pipe              after: lid=LAY-6 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  pipe_note              after: lid=LAY-6 items=3 route=human-review last={'line_no': None, 'description': None, 'quantity': None, 'unit_price': None, 'amount': None} | before: items=3 route=human-review
+  note                   after: lid=LAY-6 items=2 route=pass last={'line_no': 2, 'description': 'Thermal label roll', 'quantity': 2, 'unit_price': '15.00', 'amount': '30.00'} | before: items=3 route=human-review
+  valid_pipe             after: lid=LAY-6 items=3 route=fail last={'line_no': 3, 'description': 'Extra item', 'quantity': 1, 'unit_price': '30.00', 'amount': '30.00'} | before: items=3 route=fail
+F3 LAY-3: 3 human-review
+WP-1 N1FU09_nospace_pipe after 3 human-review | before 3 human-review
+WP-1 bare_pipe after 3 human-review | before 3 human-review
+WP-1 pipe_note after 3 human-review | before 3 human-review

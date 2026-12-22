@@ -1,0 +1,15 @@
+dup.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=58 bytes_after=357 appended=True err='None'
+dup_other_key.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=52 bytes_after=351 appended=True err='None'
+good.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=38 bytes_after=337 appended=True err='None'
+png.txt: ok=False ledger_damaged=True calls=0 bytes_before=520 bytes_after=969 appended=True err="ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/png.txt is not valid UTF-8: 'utf-8' "
+plain.txt: ok=False ledger_damaged=True calls=0 bytes_before=25 bytes_after=450 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/plain.txt line 1 is invalid JSON: Ex'
+array.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=6 bytes_after=395 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/array.jsonl line 1 is not a JSON obj'
+badjson.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=10 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/badjson.jsonl line 1 is invalid JSON'
+truncated.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=35 bytes_after=469 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphn6viqi2/truncated.jsonl line 1 is invalid JS'
+empty.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=0 bytes_after=299 appended=True err='None'
+R-A fixtures/images exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/lay7 exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/scope-b exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/lay7-run exit 2 error: GEMINI_API_KEY is not set
+R-A outputs/x exit 2 error: GEMINI_API_KEY is not set
+G-A symlink write exit 0 files in target 96 | check-disk exit 0 lay7 fixtures: rendered=96 seed=20261222 manifest=/tmp/tmphn6viqi2/lab/fixtures/lay7-manifest.json || lay7 disk: images=96 match=96 mismatch_ids: none

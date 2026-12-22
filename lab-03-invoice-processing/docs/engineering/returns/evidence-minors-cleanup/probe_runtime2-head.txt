@@ -1,0 +1,11 @@
+R-A fixtures/images exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images/fixtures/images in lay7 mode: must not
+R-A fixtures/images/lay7 exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images_lay7/fixtures/images/lay7 in lay7 mode
+R-A fixtures/images/scope-b exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_fixtures_images_scope-b/fixtures/images/scope-b in lay
+R-A fixtures/images/lay7-run exit 0 calls 96 new files 100 
+R-A fixtures/images/lay7-safe exit 0 calls 96 new files 100 
+R-A outputs/x exit 2 calls 0 new files 0 error: refusing --out-dir /tmp/tmpjp8glfb1/ra_outputs_x/outputs/x: path inside lab folder must be un
+G-A variant --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes
+G-A params --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes
+G-A dup_file_name --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=94 mismatch_ids: INV-001__light_noise, INV-001__low_contrast || lay7 fixtures: seed_match=yes two_renders_identical=yes || lay7 f
+G-A top_packet --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=96 mismatch_ids: none || lay7 fixtures: seed_match=yes two_renders_identical=yes || lay7 fixtures: top_level_mismatch: packet
+G-A image_file --check exit 1 | --check-disk exit 1 | lay7 fixtures: images=96 match=95 mismatch_ids: INV-001__light_noise || lay7 fixtures: seed_match=yes two_renders_identical=yes

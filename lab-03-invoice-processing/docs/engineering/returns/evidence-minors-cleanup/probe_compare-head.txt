@@ -1,0 +1,6 @@
+item keys ['client_result', 'extracted', 'image_file', 'image_id', 'image_sha256', 'invoice_id', 'ocr_status', 'ocr_text_file', 'ocr_text_sha256', 'route', 'validation', 'variant'] ocr_text_file fixtures/images/lay7-run/ocr/INV-001__light_noise.txt 8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4
+intact exit 0 exact=96 fields=96 strict=96/96 fields=96/96 routes={'pass': 72, 'fail': 24, 'human-review': 0} wrong_route=0 ||   ledger: calls=96 est_usd=0.00864 sha256=c6fda58ce76245b524590aa1e657ae4bd5e7a61aa00f2686a823beaa4f90710d
+edited_ocr_text exit 2  rror: ocr_text_sha256 mismatch for INV-001__rotated: expected '8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4', got 'd8202dc94a063d560c6614e5b433ce40c280d0808c52eec4ada3c1d68775678a'
+removed_ocr_text exit 2  error: missing OCR text file for ok item INV-001__rotated: /tmp/tmpc9qkaax6/lab/fixtures/images/lay7-run/ocr/INV-001__rotated.txt
+edited_stored_extraction exit 2  error: re-extracted record mismatch for INV-001__light_noise
+tampered_ocr_text_sha256 exit 2  : ocr_text_sha256 mismatch for INV-001__light_noise: expected '0000000000000000000000000000000000000000000000000000000000000000', got '8ea7c0cbaf744c4b72fe7ec0536344f156cb1b3dd182ec8ea43e112b60b509d4'

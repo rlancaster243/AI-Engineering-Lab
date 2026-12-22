@@ -1,0 +1,57 @@
+L03-MINORS-CLEANUP can-fail proofs. base=3f6a391e979acf62541d1c48e1ca61a1f541724d head=758c94eccd51f51abf198a541948ac16aa220260
+Each command: env -u GEMINI_API_KEY PYTHONDONTWRITEBYTECODE=1 unshare -rn -- python3 -B -m unittest discover -s tests -p test_minors_cleanup.py, in scratch copies.
+
+=== (a) Acceptance 13: head tests/test_minors_cleanup.py copied into a scratch copy of the base 3f6a391e ===
+  also copied head tests/test_n1_fu.py (C1 test_13 asserts fail) to show test_13 is RED on the base
+  result: rc=1 Ran 9 tests in 16.676s FAILED (failures=7, errors=1)
+    RED: test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended
+    RED: test_f1a_duplicate_json_key_in_ledger_rejected
+    RED: test_ga_symlink_refused_and_full_manifest_schema_checked
+    RED: test_ka_ocr_sha_and_reextract_verification
+    RED: test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control
+    RED: test_n1_fu_09_pipe_without_spaces_after_subtotal
+    RED: test_o2_lay3_malformed_post_subtotal_rows_and_controls
+    RED: test_ra_lay7_refuses_fixture_dirs_and_allows_controls
+  [PASS] (a) new tests RED on base
+  [PASS] (a) F1-A test RED on base
+  [PASS] (a) CB-1 test RED on base
+  [PASS] (a) R-A test RED on base
+  [PASS] (a) G-A test RED on base
+  [PASS] (a) K-A test RED on base
+  [PASS] (a) LAY-5 test RED on base
+  [PASS] (a) O2 test RED on base
+  [PASS] (a) N1-FU-09 test RED on base
+  test_n1_fu.py (head version) on base: rc=1 Ran 15 tests in 0.021s FAILED (failures=1) RED=['test_13_lay5_item_after_subtotal_routes_fail']
+
+=== (b) head: new tests GREEN ===
+  result: rc=0 Ran 9 tests in 8.446s OK
+  [PASS] (b) new tests GREEN on head
+
+=== (c) per-item reverts: one fixed file replaced by its base version in a scratch copy of the head ===
+  F1-A+CB-1: revert ['src/gemini_client.py'] to base: rc=1 Ran 9 tests in 8.370s FAILED (failures=2)
+    RED: test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended
+    RED: test_f1a_duplicate_json_key_in_ledger_rejected
+  [PASS] (c) F1-A+CB-1 revert RED
+  R-A: revert ['src/run_scope_b_ocr.py'] to base: rc=1 Ran 9 tests in 16.689s FAILED (failures=1)
+    RED: test_ra_lay7_refuses_fixture_dirs_and_allows_controls
+  [PASS] (c) R-A revert RED
+  G-A: revert ['src/render_lay7_images.py'] to base: rc=1 Ran 9 tests in 8.322s FAILED (failures=1)
+    RED: test_ga_symlink_refused_and_full_manifest_schema_checked
+  [PASS] (c) G-A revert RED
+  K-A: revert ['tests/compare_lay7_images.py'] to base: rc=1 Ran 9 tests in 8.404s FAILED (errors=1)
+    RED: test_ka_ocr_sha_and_reextract_verification
+  [PASS] (c) K-A revert RED
+  LAY-5+O2: revert ['src/layout_adapter.py'] to base: rc=1 Ran 9 tests in 8.374s FAILED (failures=2)
+    RED: test_lay5_dollar_row_after_subtotal_routes_fail_and_duplicate_label_control
+    RED: test_o2_lay3_malformed_post_subtotal_rows_and_controls
+  [PASS] (c) LAY-5+O2 revert RED
+  N1-FU-09: revert ['src/extractor.py'] to base: rc=1 Ran 9 tests in 8.327s FAILED (failures=1)
+    RED: test_n1_fu_09_pipe_without_spaces_after_subtotal
+  [PASS] (c) N1-FU-09 revert RED
+
+=== (d) CB-1 suffix rule (the helium build version) in a scratch copy of the head ===
+  gemini_client.py from 60c579ff (suffix rule): rc=1 Ran 9 tests in 8.563s FAILED (failures=1)
+    RED: test_cb1_non_jsonl_file_not_appended_control_damaged_jsonl_appended
+  [PASS] (d) suffix rule RED
+
+RESULT: ALL CAN-FAIL PROOFS PASS

@@ -1,0 +1,16 @@
+dup.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=58 bytes_after=477 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/dup.jsonl line 1 is invalid JSON: du'
+dup_other_key.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=52 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/dup_other_key.jsonl line 1 is invali'
+good.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=38 bytes_after=337 appended=True err='None'
+png.txt: ok=False ledger_damaged=True calls=0 bytes_before=520 bytes_after=520 appended=False err="ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/png.txt is not valid UTF-8: 'utf-8' "
+plain.txt: ok=False ledger_damaged=True calls=0 bytes_before=25 bytes_after=25 appended=False err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/plain.txt line 1 is invalid JSON: Ex'
+array.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=6 bytes_after=6 appended=False err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/array.jsonl line 1 is not a JSON obj'
+badjson.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=10 bytes_after=473 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/badjson.jsonl line 1 is invalid JSON'
+truncated.jsonl: ok=False ledger_damaged=True calls=0 bytes_before=35 bytes_after=469 appended=True err='ledger damaged or unreadable: ledger /tmp/tmphyf5j98o/truncated.jsonl line 1 is invalid JS'
+empty.jsonl: ok=True ledger_damaged=False calls=1 bytes_before=0 bytes_after=299 appended=True err='None'
+R-A fixtures/images exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/lay7 exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/scope-b exit 2 error: GEMINI_API_KEY is not set
+R-A fixtures/images/lay7-run exit 2 error: GEMINI_API_KEY is not set
+R-A outputs/x exit 2 error: GEMINI_API_KEY is not set
+G-A symlink write exit 1 files in target 0 | check-disk exit 1 error: refusing symlinked lay7 directory /tmp/tmphyf5j98o/lab/fixtures/images/lay7
+error: refusing symlinked lay7 directory /tmp/tmphyf5j98o/lab/fixtures/images/lay7

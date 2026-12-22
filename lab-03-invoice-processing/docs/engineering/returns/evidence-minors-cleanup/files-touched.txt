@@ -1,0 +1,9 @@
+A	lab-03-invoice-processing/docs/engineering/plans/lab03-minors-cleanup-plan-2026-12-22.md
+M	lab-03-invoice-processing/src/extractor.py
+M	lab-03-invoice-processing/src/gemini_client.py
+M	lab-03-invoice-processing/src/layout_adapter.py
+M	lab-03-invoice-processing/src/render_lay7_images.py
+M	lab-03-invoice-processing/src/run_scope_b_ocr.py
+M	lab-03-invoice-processing/tests/compare_lay7_images.py
+A	lab-03-invoice-processing/tests/test_minors_cleanup.py
+M	lab-03-invoice-processing/tests/test_n1_fu.py
