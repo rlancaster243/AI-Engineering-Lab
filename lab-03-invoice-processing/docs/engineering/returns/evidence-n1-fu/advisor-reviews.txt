@@ -1,0 +1,6 @@
+Advisor reviews for L03-N1-FU (gemini-4-neon through the Helium-capable harness)
+Round 1 on 1cd6b1fa49c93b60d058beb1fc5f6bc1caa91e2b: 0 CRITICAL, 0 MAJOR, 0 MINOR, 0 NIT. VERDICT: CLEAN.
+Seat review after round 1: 1 test gap. test_10 did not assert the F3 item count. A mutation that starts the later scan at the stop label adds the F3 item (LAY-3-INV-003, 3 to 4 items) and keeps route human-review.
+Fix in df1fa8cd4016e27061e602b0b7b5b11ad3d09c58: test_10 asserts the item count for 3 inserted labels. Adds test_13 (LAY-5 route human-review), test_14 (LAY-5 duplicate Currency), test_15 (malformed row kept as a malformed item).
+Round 2 on df1fa8cd4016e27061e602b0b7b5b11ad3d09c58: 0 CRITICAL, 0 MAJOR, 0 MINOR, 0 NIT. VERDICT: CLEAN.
+Response model ids: gemini-4-neon on every advisor turn. gemini-helium on every builder turn.

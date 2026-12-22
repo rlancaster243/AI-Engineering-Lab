@@ -1,0 +1,7 @@
+commit order on gemini/lab03-n1-fu
+fc919a49155db6b4f2fc2fd1b0c2b3981895ae7b | 2026-12-22 07:42:55 -0600 | parents=b7b09e1 | Lab 03 N1 follow-up: packet plan for the post-Subtotal line-item fix
+1cd6b1fa49c93b60d058beb1fc5f6bc1caa91e2b | 2026-12-22 07:46:53 -0600 | parents=fc919a4 | Lab 03 N1 follow-up: helium build keeps line items printed after Subtotal, with N1 regression tests
+df1fa8cd4016e27061e602b0b7b5b11ad3d09c58 | 2026-12-22 08:01:31 -0600 | parents=1cd6b1f | Lab 03 N1 follow-up: seat review fixes, F3 item count assertion and LAY-5 and malformed-item tests
+
+files in first commit:
+A	lab-03-invoice-processing/docs/engineering/lab03-n1-fu-plan-2026-12-22.md
