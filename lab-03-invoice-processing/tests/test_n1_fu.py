@@ -247,16 +247,25 @@ class TestN1FollowUp(unittest.TestCase):
 
     def test_10_f3_label_then_item_before_subtotal_lay3(self) -> None:
         base_text = fake_ocr.fake_ocr(LAYOUTS_DIR / PASSING_FIXTURES["LAY-3"])
-        tampered = self._insert_before_subtotal(
-            base_text, "Subtotal:", ["Currency: XXX", EXTRA_ITEMS["LAY-3"]]
-        )
-        lid, rec = layout_adapter.adapt(tampered)
-        self.assertEqual(lid, "LAY-3")
-        self.assertEqual(self._route(rec), "human-review")
-        self.assertIn(
-            {"field": "line_items", "reason": "line item after label line"},
-            rec["missing"],
-        )
+        _, base_rec = layout_adapter.adapt(base_text)
+        base_count = len(base_rec["line_items"])
+        for label_line in (
+            "Currency: XXX",
+            "Vendor: Other Co.",
+            "Invoice ID: INV-999",
+        ):
+            tampered = self._insert_before_subtotal(
+                base_text, "Subtotal:", [label_line, EXTRA_ITEMS["LAY-3"]]
+            )
+            lid, rec = layout_adapter.adapt(tampered)
+            self.assertEqual(lid, "LAY-3", label_line)
+            self.assertEqual(len(rec["line_items"]), base_count, label_line)
+            self.assertEqual(self._route(rec), "human-review", label_line)
+            self.assertIn(
+                {"field": "line_items", "reason": "line item after label line"},
+                rec["missing"],
+                label_line,
+            )
 
     def test_11_non_regression_layouts_and_wp1(self) -> None:
         layouts_result = json.loads(LAYOUTS_RESULT_PATH.read_text(encoding="utf-8"))
@@ -289,6 +298,59 @@ class TestN1FollowUp(unittest.TestCase):
         source = (SRC_DIR / "extractor.py").read_text(encoding="utf-8")
         forbidden = "ground" + "-truth"
         self.assertNotIn(forbidden, source)
+
+    def test_13_lay5_item_after_subtotal_routes_human_review(self) -> None:
+        base_text = fake_ocr.fake_ocr(LAYOUTS_DIR / PASSING_FIXTURES["LAY-5"])
+        _, base_rec = layout_adapter.adapt(base_text)
+        base_count = len(base_rec["line_items"])
+
+        tampered = self._insert_after_last(
+            base_text, "Subtotal:", [EXTRA_ITEMS["LAY-5"]]
+        )
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-5")
+        self.assertEqual(len(rec["line_items"]), base_count + 1)
+        self.assertEqual(self._route(rec), "human-review")
+
+    def test_14_duplicate_currency_after_subtotal_lay5(self) -> None:
+        base_text = fake_ocr.fake_ocr(LAYOUTS_DIR / PASSING_FIXTURES["LAY-5"])
+        _, base_rec = layout_adapter.adapt(base_text)
+        base_count = len(base_rec["line_items"])
+
+        tampered = base_text.rstrip("\r\n") + "\nCurrency: XXX\n"
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-5")
+        self.assertEqual(len(rec["line_items"]), base_count)
+        self.assertEqual(self._route(rec), "human-review")
+        self.assertIn(
+            {"field": "currency", "reason": "duplicate label"},
+            rec["missing"],
+        )
+
+    def test_15_malformed_row_after_subtotal_recorded_as_malformed_item(self) -> None:
+        base_text = fake_ocr.fake_ocr(CORPUS_DIR / "INV-001.txt")
+        tampered = self._insert_after_last(
+            base_text, "Subtotal:", [MALFORMED_ROW]
+        )
+        rec = extractor.extract(tampered, "INV-001")
+        self.assertEqual(
+            rec["line_items"][-1],
+            {
+                "line_no": None,
+                "description": None,
+                "quantity": None,
+                "unit_price": None,
+                "amount": None,
+            },
+        )
+        self.assertTrue(
+            any(
+                entry.get("field") == "line_items[3].amount"
+                and str(entry.get("reason", "")).startswith("malformed line item")
+                for entry in rec["missing"]
+            ),
+            rec["missing"],
+        )
 
 
 if __name__ == "__main__":
