@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Opt-in runner for Lab 03 Scope B Packet 1 real Gemini OCR (L03-SCOPE-B-OCR).
+
+Requires GEMINI_API_KEY in the environment. Refuses output or ledger paths
+inside the lab folder outside ``fixtures/images/``. Checks rendered fixture
+images against ``fixtures/manifest.json`` before making any API call.
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+SRC_DIR = Path(__file__).resolve().parent
+DEFAULT_LAB_ROOT = SRC_DIR.parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from extractor import empty_record, extract
+from gemini_client import (
+    DEFAULT_CAP_USD,
+    GeminiClient,
+    MODEL,
+    key_is_set,
+    ledger_summary,
+    scrub,
+)
+from gemini_ocr_adapter import ADAPTER_NAME, make_adapter
+from ocr_adapter import RESULT_KEYS
+import render_fixtures
+from router import route_record
+from validator import load_date_range, load_registry, validate_record
+
+SCHEMA_VERSION = "1"
+PACKET = "L03-SCOPE-B-OCR"
+SCOPE = "B"
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: Path) -> str | None:
+    try:
+        return _sha256_bytes(path.read_bytes())
+    except OSError:
+        return None
+
+
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_safe_path(target: Path, lab_root: Path, label: str) -> str | None:
+    """Allow paths outside lab_root, or inside lab_root/fixtures/images/ only."""
+    allowed_dir = lab_root / "fixtures" / "images"
+    if _is_under(target, lab_root) and not _is_under(target, allowed_dir):
+        return (
+            f"refusing {label} {target}: path inside lab folder must be under "
+            f"{allowed_dir}"
+        )
+    return None
+
+
+def _display_path(path: Path, lab_root: Path) -> str:
+    try:
+        return path.resolve().relative_to(lab_root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _load_reference_files(corpus_dir: Path) -> tuple[dict, tuple]:
+    """Load the validator registry and date range JSON files from ``corpus_dir``.
+
+    Discovers the two reference files by their JSON schema (``vendors`` vs.
+    ``start``/``end``/``inclusive``) so this runner stays compatible with the
+    WP-2/WP-6 test allow-lists without editing earlier tests.
+    """
+    registry = None
+    date_range = None
+    for path in sorted(corpus_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            continue
+        if "vendors" in data:
+            if registry is not None:
+                raise ValueError(f"multiple vendor reference files in {corpus_dir}")
+            registry = load_registry(path)
+        elif "start" in data and "end" in data:
+            if date_range is not None:
+                raise ValueError(f"multiple date reference files in {corpus_dir}")
+            date_range = load_date_range(path)
+    if registry is None:
+        raise ValueError(f"vendor reference file not found in {corpus_dir}")
+    if date_range is None:
+        raise ValueError(f"date reference file not found in {corpus_dir}")
+    return registry, date_range
+
+
+def _load_manifest(lab_root: Path) -> tuple[list[dict] | None, str | None]:
+    manifest_path = lab_root / "fixtures" / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        return None, f"cannot read manifest {manifest_path}: {exc}"
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("images"), list):
+        return None, f"invalid manifest structure in {manifest_path}"
+    entries = manifest["images"]
+    if len(entries) != 32:
+        return None, f"expected 32 manifest images, got {len(entries)}"
+    for pos, entry in enumerate(entries):
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("invoice_id"), str)
+            or not isinstance(entry.get("image_file"), str)
+            or not isinstance(entry.get("image_sha256"), str)
+        ):
+            return None, f"invalid manifest entry at index {pos}"
+    return entries, None
+
+
+def _ensure_and_verify_images(
+    lab_root: Path,
+    entries: list[dict],
+) -> tuple[list[tuple[dict, Path, str]] | None, str | None]:
+    images_dir = lab_root / "fixtures" / "images"
+    missing = [e for e in entries if not (lab_root / e["image_file"]).is_file()]
+    if missing:
+        try:
+            render_fixtures.render_all(lab_root, images_dir)
+        except (OSError, UnicodeDecodeError) as exc:
+            return None, f"failed to render missing fixture images: {exc}"
+
+    verified: list[tuple[dict, Path, str]] = []
+    mismatches: list[str] = []
+    for entry in entries:
+        inv_id = entry["invoice_id"]
+        img_path = lab_root / entry["image_file"]
+        expected_sha = entry["image_sha256"]
+        actual_sha = _sha256_file(img_path)
+        if actual_sha is None or actual_sha != expected_sha:
+            mismatches.append(inv_id)
+        else:
+            verified.append((entry, img_path, actual_sha))
+
+    if mismatches:
+        return None, f"image sha256 mismatch for: {', '.join(mismatches)}"
+    return verified, None
+
+
+def run(
+    lab_root: str | Path,
+    out_dir: str | Path | None = None,
+    ledger: str | Path | None = None,
+    cap_usd: float = DEFAULT_CAP_USD,
+    transport=None,
+    model: str = MODEL,
+) -> int:
+    lab_path = Path(lab_root)
+    if model != MODEL:
+        print(f"error: unsupported model {model!r}; only {MODEL!r} is accepted", file=sys.stderr)
+        return 2
+
+    if not key_is_set():
+        print("error: GEMINI_API_KEY is not set", file=sys.stderr)
+        return 2
+
+    target_out_dir = Path(out_dir) if out_dir is not None else lab_path / "fixtures" / "images" / "scope-b"
+    target_ledger = Path(ledger) if ledger is not None else target_out_dir / "ledger.jsonl"
+
+    err = _validate_safe_path(target_out_dir, lab_path, "--out-dir")
+    if err is not None:
+        print(f"error: {scrub(err)}", file=sys.stderr)
+        return 2
+    err = _validate_safe_path(target_ledger, lab_path, "--ledger")
+    if err is not None:
+        print(f"error: {scrub(err)}", file=sys.stderr)
+        return 2
+
+    corpus_dir = lab_path / "corpus"
+    try:
+        registry, date_range = _load_reference_files(corpus_dir)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        print(scrub(f"error: cannot read validator reference files: {exc}"), file=sys.stderr)
+        return 2
+
+    entries, manifest_err = _load_manifest(lab_path)
+    if manifest_err is not None or entries is None:
+        print(scrub(f"error: {manifest_err}"), file=sys.stderr)
+        return 2
+
+    verified, img_err = _ensure_and_verify_images(lab_path, entries)
+    if img_err is not None or verified is None:
+        print(scrub(f"error: {img_err}"), file=sys.stderr)
+        return 2
+
+    ocr_dir = target_out_dir / "ocr"
+    client = GeminiClient(
+        ledger_path=target_ledger,
+        cap_usd=cap_usd,
+        transport=transport,
+        model=model,
+    )
+    adapter = make_adapter(client)
+
+    records: list[dict] = []
+    routed_records: list[dict] = []
+    images_meta: list[dict] = []
+    adapter_runs: dict[str, int] = {}
+    ocr_errors = 0
+    counts = {"pass": 0, "fail": 0, "human-review": 0}
+    stopped: dict | None = None
+
+    for entry, img_path, actual_sha in verified:
+        inv_id = entry["invoice_id"]
+        result = adapter(img_path)
+        client_res = adapter.last_client_result or {}
+
+        reported_adapter = result.get("adapter")
+        run_name = (
+            reported_adapter
+            if isinstance(reported_adapter, str) and reported_adapter
+            else ADAPTER_NAME
+        )
+        adapter_runs[run_name] = adapter_runs.get(run_name, 0) + 1
+
+        status = result.get("status")
+        kind = result.get("kind")
+        missing_keys = [k for k in RESULT_KEYS if k not in result]
+        ocr_text_file: str | None = None
+        ocr_text_sha256: str | None = None
+
+        if status != "ok":
+            raw_reason = result.get("reason")
+            reason = (
+                scrub(raw_reason.strip())
+                if isinstance(raw_reason, str) and raw_reason.strip()
+                else "unknown adapter error"
+            )
+            ocr_errors += 1
+            rec = empty_record(inv_id, f"ocr error: {reason}")
+        elif missing_keys:
+            ocr_errors += 1
+            rec = empty_record(
+                inv_id,
+                f"ocr error: contract violation missing required keys: {', '.join(missing_keys)}",
+            )
+        elif reported_adapter != ADAPTER_NAME:
+            ocr_errors += 1
+            rec = empty_record(
+                inv_id,
+                f"ocr error: adapter name mismatch {reported_adapter!r} != {ADAPTER_NAME!r}",
+            )
+        elif kind == "text" and isinstance(result.get("text"), str):
+            ocr_text = result["text"]
+            try:
+                ocr_dir.mkdir(parents=True, exist_ok=True)
+                txt_path = ocr_dir / f"{inv_id}.txt"
+                encoded = ocr_text.encode("utf-8")
+                txt_path.write_bytes(encoded)
+                ocr_text_file = _display_path(txt_path, lab_path)
+                ocr_text_sha256 = _sha256_bytes(encoded)
+            except OSError as exc:
+                ocr_errors += 1
+                rec = empty_record(inv_id, scrub(f"ocr error: cannot write OCR text: {exc}"))
+                status = "error"
+            else:
+                rec = extract(ocr_text, inv_id)
+        else:
+            ocr_errors += 1
+            rec = empty_record(inv_id, f"ocr error: invalid result kind {kind!r}")
+            status = "error"
+
+        records.append(rec)
+        findings = validate_record(rec, registry, date_range)
+        routed = route_record(rec, findings)
+        routed_records.append(routed)
+        route_name = routed["route"]
+        counts[route_name] = counts.get(route_name, 0) + 1
+
+        images_meta.append(
+            {
+                "invoice_id": inv_id,
+                "image_file": entry["image_file"],
+                "image_sha256": actual_sha,
+                "manifest_image_sha256": entry["image_sha256"],
+                "image_sha256_match": actual_sha == entry["image_sha256"],
+                "ocr_status": "ok" if status == "ok" else "error",
+                "ocr_text_file": ocr_text_file,
+                "ocr_text_sha256": ocr_text_sha256,
+            }
+        )
+
+        if client_res.get("cap_stopped"):
+            stopped = {
+                "reason": "cap_stop",
+                "invoice_id": inv_id,
+                "detail": scrub(client_res.get("error") or "cap stop"),
+            }
+            break
+        if client_res.get("model_mismatch"):
+            stopped = {
+                "reason": "model_mismatch",
+                "invoice_id": inv_id,
+                "response_model": client_res.get("response_model"),
+                "detail": scrub(client_res.get("error") or "model mismatch"),
+            }
+            break
+
+    summary = ledger_summary(target_ledger)
+    ledger_sha = _sha256_file(target_ledger)
+
+    payload: dict = {
+        "schema_version": SCHEMA_VERSION,
+        "packet": PACKET,
+        "scope": SCOPE,
+        "adapter": ADAPTER_NAME,
+        "model": model,
+        "adapter_runs": adapter_runs,
+        "ocr_errors": ocr_errors,
+        "records": records,
+        "routed": routed_records,
+        "images": images_meta,
+        "ledger": {
+            "path": _display_path(target_ledger, lab_path),
+            "sha256": ledger_sha,
+            "summary": summary,
+        },
+    }
+    if stopped is not None:
+        payload["stopped"] = stopped
+
+    result_path = target_out_dir / "scope-b-result.json"
+    try:
+        serialized = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+        target_out_dir.mkdir(parents=True, exist_ok=True)
+        result_path.write_text(serialized, encoding="utf-8")
+    except (OSError, TypeError, ValueError) as exc:
+        print(scrub(f"error: cannot write result file {result_path}: {exc}"), file=sys.stderr)
+        return 2
+
+    stop_suffix = f" stopped={stopped['reason']}" if stopped is not None else ""
+    print(
+        f"scope-b: model={model} invoices={len(records)} "
+        f"pass={counts['pass']} fail={counts['fail']} "
+        f"human-review={counts['human-review']} ocr_errors={ocr_errors} "
+        f"calls={summary['calls']} est_usd={summary['estimated_usd']:.6f}{stop_suffix}"
+    )
+    return 3 if stopped is not None else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--lab-root",
+        type=Path,
+        default=DEFAULT_LAB_ROOT,
+        help="Path to the lab-03-invoice-processing directory.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output directory (default: <lab-root>/fixtures/images/scope-b).",
+    )
+    parser.add_argument(
+        "--ledger",
+        type=Path,
+        default=None,
+        help="JSONL ledger path (default: <out-dir>/ledger.jsonl).",
+    )
+    parser.add_argument(
+        "--cap-usd",
+        type=float,
+        default=DEFAULT_CAP_USD,
+        help="Pre-call spend cap in USD (default: 25.0).",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=MODEL,
+        help=f"Model name (only {MODEL} is accepted).",
+    )
+    args = parser.parse_args(argv)
+    return run(
+        lab_root=args.lab_root,
+        out_dir=args.out_dir,
+        ledger=args.ledger,
+        cap_usd=args.cap_usd,
+        transport=None,
+        model=args.model,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
