@@ -22,6 +22,7 @@ import router  # noqa: E402
 import validator  # noqa: E402
 
 EXTRA_ITEM_LINE = "4   Extra item                     1        30.00    30.00"
+EXTRA_ITEM_LINE_2 = "5   Extra item two                 1        20.00    20.00"
 
 
 class TestLayoutsFollowUp(unittest.TestCase):
@@ -38,6 +39,11 @@ class TestLayoutsFollowUp(unittest.TestCase):
         idx = next(i for i, ln in enumerate(lines) if ln.strip().startswith("Subtotal:"))
         return "\n".join(lines[:idx] + new_lines + lines[idx:]) + "\n"
 
+    def _insert_after(self, text: str, prefix: str, new_lines: list[str]) -> str:
+        lines = text.splitlines()
+        idx = next(i for i, ln in enumerate(lines) if ln.strip().startswith(prefix))
+        return "\n".join(lines[: idx + 1] + new_lines + lines[idx + 1 :]) + "\n"
+
     def test_f2_duplicate_conflicting_labels_lay3_and_lay5(self) -> None:
         cases = (
             ("LAY-3-INV-003.txt", "LAY-3"),
@@ -53,10 +59,7 @@ class TestLayoutsFollowUp(unittest.TestCase):
                 tampered = base + dup_line + "\n"
                 lid, rec = layout_adapter.adapt(tampered)
                 route = self._route(rec)
-                self.assertTrue(
-                    lid == expected_layout or route == "human-review",
-                    f"{fname} + {dup_line}: lid={lid!r}, route={route!r}",
-                )
+                self.assertEqual(lid, expected_layout, f"{fname} + {dup_line}")
                 self.assertEqual(route, "human-review", f"{fname} + {dup_line}")
                 self.assertIn(
                     {"field": field, "reason": "duplicate label"},
@@ -145,6 +148,91 @@ class TestLayoutsFollowUp(unittest.TestCase):
     def test_f1_clean_money_leading_zero_group(self) -> None:
         self.assertEqual(layout_adapter._clean_money("$0,018.90"), "18.90")
         self.assertEqual(layout_adapter._clean_money("$0018.90"), "0018.90")
+
+    def test_edge_indented_duplicate_lay3_and_lay5(self) -> None:
+        for fname, expected_layout in (
+            ("LAY-3-INV-003.txt", "LAY-3"),
+            ("LAY-5-INV-005.txt", "LAY-5"),
+        ):
+            base = fake_ocr.fake_ocr(LAYOUTS_DIR / fname)
+            tampered = base + "  Total: 999.99\n"
+            lid, rec = layout_adapter.adapt(tampered)
+            self.assertEqual(lid, expected_layout, fname)
+            self.assertEqual(self._route(rec), "human-review", fname)
+            self.assertIn(
+                {"field": "total", "reason": "duplicate label"},
+                rec["missing"],
+                fname,
+            )
+
+    def test_edge_mid_text_duplicate_currency_lay3_and_lay5(self) -> None:
+        for fname, expected_layout in (
+            ("LAY-3-INV-003.txt", "LAY-3"),
+            ("LAY-5-INV-005.txt", "LAY-5"),
+        ):
+            base = fake_ocr.fake_ocr(LAYOUTS_DIR / fname)
+            tampered = self._insert_after(base, "Currency: USD", ["Currency: XXX"])
+            lid, rec = layout_adapter.adapt(tampered)
+            self.assertEqual(lid, expected_layout, fname)
+            self.assertEqual(self._route(rec), "human-review", fname)
+
+    def test_edge_crlf_f2_append_lay3_and_lay5(self) -> None:
+        for fname, expected_layout in (
+            ("LAY-3-INV-003.txt", "LAY-3"),
+            ("LAY-5-INV-005.txt", "LAY-5"),
+        ):
+            base = fake_ocr.fake_ocr(LAYOUTS_DIR / fname)
+            tampered = (base + "Total: 999.99\n").replace("\n", "\r\n")
+            lid, rec = layout_adapter.adapt(tampered)
+            self.assertEqual(lid, expected_layout, fname)
+            self.assertEqual(self._route(rec), "human-review", fname)
+
+    def test_edge_f3_crlf_lay3(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-3-INV-003.txt")
+        tampered = self._insert_before_subtotal(
+            base, ["Currency: XXX", EXTRA_ITEM_LINE]
+        ).replace("\n", "\r\n")
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-3")
+        self.assertEqual(self._route(rec), "human-review")
+
+    def test_edge_f3_label_with_no_item_after_lay3(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-3-INV-003.txt")
+        tampered = self._insert_before_subtotal(base, ["Currency: XXX"])
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-3")
+        self.assertNotEqual(self._route(rec), "pass")
+
+    def test_edge_f3_two_extra_items_after_label_lay3(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-3-INV-003.txt")
+        tampered = self._insert_before_subtotal(
+            base, ["Currency: XXX", EXTRA_ITEM_LINE, EXTRA_ITEM_LINE_2]
+        )
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertEqual(lid, "LAY-3")
+        self.assertEqual(self._route(rec), "human-review")
+
+    def test_edge_f3_no_subtotal_line_lay3(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-3-INV-003.txt")
+        tampered = (
+            "\n".join(
+                ln for ln in base.splitlines() if not ln.strip().startswith("Subtotal:")
+            )
+            + "\n"
+        )
+        lid, rec = layout_adapter.adapt(tampered)
+        self.assertNotEqual(self._route(rec), "pass")
+
+    def test_edge_lay6_unchanged(self) -> None:
+        base = fake_ocr.fake_ocr(LAYOUTS_DIR / "LAY-6-INV-006.txt")
+        lid_diff, rec_diff = layout_adapter.adapt(base + "Total: 999.99\n")
+        self.assertEqual(lid_diff, "LAY-6")
+        self.assertEqual(self._route(rec_diff), "human-review")
+
+        total_line = next(ln for ln in base.splitlines() if ln.strip().startswith("Total:"))
+        lid_same, rec_same = layout_adapter.adapt(base + total_line + "\n")
+        self.assertEqual(lid_same, "LAY-6")
+        self.assertEqual(self._route(rec_same), "pass")
 
 
 if __name__ == "__main__":
