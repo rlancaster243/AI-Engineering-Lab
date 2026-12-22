@@ -26,6 +26,9 @@ _KEY_RE = re.compile(r"AIza[0-9A-Za-z_\-]{10,}")
 class SpeechClientError(Exception):
     """Base error for Gemini speech client failures."""
 
+    def __init__(self, message=""):
+        super().__init__(scrub(message))
+
 
 class MissingApiKeyError(SpeechClientError):
     """Raised when GEMINI_API_KEY is missing or blank."""
@@ -88,7 +91,7 @@ def spent(ledger_path) -> float:
     try:
         text = path.read_bytes().decode("utf-8", errors="strict")
     except (OSError, UnicodeDecodeError) as exc:
-        raise LedgerCorruptedError(f"ledger unreadable: {exc}") from exc
+        raise LedgerCorruptedError(scrub(f"ledger unreadable: {exc}")) from exc
     total = 0.0
     for idx, line in enumerate(text.splitlines(), 1):
         s = line.strip()
@@ -97,21 +100,21 @@ def spent(ledger_path) -> float:
         try:
             row = json.loads(s, object_pairs_hook=_reject_duplicate_keys)
         except (ValueError, TypeError) as exc:
-            raise LedgerCorruptedError(f"bad JSON on line {idx}: {exc}") from exc
+            raise LedgerCorruptedError(scrub(f"bad JSON on line {idx}: {exc}")) from exc
         if not isinstance(row, dict):
-            raise LedgerCorruptedError(f"line {idx} is not a JSON object")
+            raise LedgerCorruptedError(scrub(f"line {idx} is not a JSON object"))
         val = row.get("estimated_usd")
         if isinstance(val, bool) or not isinstance(val, (int, float)):
-            raise LedgerCorruptedError(f"line {idx} invalid estimated_usd")
+            raise LedgerCorruptedError(scrub(f"line {idx} invalid estimated_usd"))
         try:
             fval = float(val)
         except OverflowError as exc:
-            raise LedgerCorruptedError(f"line {idx} estimated_usd overflow") from exc
+            raise LedgerCorruptedError(scrub(f"line {idx} estimated_usd overflow")) from exc
         if not math.isfinite(fval) or fval < 0:
-            raise LedgerCorruptedError(f"line {idx} estimated_usd out of range")
+            raise LedgerCorruptedError(scrub(f"line {idx} estimated_usd out of range"))
         total += fval
         if not math.isfinite(total):
-            raise LedgerCorruptedError(f"line {idx} ledger total overflow")
+            raise LedgerCorruptedError(scrub(f"line {idx} ledger total overflow"))
     return total
 
 
@@ -232,7 +235,7 @@ class GeminiSpeechClient:
 
     def _pre_call_check(self, model, model_index, case_id, turn, try_num, direction):
         if not key_is_set():
-            raise MissingApiKeyError("GEMINI_API_KEY is not set")
+            raise MissingApiKeyError(scrub("GEMINI_API_KEY is not set"))
         try:
             cur_spent = spent(self.ledger_path)
         except LedgerCorruptedError as exc:
@@ -243,7 +246,7 @@ class GeminiSpeechClient:
         if cur_spent + self.next_call_estimate_usd > self.cap_usd:
             self._record("cap_stop", model, "", model_index, "", case_id, turn,
                          try_num, direction, False, "spend cap reached", None, 0, 0, 0.0, 0.0)
-            raise SpendCapReachedError("spend cap reached")
+            raise SpendCapReachedError(scrub("spend cap reached"))
 
     def _call_chain(self, models, body, case_id, turn, direction, expect_audio=False):
         body_bytes = json.dumps(body).encode("utf-8")
@@ -308,10 +311,10 @@ class GeminiSpeechClient:
                     break
                 self._record("call", model, "", idx, "http_4xx_fatal", case_id, turn,
                              try_num, direction, False, err_txt, status, 0, 0, 0.0, lat)
-                raise SpeechClientError(f"fatal HTTP {status} from {model}: {scrub(err_txt)}")
+                raise SpeechClientError(scrub(f"fatal HTTP {status} from {model}: {err_txt}"))
         self._record("all_models_exhausted", "", "", -1, "all_models_exhausted", case_id, turn,
                      0, direction, False, "all models exhausted", None, 0, 0, 0.0, 0.0)
-        raise AllModelsExhaustedError("all models exhausted")
+        raise AllModelsExhaustedError(scrub("all models exhausted"))
 
     def transcribe_wav(self, wav_bytes: bytes, models, case_id="", turn=0, direction="stt") -> dict:
         body = {"contents": [{"parts": [

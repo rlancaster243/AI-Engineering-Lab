@@ -4,8 +4,9 @@ import hashlib
 import os
 from pathlib import Path
 
+from adapter_interfaces import STTAdapter, TTSAdapter
 from adapters import AdapterError
-from gemini_speech_client import SpeechClientError
+from gemini_speech_client import SpeechClientError, scrub
 
 
 class GeminiSTT:
@@ -21,8 +22,11 @@ class GeminiSTT:
         self._stt_models = tuple(stt_models)
         self._case_id = case_id
         self.transcripts: list[dict] = []
+        self.fatal_error = None
 
     def listen(self):
+        if self.fatal_error is not None:
+            raise AdapterError(scrub(str(self.fatal_error))) from self.fatal_error
         if self._pos >= len(self._turns):
             return {"kind": "hangup"}
         item = self._turns[self._pos]
@@ -33,7 +37,7 @@ class GeminiSTT:
         turn_num = int(item.get("turn", self._pos))
         wav_path = item.get("wav_path") or item.get("path")
         if not wav_path:
-            raise AdapterError(f"missing wav_path for turn {turn_num}")
+            raise AdapterError(scrub(f"missing wav_path for turn {turn_num}"))
         try:
             wav_bytes = Path(wav_path).read_bytes()
             res = self._client.transcribe_wav(
@@ -43,18 +47,22 @@ class GeminiSTT:
                 turn=turn_num,
                 direction="stt",
             )
-        except (SpeechClientError, OSError) as exc:
-            raise AdapterError(f"stt_failed:{exc}") from exc
+        except SpeechClientError as exc:
+            self.fatal_error = exc
+            raise AdapterError(scrub(str(exc))) from exc
+        except OSError as exc:
+            raise AdapterError(scrub(f"stt_failed:{exc}")) from exc
+        text = scrub(res["text"])
         self.transcripts.append({
             "case_id": self._case_id,
             "turn": turn_num,
             "wav_path": str(wav_path),
-            "text": res["text"],
+            "text": text,
             "model": res.get("model", ""),
-            "response_model": res.get("response_model", ""),
+            "response_model": scrub(res.get("response_model", "")),
             "response_shape": res.get("response_shape", ""),
         })
-        return {"kind": "caller", "text": res["text"]}
+        return {"kind": "caller", "text": text}
 
     @property
     def remaining(self):
@@ -105,7 +113,7 @@ class GeminiTTS:
             tmp_path.write_bytes(wav_bytes)
             os.replace(tmp_path, out_path)
         except (SpeechClientError, OSError, KeyError) as exc:
-            raise AdapterError(f"tts_failed:{exc}") from exc
+            raise AdapterError(scrub(f"tts_failed:{exc}")) from exc
         rec = {
             "path": str(out_path),
             "relpath": filename,
@@ -126,3 +134,7 @@ class GeminiTTS:
         was = self.playing
         self.playing = False
         return {"was_playing": was}
+
+
+STTAdapter.register(GeminiSTT)
+TTSAdapter.register(GeminiTTS)

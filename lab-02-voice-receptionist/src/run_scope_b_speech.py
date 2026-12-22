@@ -29,6 +29,7 @@ from gemini_speech_client import (  # noqa: E402
     GeminiSpeechClient,
     SpeechClientError,
     key_is_set,
+    scrub,
 )
 from loop import TurnLoop  # noqa: E402
 from speech_models import (  # noqa: E402
@@ -52,6 +53,18 @@ _WS_RE = re.compile(r"\s+")
 def spoken_text(text: str) -> str:
     """Remove bracketed stage/noise tags and collapse whitespace for TTS."""
     return _WS_RE.sub(" ", _BRACKET_TAG_RE.sub(" ", text or "")).strip()
+
+
+def _scrub_obj(obj):
+    if isinstance(obj, str):
+        return scrub(obj)
+    if isinstance(obj, dict):
+        return {k: _scrub_obj(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scrub_obj(v) for v in obj]
+    if isinstance(obj, tuple):
+        return [_scrub_obj(v) for v in obj]
+    return obj
 
 
 def _parse_csv(raw: str) -> list[str]:
@@ -187,6 +200,8 @@ def _replay_case(case: dict, test_set: dict, registry: dict, set_name: str,
     call_date = datetime.date.fromisoformat(test_set["call_date"])
     loop = TurnLoop(stt, tts, tool_layer, call_date, rec)
     result = loop.run()
+    if raw_stt.fatal_error is not None:
+        raise raw_stt.fatal_error
     log = {
         "case_id": case["case_id"],
         "outcome": result["outcome"],
@@ -212,7 +227,7 @@ def _replay_case(case: dict, test_set: dict, registry: dict, set_name: str,
             "turn": tnum,
             "lang": meta["lang"],
             "script_text": meta["script_text"],
-            "transcript": tr["text"],
+            "transcript": scrub(tr["text"]),
             "wav_relpath": meta["wav_relpath"],
             "stt_model": tr.get("model", ""),
             "response_shape": tr.get("response_shape", ""),
@@ -247,20 +262,20 @@ def main(argv=None, client_factory=None) -> int:
         stt_chain = resolve_model_chain(args.stt_model, stt_fallbacks, kind="stt")
         tts_chain = resolve_model_chain(args.tts_model, tts_fallbacks, kind="tts")
     except UnknownModelError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(scrub(f"error: {exc}"), file=sys.stderr)
         return 2
 
     run_dir = Path(args.run_dir)
     ledger_path = Path(args.ledger) if args.ledger else (run_dir / "spend-ledger.jsonl")
     wt_root = _find_worktree_root()
     if _is_inside_dir(run_dir, wt_root):
-        print(f"error: --run-dir must be outside the git worktree ({wt_root})", file=sys.stderr)
+        print(scrub(f"error: --run-dir must be outside the git worktree ({wt_root})"), file=sys.stderr)
         return 2
     if _is_inside_dir(ledger_path, wt_root):
-        print(f"error: --ledger must be outside the git worktree ({wt_root})", file=sys.stderr)
+        print(scrub(f"error: --ledger must be outside the git worktree ({wt_root})"), file=sys.stderr)
         return 2
     if not key_is_set():
-        print("error: GEMINI_API_KEY is not set", file=sys.stderr)
+        print(scrub("error: GEMINI_API_KEY is not set"), file=sys.stderr)
         return 2
 
     wp1_set, wp1_reg = _load_set_blind(LAB_DIR / "tests" / "caller-test-set.json", HERE / "patients.json")
@@ -342,24 +357,27 @@ def main(argv=None, client_factory=None) -> int:
                 "turn": rec_item["turn"],
                 "wav_relpath": rec_item["wav_relpath"],
                 "script_text": rec_item["script_text"],
-                "transcript": res["text"],
+                "transcript": scrub(res["text"]),
                 "stt_model": res.get("model", ""),
             })
     except SpeechClientError as exc:
-        print(f"speech run stopped: {exc}", file=sys.stderr)
+        print(scrub(f"speech run stopped: {exc}"), file=sys.stderr)
         return 1
 
     manifest_obj = {"schema": MANIFEST_SCHEMA, "files": manifest_files}
     manifest_bytes = _atomic_write_json(run_dir / "audio-manifest.json", manifest_obj)
-    transcripts_bytes = json.dumps(turns_out, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    scrubbed_turns = _scrub_obj(turns_out)
+    scrubbed_logs = _scrub_obj(replay_logs)
+    scrubbed_checks = _scrub_obj(recep_checks)
+    transcripts_bytes = json.dumps(scrubbed_turns, sort_keys=True, ensure_ascii=False).encode("utf-8")
     run_output = {
         "models": {"stt": stt_chain[0], "tts": tts_chain[0]},
         "fallbacks": {"stt": list(stt_chain[1:]), "tts": list(tts_chain[1:])},
-        "run_dir": str(run_dir),
-        "ledger_path": str(ledger_path),
-        "turns": turns_out,
-        "replay_logs": replay_logs,
-        "recep_sample_checks": recep_checks,
+        "run_dir": scrub(str(run_dir)),
+        "ledger_path": scrub(str(ledger_path)),
+        "turns": scrubbed_turns,
+        "replay_logs": scrubbed_logs,
+        "recep_sample_checks": scrubbed_checks,
         "audio_manifest_sha256": _sha256_bytes(manifest_bytes),
         "transcripts_sha256": _sha256_bytes(transcripts_bytes),
     }

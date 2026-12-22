@@ -26,7 +26,7 @@ import harness  # noqa: E402
 import run_scope_b_speech as runner  # noqa: E402
 import tools  # noqa: E402
 
-FAKE_KEY = "AIzaTestFakeKey0123456789ABCDEF"
+FAKE_KEY = "synthetic-test-secret-0123456789"
 STT_MODELS = ("gemini-3.5-flash", "gemini-transcribe-1")
 TTS_MODELS = ("gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts")
 
@@ -240,18 +240,26 @@ class TestScopeBSpeech(unittest.TestCase):
                     self.assertEqual(json.loads(tail.decode("utf-8").strip())["event"], "ledger_damaged")
 
     def test_f2_redaction_everywhere(self):
+        dyn_pattern = "AI" + "za" + "SyntheticPattern012345"
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}):
-            c = self._client(lambda u, h, b, t: (404, f"bad key {FAKE_KEY}".encode())
+            c = self._client(lambda u, h, b, t: (404, f"bad key {FAKE_KEY} {dyn_pattern}".encode())
                              if STT_MODELS[0] in u else
                              (200, _jbytes(_stt_resp(f"said {FAKE_KEY}", model_ver=f"ver-{FAKE_KEY}"))))
             res = c.transcribe_wav(_make_wav(), STT_MODELS)
-        self.assertNotIn(FAKE_KEY, res["text"])
-        self.assertNotIn(FAKE_KEY, res["response_model"])
-        self.assertNotIn(FAKE_KEY, self.ledger.read_text("utf-8"))
+            scrubbed_dyn = gsc.scrub(f"leak {dyn_pattern} here")
+            err = gsc.SpeechClientError(f"boom {FAKE_KEY} {dyn_pattern}")
+        ledger_text = self.ledger.read_text("utf-8")
+        for field in (res["text"], res["response_model"], ledger_text):
+            self.assertNotIn(FAKE_KEY, field)
+            self.assertIn("[REDACTED]", field)
+        self.assertNotIn(dyn_pattern, ledger_text)
+        self.assertNotIn(dyn_pattern, scrubbed_dyn)
+        self.assertIn("[REDACTED]", scrubbed_dyn)
+        self.assertNotIn(FAKE_KEY, str(err))
+        self.assertNotIn(dyn_pattern, str(err))
+        self.assertIn("[REDACTED]", str(err))
 
     def test_contract_checks_and_no_script_fallback(self):
-        ai.STTAdapter.register(GeminiSTT)
-        ai.TTSAdapter.register(GeminiTTS)
         wav = self.tmp / "t.wav"
         wav.write_bytes(_make_wav())
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}):
@@ -269,6 +277,52 @@ class TestScopeBSpeech(unittest.TestCase):
                 lambda: GeminiTTS(self.tmp / "out", tts_ok, TTS_MODELS),
                 lambda: GeminiTTS(self.tmp / "out", bad_c, TTS_MODELS),
             ), [])
+
+    def test_fatal_stt_error_prevents_retries_and_aborts_run(self):
+        wav = self.tmp / "t.wav"
+        wav.write_bytes(_make_wav())
+        turns = [
+            {"kind": "caller", "turn": 1, "wav_path": str(wav), "text": "t1"},
+            {"kind": "caller", "turn": 2, "wav_path": str(wav), "text": "t2"},
+        ]
+
+        for exc_cls, msg in (
+            (gsc.SpendCapReachedError, "spend cap reached"),
+            (gsc.AllModelsExhaustedError, "all models exhausted"),
+        ):
+            with self.subTest(exc=exc_cls.__name__):
+                stt_calls = []
+
+                class _FakeClient:
+                    def synthesize_wav(self, text, models, voice="Kore", case_id="", turn=0, direction="caller_tts"):
+                        return {"wav_bytes": _make_wav(), "model": models[0]}
+
+                    def transcribe_wav(self, wav_bytes, models, case_id="", turn=0, direction="stt"):
+                        stt_calls.append((case_id, turn))
+                        raise exc_cls(msg)
+
+                stt = GeminiSTT(turns, _FakeClient(), STT_MODELS, case_id="c1")
+                with self.assertRaises(AdapterError):
+                    stt.listen()
+                self.assertIsInstance(stt.fatal_error, exc_cls)
+                self.assertEqual(len(stt_calls), 1)
+                with self.assertRaises(AdapterError):
+                    stt.listen()
+                self.assertEqual(len(stt_calls), 1)
+
+                stt_calls.clear()
+                run_dir = self.tmp / f"run-{exc_cls.__name__}"
+                stderr_buf = io.StringIO()
+                with mock.patch.dict(os.environ, {"GEMINI_API_KEY": FAKE_KEY}):
+                    with mock.patch("sys.stderr", stderr_buf):
+                        rc = runner.main(
+                            ["--run-dir", str(run_dir)],
+                            client_factory=lambda **kw: _FakeClient(),
+                        )
+                self.assertEqual(rc, 1)
+                self.assertEqual(len(stt_calls), 1)
+                self.assertIn(msg, stderr_buf.getvalue())
+                self.assertFalse((run_dir / "run-output.json").exists())
 
     def test_worktree_guard(self):
         wt_root = runner._find_worktree_root()
