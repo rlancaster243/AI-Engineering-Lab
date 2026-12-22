@@ -92,13 +92,43 @@ def _extract_line_items(
         return None
 
     raw_rows: list[str] = []
-    for line in lines[start_idx:]:
+    stop_idx = None
+    for idx in range(start_idx, len(lines)):
+        line = lines[idx]
         stripped = line.strip()
         if not stripped:
             continue
         if any(line.startswith(prefix) for prefix in ALL_LABEL_PREFIXES):
+            stop_idx = idx
             break
         raw_rows.append(line)
+
+    if stop_idx is not None:
+        subtotal_idx = None
+        for idx in range(stop_idx, len(lines)):
+            if lines[idx].strip().startswith("Subtotal:"):
+                subtotal_idx = idx
+                break
+        if subtotal_idx is not None:
+            for line in lines[subtotal_idx + 1 :]:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if any(
+                    line.startswith(prefix) or stripped.startswith(prefix)
+                    for prefix in ALL_LABEL_PREFIXES
+                ):
+                    continue
+                if " | " in line:
+                    raw_rows.append(line)
+                else:
+                    parts = [
+                        part.strip()
+                        for part in re.split(r"\s{2,}", stripped)
+                        if part.strip()
+                    ]
+                    if len(parts) == 5 and INT_RE.fullmatch(parts[0]):
+                        raw_rows.append(" | ".join(parts))
 
     if not raw_rows:
         missing.append(
