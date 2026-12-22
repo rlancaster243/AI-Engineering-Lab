@@ -42,6 +42,10 @@ PROMPT = (
 )
 
 
+class LedgerCorruptedError(ValueError):
+    """Raised when a JSONL spend ledger cannot be decoded or validated safely."""
+
+
 def key_is_set() -> bool:
     """Return True when GEMINI_API_KEY is set and non-empty."""
     return bool(os.environ.get(ENV_API_KEY))
@@ -201,18 +205,47 @@ def build_ocr_body(png_bytes: bytes, prompt: str = PROMPT) -> dict:
 def _read_ledger_lines(path: Path) -> list[dict]:
     if not path.exists():
         return []
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise LedgerCorruptedError(f"ledger {path} is not valid UTF-8: {exc}") from exc
+
     items: list[dict] = []
-    with path.open("r", encoding="utf-8") as fh:
-        for line in fh:
-            s = line.strip()
-            if not s:
-                continue
-            try:
-                obj = json.loads(s)
-            except ValueError:
-                continue
-            if isinstance(obj, dict):
-                items.append(obj)
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s)
+        except ValueError as exc:
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} is invalid JSON: {exc}"
+            ) from exc
+        if not isinstance(obj, dict):
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} is not a JSON object"
+            )
+        if "estimated_usd" not in obj:
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} is missing estimated_usd"
+            )
+        est = obj["estimated_usd"]
+        if isinstance(est, bool) or not isinstance(est, (int, float)):
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} has invalid estimated_usd: {est!r}"
+            )
+        try:
+            fval = float(est)
+        except OverflowError as exc:
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} has overflowing estimated_usd: {est!r}"
+            ) from exc
+        if not math.isfinite(fval) or fval < 0.0:
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} has non-finite or negative estimated_usd: {est!r}"
+            )
+        items.append(obj)
     return items
 
 
@@ -243,9 +276,7 @@ def ledger_summary(path: str | Path) -> dict:
         input_tokens += _safe_int(item.get("input_tokens"))
         cached_tokens += _safe_int(item.get("cached_tokens"))
         output_tokens += _safe_int(item.get("output_tokens"))
-        est = item.get("estimated_usd")
-        if not isinstance(est, bool) and isinstance(est, (int, float)):
-            estimated_usd += float(est)
+        estimated_usd += float(item["estimated_usd"])
 
     return {
         "lines": len(entries),
@@ -291,7 +322,13 @@ class GeminiClient:
 
     def _append_ledger(self, record: dict) -> None:
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-        line = json.dumps(record, allow_nan=False) + "\n"
+        prefix = ""
+        if self.ledger_path.exists() and self.ledger_path.stat().st_size > 0:
+            with self.ledger_path.open("rb") as rfh:
+                rfh.seek(-1, os.SEEK_END)
+                if rfh.read(1) != b"\n":
+                    prefix = "\n"
+        line = prefix + json.dumps(record, allow_nan=False) + "\n"
         with self.ledger_path.open("a", encoding="utf-8") as fh:
             fh.write(line)
 
@@ -299,9 +336,7 @@ class GeminiClient:
         """Return total estimated_usd summed over ledger lines."""
         total = 0.0
         for item in _read_ledger_lines(self.ledger_path):
-            est = item.get("estimated_usd")
-            if not isinstance(est, bool) and isinstance(est, (int, float)):
-                total += float(est)
+            total += float(item["estimated_usd"])
         return total
 
     def generate(
@@ -319,6 +354,7 @@ class GeminiClient:
                 "error": f"{ENV_API_KEY} is not set",
                 "tries": 0,
                 "cap_stopped": False,
+                "ledger_damaged": False,
                 "model_mismatch": False,
                 "billing_error": False,
                 "response_model": None,
@@ -338,7 +374,43 @@ class GeminiClient:
         tries = 0
 
         for try_num in range(1, max_tries + 1):
-            spent_usd = self.spent()
+            try:
+                spent_usd = self.spent()
+            except (LedgerCorruptedError, OSError) as exc:
+                err_msg = scrub(f"ledger damaged or unreadable: {exc}")
+                try:
+                    self._append_ledger(
+                        {
+                            "ts": _now_iso(),
+                            "event": "ledger_damaged",
+                            "model": self.model,
+                            "response_model": None,
+                            "invoice_id": invoice_id,
+                            "try": try_num,
+                            "ok": False,
+                            "error": err_msg,
+                            "http_status": None,
+                            "input_tokens": 0,
+                            "cached_tokens": 0,
+                            "output_tokens": 0,
+                            "estimated_usd": 0.0,
+                            "latency_s": 0.0,
+                        }
+                    )
+                except OSError:
+                    pass
+                return {
+                    "ok": False,
+                    "text": None,
+                    "error": err_msg,
+                    "tries": tries,
+                    "cap_stopped": False,
+                    "ledger_damaged": True,
+                    "model_mismatch": False,
+                    "billing_error": False,
+                    "response_model": None,
+                }
+
             if not ((spent_usd + self.next_call_estimate_usd) <= self.cap_usd):
                 reason = (
                     f"cap stop: spent {spent_usd:.6f} + estimate "
@@ -368,6 +440,7 @@ class GeminiClient:
                     "error": scrub(reason),
                     "tries": tries,
                     "cap_stopped": True,
+                    "ledger_damaged": False,
                     "model_mismatch": False,
                     "billing_error": False,
                     "response_model": last_response_model,
@@ -415,6 +488,7 @@ class GeminiClient:
                     "error": err_msg,
                     "tries": tries,
                     "cap_stopped": False,
+                    "ledger_damaged": False,
                     "model_mismatch": False,
                     "billing_error": False,
                     "response_model": None,
@@ -450,6 +524,7 @@ class GeminiClient:
                     "error": last_error,
                     "tries": tries,
                     "cap_stopped": False,
+                    "ledger_damaged": False,
                     "model_mismatch": False,
                     "billing_error": False,
                     "response_model": None,
@@ -463,7 +538,8 @@ class GeminiClient:
                 if isinstance(response, dict) and isinstance(response.get("modelVersion"), str)
                 else None
             )
-            last_response_model = resp_model
+            safe_resp_model = scrub(resp_model) if isinstance(resp_model, str) else None
+            last_response_model = safe_resp_model
 
             if 200 <= status <= 299:
                 if isinstance(response, dict) and "_raw_error" in response:
@@ -492,6 +568,7 @@ class GeminiClient:
                         "error": err_msg,
                         "tries": tries,
                         "cap_stopped": False,
+                        "ledger_damaged": False,
                         "model_mismatch": False,
                         "billing_error": False,
                         "response_model": None,
@@ -499,7 +576,7 @@ class GeminiClient:
 
                 if resp_model not in ACCEPTED_RESPONSE_MODELS:
                     err_msg = scrub(
-                        f"model mismatch: response modelVersion {resp_model!r} "
+                        f"model mismatch: response modelVersion {safe_resp_model!r} "
                         f"not in {sorted(ACCEPTED_RESPONSE_MODELS)}"
                     )
                     self._append_ledger(
@@ -507,7 +584,7 @@ class GeminiClient:
                             "ts": _now_iso(),
                             "event": "call",
                             "model": self.model,
-                            "response_model": resp_model,
+                            "response_model": safe_resp_model,
                             "invoice_id": invoice_id,
                             "try": try_num,
                             "ok": False,
@@ -526,18 +603,19 @@ class GeminiClient:
                         "error": err_msg,
                         "tries": tries,
                         "cap_stopped": False,
+                        "ledger_damaged": False,
                         "model_mismatch": True,
                         "billing_error": False,
-                        "response_model": resp_model,
+                        "response_model": safe_resp_model,
                     }
 
-                text = _extract_text(response)
+                text = scrub(_extract_text(response))
                 self._append_ledger(
                     {
                         "ts": _now_iso(),
                         "event": "call",
                         "model": self.model,
-                        "response_model": resp_model,
+                        "response_model": safe_resp_model,
                         "invoice_id": invoice_id,
                         "try": try_num,
                         "ok": True,
@@ -556,20 +634,23 @@ class GeminiClient:
                     "error": None,
                     "tries": tries,
                     "cap_stopped": False,
+                    "ledger_damaged": False,
                     "model_mismatch": False,
                     "billing_error": False,
-                    "response_model": resp_model,
+                    "response_model": safe_resp_model,
                 }
 
             err_msg = scrub(_extract_error_message(response, status))
-            is_billing_error = status == 402 or (not _is_retryable_status(status) and "billing" in err_msg.lower())
+            is_billing_error = status == 402 or (
+                not _is_retryable_status(status) and "billing" in err_msg.lower()
+            )
             last_error = err_msg
             self._append_ledger(
                 {
                     "ts": _now_iso(),
                     "event": "call",
                     "model": self.model,
-                    "response_model": resp_model,
+                    "response_model": safe_resp_model,
                     "invoice_id": invoice_id,
                     "try": try_num,
                     "ok": False,
@@ -589,9 +670,10 @@ class GeminiClient:
                     "error": last_error,
                     "tries": tries,
                     "cap_stopped": False,
+                    "ledger_damaged": False,
                     "model_mismatch": False,
                     "billing_error": True,
-                    "response_model": resp_model,
+                    "response_model": safe_resp_model,
                 }
             if _is_retryable_status(status) and try_num < max_tries:
                 continue
@@ -601,9 +683,10 @@ class GeminiClient:
                 "error": last_error,
                 "tries": tries,
                 "cap_stopped": False,
+                "ledger_damaged": False,
                 "model_mismatch": False,
                 "billing_error": False,
-                "response_model": resp_model,
+                "response_model": safe_resp_model,
             }
 
         return {
@@ -612,6 +695,7 @@ class GeminiClient:
             "error": scrub(last_error),
             "tries": tries,
             "cap_stopped": False,
+            "ledger_damaged": False,
             "model_mismatch": False,
             "billing_error": False,
             "response_model": last_response_model,

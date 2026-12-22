@@ -1,0 +1,12 @@
+Advisor reviews, gemini-4-neon (via the seat harness copy)
+Round 1 on f49c8810: 1 CRITICAL, 1 MAJOR, 4 MINOR, 1 NIT.
+- CRITICAL: run_scope_b_ocr.py called ledger_summary() after a ledger_damaged stop and crashed with an unhandled LedgerCorruptedError.
+- MAJOR: no runner-level tests for the ledger_damaged stop and the partial-missing no-overwrite guard.
+- MINOR: README note named src/compare_lay7_images.py instead of tests/compare_lay7_images.py.
+- MINOR: a refusal row appended to a truncated ledger without a trailing LF was glued to the partial line.
+- MINOR: a huge integer estimated_usd raised OverflowError instead of LedgerCorruptedError.
+- MINOR: test_lay7_images.py repeated full 96-image renders.
+- NIT: manifest seed type, duplicate image_id, symlink and path containment, extra compare items.
+Helium fixed all round 1 findings in a6d84ae9 and added runner tests.
+Round 2 on a6d84ae9: the first run was cut off before a verdict.
+Round 2 repeat (2b) on a6d84ae9: all round 1 findings resolved. 0 CRITICAL, 0 MAJOR, 0 MINOR remain.

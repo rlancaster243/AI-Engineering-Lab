@@ -1,0 +1,33 @@
+=== CF14(a) planted wrong OCR text ===
+copied run dir; rewrote ocr_text_file paths to the copy; planted wrong text in INV-001__rotated.txt
+rc=0 overall_exact=95/96 rotated_exact=31/32 mismatch=['INV-001__rotated']
+=== CF14(b) cap below one call ===
+rc=3 calls=0 stopped={'reason': 'cap_stop', 'invoice_id': 'INV-001__light_noise', 'detail': 'cap stop: spent 0.000000 + estimate 0.050000 > cap 0.010000'}
+=== CF14(c) planted ground truth read in LAY-7 renderer ===
+unmodified head audit test rc=0; with planted read rc=1; static scan hits on planted copy=[]
+planted audit test tail: ---------------------------------------------------------------------- | Ran 1 test in 16.921s |  | FAILED (failures=1)
+=== CF14(d) changed seed ===
+rc=1 'lay7 fixtures: seed_match=no two_renders_identical=yes' match_line='lay7 fixtures: images=96 match=32 mismatch_ids: INV-001__light_noise, INV-001__r'
+=== CF15 (F1) ===
+intact 25x$1 cap 25: cap_stopped=True calls=0
+damaged malformed_json: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged invalid_utf8: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged non_dict: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged missing_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged string_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged bool_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged negative_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged nan_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged inf_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged huge_int_usd: ok=False ledger_damaged=True calls=0 refused_ok=True
+damaged truncated_no_lf: ok=False ledger_damaged=True calls=0 refused_ok=True
+absent ledger spent=0.0
+F1_BAD 0
+
+=== CF16 (F2) ===
+mismatch: model_mismatch=True key_in_result=False key_in_ledger=False
+success: ok=True key_in_result=False key_in_ledger=False
+=== CF17 (F3) remove runner image sha256 guard ===
+guard comparisons replaced=2; unmodified head F3 tests rc=0 OK; guard removed rc=1 FAILED (failures=2)
+=== CF18 (F4) ===
+flipped byte: --check-disk rc=1, --check rc=0; truncated: --check-disk rc=1; missing: --check-disk rc=1

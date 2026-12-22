@@ -18,6 +18,7 @@ DEFAULT_LAB_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_VERSION = "1"
 PACKET = "L0205-W4-L03-WP4"
 RENDER_TOOL = "src/render_fixtures.py (stdlib PNG)"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 GLYPH_W = 5
 GLYPH_H = 7
@@ -102,7 +103,7 @@ def encode_png_gray(width: int, height: int, pixels: bytearray) -> bytes:
         raw.extend(pixels[start:start + width])
     compressed = zlib.compress(bytes(raw), level=9)
     return (
-        b"\x89PNG\r\n\x1a\n"
+        PNG_MAGIC
         + _png_chunk(b"IHDR", ihdr)
         + _png_chunk(b"IDAT", compressed)
         + _png_chunk(b"IEND", b"")
@@ -245,6 +246,62 @@ def check_fixtures(lab_root: Path) -> int:
     return 0 if ok else 1
 
 
+def check_disk_fixtures(lab_root: Path) -> int:
+    """Verify on-disk PNG fixtures against fixtures/manifest.json without writing."""
+    manifest_path = lab_root / "fixtures" / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        print(f"error: cannot read manifest {manifest_path}: {exc}")
+        return 1
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("images"), list):
+        print(f"error: invalid manifest structure in {manifest_path}")
+        return 1
+
+    images_dir = lab_root / "fixtures" / "images"
+    seen_ids: set[str] = set()
+    duplicate_ids: list[str] = []
+    match_count = 0
+    mismatches: list[str] = []
+
+    for entry in manifest["images"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("invoice_id"), str):
+            print("error: manifest contains invalid image entry")
+            return 1
+        inv_id = entry["invoice_id"]
+        if inv_id in seen_ids:
+            duplicate_ids.append(inv_id)
+            mismatches.append(inv_id)
+            continue
+        seen_ids.add(inv_id)
+
+        exp_sha = entry.get("image_sha256")
+        if not isinstance(exp_sha, str) or not exp_sha:
+            mismatches.append(inv_id)
+            continue
+
+        img_path = images_dir / f"{inv_id}.png"
+        try:
+            if img_path.is_symlink() or not img_path.is_file():
+                mismatches.append(inv_id)
+                continue
+            raw = img_path.read_bytes()
+        except OSError:
+            mismatches.append(inv_id)
+            continue
+
+        if raw.startswith(PNG_MAGIC) and _sha256_bytes(raw) == exp_sha:
+            match_count += 1
+        else:
+            mismatches.append(inv_id)
+
+    total = len(manifest["images"])
+    mm_text = ", ".join(mismatches) if mismatches else "none"
+    print(f"fixtures disk: images={total} match={match_count} mismatch_ids: {mm_text}")
+    ok = not duplicate_ids and not mismatches and len(seen_ids) == 32
+    return 0 if ok else 1
+
+
 def write_fixtures(lab_root: Path) -> int:
     images_dir = lab_root / "fixtures" / "images"
     manifest_path = lab_root / "fixtures" / "manifest.json"
@@ -272,9 +329,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Render to a temp directory and compare sha256 values with fixtures/manifest.json.",
     )
+    parser.add_argument(
+        "--check-disk",
+        action="store_true",
+        help="Verify on-disk fixtures/images/*.png against fixtures/manifest.json without writing.",
+    )
     args = parser.parse_args(argv)
+    if args.check and args.check_disk:
+        c1 = check_fixtures(args.lab_root)
+        c2 = check_disk_fixtures(args.lab_root)
+        return 0 if (c1 == 0 and c2 == 0) else 1
     if args.check:
         return check_fixtures(args.lab_root)
+    if args.check_disk:
+        return check_disk_fixtures(args.lab_root)
     return write_fixtures(args.lab_root)
 
 
