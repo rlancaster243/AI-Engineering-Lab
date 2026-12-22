@@ -102,16 +102,42 @@ def _flip_middle_byte(path: Path) -> None:
     path.write_bytes(bytes(data))
 
 
+_MOD_TMP: tempfile.TemporaryDirectory | None = None
+_MOD_CLEAN_DIR: Path | None = None
+_MOD_LAY7_DIR: Path | None = None
+_MOD_LAY7_MANIFEST: dict | None = None
+_MOD_LAY7_SHA: str | None = None
+
+
+def setUpModule() -> None:
+    global _MOD_TMP, _MOD_CLEAN_DIR, _MOD_LAY7_DIR, _MOD_LAY7_MANIFEST, _MOD_LAY7_SHA
+    _MOD_TMP = tempfile.TemporaryDirectory()
+    root = Path(_MOD_TMP.name)
+    _MOD_CLEAN_DIR = root / "clean"
+    _MOD_LAY7_DIR = root / "lay7"
+    render_fixtures.render_all(LAB_ROOT, _MOD_CLEAN_DIR)
+    _MOD_LAY7_MANIFEST, _MOD_LAY7_SHA = render_lay7_images.render_all(
+        LAB_ROOT, _MOD_LAY7_DIR, seed=render_lay7_images.DEFAULT_SEED
+    )
+
+
+def tearDownModule() -> None:
+    global _MOD_TMP
+    if _MOD_TMP is not None:
+        _MOD_TMP.cleanup()
+        _MOD_TMP = None
+
+
 class TestLay7Renderer(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls._tmp = tempfile.TemporaryDirectory()
         cls.tmp_path = Path(cls._tmp.name)
-        cls.render1_dir = cls.tmp_path / "render1"
+        assert _MOD_LAY7_DIR is not None and _MOD_LAY7_MANIFEST is not None and _MOD_LAY7_SHA is not None
+        cls.render1_dir = _MOD_LAY7_DIR
+        cls.manifest1 = _MOD_LAY7_MANIFEST
+        cls.sha1 = _MOD_LAY7_SHA
         cls.render2_dir = cls.tmp_path / "render2"
-        cls.manifest1, cls.sha1 = render_lay7_images.render_all(
-            LAB_ROOT, cls.render1_dir, seed=render_lay7_images.DEFAULT_SEED
-        )
         cls.manifest2, cls.sha2 = render_lay7_images.render_all(
             LAB_ROOT, cls.render2_dir, seed=render_lay7_images.DEFAULT_SEED
         )
@@ -242,6 +268,8 @@ class TestF1FailClosedLedger(unittest.TestCase):
             ('negative_estimated_usd', (json.dumps({'event': 'call', 'estimated_usd': -0.5}) + nl).encode('utf-8')),
             ('nan_estimated_usd', (json.dumps({'event': 'call', 'estimated_usd': float('nan')}) + nl).encode('utf-8')),
             ('infinity_estimated_usd', (json.dumps({'event': 'call', 'estimated_usd': float('inf')}) + nl).encode('utf-8')),
+            ('truncated_no_lf', b'{"event": "call", "estimated_usd": '),
+            ('huge_int_estimated_usd', (f'{{"event": "call", "estimated_usd": {10**400}}}' + nl).encode('utf-8')),
         ]
         body = gemini_client.build_ocr_body(bytes([0x89, 80, 78, 71, 13, 10, 0x1A, 10]))
         for name, payload in cases:
@@ -261,6 +289,8 @@ class TestF1FailClosedLedger(unittest.TestCase):
                     )
                     with self.assertRaises(gemini_client.LedgerCorruptedError):
                         client.spent()
+                    with self.assertRaises(gemini_client.LedgerCorruptedError):
+                        gemini_client.ledger_summary(ledger)
                     with mock.patch.dict(os.environ, {'GEMINI_API_KEY': TEST_PLANTED_KEY}, clear=True):
                         res = client.generate(body, 'INV-001')
                     self.assertEqual(calls, 0, name)
@@ -269,7 +299,11 @@ class TestF1FailClosedLedger(unittest.TestCase):
                     self.assertFalse(res['cap_stopped'])
                     self.assertNotIn(TEST_PLANTED_KEY, res['error'])
                     raw_after = ledger.read_bytes()
-                    last_line = raw_after.decode('utf-8', errors='replace').splitlines()[-1]
+                    self.assertTrue(raw_after.endswith(b'\n'), name)
+                    lines_after = raw_after.decode('utf-8', errors='replace').splitlines()
+                    if name == 'truncated_no_lf':
+                        self.assertEqual(len(lines_after), 2)
+                    last_line = lines_after[-1]
                     rec = json.loads(last_line)
                     self.assertEqual(rec['event'], 'ledger_damaged')
                     self.assertFalse(rec['ok'])
@@ -336,18 +370,9 @@ class TestF2DefenseInDepthScrubbing(unittest.TestCase):
 class TestF3AndF4ImageIntegrityGuards(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.tmp_path = Path(cls._tmp.name)
-        cls.clean_dir = cls.tmp_path / 'clean'
-        cls.lay7_dir = cls.tmp_path / 'lay7'
-        render_fixtures.render_all(LAB_ROOT, cls.clean_dir)
-        render_lay7_images.render_all(
-            LAB_ROOT, cls.lay7_dir, seed=render_lay7_images.DEFAULT_SEED
-        )
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls._tmp.cleanup()
+        assert _MOD_CLEAN_DIR is not None and _MOD_LAY7_DIR is not None
+        cls.clean_dir = _MOD_CLEAN_DIR
+        cls.lay7_dir = _MOD_LAY7_DIR
 
     def _make_lab(self, dst: Path, clean: bool = False, lay7: bool = False) -> Path:
         _copy_lab_skeleton(dst)
@@ -449,18 +474,9 @@ class TestF3AndF4ImageIntegrityGuards(unittest.TestCase):
 class TestLay7RunnerCompareAndAudit(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.tmp_path = Path(cls._tmp.name)
-        cls.clean_dir = cls.tmp_path / 'clean'
-        cls.lay7_dir = cls.tmp_path / 'lay7'
-        render_fixtures.render_all(LAB_ROOT, cls.clean_dir)
-        render_lay7_images.render_all(
-            LAB_ROOT, cls.lay7_dir, seed=render_lay7_images.DEFAULT_SEED
-        )
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls._tmp.cleanup()
+        assert _MOD_CLEAN_DIR is not None and _MOD_LAY7_DIR is not None
+        cls.clean_dir = _MOD_CLEAN_DIR
+        cls.lay7_dir = _MOD_LAY7_DIR
 
     def _make_lab(self, dst: Path) -> Path:
         _copy_lab_skeleton(dst)
@@ -678,6 +694,202 @@ class TestLay7RunnerCompareAndAudit(unittest.TestCase):
             self.assertEqual(c4, 0)
             _assert_clean_events(_AUDIT_EVENTS[s4:], 'lay7_runner')
 
+
+    def test_damaged_ledger_stops_cleanly_clean_and_lay7(self) -> None:
+        for image_set, result_name in (
+            ('clean', 'scope-b-result.json'),
+            ('lay7', 'lay7-result.json'),
+        ):
+            for label, payload in (
+                ('malformed', b'{not valid json\n'),
+                ('truncated_no_lf', b'{"event": "call", "estimated_usd": '),
+            ):
+                with self.subTest(image_set=image_set, ledger_case=label):
+                    calls = 0
+
+                    def transport(_url, _body_bytes, _headers):
+                        nonlocal calls
+                        calls += 1
+                        return 200, _canned_response('never')
+
+                    with tempfile.TemporaryDirectory() as tmp:
+                        lab = self._make_lab(Path(tmp) / 'lab')
+                        out_dir = lab / 'fixtures' / 'images' / f'damaged-{image_set}-{label}'
+                        out_dir.mkdir(parents=True, exist_ok=True)
+                        ledger = out_dir / 'ledger.jsonl'
+                        ledger.write_bytes(payload)
+                        stdout_buf = io.StringIO()
+                        stderr_buf = io.StringIO()
+                        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': TEST_PLANTED_KEY}, clear=True):
+                            with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+                                code = run_scope_b_ocr.run(
+                                    lab,
+                                    out_dir=out_dir,
+                                    ledger=ledger,
+                                    transport=transport,
+                                    image_set=image_set,
+                                )
+                        self.assertEqual(code, 3, stderr_buf.getvalue())
+                        self.assertEqual(calls, 0)
+                        res_text = (out_dir / result_name).read_text(encoding='utf-8')
+                        self.assertNotIn(TEST_PLANTED_KEY, res_text)
+                        self.assertNotIn(TEST_PLANTED_KEY, stdout_buf.getvalue())
+                        self.assertNotIn(TEST_PLANTED_KEY, stderr_buf.getvalue())
+                        res = json.loads(res_text)
+                        self.assertEqual(res['stopped']['reason'], 'ledger_damaged')
+                        summary = res['summary'] if image_set == 'lay7' else res['ledger']['summary']
+                        self.assertTrue(summary.get('ledger_damaged'))
+                        self.assertEqual(summary['calls'], 0)
+                        last_line = ledger.read_text(encoding='utf-8', errors='replace').splitlines()[-1]
+                        self.assertEqual(json.loads(last_line)['event'], 'ledger_damaged')
+
+    def test_lay7_stops_on_model_mismatch_and_billing_error(self) -> None:
+        cases = (
+            ('model_mismatch', lambda: (200, _canned_response('ok', model_version='gemini-other'))),
+            ('billing_error', lambda: (402, {'error': {'message': 'payment required'}})),
+        )
+        for reason, respond in cases:
+            with self.subTest(reason=reason):
+                calls = 0
+
+                def transport(_url, _body_bytes, _headers):
+                    nonlocal calls
+                    calls += 1
+                    return respond()
+
+                with tempfile.TemporaryDirectory() as tmp:
+                    lab = self._make_lab(Path(tmp) / 'lab')
+                    out_dir = lab / 'fixtures' / 'images' / f'lay7-{reason}'
+                    with mock.patch.dict(os.environ, {'GEMINI_API_KEY': TEST_PLANTED_KEY}, clear=True):
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            code = run_scope_b_ocr.run(
+                                lab,
+                                out_dir=out_dir,
+                                transport=transport,
+                                image_set='lay7',
+                            )
+                    self.assertEqual(code, 3)
+                    self.assertEqual(calls, 1)
+                    res = json.loads((out_dir / 'lay7-result.json').read_text(encoding='utf-8'))
+                    self.assertEqual(res['stopped']['reason'], reason)
+                    self.assertEqual(len(res['items']), 1)
+
+    def test_lay7_partial_missing_no_overwrite_guard(self) -> None:
+        calls = 0
+
+        def transport(_url, _body_bytes, _headers):
+            nonlocal calls
+            calls += 1
+            return 200, _canned_response('never')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = self._make_lab(Path(tmp) / 'lab')
+            lay7_dir = lab / 'fixtures' / 'images' / 'lay7'
+            missing_png = lay7_dir / 'INV-001__rotated.png'
+            modified_png = lay7_dir / 'INV-005__low_contrast.png'
+            missing_png.unlink()
+            _flip_middle_byte(modified_png)
+            modified_bytes = modified_png.read_bytes()
+
+            err = io.StringIO()
+            with mock.patch.dict(os.environ, {'GEMINI_API_KEY': TEST_PLANTED_KEY}, clear=True):
+                with contextlib.redirect_stderr(err):
+                    code = run_scope_b_ocr.run(
+                        lab,
+                        out_dir=lab / 'fixtures' / 'images' / 'lay7-partial',
+                        transport=transport,
+                        image_set='lay7',
+                    )
+            self.assertEqual(code, 2, err.getvalue())
+            self.assertEqual(calls, 0)
+            self.assertTrue(missing_png.is_file(), 'missing PNG should have been rendered')
+            self.assertEqual(modified_png.read_bytes(), modified_bytes, 'modified PNG must not be overwritten')
+            self.assertIn('INV-005__low_contrast', err.getvalue())
+
+    def test_lay7_rejects_unsafe_out_dir_and_ledger_paths(self) -> None:
+        calls = 0
+
+        def transport(_url, _body_bytes, _headers):
+            nonlocal calls
+            calls += 1
+            return 200, _canned_response('never')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = self._make_lab(Path(tmp) / 'lab')
+            safe_out = lab / 'fixtures' / 'images' / 'lay7-safe'
+            unsafe_out = lab / 'outputs' / 'lay7-unsafe'
+            unsafe_ledger = lab / 'outputs' / 'ledger.jsonl'
+            with mock.patch.dict(os.environ, {'GEMINI_API_KEY': TEST_PLANTED_KEY}, clear=True):
+                err1 = io.StringIO()
+                with contextlib.redirect_stderr(err1):
+                    c1 = run_scope_b_ocr.run(
+                        lab, out_dir=unsafe_out, transport=transport, image_set='lay7'
+                    )
+                self.assertEqual(c1, 2)
+                self.assertIn('refusing --out-dir', err1.getvalue())
+                self.assertFalse(unsafe_out.exists())
+
+                err2 = io.StringIO()
+                with contextlib.redirect_stderr(err2):
+                    c2 = run_scope_b_ocr.run(
+                        lab,
+                        out_dir=safe_out,
+                        ledger=unsafe_ledger,
+                        transport=transport,
+                        image_set='lay7',
+                    )
+                self.assertEqual(c2, 2)
+                self.assertIn('refusing --ledger', err2.getvalue())
+                self.assertFalse(unsafe_ledger.exists())
+            self.assertEqual(calls, 0)
+
+    def test_lay7_manifest_and_symlink_and_extra_compare_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = self._make_lab(Path(tmp) / 'lab')
+            manifest_path = lab / 'fixtures' / 'lay7-manifest.json'
+            orig_manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+
+            # bool seed rejected
+            bad_seed = dict(orig_manifest, seed=True)
+            manifest_path.write_text(json.dumps(bad_seed), encoding='utf-8')
+            _m, _s, err = run_scope_b_ocr._load_lay7_manifest(lab)
+            self.assertIsNotNone(err)
+            self.assertIn('invalid seed', err)
+
+            # duplicate image_id rejected
+            dup_images = list(orig_manifest['images'])
+            dup_images[1] = dict(dup_images[0])
+            manifest_path.write_text(json.dumps(dict(orig_manifest, images=dup_images)), encoding='utf-8')
+            _m, _s, err = run_scope_b_ocr._load_lay7_manifest(lab)
+            self.assertIsNotNone(err)
+            self.assertIn('duplicate image_id', err)
+
+            # restore valid manifest and test symlink rejection
+            manifest_path.write_text(json.dumps(orig_manifest), encoding='utf-8')
+            target_png = lab / 'fixtures' / 'images' / 'lay7' / 'INV-001__rotated.png'
+            real_copy = Path(tmp) / 'real.png'
+            real_copy.write_bytes(target_png.read_bytes())
+            target_png.unlink()
+            target_png.symlink_to(real_copy)
+            _v, img_err = run_scope_b_ocr._ensure_and_verify_lay7_images(lab, orig_manifest)
+            self.assertIsNotNone(img_err)
+            self.assertIn('symlink', img_err)
+
+            # compare_lay7_images rejects unexpected extra item
+            run_dir = lab / 'fixtures' / 'images' / 'lay7-extra'
+            run_dir.mkdir(parents=True, exist_ok=True)
+            items = [
+                {'image_id': e['image_id'], 'image_sha256': e['image_sha256']}
+                for e in orig_manifest['images']
+            ]
+            items.append({'image_id': 'INV-999__extra', 'image_sha256': '0' * 64})
+            (run_dir / 'lay7-result.json').write_text(
+                json.dumps({'image_set': 'lay7', 'items': items}), encoding='utf-8'
+            )
+            (run_dir / 'ledger.jsonl').write_text('', encoding='utf-8')
+            with self.assertRaises(compare_lay7_images.InputError) as ctx:
+                compare_lay7_images.compare(lab, run_dir, run_dir / 'ledger.jsonl')
+            self.assertIn('extra', str(ctx.exception))
 
 if __name__ == '__main__':
     unittest.main()

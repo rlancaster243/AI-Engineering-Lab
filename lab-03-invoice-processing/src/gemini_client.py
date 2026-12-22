@@ -235,7 +235,12 @@ def _read_ledger_lines(path: Path) -> list[dict]:
             raise LedgerCorruptedError(
                 f"ledger {path} line {line_no} has invalid estimated_usd: {est!r}"
             )
-        fval = float(est)
+        try:
+            fval = float(est)
+        except OverflowError as exc:
+            raise LedgerCorruptedError(
+                f"ledger {path} line {line_no} has overflowing estimated_usd: {est!r}"
+            ) from exc
         if not math.isfinite(fval) or fval < 0.0:
             raise LedgerCorruptedError(
                 f"ledger {path} line {line_no} has non-finite or negative estimated_usd: {est!r}"
@@ -317,7 +322,13 @@ class GeminiClient:
 
     def _append_ledger(self, record: dict) -> None:
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-        line = json.dumps(record, allow_nan=False) + "\n"
+        prefix = ""
+        if self.ledger_path.exists() and self.ledger_path.stat().st_size > 0:
+            with self.ledger_path.open("rb") as rfh:
+                rfh.seek(-1, os.SEEK_END)
+                if rfh.read(1) != b"\n":
+                    prefix = "\n"
+        line = prefix + json.dumps(record, allow_nan=False) + "\n"
         with self.ledger_path.open("a", encoding="utf-8") as fh:
             fh.write(line)
 

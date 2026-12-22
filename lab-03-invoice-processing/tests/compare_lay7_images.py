@@ -191,6 +191,9 @@ def compare(lab_root: Path, run_dir: Path, ledger_path: Path) -> dict:
     missing_res = sorted(set(man_by_id) - set(res_by_id))
     if missing_res:
         raise InputError(f"missing {len(missing_res)} result items: {', '.join(missing_res[:5])}")
+    extra_res = sorted(set(res_by_id) - set(man_by_id))
+    if extra_res:
+        raise InputError(f"unexpected {len(extra_res)} extra result items: {', '.join(extra_res[:5])}")
 
     sha_mismatches = [
         img_id for img_id, m in man_by_id.items()

@@ -22,6 +22,7 @@ from extractor import empty_record, extract
 from gemini_client import (
     DEFAULT_CAP_USD,
     GeminiClient,
+    LedgerCorruptedError,
     MODEL,
     _validate_non_negative_finite,
     key_is_set,
@@ -167,13 +168,21 @@ def _load_lay7_manifest(lab_root: Path) -> tuple[dict | None, str | None, str | 
         return None, None, f"invalid lay7 manifest structure in {manifest_path}"
     if "seed" not in manifest:
         return None, None, f"missing seed in lay7 manifest {manifest_path}"
+    seed = manifest["seed"]
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        return None, None, f"invalid seed in lay7 manifest {manifest_path}: {seed!r}"
     entries = manifest["images"]
     if len(entries) != 96:
         return None, None, f"expected 96 lay7 manifest images, got {len(entries)}"
     req_keys = ("image_id", "invoice_id", "variant", "file_name", "image_file", "image_sha256")
+    seen_ids: set[str] = set()
     for pos, entry in enumerate(entries):
         if not isinstance(entry, dict) or any(not isinstance(entry.get(k), str) for k in req_keys):
             return None, None, f"invalid lay7 manifest entry at index {pos}"
+        img_id = entry["image_id"]
+        if img_id in seen_ids:
+            return None, None, f"duplicate image_id in lay7 manifest: {img_id}"
+        seen_ids.add(img_id)
     return manifest, _sha256_bytes(raw), None
 
 
@@ -183,12 +192,14 @@ def _ensure_and_verify_lay7_images(
 ) -> tuple[list[tuple[dict, Path, str]] | None, str | None]:
     entries = manifest["images"]
     lay7_dir = lab_root / "fixtures" / "images" / "lay7"
+    for entry in entries:
+        dest = lab_root / entry["image_file"]
+        if dest.is_symlink():
+            return None, f"refusing symlink lay7 image path: {dest}"
+        if not _is_under(dest, lay7_dir):
+            return None, f"refusing lay7 image path outside {lay7_dir}: {dest}"
     missing = [e for e in entries if not (lab_root / e["image_file"]).is_file()]
     if missing:
-        for entry in missing:
-            dest = lab_root / entry["image_file"]
-            if not _is_under(dest, lay7_dir):
-                return None, f"refusing lay7 image path outside {lay7_dir}: {dest}"
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 tmp_path = Path(tmp)
@@ -212,6 +223,8 @@ def _ensure_and_verify_lay7_images(
     for entry in entries:
         img_id = entry["image_id"]
         img_path = lab_root / entry["image_file"]
+        if img_path.is_symlink():
+            return None, f"refusing symlink lay7 image path: {img_path}"
         expected_sha = entry["image_sha256"]
         actual_sha = _sha256_file(img_path)
         if actual_sha is None or actual_sha != expected_sha:
@@ -372,7 +385,29 @@ def _run_lay7(
         if stopped is not None:
             break
 
-    summary = ledger_summary(target_ledger)
+    try:
+        summary = ledger_summary(target_ledger)
+    except (LedgerCorruptedError, OSError) as exc:
+        err_msg = scrub(str(exc))
+        summary = {
+            "lines": 0,
+            "calls": 0,
+            "ok": 0,
+            "errors": 0,
+            "cap_stops": 0,
+            "input_tokens": 0,
+            "cached_tokens": 0,
+            "output_tokens": 0,
+            "estimated_usd": 0.0,
+            "ledger_damaged": True,
+            "error": err_msg,
+        }
+        if stopped is None:
+            stopped = {
+                "reason": "ledger_damaged",
+                "invoice_id": None,
+                "detail": err_msg,
+            }
     payload: dict = {
         "image_set": "lay7",
         "model": model,
@@ -579,7 +614,29 @@ def run(
         if stopped is not None:
             break
 
-    summary = ledger_summary(target_ledger)
+    try:
+        summary = ledger_summary(target_ledger)
+    except (LedgerCorruptedError, OSError) as exc:
+        err_msg = scrub(str(exc))
+        summary = {
+            "lines": 0,
+            "calls": 0,
+            "ok": 0,
+            "errors": 0,
+            "cap_stops": 0,
+            "input_tokens": 0,
+            "cached_tokens": 0,
+            "output_tokens": 0,
+            "estimated_usd": 0.0,
+            "ledger_damaged": True,
+            "error": err_msg,
+        }
+        if stopped is None:
+            stopped = {
+                "reason": "ledger_damaged",
+                "invoice_id": None,
+                "detail": err_msg,
+            }
     ledger_sha = _sha256_file(target_ledger)
 
     payload: dict = {

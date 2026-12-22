@@ -171,5 +171,5 @@ the offline `fake_ocr` pipeline as the default with no network or API calls.
   `GEMINI_API_KEY`; default output `fixtures/images/lay7-run/`). Renders only
   missing LAY-7 PNGs, hashes all 96 on-disk PNGs before any API call, stops on
   cap, ledger, model, or billing errors, and writes `lay7-result.json`.
-- `src/compare_lay7_images.py`: compares LAY-7 OCR results against baseline
+- `tests/compare_lay7_images.py`: compares LAY-7 OCR results against baseline
   outputs for packet reporting.
