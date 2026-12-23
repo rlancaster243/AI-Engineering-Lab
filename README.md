@@ -12,6 +12,49 @@ Five self-contained engineering labs covering retrieval-augmented generation, a 
 | Lab 04 | `lab-04-research-assistant` | Synthetic Alder Quay Library question fixtures (18 questions with deliberate disagreements and an instruction-like content line), manifest-checked local search and fetch, rule-based drafting with line citations, and comparison checks. | [tests README](lab-04-research-assistant/tests/README.md), [WP-2 README](lab-04-research-assistant/src/README-wp2.md) |
 | Lab 05 | `lab-05-evaluation-platform` | Stdlib rule scorers (`retrieval_hit`, `grounding`, `citation_valid`) and deterministic regression diffs over hash-checked frozen Lab 01 outputs, plus a can-fail suite, calibration slice, measurement harness, and Lab 02 to 04 ingest checks. | [src README](lab-05-evaluation-platform/src/README.md) |
 
+## Architecture Diagrams
+
+Each lab has an Archify data-flow diagram. The PNG below is a static preview. Open the HTML file in a browser for the interactive diagram, or read the JSON spec that defines it.
+
+### Lab 01 — Document Assistant
+
+Chunks Project Gutenberg text, embeds chunks with the local ONNX embedder, stores them in a file-backed store, retrieves with dense and BM25 rank fusion (RRF, `k=60`) plus an optional cross-encoder rerank branch, generates answers with local Llama 3.2 3B, and verifies citations with the WP-6 checker.
+
+![Lab 01 — Document Assistant Architecture](docs/architecture/lab-01-document-assistant.png)
+
+[Interactive HTML](docs/architecture/lab-01-document-assistant.html) · [Archify JSON](docs/architecture/lab-01-document-assistant.dataflow.json)
+
+### Lab 02 — Voice Receptionist
+
+Routes bilingual caller turns from the fake STT adapter (or opt-in Scope B Gemini STT/TTS) through a rule-based turn loop and a guarded calendar tool layer to the fake or file TTS adapter, then scores the turn log with five checks.
+
+![Lab 02 — Voice Receptionist Architecture](docs/architecture/lab-02-voice-receptionist.png)
+
+[Interactive HTML](docs/architecture/lab-02-voice-receptionist.html) · [Archify JSON](docs/architecture/lab-02-voice-receptionist.dataflow.json)
+
+### Lab 03 — Invoice Processing
+
+Runs 32 synthetic text invoices through fake OCR (or opt-in Gemini OCR on rendered PNGs) and a label extractor into rules validation (`V0`–`V5`) and `pass` / `fail` / `human-review` routing, with side branches for the layout adapter and WP-6 signals.
+
+![Lab 03 — Invoice Processing Architecture](docs/architecture/lab-03-invoice-processing.png)
+
+[Interactive HTML](docs/architecture/lab-03-invoice-processing.html) · [Archify JSON](docs/architecture/lab-03-invoice-processing.dataflow.json)
+
+### Lab 04 — Research Assistant
+
+Searches manifest-listed corpus lines with fake search (or opt-in Scope B Gemini web search), verifies fetched sources against the manifest, drafts answers with line citations, and runs WP-3 claim verification plus opposing-verdict checks.
+
+![Lab 04 — Research Assistant Architecture](docs/architecture/lab-04-research-assistant.png)
+
+[Interactive HTML](docs/architecture/lab-04-research-assistant.html) · [Archify JSON](docs/architecture/lab-04-research-assistant.dataflow.json)
+
+### Lab 05 — Evaluation Platform
+
+Restores frozen Lab 01 artifacts against `MANIFEST.sha256`, runs stdlib rule scorers (`retrieval_hit`, `grounding`, `citation_valid`), and compares results with deterministic baseline diffs, while hash-checking Lab 02 to 04 ingest copies on a separate branch.
+
+![Lab 05 — Evaluation Platform Architecture](docs/architecture/lab-05-evaluation-platform.png)
+
+[Interactive HTML](docs/architecture/lab-05-evaluation-platform.html) · [Archify JSON](docs/architecture/lab-05-evaluation-platform.dataflow.json)
 ## Scope B evidence
 
 Scope B paths are opt-in and require API credentials in the environment. The offline defaults stay unchanged. Bracketed intervals below are Wilson 95% intervals.

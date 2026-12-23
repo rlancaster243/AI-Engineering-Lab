@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Lab 05 Offline Evaluation Platform Data Flow",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      680
+    ]
+  },
+  "stages": [
+    {
+      "label": "Frozen Inputs"
+    },
+    {
+      "label": "Restore"
+    },
+    {
+      "label": "Hash Check"
+    },
+    {
+      "label": "Grade"
+    },
+    {
+      "label": "Report"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "l01",
+      "type": "external",
+      "label": "Lab 01 Frozen",
+      "sublabel": "checker + WP-8 outputs",
+      "stage": 0,
+      "row": 0,
+      "tag": "MANIFEST",
+      "width": 140
+    },
+    {
+      "id": "restore",
+      "type": "backend",
+      "label": "Restore Step",
+      "sublabel": "pinned commit copies",
+      "stage": 1,
+      "row": 0,
+      "tag": "git show",
+      "width": 140
+    },
+    {
+      "id": "check1",
+      "type": "security",
+      "label": "Lab 01 Hash Check",
+      "sublabel": "check_frozen.py",
+      "stage": 2,
+      "row": 0,
+      "tag": "sha256",
+      "width": 140
+    },
+    {
+      "id": "evidence",
+      "type": "backend",
+      "label": "Evidence Reader",
+      "sublabel": "manifest-checked reads",
+      "stage": 3,
+      "row": 0,
+      "tag": "evidence.py",
+      "width": 140
+    },
+    {
+      "id": "scorers",
+      "type": "backend",
+      "label": "Rule Scorers",
+      "sublabel": "hit, grounding, citation",
+      "stage": 3,
+      "row": 2,
+      "tag": "stdlib",
+      "width": 140
+    },
+    {
+      "id": "records",
+      "type": "database",
+      "label": "Run Records",
+      "sublabel": "l05-run/1",
+      "stage": 4,
+      "row": 0,
+      "tag": "deterministic",
+      "width": 140
+    },
+    {
+      "id": "l0204",
+      "type": "external",
+      "label": "Labs 02-04 Frozen",
+      "sublabel": "18 ingest copies",
+      "stage": 0,
+      "row": 2,
+      "tag": "MANIFEST",
+      "width": 140
+    },
+    {
+      "id": "restorein",
+      "type": "backend",
+      "label": "Ingest Restore",
+      "sublabel": "restore_ingest.py",
+      "stage": 1,
+      "row": 2,
+      "tag": "pinned",
+      "width": 140
+    },
+    {
+      "id": "checkin",
+      "type": "security",
+      "label": "Ingest Hash Check",
+      "sublabel": "check_frozen_ingest",
+      "stage": 2,
+      "row": 2,
+      "tag": "sha256",
+      "width": 140
+    },
+    {
+      "id": "baseline",
+      "type": "database",
+      "label": "Baselines",
+      "sublabel": "frozen best-arm runs",
+      "stage": 3,
+      "row": 3,
+      "tag": "baseline.py",
+      "width": 140
+    },
+    {
+      "id": "diff",
+      "type": "backend",
+      "label": "Regression Diff",
+      "sublabel": "l05-diff/1",
+      "stage": 4,
+      "row": 2,
+      "tag": "diff.py",
+      "width": 140
+    },
+    {
+      "id": "validate",
+      "type": "security",
+      "label": "Record Validator",
+      "sublabel": "no blended score",
+      "stage": 4,
+      "row": 3,
+      "tag": "validate.py",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "l01",
+      "to": "restore",
+      "label": "frozen files",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f2",
+      "from": "restore",
+      "to": "check1",
+      "label": "files",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f3",
+      "from": "check1",
+      "to": "evidence",
+      "label": "bytes",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f4",
+      "from": "evidence",
+      "to": "scorers",
+      "label": "rows",
+      "variant": "default",
+      "labelDx": 45
+    },
+    {
+      "id": "f5",
+      "from": "scorers",
+      "to": "records",
+      "label": "scores",
+      "variant": "emphasis",
+      "labelDx": -45,
+      "labelDy": 24
+    },
+    {
+      "id": "f6",
+      "from": "l0204",
+      "to": "restorein",
+      "label": "ingest copies",
+      "variant": "dashed",
+      "route": "straight"
+    },
+    {
+      "id": "f7",
+      "from": "restorein",
+      "to": "checkin",
+      "label": "copies",
+      "variant": "dashed",
+      "route": "straight"
+    },
+    {
+      "id": "f8",
+      "from": "records",
+      "to": "diff",
+      "label": "run record",
+      "variant": "default",
+      "labelDx": 45
+    },
+    {
+      "id": "f9",
+      "from": "baseline",
+      "to": "diff",
+      "label": "baseline record",
+      "variant": "dashed"
+    },
+    {
+      "id": "f10",
+      "from": "diff",
+      "to": "validate",
+      "label": "diff records",
+      "variant": "default",
+      "labelDx": 45
+    }
+  ]
+}

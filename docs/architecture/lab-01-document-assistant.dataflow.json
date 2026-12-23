@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Lab 01 Document Assistant (RAG) Data Flow",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      680
+    ]
+  },
+  "stages": [
+    {
+      "label": "Corpus"
+    },
+    {
+      "label": "Index"
+    },
+    {
+      "label": "Retrieve"
+    },
+    {
+      "label": "Generate"
+    },
+    {
+      "label": "Check"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "corpus",
+      "type": "external",
+      "label": "Gutenberg Books",
+      "sublabel": "corpus text files",
+      "stage": 0,
+      "row": 0,
+      "tag": "source",
+      "width": 140
+    },
+    {
+      "id": "chunker",
+      "type": "backend",
+      "label": "Chunker",
+      "sublabel": "paragraph chunks",
+      "stage": 1,
+      "row": 0,
+      "tag": "WP-2",
+      "width": 140
+    },
+    {
+      "id": "embedder",
+      "type": "backend",
+      "label": "ONNX Embedder",
+      "sublabel": "jina-embeddings-v2-small-en",
+      "stage": 2,
+      "row": 0,
+      "tag": "local",
+      "width": 140
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "File-Backed Store",
+      "sublabel": "records.jsonl",
+      "stage": 3,
+      "row": 0,
+      "tag": "vectors",
+      "width": 140
+    },
+    {
+      "id": "questions",
+      "type": "frontend",
+      "label": "Question Sets",
+      "sublabel": "seen, held-out, fresh",
+      "stage": 0,
+      "row": 2,
+      "tag": "queries",
+      "width": 140
+    },
+    {
+      "id": "dense",
+      "type": "backend",
+      "label": "Dense Retriever",
+      "sublabel": "cosine, ties by chunk id",
+      "stage": 1,
+      "row": 2,
+      "tag": "a",
+      "width": 140
+    },
+    {
+      "id": "bm25",
+      "type": "backend",
+      "label": "BM25 Retriever",
+      "sublabel": "k1 1.2, b 0.75",
+      "stage": 2,
+      "row": 2,
+      "tag": "lexical",
+      "width": 140
+    },
+    {
+      "id": "rrf",
+      "type": "backend",
+      "label": "Hybrid RRF Fusion",
+      "sublabel": "dense + BM25, constant 60",
+      "stage": 3,
+      "row": 2,
+      "tag": "winner c",
+      "width": 140
+    },
+    {
+      "id": "rerank",
+      "type": "backend",
+      "label": "Rerank (WP-8)",
+      "sublabel": "top-20 pool, on/off",
+      "stage": 3,
+      "row": 3,
+      "tag": "WP-8",
+      "width": 140
+    },
+    {
+      "id": "generator",
+      "type": "backend",
+      "label": "Local Generator",
+      "sublabel": "Llama 3.2 3B, CPU int4",
+      "stage": 4,
+      "row": 2,
+      "tag": "WP-5",
+      "width": 140
+    },
+    {
+      "id": "checker",
+      "type": "security",
+      "label": "Citation Checker",
+      "sublabel": "Layer A + Layer B join",
+      "stage": 4,
+      "row": 0,
+      "tag": "WP-6",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "corpus",
+      "to": "chunker",
+      "label": "corpus text",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "chunker",
+      "to": "embedder",
+      "label": "chunks",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f3",
+      "from": "embedder",
+      "to": "store",
+      "label": "chunk vectors",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f4",
+      "from": "store",
+      "to": "rrf",
+      "label": "records",
+      "variant": "default",
+      "route": "straight",
+      "labelAt": [
+        745,
+        314
+      ],
+      "labelDx": -40
+    },
+    {
+      "id": "f5",
+      "from": "questions",
+      "to": "dense",
+      "label": "question",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f6",
+      "from": "dense",
+      "to": "bm25",
+      "label": "query terms",
+      "variant": "default"
+    },
+    {
+      "id": "f7",
+      "from": "bm25",
+      "to": "rrf",
+      "label": "lexical ranks",
+      "variant": "default"
+    },
+    {
+      "id": "f8",
+      "from": "rrf",
+      "to": "generator",
+      "label": "top-k chunks",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f9",
+      "from": "rrf",
+      "to": "rerank",
+      "label": "top-20 pool",
+      "variant": "dashed",
+      "labelDy": 24
+    },
+    {
+      "id": "f10",
+      "from": "generator",
+      "to": "checker",
+      "label": "answer + citations",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ]
+}
