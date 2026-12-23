@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Lab 02 Bilingual Voice Receptionist Data Flow",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      680
+    ]
+  },
+  "stages": [
+    {
+      "label": "Caller"
+    },
+    {
+      "label": "Speech In"
+    },
+    {
+      "label": "Turn Loop"
+    },
+    {
+      "label": "Speech Out"
+    },
+    {
+      "label": "Score"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cases",
+      "type": "external",
+      "label": "Caller Cases",
+      "sublabel": "WP-1 + WP-3 cases",
+      "stage": 0,
+      "row": 0,
+      "tag": "scripts",
+      "width": 140
+    },
+    {
+      "id": "fakestt",
+      "type": "backend",
+      "label": "FakeSTT",
+      "sublabel": "text turns only",
+      "stage": 1,
+      "row": 0,
+      "tag": "default",
+      "width": 140
+    },
+    {
+      "id": "loop",
+      "type": "backend",
+      "label": "Turn Loop",
+      "sublabel": "rule-based EN/ES",
+      "stage": 2,
+      "row": 0,
+      "tag": "nlu.py",
+      "width": 140
+    },
+    {
+      "id": "fakettes",
+      "type": "backend",
+      "label": "Fake / File TTS",
+      "sublabel": "text or WAV file",
+      "stage": 3,
+      "row": 0,
+      "tag": "Scope A",
+      "width": 140
+    },
+    {
+      "id": "turnlog",
+      "type": "database",
+      "label": "Turn Log",
+      "sublabel": "turns and changes",
+      "stage": 4,
+      "row": 0,
+      "tag": "record",
+      "width": 140
+    },
+    {
+      "id": "synth",
+      "type": "cloud",
+      "label": "Audio Synth",
+      "sublabel": "caller audio, opt-in",
+      "stage": 0,
+      "row": 2,
+      "tag": "Scope B",
+      "width": 140
+    },
+    {
+      "id": "gstt",
+      "type": "cloud",
+      "label": "Gemini STT",
+      "sublabel": "speech adapter",
+      "stage": 1,
+      "row": 2,
+      "tag": "Scope B",
+      "width": 140
+    },
+    {
+      "id": "tools",
+      "type": "security",
+      "label": "Tool Layer",
+      "sublabel": "identity + read-back",
+      "stage": 2,
+      "row": 2,
+      "tag": "guards",
+      "width": 140
+    },
+    {
+      "id": "gtts",
+      "type": "cloud",
+      "label": "Gemini TTS",
+      "sublabel": "speech adapter",
+      "stage": 3,
+      "row": 2,
+      "tag": "Scope B",
+      "width": 140
+    },
+    {
+      "id": "scorer",
+      "type": "backend",
+      "label": "Scorer",
+      "sublabel": "five gating checks",
+      "stage": 4,
+      "row": 2,
+      "tag": "offline",
+      "width": 140
+    },
+    {
+      "id": "calendar",
+      "type": "database",
+      "label": "Fake Calendar",
+      "sublabel": "fixture-backed",
+      "stage": 2,
+      "row": 3,
+      "tag": "state",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "cases",
+      "to": "fakestt",
+      "label": "turns",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f2",
+      "from": "fakestt",
+      "to": "loop",
+      "label": "caller text",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f3",
+      "from": "loop",
+      "to": "fakettes",
+      "label": "reply text",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "f4",
+      "from": "fakettes",
+      "to": "turnlog",
+      "label": "records",
+      "variant": "default"
+    },
+    {
+      "id": "f5",
+      "from": "cases",
+      "to": "synth",
+      "label": "text",
+      "variant": "dashed",
+      "labelDx": 40
+    },
+    {
+      "id": "f6",
+      "from": "synth",
+      "to": "gstt",
+      "label": "audio",
+      "variant": "dashed"
+    },
+    {
+      "id": "f7",
+      "from": "gstt",
+      "to": "loop",
+      "label": "transcript",
+      "variant": "dashed",
+      "labelDx": -40
+    },
+    {
+      "id": "f8",
+      "from": "loop",
+      "to": "tools",
+      "label": "tool calls",
+      "variant": "default",
+      "labelDx": 45
+    },
+    {
+      "id": "f9",
+      "from": "tools",
+      "to": "calendar",
+      "label": "guarded I/O",
+      "variant": "default",
+      "labelDx": 50
+    },
+    {
+      "id": "f10",
+      "from": "loop",
+      "to": "gtts",
+      "label": "reply text",
+      "variant": "dashed"
+    },
+    {
+      "id": "f11",
+      "from": "turnlog",
+      "to": "scorer",
+      "label": "log vs expected",
+      "variant": "default",
+      "labelDx": 55
+    }
+  ]
+}
